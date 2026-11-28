@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `1823f7af`**
-(Styx `6dc4bb30`), which closes every finding of all thirty-six rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `b41e6dbe`**
+(Styx `6dc4bb30`), which closes every finding of all thirty-seven rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -154,10 +154,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [N-7](#n-7) | medium | DANE | A smart host that is a CNAME was looked up for TLSA records under its own name only, and named so in SNI: TLSA records at its expanded name did not apply | 4 |
-| [N-6](#n-6) | low | DANE | After an MX lookup that was not secure, the next-hop domain still counted as a reference identifier of a DANE-TA name check | 1 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -309,6 +306,8 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [N-1](#n-1) | **high** | DANE | A failed TLSA lookup was taken as "no TLSA records" | 4 | [Vanaheimr/Hermod#144](https://github.com/Vanaheimr/Hermod/pull/144) |
 | [N-2](#n-2) | **high** | DANE | An empty TLSA answer in a signed zone was believed without a proof | 3 | [Vanaheimr/Hermod#144](https://github.com/Vanaheimr/Hermod/pull/144) |
 | [N-5](#n-5) | medium | DANE | DANE-TA depended on the platform downloading issuers: with an unreachable AIA URL, ~15 s of waiting | 1 | [Vanaheimr/Hermod#149](https://github.com/Vanaheimr/Hermod/pull/149) |
+| [N-7](#n-7) | medium | DANE | A smart host that is a CNAME was looked up for TLSA records under its own name only, and named so in SNI: TLSA records at its expanded name did not apply | 4 | [Vanaheimr/Hermod#370](https://github.com/Vanaheimr/Hermod/pull/370) |
+| [N-6](#n-6) | low | DANE | After an MX lookup that was not secure, the next-hop domain still counted as a reference identifier of a DANE-TA name check | 1 | [Vanaheimr/Hermod#370](https://github.com/Vanaheimr/Hermod/pull/370) |
 | [V-1](#v-1) | medium | inbound | A DKIM key record without its optional `v=DKIM1` was not found: the signature failed | 1 | [Vanaheimr/Hermod#258](https://github.com/Vanaheimr/Hermod/pull/258) |
 | [V-2](#v-2) | low | inbound | Authentication-Results of a null sender: `smtp.mailfrom=<>`, not the HELO identity SPF checked | 1 | [Vanaheimr/Hermod#259](https://github.com/Vanaheimr/Hermod/pull/259) |
 | [P-1](#p-1) | low | outbound | `PublicAddressesOnly` took the IPv4 documentation ranges (RFC 5737) for public | 3 | [Vanaheimr/Hermod#257](https://github.com/Vanaheimr/Hermod/pull/257) |
@@ -445,7 +444,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 643 tests for these are part of the merge gate now; the observations the first
+The 648 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -2831,7 +2830,7 @@ row since failed only the two of this round's findings; of six runs before, thre
 guards as well, up to four of them.
 
 ### N-7
-**Open.** **A smart host that is a CNAME was looked up for TLSA records under its own name
+**Closed** in [Vanaheimr/Hermod#370](https://github.com/Vanaheimr/Hermod/pull/370) (`b41e6dbe`). **A smart host that is a CNAME was looked up for TLSA records under its own name
 only** (`DaneResolver.cs:93`, `SMTPOutboundClient.cs:481`, `:730`). RFC 7672 §2.2.2, of a
 next hop "configured by the sending MTA administrator" ("Unlike administrator-specified
 relays, MTAs are not required to support CNAME expansion of next-hop names found via MX
@@ -2852,8 +2851,16 @@ DANE-EE and DANE-TA -, `The_SNI_of_a_smart_host_that_is_a_CNAME_is_its_TLSA_base
 guards: `Without_TLSA_records_at_the_expanded_name_those_of_the_smart_hosts_own_name_apply`,
 `The_SNI_of_a_smart_host_is_its_name`.
 
+Fixed: for a smart host the resolver follows the CNAME chain of the address answer, secure as
+it has to be before any TLSA lookup, to the name its address records are at, and asks for the
+TLSA records there first; the smart host's own name is asked only when the expanded name has
+no secure TLSA records, and a lookup there that fails or does not validate defers. The name the
+records are of is the TLSA base domain: sent in SNI where DANE authenticates the server, and the
+primary reference identifier of a DANE-TA name check, the smart host's own name the second.
+MX hosts are not expanded.
+
 ### N-6
-**Open.** **After an MX lookup that was not secure, the next-hop domain still counted as a
+**Closed** in [Vanaheimr/Hermod#370](https://github.com/Vanaheimr/Hermod/pull/370) (`b41e6dbe`). **After an MX lookup that was not secure, the next-hop domain still counted as a
 reference identifier of a DANE-TA name check** (`SMTPOutboundClient.cs:518`). RFC 7672 §3.2.2:
 "If the TLSA base domain was obtained indirectly via a "secure" MX lookup ... then the original
 next-hop domain used in the MX lookup MUST be included as a second reference identifier ...
@@ -2867,6 +2874,9 @@ record was asked for is no evidence the record was the domain's. Test:
 `After_an_insecure_MX_lookup_the_next_hop_domain_is_no_reference_identifier`; guards:
 `After_an_insecure_MX_lookup_a_certificate_for_the_MX_host_is_accepted`,
 `After_a_secure_MX_lookup_a_certificate_for_the_next_hop_domain_is_accepted`.
+
+Fixed: the MX answer is validated once when DANE is on, and the next-hop domain is a reference
+identifier only after a secure MX lookup - or without MX records, where the host is the domain.
 
 ---
 

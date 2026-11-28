@@ -145,7 +145,6 @@ public sealed partial class OutboundClientTests
 
     [Test(Description = "RFC 7672 §2.2.2: \"Secure CNAME: The input domain is a CNAME alias, and the ultimate network address RRset is \"secure\" ... Two candidate TLSA base domains are tried: the fully CNAME-expanded initial name and, failing that, the initial name itself\" - a DANE-EE record at the expanded name of the smart host, of another certificate, refuses the next hop; the unexpanded name has none, and proves it")]
     [Property("Finding", "N-7")]
-    [Category(TestCategories.KnownIssue)]
     public async Task A_TLSA_record_at_the_expanded_name_of_a_smart_host_that_is_a_CNAME_is_not_passed_over()
     {
 
@@ -170,7 +169,6 @@ public sealed partial class OutboundClientTests
     [TestCase(TLSA_CertificateUsage.DANE_TA, TestName = "A DANE-TA record at the expanded name of a smart host that is a CNAME authenticates a certificate for the expanded name")]
     [Description("RFC 7672 §2.2.2: \"if it is possible to securely obtain the full, CNAME-expanded, DNSSEC-validated address records for the input domain, then that name is the preferred TLSA base domain\"; §3.2.2: \"the SMTP client MUST employ the TLSA base domain as the primary reference identifier\" - the TLSA records are at the expanded name, and the unexpanded one need not be asked")]
     [Property("Finding", "N-7")]
-    [Category(TestCategories.KnownIssue)]
     public async Task A_smart_host_that_is_a_CNAME_is_authenticated_by_the_TLSA_records_of_its_expanded_name(TLSA_CertificateUsage Usage)
     {
 
@@ -195,7 +193,6 @@ public sealed partial class OutboundClientTests
 
     [Test(Description = "RFC 7672 §8.1: \"To ensure that the server sends the right certificate chain, the SMTP client MUST send the TLS SNI extension containing the TLSA base domain\" - for a smart host that is a secure CNAME, its expanded name")]
     [Property("Finding", "N-7")]
-    [Category(TestCategories.KnownIssue)]
     public async Task The_SNI_of_a_smart_host_that_is_a_CNAME_is_its_TLSA_base_domain()
     {
 
@@ -316,7 +313,6 @@ public sealed partial class OutboundClientTests
 
     [Test(Description = "RFC 7672 §3.2.2: \"When the client MTA is employing DANE TLS security despite \"insecure\" MX redirection, the MX hostname is the only reference identifier\" - an MX record of outbound.test outside any signed zone, and a certificate of the DANE-TA authority for outbound.test, not for the MX host")]
     [Property("Finding", "N-6")]
-    [Category(TestCategories.KnownIssue)]
     public async Task After_an_insecure_MX_lookup_the_next_hop_domain_is_no_reference_identifier()
     {
 
