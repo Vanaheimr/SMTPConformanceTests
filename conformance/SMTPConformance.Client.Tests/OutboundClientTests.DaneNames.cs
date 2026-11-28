@@ -87,6 +87,19 @@ public sealed partial class OutboundClientTests
                           Signed(new MX(DomainName.Parse(Domain), DNSQueryClasses.IN, TimeSpan.FromHours(1), 10, DomainName.Parse(Host))));
 
         /// <summary>
+        /// An MX record of a domain of the zone whose signature is that of another one - an MX
+        /// record of the domain that names another host: a "bogus" MX RRset (RFC 4035 §4.3).
+        /// </summary>
+        public void BogusMx(String Domain, String Host)
+        {
+            var record = new MX(DomainName.Parse(Domain), DNSQueryClasses.IN, TimeSpan.FromHours(1), 10, DomainName.Parse(Host));
+            var other  = new MX(DomainName.Parse(Domain), DNSQueryClasses.IN, TimeSpan.FromHours(1), 10, DomainName.Parse("elsewhere.localhost"));
+            records.Add(record);
+            Dns.Answer(Domain, DNSResourceRecordTypes.MX,
+                       [ record, DNSSECZoneSigner.SignRRSet([ other ], Key, DateTime.UtcNow.AddHours(-1), DateTime.UtcNow.AddDays(1)) ]);
+        }
+
+        /// <summary>
         /// The TLSA records of the host at the port do not exist, and the zone proves it: NXDOMAIN,
         /// with the NSEC records of the zone as it is now (RFC 4035 §3.1.3.2). Called after the
         /// names of the zone are in.

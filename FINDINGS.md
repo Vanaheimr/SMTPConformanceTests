@@ -146,7 +146,10 @@ host is asked again; its line numbers refer to `ecc008c2`. The thirty-seventh (N
 tests the names DANE authenticates a next hop by (RFC 7672 §2.2.2, §3.2.2, §8.1): the TLSA
 base domain of a smart host that is a CNAME, the name sent in SNI, and the reference
 identifiers of a DANE-TA name check after an MX lookup that was not secure; its line numbers
-refer to `1823f7af`.
+refer to `1823f7af`. The thirty-eighth (N-8, N-9) tests DANE-TA(2) as the certification path
+from the trust anchor RFC 6698 §2.1.1 asks for, the names of the server certificate (RFC 7672
+§3.2.3), and an MX lookup whose answer does not validate (§2.1.2); its line numbers refer to
+`b41e6dbe`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -154,7 +157,10 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [N-8](#n-8) | **high** | DANE | DANE-TA took the anchor's place in the chain for a certification path: a certificate the anchor did not sign, one issued by a certificate that is no authority, and an expired one were accepted | 3 |
+| [N-9](#n-9) | medium | DANE | An MX answer that did not validate - "bogus" - was used as any other: the message went to the host it named | 1 |
 
 ### Closed
 
@@ -2829,6 +2835,16 @@ handshake (`SmtpWire.UpgradeToTlsAsServerAsync`). Of the nine DANE-TA tests, six
 row since failed only the two of this round's findings; of six runs before, three failed
 guards as well, up to four of them.
 
+The thirty-eighth round's tests (`OutboundClientTests.DaneChain.cs`) issue the certificates
+themselves: a root never sent, the anchor under it - an intermediate without a path length
+constraint -, and what is issued under the anchor, through the smart host smtp.localhost of
+the signed zone. Covered without a finding: a path through an authority under the anchor is
+accepted, and a certificate of another authority is refused with the anchor sent along; a
+wildcard DNS-ID for the first label is accepted (§3.2.3: "SMTP clients MUST support
+wildcards that match the first label"), one that is part of a label refused; the common name
+does not count next to a DNS-ID, and counts without one - with no subject alternative name or
+an IP address only; and an insecure MX lookup delays nothing (§2.2.1).
+
 ### N-7
 **Closed** in [Vanaheimr/Hermod#370](https://github.com/Vanaheimr/Hermod/pull/370) (`b41e6dbe`). **A smart host that is a CNAME was looked up for TLSA records under its own name
 only** (`DaneResolver.cs:93`, `SMTPOutboundClient.cs:481`, `:730`). RFC 7672 §2.2.2, of a
@@ -2877,6 +2893,41 @@ record was asked for is no evidence the record was the domain's. Test:
 
 Fixed: the MX answer is validated once when DANE is on, and the next-hop domain is a reference
 identifier only after a secure MX lookup - or without MX records, where the host is the domain.
+
+### N-8
+**Open.** **DANE-TA took the anchor's place in the chain for a certification path**
+(`DaneAuthenticator.cs:75` to `:77`). RFC 6698 §2.1.1, certificate usage 2: "The target
+certificate MUST pass PKIX certification path validation, with any certificate matching the
+TLSA record considered to be a trust anchor for this certification path validation"; RFC 5280
+§6.1.3 (a): "(1) The signature on the certificate can be verified ... (2) The certificate
+validity period includes the current time"; §6.1.4 (k): "verify that the certificate is a CA
+certificate". The certificate matches a DANE-TA record when the chain the platform built from
+what the server sent has an element that matches the record - whatever the platform found
+wrong with the chain, as the chain policy under DANE builds it offline and nothing reads its
+status. A certificate that names the anchor as its issuer, with the anchor's key identifier,
+signed with another key, the anchor sent along: the message went, "DANE-authenticated". The
+anchor is no secret - it is what the server sends -, so whoever can answer in the server's
+place can do so with a certificate of their own for its name. And a certificate issued by an
+end entity of the anchor's, its basic constraints cA FALSE, and an expired certificate of the
+anchor's - RFC 7672 §3.1.1 sets the expiration date aside for DANE-EE(3) alone: delivered as
+well. On Windows and on Linux alike. Test: `DANE_TA_refuses_a_certificate_the_anchor_did_not_sign`,
+`DANE_TA_refuses_a_path_through_a_certificate_that_is_no_authority`,
+`DANE_TA_refuses_an_expired_certificate`; guards:
+`DANE_TA_accepts_a_path_through_an_authority_under_the_anchor`,
+`DANE_TA_refuses_a_certificate_of_another_authority_with_the_anchor_sent_along`.
+
+### N-9
+**Open.** **An MX answer that did not validate was used as any other**
+(`SMTPOutboundClient.cs:202` to `:225`, `:318`). RFC 7672 §2.1.2: "When a DNS lookup failure
+(an error, "bogus", or "indeterminate", as defined above) prevents an SMTP client from
+determining which SMTP server or servers it should connect to, message delivery MUST be
+delayed. This naturally includes, for example, the case when a "bogus" or "indeterminate"
+response is encountered during MX resolution." The MX answer is validated for the reference
+identifiers of DANE (N-6) and for REQUIRETLS, and with DANE on a "bogus" one counts as not
+secure, not as a failure: the MX record of next.localhost, in the signed zone, with the
+signature of another MX record of the domain - and the message went to the host it named, over
+opportunistic TLS. A bogus answer is the one an attacker who changes the records produces.
+Test: `A_bogus_MX_lookup_delays_delivery`; guard: `An_insecure_MX_lookup_does_not_delay_delivery`.
 
 ---
 
