@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `b41e6dbe`**
-(Styx `6dc4bb30`), which closes every finding of all thirty-seven rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `5898fe30`**
+(Styx `6dc4bb30`), which closes every finding of all thirty-eight rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -157,10 +157,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [N-8](#n-8) | **high** | DANE | DANE-TA took the anchor's place in the chain for a certification path: a certificate the anchor did not sign, one issued by a certificate that is no authority, and an expired one were accepted | 3 |
-| [N-9](#n-9) | medium | DANE | An MX answer that did not validate - "bogus" - was used as any other: the message went to the host it named | 1 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -314,6 +311,8 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [N-5](#n-5) | medium | DANE | DANE-TA depended on the platform downloading issuers: with an unreachable AIA URL, ~15 s of waiting | 1 | [Vanaheimr/Hermod#149](https://github.com/Vanaheimr/Hermod/pull/149) |
 | [N-7](#n-7) | medium | DANE | A smart host that is a CNAME was looked up for TLSA records under its own name only, and named so in SNI: TLSA records at its expanded name did not apply | 4 | [Vanaheimr/Hermod#370](https://github.com/Vanaheimr/Hermod/pull/370) |
 | [N-6](#n-6) | low | DANE | After an MX lookup that was not secure, the next-hop domain still counted as a reference identifier of a DANE-TA name check | 1 | [Vanaheimr/Hermod#370](https://github.com/Vanaheimr/Hermod/pull/370) |
+| [N-8](#n-8) | **high** | DANE | DANE-TA took the anchor's place in the chain for a certification path: a certificate the anchor did not sign, one issued by a certificate that is no authority, and an expired one were accepted | 3 | [Vanaheimr/Hermod#371](https://github.com/Vanaheimr/Hermod/pull/371) |
+| [N-9](#n-9) | medium | DANE | An MX answer that did not validate - "bogus" - was used as any other: the message went to the host it named | 1 | [Vanaheimr/Hermod#371](https://github.com/Vanaheimr/Hermod/pull/371) |
 | [V-1](#v-1) | medium | inbound | A DKIM key record without its optional `v=DKIM1` was not found: the signature failed | 1 | [Vanaheimr/Hermod#258](https://github.com/Vanaheimr/Hermod/pull/258) |
 | [V-2](#v-2) | low | inbound | Authentication-Results of a null sender: `smtp.mailfrom=<>`, not the HELO identity SPF checked | 1 | [Vanaheimr/Hermod#259](https://github.com/Vanaheimr/Hermod/pull/259) |
 | [P-1](#p-1) | low | outbound | `PublicAddressesOnly` took the IPv4 documentation ranges (RFC 5737) for public | 3 | [Vanaheimr/Hermod#257](https://github.com/Vanaheimr/Hermod/pull/257) |
@@ -450,7 +449,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 648 tests for these are part of the merge gate now; the observations the first
+The 652 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -2895,7 +2894,7 @@ Fixed: the MX answer is validated once when DANE is on, and the next-hop domain 
 identifier only after a secure MX lookup - or without MX records, where the host is the domain.
 
 ### N-8
-**Open.** **DANE-TA took the anchor's place in the chain for a certification path**
+**Closed** in [Vanaheimr/Hermod#371](https://github.com/Vanaheimr/Hermod/pull/371) (`5898fe30`). **DANE-TA took the anchor's place in the chain for a certification path**
 (`DaneAuthenticator.cs:75` to `:77`). RFC 6698 §2.1.1, certificate usage 2: "The target
 certificate MUST pass PKIX certification path validation, with any certificate matching the
 TLSA record considered to be a trust anchor for this certification path validation"; RFC 5280
@@ -2916,8 +2915,15 @@ well. On Windows and on Linux alike. Test: `DANE_TA_refuses_a_certificate_the_an
 `DANE_TA_accepts_a_path_through_an_authority_under_the_anchor`,
 `DANE_TA_refuses_a_certificate_of_another_authority_with_the_anchor_sent_along`.
 
+Fixed: for each certificate that matches the DANE-TA record the path is built anew - from the
+certificates of the platform's chain and those the server sent along, with that certificate as
+the only trust, no downloads, no revocation - and taken when every certificate below the anchor
+is free of errors. An anchor that is not self-signed is no root to the platform, which reports
+the chain as partial; so the path is judged element by element, the anchor and what is above
+it no part of it (RFC 5280 §6.1).
+
 ### N-9
-**Open.** **An MX answer that did not validate was used as any other**
+**Closed** in [Vanaheimr/Hermod#371](https://github.com/Vanaheimr/Hermod/pull/371) (`5898fe30`). **An MX answer that did not validate was used as any other**
 (`SMTPOutboundClient.cs:202` to `:225`, `:318`). RFC 7672 §2.1.2: "When a DNS lookup failure
 (an error, "bogus", or "indeterminate", as defined above) prevents an SMTP client from
 determining which SMTP server or servers it should connect to, message delivery MUST be
@@ -2928,6 +2934,10 @@ secure, not as a failure: the MX record of next.localhost, in the signed zone, w
 signature of another MX record of the domain - and the message went to the host it named, over
 opportunistic TLS. A bogus answer is the one an attacker who changes the records produces.
 Test: `A_bogus_MX_lookup_delays_delivery`; guard: `An_insecure_MX_lookup_does_not_delay_delivery`.
+
+Fixed: with DANE on, an MX answer that validates as "bogus" or "indeterminate" queues the
+message (451 4.4.3) - except for a message with "TLS-Required: No", which sets DANE aside
+(RFC 8689 §3).
 
 ---
 

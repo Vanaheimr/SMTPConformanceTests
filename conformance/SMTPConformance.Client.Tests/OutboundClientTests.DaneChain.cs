@@ -157,7 +157,6 @@ public sealed partial class OutboundClientTests
 
     [Test(Description = "RFC 6698 §2.1.1: DANE-TA(2) - \"The target certificate MUST pass PKIX certification path validation, with any certificate matching the TLSA record considered to be a trust anchor\"; RFC 5280 §6.1.3 (a)(1): \"The signature on the certificate can be verified\" - a certificate that names the anchor as its issuer, with the anchor's key identifier, but signed with another key, the anchor sent along")]
     [Property("Finding", "N-8")]
-    [Category(TestCategories.KnownIssue)]
     public async Task DANE_TA_refuses_a_certificate_the_anchor_did_not_sign()
     {
 
@@ -172,7 +171,6 @@ public sealed partial class OutboundClientTests
 
     [Test(Description = "RFC 6698 §2.1.1, RFC 5280 §6.1.3 (a)(2): \"The certificate validity period includes the current time\" - under DANE-TA(2) the expiration date of the server certificate counts; RFC 7672 §3.1.1 sets it aside for DANE-EE(3) alone")]
     [Property("Finding", "N-8")]
-    [Category(TestCategories.KnownIssue)]
     public async Task DANE_TA_refuses_an_expired_certificate()
     {
 
@@ -187,7 +185,6 @@ public sealed partial class OutboundClientTests
 
     [Test(Description = "RFC 6698 §2.1.1, RFC 5280 §6.1.4 (k): \"verify that the certificate is a CA certificate (as specified in a basicConstraints extension ...)\" - between the anchor and the server certificate a certificate whose basic constraints say it is no authority")]
     [Property("Finding", "N-8")]
-    [Category(TestCategories.KnownIssue)]
     public async Task DANE_TA_refuses_a_path_through_a_certificate_that_is_no_authority()
     {
 
@@ -286,7 +283,6 @@ public sealed partial class OutboundClientTests
 
     [Test(Description = "RFC 7672 §2.1.2: \"When a DNS lookup failure (an error, \"bogus\", or \"indeterminate\", as defined above) prevents an SMTP client from determining which SMTP server or servers it should connect to, message delivery MUST be delayed. This naturally includes, for example, the case when a \"bogus\" or \"indeterminate\" response is encountered during MX resolution\" - an MX record of next.localhost in the signed zone whose signature is of another record")]
     [Property("Finding", "N-9")]
-    [Category(TestCategories.KnownIssue)]
     public async Task A_bogus_MX_lookup_delays_delivery()
     {
 

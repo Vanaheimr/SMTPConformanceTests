@@ -13,14 +13,14 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-11-29, Hermod `b41e6dbe`):** 1415 tests, 1411 pass, 4 fail on 2 open
-findings. A thirty-eighth round tested DANE-TA as the certification path from the trust anchor
+**State (2026-11-29, Hermod `5898fe30`):** 1415 tests, **all pass**. A thirty-eighth round tested DANE-TA as the certification path from the trust anchor
 (RFC 6698 §2.1.1), the names of the server certificate (RFC 7672 §3.2.3), and an MX lookup
 whose answer does not validate (§2.1.2) - 12 tests, 2 findings: DANE-TA took the anchor's
 place in the chain for a certification path, and accepted a certificate the anchor did not
 sign, one issued by a certificate that is no authority, and an expired one
 ([N-8](FINDINGS.md#n-8)), and a "bogus" MX answer was used as any other, not a reason to delay
-([N-9](FINDINGS.md#n-9)).
+([N-9](FINDINGS.md#n-9)). Both fixed in
+[#371](https://github.com/Vanaheimr/Hermod/pull/371).
 A thirty-seventh round tested the names DANE authenticates a next hop by (RFC 7672
 §2.2.2, §3.2.2, §8.1) - 10 tests, 2 findings: a smart host that is a CNAME was looked up for
 TLSA records under its own name only, and named so in SNI, so that TLSA records at its
@@ -525,8 +525,8 @@ vectors, and the four Linux tools.
 | RFC 7208 §7.1, §7.3: the macros of an SPF record as check_host() expands them - the transformers, a "/" as delimiter, the "p" macro | 15 | 0 | ~~V-36~~, ~~V-37~~, ~~V-38~~ fixed |
 | RFC 8460 §4.3, §5.3, RFC 8461 §3.3: the TLS report on its way and what it says of an MTA-STS policy that could not be had - the report under the TLS policies of the next hop, sts-policy-fetch-error and sts-policy-invalid, the failure-reason-code; a policy fetch that failed | 13 | 0 | ~~T-7~~, ~~T-8~~, ~~T-9~~, ~~M-7~~ fixed |
 | RFC 7672 §2.2.2, §3.2.2, §8.1: the names DANE authenticates a next hop by - the TLSA base domain of a smart host that is a CNAME, the SNI, the reference identifiers after an MX lookup that was not secure; §3.1.1 an expired certificate under DANE-EE | 10 | 0 | ~~N-6~~, ~~N-7~~ fixed |
-| RFC 6698 §2.1.1, RFC 7672 §3.2.3, §2.1.2: DANE-TA as a certification path from the trust anchor - the signature, the basic constraints, the validity period; wildcards and the common name; a "bogus" MX lookup | 12 | 4 | N-8, N-9 |
-| **Total** | **1415** | **4** | |
+| RFC 6698 §2.1.1, RFC 7672 §3.2.3, §2.1.2: DANE-TA as a certification path from the trust anchor - the signature, the basic constraints, the validity period; wildcards and the common name; a "bogus" MX lookup | 12 | 0 | ~~N-8~~, ~~N-9~~ fixed |
+| **Total** | **1415** | **0** | |
 
 ## External test partners
 
