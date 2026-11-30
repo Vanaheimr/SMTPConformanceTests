@@ -235,4 +235,64 @@ public sealed class PathSyntaxTests : HermodServerTestBase
 
     #endregion
 
+    #region S-59: address literals
+
+    public static IEnumerable<TestCaseData> NoAddressLiterals()
+    {
+
+        static TestCaseData Case(String Command, String What)
+            => new TestCaseData(Command).SetName($"{Command} is refused: {What}")
+                                        .SetCategory(TestCategories.KnownIssue)
+                                        .SetProperty("Finding", "S-59");
+
+        yield return Case("RCPT TO:<bob@[300.1.1.1]>",      "a Snum above 255");
+        yield return Case("RCPT TO:<bob@[1.2.3]>",          "three Snum, not four");
+        yield return Case("RCPT TO:<bob@[]>",               "nothing between the brackets");
+        yield return Case("RCPT TO:<bob@[IPv6:zz::1]>",     "no IPv6-addr after \"IPv6:\"");
+        yield return Case("RCPT TO:<bob@[IPv6:1.2.3.4]>",   "an IPv4 address after \"IPv6:\"");
+        yield return Case("RCPT TO:<bob@[192.0.2.1>",       "no closing bracket");
+        yield return Case("MAIL FROM:<bob@[300.1.1.1]>",    "a reverse-path with a Snum above 255");
+
+    }
+
+
+    [TestCaseSource(nameof(NoAddressLiterals))]
+    [Description("RFC 5321 §4.1.2: Mailbox = Local-part \"@\" ( Domain / address-literal ); §4.1.3: \"IPv4-address-literal = Snum 3(\".\"  Snum)\", \"Snum = 1*3DIGIT ; representing a decimal integer value in the range 0 through 255\", \"IPv6-address-literal = \"IPv6:\" IPv6-addr\", General-address-literal = Standardized-tag \":\" 1*dcontent - a path with none of them is no path: 501, \"Syntax error in parameters or arguments\" (§4.2.2), or 553, \"mailbox syntax incorrect\" - not a recipient the relay queues for a host that does not exist")]
+    public async Task A_path_with_no_address_literal_is_refused(String Command)
+    {
+
+        await using var client = await Server.ConnectAndEhloAsync();
+
+        if (Command.StartsWith("RCPT"))
+            await client.CommandAsync("MAIL FROM:<sender@client.example>");
+
+        var reply = await client.CommandAsync(Command);
+
+        Assert.That(reply.Code, Is.AnyOf(501, 553), Explain(client));
+
+    }
+
+
+    [TestCase("RCPT TO:<bob@[192.0.2.1]>",                TestName = "RCPT TO an IPv4 address literal is accepted (a guard for S-59)")]
+    [TestCase("RCPT TO:<bob@[IPv6:2001:db8::1]>",         TestName = "RCPT TO an IPv6 address literal is accepted (a guard for S-59)")]
+    [TestCase("RCPT TO:<bob@[IPv6:::ffff:192.0.2.1]>",    TestName = "RCPT TO an IPv6 address literal with an IPv4 part is accepted (a guard for S-59)")]
+    [TestCase("MAIL FROM:<bob@[192.0.2.1]>",              TestName = "MAIL FROM an IPv4 address literal is accepted (a guard for S-59)")]
+    [Description("RFC 5321 §4.1.3: address literals as the grammar has them - IPv4-address-literal, IPv6-address-literal with its IPv6v4 forms - are paths like any other")]
+    [Property("Finding", "S-59")]
+    public async Task A_path_with_an_address_literal_is_accepted(String Command)
+    {
+
+        await using var client = await Server.ConnectAndEhloAsync();
+
+        if (Command.StartsWith("RCPT"))
+            await client.CommandAsync("MAIL FROM:<sender@client.example>");
+
+        var reply = await client.CommandAsync(Command);
+
+        Assert.That(reply.Code, Is.EqualTo(250), Explain(client));
+
+    }
+
+    #endregion
+
 }

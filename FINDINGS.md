@@ -149,7 +149,11 @@ identifiers of a DANE-TA name check after an MX lookup that was not secure; its 
 refer to `1823f7af`. The thirty-eighth (N-8, N-9) tests DANE-TA(2) as the certification path
 from the trust anchor RFC 6698 §2.1.1 asks for, the names of the server certificate (RFC 7672
 §3.2.3), and an MX lookup whose answer does not validate (§2.1.2); its line numbers refer to
-`b41e6dbe`.
+`b41e6dbe`. The thirty-ninth (S-59, O-34 to O-36, N-10, M-8) tests the address literals of RFC
+5321 §4.1.3 - user@[192.0.2.1], user@[IPv6:2001:db8::1] -: their grammar on the server and in
+the relay, the name the relay gives the host of one in SNI (RFC 6066 §3) and checks its
+certificate against (RFC 9525 §6.2), and the policies that are a domain's alone, DANE (RFC 7672
+§2.2) and MTA-STS (RFC 8461 §3.4); its line numbers refer to `5898fe30`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -157,7 +161,14 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [O-36](#o-36) | medium | outbound | The certificate of the host of an address literal was checked against the text of the literal: no certificate for its address matched, and a client that wants valid certificates delivered to no address literal | 2 |
+| [N-10](#n-10) | medium | DANE | With DANE on, an IPv6 address literal was looked up for TLSA records as a domain name: the lookup failed, and the message was delayed at every attempt | 1 |
+| [S-59](#s-59) | low | server | A path with no address literal - [300.1.1.1], [1.2.3], [], [IPv6:zz::1], an unclosed bracket - was taken in MAIL and RCPT | 7 |
+| [O-34](#o-34) | low | outbound | What is no address literal was delivered to as the platform reads an address: [127.1], [2130706433] and [0x7f.0.0.1] to 127.0.0.1, [IPv6:127.0.0.1] over IPv4, [::1] without "IPv6:" | 5 |
+| [O-35](#o-35) | low | outbound | The host of an address literal was sent the literal as its name in SNI: "[127.0.0.1]", "[ipv6:::1]" | 2 |
+| [M-8](#m-8) | low | MTA-STS | An IPv6 address literal was looked up for an MTA-STS policy, as a domain | 1 |
 
 ### Closed
 
@@ -1412,6 +1423,21 @@ Fixed: for a client signed in and no application, a reverse-path at a domain of 
 `554 5.1.8`, a forward-path `554 5.1.2`; an address literal is fully qualified, and
 `RCPT TO:<postmaster>` is this server's postmaster, as before.
 
+### S-59
+**Open.** **A path with no address literal was taken in MAIL and RCPT** (`SmtpPath.cs:135`:
+the mailbox is what lies between "<" and ">", and its domain is not read). RFC 5321 §4.1.2:
+`Mailbox = Local-part "@" ( Domain / address-literal )`; §4.1.3: `IPv4-address-literal = Snum
+3("."  Snum)`, `IPv6-address-literal = "IPv6:" IPv6-addr`, `General-address-literal =
+Standardized-tag ":" 1*dcontent`, and "Snum = 1*3DIGIT ; representing a decimal integer value
+in the range 0 through 255". `RCPT TO:<bob@[300.1.1.1]>`, `<bob@[1.2.3]>`, `<bob@[]>`,
+`<bob@[IPv6:zz::1]>`, `<bob@[IPv6:1.2.3.4]>` and `<bob@[192.0.2.1>`, its bracket never closed,
+are 250, and so is `MAIL FROM:<bob@[300.1.1.1]>`: the relay queues the message for a host that
+does not exist, and bounces it afterwards - to a sender whose address may be none either. 501
+answers a syntax error in an argument (§4.2.2), 553 a mailbox "syntax incorrect". Test:
+`A_path_with_no_address_literal_is_refused`, seven cases; guard:
+`A_path_with_an_address_literal_is_accepted` - `[192.0.2.1]`, `[IPv6:2001:db8::1]`,
+`[IPv6:::ffff:192.0.2.1]`.
+
 ---
 
 ## Submission client (`SMTPSubmissionClient`)
@@ -2357,6 +2383,52 @@ Fixed: binary data goes to a next hop that offers BINARYMIME and CHUNKING as BDA
 BODY=BINARYMIME, its octets as they are (`MessageOctets.Bdat`); everything else as DATA, as
 before.
 
+The thirty-ninth round's tests (`OutboundClientTests.AddressLiterals.cs`) deliver to a
+recipient at an address literal of the scripted next hop - 127.0.0.1, or ::1 where there is an
+IPv6 loopback; the IPv6 cases are inconclusive where a container has none -, as the MX port
+the relay connects to. Covered without a finding: an address literal, IPv4 or IPv6, is
+delivered to without an MX lookup; an IPv4 literal is no reason for an MTA-STS or a TLSA lookup;
+a literal that is no address at all - `[300.1.1.1]`, `[foo:bar]` - fails at once (5.4.4); and a
+certificate for a DNS name only is not taken for the host of an address literal.
+
+### O-34
+**Open.** **What is no address literal was delivered to, as the platform reads an address**
+(`PublicAddresses.cs:116` to `:127`: `IPAddress.TryParse` of what is between the brackets,
+after an "IPv6:" if there is one). RFC 5321 §4.1.3: `IPv4-address-literal = Snum 3("."
+Snum)`, "Snum = 1*3DIGIT ; representing a decimal integer value in the range 0 through 255",
+`IPv6-address-literal = "IPv6:" IPv6-addr`. The platform reads more than the grammar has:
+you@[127.1], two Snum, went to 127.0.0.1, as did you@[2130706433], one number, and
+you@[0x7f.0.0.1], a Snum in hexadecimal; you@[IPv6:127.0.0.1] went over IPv4, and you@[::1],
+an IPv6 address without "IPv6:", to ::1. None of them names a host - RFC 3463 X.1.3: "The
+destination address was syntactically invalid" -, and a rule of the operator's about
+[127.0.0.1] does not see [127.1]. Test: `No_address_literal_is_delivered_to`, five cases;
+guard: `An_address_literal_is_delivered_to` - `[127.0.0.1]`, `[IPv6:::1]`,
+`[IPv6:0:0:0:0:0:0:0:1]`.
+
+### O-35
+**Open.** **The host of an address literal was sent the literal as its name in SNI**
+(`SMTPOutboundClient.cs:782`: the TLS target host is the MX host, which for an address literal
+is the literal, brackets and all). RFC 6066 §3: ""HostName" contains the fully qualified DNS
+hostname of the server, as understood by the client"; "Literal IPv4 and IPv6 addresses are not
+permitted in "HostName"." The next hop of you@[127.0.0.1] was sent "[127.0.0.1]", that of
+you@[IPv6:::1] "[ipv6:::1]" - no host name, and no address either: a server that answers a name
+it does not know with an alert, or with the certificate of another name, is given one. Test:
+`No_SNI_is_sent_to_the_host_of_an_address_literal`, IPv4 and IPv6.
+
+### O-36
+**Open.** **The certificate of the host of an address literal was checked against the text of
+the literal** (`SMTPOutboundClient.cs:782`, `:1513`). RFC 9525 §6.2: "If the reference
+identifier produces an IP address, the client MUST match the IP address"; "An IP-ID reference
+identifier MUST exactly match the value of an iPAddress entry in subjectAltName". The platform
+is told to check the certificate for "[127.0.0.1]", which no certificate names: a certificate
+for 127.0.0.1 and ::1 - iPAddress entries, and nothing else - is
+`RemoteCertificateNameMismatch`, and a client that wants a valid certificate
+(`RequireValidCertificate`, `RequireStartTls`) delivers to no address literal at all, the
+message queued until it bounces. Test:
+`A_certificate_for_the_address_of_an_address_literal_is_valid_for_its_host`, IPv4 and IPv6,
+under a validator of the operator's that sets the chain aside and leaves the name to the
+platform; guard: `A_certificate_for_a_name_only_is_not_valid_for_the_host_of_an_address_literal`.
+
 ---
 
 ## DSN reports
@@ -2685,6 +2757,17 @@ guard: `After_a_fetch_that_failed_a_new_policy_id_is_fetched_at_once` - the limi
 Fixed: the failure of an id is remembered for five minutes; until then the cached policy, if
 there is one, applies, else the policy that could not be had; a new id is fetched at once.
 
+### M-8
+**Open.** **An IPv6 address literal was looked up for an MTA-STS policy**
+(`SMTPOutboundClient.cs:161`: a literal is recognized when `IPAddress.TryParse` takes what is
+left with the brackets trimmed, which "IPv6:2001:db8::1" is not). RFC 8461 §1.1: "Policy
+Domain: The domain for which an MTA-STS Policy is defined. This is the next-hop domain"; §3.4:
+"This specification does not provide a means of associating policies with email addresses that
+employ Address Literals". For you@[IPv6:::1] the relay asked for the TXT record
+"_mta-sts.[ipv6:::1]" - a name that is none, sent to the resolver with every message. Test:
+`No_MTA_STS_policy_is_looked_for_at_an_address_literal`, the IPv6 case; the IPv4 case is a
+guard.
+
 ---
 
 ## DANE
@@ -2934,6 +3017,16 @@ secure, not as a failure: the MX record of next.localhost, in the signed zone, w
 signature of another MX record of the domain - and the message went to the host it named, over
 opportunistic TLS. A bogus answer is the one an attacker who changes the records produces.
 Test: `A_bogus_MX_lookup_delays_delivery`; guard: `An_insecure_MX_lookup_does_not_delay_delivery`.
+
+### N-10
+**Open.** **With DANE on, an IPv6 address literal was looked up for TLSA records**
+(`SMTPOutboundClient.cs:516`, as M-8: the brackets trimmed, "IPv6:2001:db8::1" is no address).
+RFC 7672 §2.2: "When the original next-hop destination is an address literal rather than a DNS
+domain, DANE TLS does not apply. Delivery proceeds using any relevant security policy
+configured by the MTA administrator." The TLSA lookup of "[ipv6:::1]" fails - it is no domain
+name -, and a lookup that fails delays the message (§2.1.2): you@[IPv6:::1] got 450 4.7.5 at
+every attempt, until it bounced. An IPv4 literal is passed over, as it should be. Test:
+`With_DANE_on_an_address_literal_is_delivered_to`, the IPv6 case; the IPv4 case is a guard.
 
 Fixed: with DANE on, an MX answer that validates as "bogus" or "indeterminate" queues the
 message (451 4.4.3) - except for a message with "TLS-Required: No", which sets DANE aside
