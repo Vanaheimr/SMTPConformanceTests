@@ -242,7 +242,6 @@ public sealed class PathSyntaxTests : HermodServerTestBase
 
         static TestCaseData Case(String Command, String What)
             => new TestCaseData(Command).SetName($"{Command} is refused: {What}")
-                                        .SetCategory(TestCategories.KnownIssue)
                                         .SetProperty("Finding", "S-59");
 
         yield return Case("RCPT TO:<bob@[300.1.1.1]>",      "a Snum above 255");

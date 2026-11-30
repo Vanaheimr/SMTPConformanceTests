@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `5898fe30`**
-(Styx `6dc4bb30`), which closes every finding of all thirty-eight rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `b8140b3c`**
+(Styx `6dc4bb30`), which closes every finding of all thirty-nine rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -161,14 +161,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [O-36](#o-36) | medium | outbound | The certificate of the host of an address literal was checked against the text of the literal: no certificate for its address matched, and a client that wants valid certificates delivered to no address literal | 2 |
-| [N-10](#n-10) | medium | DANE | With DANE on, an IPv6 address literal was looked up for TLSA records as a domain name: the lookup failed, and the message was delayed at every attempt | 1 |
-| [S-59](#s-59) | low | server | A path with no address literal - [300.1.1.1], [1.2.3], [], [IPv6:zz::1], an unclosed bracket - was taken in MAIL and RCPT | 7 |
-| [O-34](#o-34) | low | outbound | What is no address literal was delivered to as the platform reads an address: [127.1], [2130706433] and [0x7f.0.0.1] to 127.0.0.1, [IPv6:127.0.0.1] over IPv4, [::1] without "IPv6:" | 5 |
-| [O-35](#o-35) | low | outbound | The host of an address literal was sent the literal as its name in SNI: "[127.0.0.1]", "[ipv6:::1]" | 2 |
-| [M-8](#m-8) | low | MTA-STS | An IPv6 address literal was looked up for an MTA-STS policy, as a domain | 1 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -241,6 +234,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [S-56](#s-56) | medium | submission | A submitted message without Date or From, or with a From that names no domain, was relayed and delivered as it was | 4 | [Vanaheimr/Hermod#340](https://github.com/Vanaheimr/Hermod/pull/340) |
 | [S-57](#s-57) | low | submission | A submitted message without a Message-ID went on without one | 1 | [Vanaheimr/Hermod#340](https://github.com/Vanaheimr/Hermod/pull/340) |
 | [S-58](#s-58) | low | submission | A single-label domain in the envelope of a submission was taken, and the message queued for it | 2 | [Vanaheimr/Hermod#340](https://github.com/Vanaheimr/Hermod/pull/340) |
+| [S-59](#s-59) | low | server | A path with no address literal - [300.1.1.1], [1.2.3], [], [IPv6:zz::1], an unclosed bracket - was taken in MAIL and RCPT | 7 | [Vanaheimr/Hermod#372](https://github.com/Vanaheimr/Hermod/pull/372) |
 | [C-10](#c-10) | low | client | PIPELINING and CHUNKING were never used | 2 | [Vanaheimr/Hermod#127](https://github.com/Vanaheimr/Hermod/pull/127) |
 | [O-1](#o-1) | **high** | outbound | Every reply but EHLO's was read as one line: a multi-line reply shifted all that followed | 5 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
 | [O-2](#o-2) | **high** | outbound | A recipient the next hop refused disappeared: no bounce, no retry | 2 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
@@ -275,6 +269,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [O-31](#o-31) | low | outbound | Recipients at one domain written two ways - in other capitals, in U-labels and A-labels - got a copy each | 2 | [Vanaheimr/Hermod#329](https://github.com/Vanaheimr/Hermod/pull/329) |
 | [O-32](#o-32) | medium | outbound | The relay sent binary data to a next hop without BINARYMIME | 4 | [Vanaheimr/Hermod#331](https://github.com/Vanaheimr/Hermod/pull/331) |
 | [O-33](#o-33) | low | outbound | The relay sent binary data as DATA to a next hop that offers BINARYMIME | 1 | [Vanaheimr/Hermod#331](https://github.com/Vanaheimr/Hermod/pull/331) |
+| [O-34](#o-34) | low | outbound | What is no address literal was delivered to as the platform reads an address: [127.1], [2130706433] and [0x7f.0.0.1] to 127.0.0.1, [IPv6:127.0.0.1] over IPv4, [::1] without "IPv6:" | 5 | [Vanaheimr/Hermod#372](https://github.com/Vanaheimr/Hermod/pull/372) |
+| [O-35](#o-35) | low | outbound | The host of an address literal was sent the literal as its name in SNI: "[127.0.0.1]", "[ipv6:::1]" | 2 | [Vanaheimr/Hermod#372](https://github.com/Vanaheimr/Hermod/pull/372) |
+| [O-36](#o-36) | medium | outbound | The certificate of the host of an address literal was checked against the text of the literal: no certificate for its address matched, and a client that wants valid certificates delivered to no address literal | 2 | [Vanaheimr/Hermod#372](https://github.com/Vanaheimr/Hermod/pull/372) |
 | [C-11](#c-11) | low | client | One refused recipient stopped the message for all | 1 | [Vanaheimr/Hermod#131](https://github.com/Vanaheimr/Hermod/pull/131) |
 | [C-12](#c-12) | medium | SCRAM client | A 235 without the server-final-message was taken as success: the server never proved it knows the password | 1 | [Vanaheimr/Hermod#284](https://github.com/Vanaheimr/Hermod/pull/284) |
 | [C-13](#c-13) | low | SCRAM client | The client did not normalize the password (SASLprep) | 1 | [Vanaheimr/Hermod#284](https://github.com/Vanaheimr/Hermod/pull/284) |
@@ -315,6 +312,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [M-5](#m-5) | medium | MTA-STS | A new policy went unseen until max_age; no matching MX failed for good at once | 3 | [Vanaheimr/Hermod#135](https://github.com/Vanaheimr/Hermod/pull/135) |
 | [M-6](#m-6) | low | MTA-STS | Through a smart host, the recipient domain's policy was applied to it | 1 | [Vanaheimr/Hermod#135](https://github.com/Vanaheimr/Hermod/pull/135) |
 | [M-7](#m-7) | low | MTA-STS | A policy host that failed was asked again at every delivery, not after five minutes for the same id | 2 | [Vanaheimr/Hermod#366](https://github.com/Vanaheimr/Hermod/pull/366) |
+| [M-8](#m-8) | low | MTA-STS | An IPv6 address literal was looked up for an MTA-STS policy, as a domain | 1 | [Vanaheimr/Hermod#372](https://github.com/Vanaheimr/Hermod/pull/372) |
 | [N-3](#n-3) | **high** | DANE | DANE-TA accepted any certificate of the trust anchor, whatever its name | 3 | [Vanaheimr/Hermod#136](https://github.com/Vanaheimr/Hermod/pull/136) |
 | [N-4](#n-4) | medium | DANE | Secure but unusable TLSA records made delivery impossible | 2 | [Vanaheimr/Hermod#136](https://github.com/Vanaheimr/Hermod/pull/136) |
 | [N-1](#n-1) | **high** | DANE | A failed TLSA lookup was taken as "no TLSA records" | 4 | [Vanaheimr/Hermod#144](https://github.com/Vanaheimr/Hermod/pull/144) |
@@ -324,6 +322,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [N-6](#n-6) | low | DANE | After an MX lookup that was not secure, the next-hop domain still counted as a reference identifier of a DANE-TA name check | 1 | [Vanaheimr/Hermod#370](https://github.com/Vanaheimr/Hermod/pull/370) |
 | [N-8](#n-8) | **high** | DANE | DANE-TA took the anchor's place in the chain for a certification path: a certificate the anchor did not sign, one issued by a certificate that is no authority, and an expired one were accepted | 3 | [Vanaheimr/Hermod#371](https://github.com/Vanaheimr/Hermod/pull/371) |
 | [N-9](#n-9) | medium | DANE | An MX answer that did not validate - "bogus" - was used as any other: the message went to the host it named | 1 | [Vanaheimr/Hermod#371](https://github.com/Vanaheimr/Hermod/pull/371) |
+| [N-10](#n-10) | medium | DANE | With DANE on, an IPv6 address literal was looked up for TLSA records as a domain name: the lookup failed, and the message was delayed at every attempt | 1 | [Vanaheimr/Hermod#372](https://github.com/Vanaheimr/Hermod/pull/372) |
 | [V-1](#v-1) | medium | inbound | A DKIM key record without its optional `v=DKIM1` was not found: the signature failed | 1 | [Vanaheimr/Hermod#258](https://github.com/Vanaheimr/Hermod/pull/258) |
 | [V-2](#v-2) | low | inbound | Authentication-Results of a null sender: `smtp.mailfrom=<>`, not the HELO identity SPF checked | 1 | [Vanaheimr/Hermod#259](https://github.com/Vanaheimr/Hermod/pull/259) |
 | [P-1](#p-1) | low | outbound | `PublicAddressesOnly` took the IPv4 documentation ranges (RFC 5737) for public | 3 | [Vanaheimr/Hermod#257](https://github.com/Vanaheimr/Hermod/pull/257) |
@@ -460,7 +459,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 652 tests for these are part of the merge gate now; the observations the first
+The 670 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -1424,7 +1423,7 @@ Fixed: for a client signed in and no application, a reverse-path at a domain of 
 `RCPT TO:<postmaster>` is this server's postmaster, as before.
 
 ### S-59
-**Open.** **A path with no address literal was taken in MAIL and RCPT** (`SmtpPath.cs:135`:
+**Closed** in [Vanaheimr/Hermod#372](https://github.com/Vanaheimr/Hermod/pull/372) (`b8140b3c`). **A path with no address literal was taken in MAIL and RCPT** (`SmtpPath.cs:135`:
 the mailbox is what lies between "<" and ">", and its domain is not read). RFC 5321 §4.1.2:
 `Mailbox = Local-part "@" ( Domain / address-literal )`; §4.1.3: `IPv4-address-literal = Snum
 3("."  Snum)`, `IPv6-address-literal = "IPv6:" IPv6-addr`, `General-address-literal =
@@ -1437,6 +1436,12 @@ answers a syntax error in an argument (§4.2.2), 553 a mailbox "syntax incorrect
 `A_path_with_no_address_literal_is_refused`, seven cases; guard:
 `A_path_with_an_address_literal_is_accepted` - `[192.0.2.1]`, `[IPv6:2001:db8::1]`,
 `[IPv6:::ffff:192.0.2.1]`.
+
+Fixed: the new `AddressLiteral` reads the grammar of §4.1.3 - four Snum of one to three decimal
+digits, each 255 at most; after "IPv6:", without regard to case, IPv6-full, IPv6-comp,
+IPv6v4-full and IPv6v4-comp as written, "::" for at least two groups of zeros; no other
+Standardized-tag, since none is registered. A path whose domain holds a bracket is taken only
+when that domain is an address literal; otherwise it is 501 5.5.4.
 
 ---
 
@@ -2392,7 +2397,7 @@ a literal that is no address at all - `[300.1.1.1]`, `[foo:bar]` - fails at once
 certificate for a DNS name only is not taken for the host of an address literal.
 
 ### O-34
-**Open.** **What is no address literal was delivered to, as the platform reads an address**
+**Closed** in [Vanaheimr/Hermod#372](https://github.com/Vanaheimr/Hermod/pull/372) (`b8140b3c`). **What is no address literal was delivered to, as the platform reads an address**
 (`PublicAddresses.cs:116` to `:127`: `IPAddress.TryParse` of what is between the brackets,
 after an "IPv6:" if there is one). RFC 5321 §4.1.3: `IPv4-address-literal = Snum 3("."
 Snum)`, "Snum = 1*3DIGIT ; representing a decimal integer value in the range 0 through 255",
@@ -2405,8 +2410,12 @@ destination address was syntactically invalid" -, and a rule of the operator's a
 guard: `An_address_literal_is_delivered_to` - `[127.0.0.1]`, `[IPv6:::1]`,
 `[IPv6:0:0:0:0:0:0:0:1]`.
 
+Fixed: `PublicAddresses.TryParseLiteral` reads anything in brackets with `AddressLiteral`, the
+grammar of S-59; a bare address, as a smart host is configured, is read as before. What is in
+brackets and no address literal fails at once with `553 5.1.3`.
+
 ### O-35
-**Open.** **The host of an address literal was sent the literal as its name in SNI**
+**Closed** in [Vanaheimr/Hermod#372](https://github.com/Vanaheimr/Hermod/pull/372) (`b8140b3c`). **The host of an address literal was sent the literal as its name in SNI**
 (`SMTPOutboundClient.cs:782`: the TLS target host is the MX host, which for an address literal
 is the literal, brackets and all). RFC 6066 §3: ""HostName" contains the fully qualified DNS
 hostname of the server, as understood by the client"; "Literal IPv4 and IPv6 addresses are not
@@ -2415,8 +2424,11 @@ you@[IPv6:::1] "[ipv6:::1]" - no host name, and no address either: a server that
 it does not know with an alert, or with the certificate of another name, is given one. Test:
 `No_SNI_is_sent_to_the_host_of_an_address_literal`, IPv4 and IPv6.
 
+Fixed: the TLS target host of an address literal is its address, not its text; the platform
+sends no SNI for an address - on Windows (SChannel) and on Linux (OpenSSL).
+
 ### O-36
-**Open.** **The certificate of the host of an address literal was checked against the text of
+**Closed** in [Vanaheimr/Hermod#372](https://github.com/Vanaheimr/Hermod/pull/372) (`b8140b3c`). **The certificate of the host of an address literal was checked against the text of
 the literal** (`SMTPOutboundClient.cs:782`, `:1513`). RFC 9525 §6.2: "If the reference
 identifier produces an IP address, the client MUST match the IP address"; "An IP-ID reference
 identifier MUST exactly match the value of an iPAddress entry in subjectAltName". The platform
@@ -2428,6 +2440,9 @@ message queued until it bounces. Test:
 `A_certificate_for_the_address_of_an_address_literal_is_valid_for_its_host`, IPv4 and IPv6,
 under a validator of the operator's that sets the chain aside and leaves the name to the
 platform; guard: `A_certificate_for_a_name_only_is_not_valid_for_the_host_of_an_address_literal`.
+
+Fixed: with the address as the target host (O-35), the platform matches it against the
+iPAddress entries of the certificate.
 
 ---
 
@@ -2758,7 +2773,7 @@ Fixed: the failure of an id is remembered for five minutes; until then the cache
 there is one, applies, else the policy that could not be had; a new id is fetched at once.
 
 ### M-8
-**Open.** **An IPv6 address literal was looked up for an MTA-STS policy**
+**Closed** in [Vanaheimr/Hermod#372](https://github.com/Vanaheimr/Hermod/pull/372) (`b8140b3c`). **An IPv6 address literal was looked up for an MTA-STS policy**
 (`SMTPOutboundClient.cs:161`: a literal is recognized when `IPAddress.TryParse` takes what is
 left with the brackets trimmed, which "IPv6:2001:db8::1" is not). RFC 8461 §1.1: "Policy
 Domain: The domain for which an MTA-STS Policy is defined. This is the next-hop domain"; §3.4:
@@ -2767,6 +2782,8 @@ employ Address Literals". For you@[IPv6:::1] the relay asked for the TXT record
 "_mta-sts.[ipv6:::1]" - a name that is none, sent to the resolver with every message. Test:
 `No_MTA_STS_policy_is_looked_for_at_an_address_literal`, the IPv6 case; the IPv4 case is a
 guard.
+
+Fixed: no host in brackets, and no address, is looked up for an MTA-STS policy.
 
 ---
 
@@ -3018,8 +3035,12 @@ signature of another MX record of the domain - and the message went to the host 
 opportunistic TLS. A bogus answer is the one an attacker who changes the records produces.
 Test: `A_bogus_MX_lookup_delays_delivery`; guard: `An_insecure_MX_lookup_does_not_delay_delivery`.
 
+Fixed: with DANE on, an MX answer that validates as "bogus" or "indeterminate" queues the
+message (451 4.4.3) - except for a message with "TLS-Required: No", which sets DANE aside
+(RFC 8689 §3).
+
 ### N-10
-**Open.** **With DANE on, an IPv6 address literal was looked up for TLSA records**
+**Closed** in [Vanaheimr/Hermod#372](https://github.com/Vanaheimr/Hermod/pull/372) (`b8140b3c`). **With DANE on, an IPv6 address literal was looked up for TLSA records**
 (`SMTPOutboundClient.cs:516`, as M-8: the brackets trimmed, "IPv6:2001:db8::1" is no address).
 RFC 7672 §2.2: "When the original next-hop destination is an address literal rather than a DNS
 domain, DANE TLS does not apply. Delivery proceeds using any relevant security policy
@@ -3028,9 +3049,8 @@ name -, and a lookup that fails delays the message (§2.1.2): you@[IPv6:::1] got
 every attempt, until it bounced. An IPv4 literal is passed over, as it should be. Test:
 `With_DANE_on_an_address_literal_is_delivered_to`, the IPv6 case; the IPv4 case is a guard.
 
-Fixed: with DANE on, an MX answer that validates as "bogus" or "indeterminate" queues the
-message (451 4.4.3) - except for a message with "TLS-Required: No", which sets DANE aside
-(RFC 8689 §3).
+Fixed: no host in brackets, and no address, is looked up for TLSA records; DANE does not apply
+to it, and delivery goes on under the TLS policy of the relay.
 
 ---
 

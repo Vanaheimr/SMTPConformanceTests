@@ -105,7 +105,6 @@ public sealed partial class OutboundClientTests
 
         static TestCaseData Case(String Literal, String What)
             => new TestCaseData(Literal).SetName($"No address literal is delivered to: {What} ({Literal})")
-                                        .SetCategory(TestCategories.KnownIssue)
                                         .SetProperty("Finding", "O-34");
 
         yield return Case("[127.1]",            "two Snum, not four");
@@ -165,7 +164,6 @@ public sealed partial class OutboundClientTests
     [TestCase("[127.0.0.1]",  TestName = "No SNI is sent to the host of an IPv4 address literal")]
     [TestCase("[IPv6:::1]",   TestName = "No SNI is sent to the host of an IPv6 address literal")]
     [Description("RFC 6066 §3: \"\"HostName\" contains the fully qualified DNS hostname of the server, as understood by the client\"; \"Literal IPv4 and IPv6 addresses are not permitted in \"HostName\"\" - an address literal has no host name to send, and the text \"[127.0.0.1]\" is none either")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "O-35")]
     public async Task No_SNI_is_sent_to_the_host_of_an_address_literal(String Literal)
     {
@@ -232,7 +230,6 @@ public sealed partial class OutboundClientTests
     [TestCase("[127.0.0.1]",  TestName = "A certificate for the address of an IPv4 address literal is valid for its host")]
     [TestCase("[IPv6:::1]",   TestName = "A certificate for the address of an IPv6 address literal is valid for its host")]
     [Description("RFC 9525 §6.2: \"If the reference identifier produces an IP address, the client MUST match the IP address\"; \"An IP-ID reference identifier MUST exactly match the value of an iPAddress entry in subjectAltName\" - the reference identifier of the host of an address literal is its address, and a certificate for that address is valid for it; checked against the text \"[127.0.0.1]\", no certificate is, and a client that wants valid certificates never delivers to an address literal")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "O-36")]
     public async Task A_certificate_for_the_address_of_an_address_literal_is_valid_for_its_host(String Literal)
     {
@@ -291,7 +288,7 @@ public sealed partial class OutboundClientTests
                 null, Dns, Log);
 
 
-    [TestCase("[IPv6:::1]",   TestName = "With DANE on, an IPv6 address literal is delivered to", Category = TestCategories.KnownIssue)]
+    [TestCase("[IPv6:::1]",   TestName = "With DANE on, an IPv6 address literal is delivered to")]
     [TestCase("[127.0.0.1]",  TestName = "With DANE on, an IPv4 address literal is delivered to (a guard for N-10)")]
     [Description("RFC 7672 §2.2: \"When the original next-hop destination is an address literal rather than a DNS domain, DANE TLS does not apply. Delivery proceeds using any relevant security policy configured by the MTA administrator.\" - no TLSA lookup, and none that fails: the text \"[IPv6:::1]\" as a domain name is no reason to delay the message")]
     [Property("Finding", "N-10")]
@@ -314,7 +311,7 @@ public sealed partial class OutboundClientTests
     }
 
 
-    [TestCase("[IPv6:::1]",   TestName = "No MTA-STS policy is looked for at an IPv6 address literal", Category = TestCategories.KnownIssue)]
+    [TestCase("[IPv6:::1]",   TestName = "No MTA-STS policy is looked for at an IPv6 address literal")]
     [TestCase("[127.0.0.1]",  TestName = "No MTA-STS policy is looked for at an IPv4 address literal (a guard for M-8)")]
     [Description("RFC 8461 §1.1: \"Policy Domain: The domain for which an MTA-STS Policy is defined. This is the next-hop domain\"; §3.4: \"This specification does not provide a means of associating policies with email addresses that employ Address Literals\" - there is no _mta-sts record of \"[IPv6:::1]\" to ask for")]
     [Property("Finding", "M-8")]

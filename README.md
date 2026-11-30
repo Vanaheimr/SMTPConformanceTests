@@ -13,8 +13,7 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-11-30, Hermod `5898fe30`):** 1443 tests, 1425 pass, 18 fail on 6 open
-findings. A thirty-ninth round tested address literals (RFC 5321 §4.1.3) on the server and in
+**State (2026-11-30, Hermod `b8140b3c`):** 1443 tests, **all pass**. A thirty-ninth round tested address literals (RFC 5321 §4.1.3) on the server and in
 the relay - 28 tests, 6 findings: the server took a path with no address literal -
 [300.1.1.1], [1.2.3], an unclosed bracket ([S-59](FINDINGS.md#s-59)) -, and the relay delivered
 to what is no address literal as the platform reads an address, [127.1] to 127.0.0.1
@@ -22,7 +21,8 @@ to what is no address literal as the platform reads an address, [127.1] to 127.0
 ([O-35](FINDINGS.md#o-35)), and checked its certificate against the literal's text, so that
 no certificate for its address matched ([O-36](FINDINGS.md#o-36)); an IPv6 literal was looked
 up as a domain - for TLSA records, whose lookup failed and delayed the message whenever DANE is
-on ([N-10](FINDINGS.md#n-10)), and for an MTA-STS policy ([M-8](FINDINGS.md#m-8)).
+on ([N-10](FINDINGS.md#n-10)), and for an MTA-STS policy ([M-8](FINDINGS.md#m-8)). All six fixed in
+[#372](https://github.com/Vanaheimr/Hermod/pull/372).
 A thirty-eighth round tested DANE-TA as the certification path from the trust anchor
 (RFC 6698 §2.1.1), the names of the server certificate (RFC 7672 §3.2.3), and an MX lookup
 whose answer does not validate (§2.1.2) - 12 tests, 2 findings: DANE-TA took the anchor's
@@ -536,8 +536,8 @@ vectors, and the four Linux tools.
 | RFC 8460 §4.3, §5.3, RFC 8461 §3.3: the TLS report on its way and what it says of an MTA-STS policy that could not be had - the report under the TLS policies of the next hop, sts-policy-fetch-error and sts-policy-invalid, the failure-reason-code; a policy fetch that failed | 13 | 0 | ~~T-7~~, ~~T-8~~, ~~T-9~~, ~~M-7~~ fixed |
 | RFC 7672 §2.2.2, §3.2.2, §8.1: the names DANE authenticates a next hop by - the TLSA base domain of a smart host that is a CNAME, the SNI, the reference identifiers after an MX lookup that was not secure; §3.1.1 an expired certificate under DANE-EE | 10 | 0 | ~~N-6~~, ~~N-7~~ fixed |
 | RFC 6698 §2.1.1, RFC 7672 §3.2.3, §2.1.2: DANE-TA as a certification path from the trust anchor - the signature, the basic constraints, the validity period; wildcards and the common name; a "bogus" MX lookup | 12 | 0 | ~~N-8~~, ~~N-9~~ fixed |
-| RFC 5321 §4.1.3 address literals: the grammar on the server and in the relay; RFC 6066 §3 the SNI and RFC 9525 §6.2 the certificate of the host of one; RFC 7672 §2.2, RFC 8461 §3.4 no DANE, no MTA-STS | 28 | 18 | S-59, O-34, O-35, O-36, N-10, M-8 |
-| **Total** | **1443** | **18** | |
+| RFC 5321 §4.1.3 address literals: the grammar on the server and in the relay; RFC 6066 §3 the SNI and RFC 9525 §6.2 the certificate of the host of one; RFC 7672 §2.2, RFC 8461 §3.4 no DANE, no MTA-STS | 28 | 0 | ~~S-59~~, ~~O-34~~, ~~O-35~~, ~~O-36~~, ~~N-10~~, ~~M-8~~ fixed |
+| **Total** | **1443** | **0** | |
 
 ## External test partners
 
