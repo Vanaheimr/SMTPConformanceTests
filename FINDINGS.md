@@ -153,7 +153,11 @@ from the trust anchor RFC 6698 §2.1.1 asks for, the names of the server certifi
 5321 §4.1.3 - user@[192.0.2.1], user@[IPv6:2001:db8::1] -: their grammar on the server and in
 the relay, the name the relay gives the host of one in SNI (RFC 6066 §3) and checks its
 certificate against (RFC 9525 §6.2), and the policies that are a domain's alone, DANE (RFC 7672
-§2.2) and MTA-STS (RFC 8461 §3.4); its line numbers refer to `5898fe30`.
+§2.2) and MTA-STS (RFC 8461 §3.4); its line numbers refer to `5898fe30`. The fortieth (M-9 to
+M-11, T-10) tests MTA-STS (RFC 8461) further: the media type of a policy and its parameters
+(§3.2), the refresh of a cached policy before it expires (§3.3, §10.2), and the report of a
+policy fetch that fails while a cached policy applies (§6); its line numbers refer to
+`b8140b3c`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -161,7 +165,12 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [M-9](#m-9) | medium | MTA-STS | A cached policy was not refreshed before it expired: a policy host kept from answering at that moment removed the policy | 2 |
+| [M-10](#m-10) | low | MTA-STS | A policy without a media type counted | 1 |
+| [M-11](#m-11) | low | MTA-STS | A policy whose charset parameter was not UTF-8 or US-ASCII was read in that charset - and did not count | 2 |
+| [T-10](#t-10) | low | TLS reporting | A policy fetch that failed while a cached policy applied was not reported | 2 |
 
 ### Closed
 
@@ -2785,6 +2794,41 @@ guard.
 
 Fixed: no host in brackets, and no address, is looked up for an MTA-STS policy.
 
+### M-9
+**Open.** **A cached policy was not refreshed before it expired** (`MtaStsResolver.cs:139`: a
+cached policy whose id the TXT record still names is returned as it is, until its max_age has
+passed). RFC 8461 §3.3: "MTAs SHOULD proactively refresh cached policies before they expire; a
+suggested refresh frequency is once per day"; §10.2: "implementers SHOULD NOT wait until a
+cached policy has expired before checking for an update", by "fetching the current live policy
+in a background task that runs daily or weekly, regardless of the state of the "_mta-sts" TXT
+record". A policy of max_age one week was fetched once, and not again before the week was
+over; whoever keeps the policy host from answering at that moment - the attack §10.2 describes
+- removes the policy, and the relay delivers without it. On the eighth day of a policy fetched
+on the first, its policy host failing after the second, there was no policy, where one
+refreshed on the second day would still apply. Tests:
+`A_cached_policy_is_refreshed_before_it_expires`,
+`A_refreshed_policy_outlives_a_policy_host_that_fails_afterwards`; guard:
+`A_refresh_that_fails_leaves_the_cached_policy_in_force`.
+
+### M-10
+**Open.** **A policy without a media type counted** (`MtaStsResolver.cs:230`: only a media
+type that is there and not text/plain is refused). RFC 8461 §3.2: "senders SHOULD validate that
+the media type is "text/plain" to guard against cases where web servers allow untrusted users
+to host non-text content (typically, HTML or images) at a user-defined path". An answer without
+a Content-Type was taken as a policy - of no media type, not text/plain: RFC 9110 §8.3, without
+one the recipient "MAY either assume a media type of "application/octet-stream" ... or examine
+the data to determine its type". Test: `A_policy_without_a_media_type_does_not_count`.
+
+### M-11
+**Open.** **A policy whose charset parameter was not UTF-8 or US-ASCII was read in that
+charset** (`MtaStsResolver.cs:236`: `ReadAsStringAsync` decodes the body in the charset the
+Content-Type names). RFC 8461 §3.2: "All parameters other than charset=utf-8 or
+charset=us-ascii are ignored." The policy is ASCII, as its grammar has it, and UTF-8 at most in
+the value of an extension field. `text/plain; charset=utf-16` made it unreadable, and a charset
+the platform does not know, `charset=x-unknown`, made reading it fail: either way the relay went
+on without the policy. Test: `A_policy_of_text_plain_counts_whatever_its_parameters`, the two;
+guards: charset=utf-8, charset=us-ascii, charset=iso-8859-1, format=flowed, `Text/Plain`.
+
 ---
 
 ## DANE
@@ -4168,6 +4212,19 @@ for under an enforce policy, nor for an MX host a testing policy does not name. 
 Fixed: a session event has a failure-reason-code, kept apart in the aggregate and written to
 the JSON - the status of the certificate chain, a certificate no TLSA record matches, an MX
 host the policy does not name, what went wrong with a policy that could not be had.
+
+### T-10
+**Open.** **A policy fetch that failed while a cached policy applied was not reported**
+(`MtaStsResolver.cs:167`: the cached policy is returned, and the failure is forgotten;
+`SMTPOutboundClient.cs:654`: a failure is reported only for a policy that could not be had and
+has no cached one). RFC 8461 §6: "senders that also implement TLSRPT SHOULD treat the following
+events as reportable failures: ... Policy fetch failures of any kind when a valid policy exists
+in the policy cache, except if that policy's mode is "none""; RFC 8460 §4.3.2.2:
+"sts-policy-fetch-error". The TXT record announced a new id, its policy host answered 500, and
+the cached enforce or testing policy applied: the session was reported as a success under it,
+and the policy domain learned nothing of a policy it published and no sender could fetch. Test:
+`A_policy_fetch_that_fails_while_a_cached_policy_applies_is_reported`, enforce and testing;
+guard: a cached policy of mode none.
 
 ## Priorities and limits
 

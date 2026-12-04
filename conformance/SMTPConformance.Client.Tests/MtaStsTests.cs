@@ -5,6 +5,7 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.DNS;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
+using org.GraphDefined.Vanaheimr.Illias;
 
 using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
@@ -22,7 +23,11 @@ internal sealed class MtaStsPolicyHost(String PolicyDomain) : HttpMessageHandler
     public const String EnforcePolicy = "version: STSv1\r\nmode: enforce\r\nmx: mail.{0}\r\nmx: *.mx.{0}\r\nmax_age: 604800\r\n";
 
     public volatile String  Policy        = String.Format(EnforcePolicy, PolicyDomain);
-    public volatile String  ContentType   = "text/plain";
+
+    /// <summary>
+    /// The Content-Type header field, as it is sent - parameters and all; none when null.
+    /// </summary>
+    public volatile String? ContentType   = "text/plain";
     public HttpStatusCode   Status        = HttpStatusCode.OK;
     public Uri?             RedirectedTo;
     public Int32            Requests;
@@ -38,7 +43,12 @@ internal sealed class MtaStsPolicyHost(String PolicyDomain) : HttpMessageHandler
         if (Request.RequestUri != PolicyUrl)
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound) { RequestMessage = Request });
 
-        var response = new HttpResponseMessage(Status) { Content = new StringContent(Policy, Encoding.UTF8, ContentType) };
+        // The policy in UTF-8, whatever the Content-Type says.
+        var content  = new ByteArrayContent(Encoding.UTF8.GetBytes(Policy));
+        if (ContentType is not null)
+            content.Headers.TryAddWithoutValidation("Content-Type", ContentType);
+
+        var response = new HttpResponseMessage(Status) { Content = content };
 
         if ((Int32) Status is >= 300 and < 400)
             response.Headers.Location = new Uri("https://elsewhere.test/policy.txt");
@@ -317,6 +327,167 @@ public sealed class MtaStsTests
             Assert.That(host.Requests,  Is.EqualTo(2));
         });
 
+    }
+
+    #endregion
+
+    #region M-9: a cached policy is refreshed before it expires
+
+    /// <summary>
+    /// The clock of Hermod moved forward, for as long as the result is not disposed.
+    /// </summary>
+    private sealed class Later : IDisposable
+    {
+
+        private readonly TimeSpan by;
+
+        public Later(TimeSpan By)
+        {
+            by = By;
+            Timestamp.TravelForwardInTime(By);
+        }
+
+        public void Dispose()
+            => Timestamp.TravelBackInTime(by);
+
+    }
+
+    /// <summary>
+    /// Until the policy host was asked <paramref name="Requests"/> times, or two seconds have
+    /// passed - a refresh may go on in the background.
+    /// </summary>
+    private static async Task AskedAtMost(MtaStsPolicyHost Host, Int32 Requests)
+    {
+        for (var waited = 0; Volatile.Read(ref Host.Requests) < Requests && waited < 2_000; waited += 50)
+            await Task.Delay(50);
+    }
+
+
+    [Test(Description = "RFC 8461 §3.3: \"MTAs SHOULD proactively refresh cached policies before they expire; a suggested refresh frequency is once per day\"; §10.2: \"implementers SHOULD NOT wait until a cached policy has expired before checking for an update\", \"regardless of the state of the \"_mta-sts\" TXT record\" - a policy of max_age one week, the same id two days later")]
+    [NonParallelizable]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "M-9")]
+    public async Task A_cached_policy_is_refreshed_before_it_expires()
+    {
+
+        var dns  = new StubDnsClient();
+        var host = new MtaStsPolicyHost(Domain);
+        using var resolver = new MtaStsResolver(dns, new CapturingLogger(), host);
+
+        MtaStsPolicyHost.Announce(dns, Domain, "v=STSv1; id=20261204;");
+        await resolver.GetPolicyAsync(Domain);
+
+        using (new Later(TimeSpan.FromDays(2)))
+        {
+            await resolver.GetPolicyAsync(Domain);
+            await AskedAtMost(host, 2);
+        }
+
+        Assert.That(host.Requests, Is.EqualTo(2), "the policy fetched again two days after it was fetched first");
+
+    }
+
+
+    [Test(Description = "RFC 8461 §10.2: \"Because this attack is also possible upon refresh of a cached policy, implementers SHOULD NOT wait until a cached policy has expired before checking for an update; if senders attempt to refresh the cache regularly ... an attacker would have to foil policy discovery consistently over the lifetime of a cached policy to prevent a successful refresh\" - a policy of max_age one week, the policy host fails from the third day on: on the eighth day the policy refreshed on the second still applies")]
+    [NonParallelizable]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "M-9")]
+    public async Task A_refreshed_policy_outlives_a_policy_host_that_fails_afterwards()
+    {
+
+        var dns  = new StubDnsClient();
+        var host = new MtaStsPolicyHost(Domain);
+        using var resolver = new MtaStsResolver(dns, new CapturingLogger(), host);
+
+        MtaStsPolicyHost.Announce(dns, Domain, "v=STSv1; id=20261204;");
+        await resolver.GetPolicyAsync(Domain);
+
+        MtaStsPolicy eighthDay;
+
+        using (new Later(TimeSpan.FromDays(2)))
+        {
+
+            await resolver.GetPolicyAsync(Domain);
+            await AskedAtMost(host, 2);
+
+            host.Status = HttpStatusCode.InternalServerError;
+
+            using (new Later(TimeSpan.FromDays(6)))
+                eighthDay = await resolver.GetPolicyAsync(Domain);
+
+        }
+
+        Assert.That(eighthDay.Mode, Is.EqualTo(MtaStsMode.Enforce), $"the policy of the second day, fetched {host.Requests} time(s) in all");
+
+    }
+
+
+    [Test(Description = "RFC 8461 §3.3: \"if no 'live' policy can be ... fetched via HTTPS, but a valid (non-expired) policy exists in the sender's cache, the sender MUST apply that cached policy\" - a refresh that fails leaves the cached policy in force; a guard for M-9")]
+    [NonParallelizable]
+    [Property("Finding", "M-9")]
+    public async Task A_refresh_that_fails_leaves_the_cached_policy_in_force()
+    {
+
+        var dns  = new StubDnsClient();
+        var host = new MtaStsPolicyHost(Domain);
+        using var resolver = new MtaStsResolver(dns, new CapturingLogger(), host);
+
+        MtaStsPolicyHost.Announce(dns, Domain, "v=STSv1; id=20261204;");
+        await resolver.GetPolicyAsync(Domain);
+
+        host.Status = HttpStatusCode.InternalServerError;
+
+        MtaStsPolicy thirdDay;
+
+        using (new Later(TimeSpan.FromDays(2)))
+        {
+            await resolver.GetPolicyAsync(Domain);
+            await AskedAtMost(host, 2);
+            thirdDay = await resolver.GetPolicyAsync(Domain);
+        }
+
+        Assert.That(thirdDay.Mode, Is.EqualTo(MtaStsMode.Enforce));
+
+    }
+
+    #endregion
+
+    #region M-10, M-11: the media type of the policy
+
+    [Test(Description = "RFC 8461 §3.2: \"senders SHOULD validate that the media type is \"text/plain\" to guard against cases where web servers allow untrusted users to host non-text content\" - an answer without a Content-Type is of no media type the sender knows, and not text/plain (RFC 9110 §8.3: the recipient \"MAY either assume a media type of \"application/octet-stream\" ... or examine the data to determine its type\")")]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "M-10")]
+    public async Task A_policy_without_a_media_type_does_not_count()
+    {
+        Assert.That((await PolicyFor(new MtaStsPolicyHost(Domain) { ContentType = null })).Mode, Is.EqualTo(MtaStsMode.None));
+    }
+
+
+    public static IEnumerable<TestCaseData> MediaTypeParameters()
+    {
+
+        TestCaseData Case(String ContentType, String What, Boolean Finding)
+        {
+            var data = new TestCaseData(ContentType).SetName($"A policy of {ContentType} counts: {What}{(Finding ? "" : " (a guard for M-11)")}")
+                                                    .SetProperty("Finding", "M-11");
+            return Finding ? data.SetCategory(TestCategories.KnownIssue) : data;
+        }
+
+        yield return Case("text/plain; charset=utf-16",       "a charset the policy is not in",     true);
+        yield return Case("text/plain; charset=x-unknown",    "a charset no one knows",             true);
+        yield return Case("text/plain; charset=utf-8",        "charset=utf-8",                      false);
+        yield return Case("text/plain; charset=us-ascii",     "charset=us-ascii",                   false);
+        yield return Case("text/plain; charset=iso-8859-1",   "a charset that agrees with ASCII",   false);
+        yield return Case("text/plain; format=flowed",        "another parameter",                  false);
+        yield return Case("Text/Plain",                       "the media type in other capitals",   false);
+
+    }
+
+    [TestCaseSource(nameof(MediaTypeParameters))]
+    [Description("RFC 8461 §3.2: \"All parameters other than charset=utf-8 or charset=us-ascii are ignored. Additional \"Content-Type\" parameters are also ignored.\" - the policy, ASCII as its grammar has it, is read whatever the charset parameter says")]
+    public async Task A_policy_of_text_plain_counts_whatever_its_parameters(String ContentType)
+    {
+        Assert.That((await PolicyFor(new MtaStsPolicyHost(Domain) { ContentType = ContentType })).Mode, Is.EqualTo(MtaStsMode.Enforce));
     }
 
     #endregion
