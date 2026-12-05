@@ -344,4 +344,46 @@ public sealed class MessageBuilderTests
 
     #endregion
 
+
+    #region The recipients of the envelope
+
+    [Test(Description = "RFC 5321 §2.4: \"The local-part of a mailbox MUST BE treated as case sensitive ... for some hosts, the user \"smith\" is different from the user \"Smith\"\" - the RCPT TO the builder gives for its envelope names both")]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "E-30")]
+    public void The_recipients_of_the_envelope_keep_local_parts_that_differ_in_case_alone()
+    {
+
+        var builder = new MimeMessageBuilder {
+                          From     = new MailboxAddress(null, "mary@example.net"),
+                          Subject  = "Hello",
+                          Body     = new MimeTextPart("Hello.\r\n")
+                      };
+
+        builder.To.Add(new MailboxAddress(null, "Smith@example.org"));
+        builder.Cc.Add(new MailboxAddress(null, "smith@example.org"));
+
+        Assert.That(builder.Recipients, Is.EquivalentTo(new[] { "Smith@example.org", "smith@example.org" }));
+
+    }
+
+
+    [Test(Description = "RFC 5321 §2.4: \"Mailbox domains follow normal DNS rules and are hence not case sensitive\" - a mailbox whose domain is written in two cases is one recipient of the envelope")]
+    public void A_recipient_whose_domain_differs_in_case_alone_is_one_recipient_of_the_envelope()
+    {
+
+        var builder = new MimeMessageBuilder {
+                          From     = new MailboxAddress(null, "mary@example.net"),
+                          Subject  = "Hello",
+                          Body     = new MimeTextPart("Hello.\r\n")
+                      };
+
+        builder.To.Add(new MailboxAddress(null, "smith@example.org"));
+        builder.Cc.Add(new MailboxAddress(null, "smith@EXAMPLE.org"));
+
+        Assert.That(builder.Recipients, Has.Count.EqualTo(1));
+
+    }
+
+    #endregion
+
 }

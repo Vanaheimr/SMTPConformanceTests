@@ -105,6 +105,18 @@ public sealed class RecipientValidationTests : HermodServerTestBase
     }
 
 
+    [Test(Description = "RFC 5321 §4.5.1: \"MUST support the reserved mailbox \"postmaster\" as a case-insensitive local name\" - the one exception to §2.4's case-sensitive local-part")]
+    public async Task The_postmaster_is_accepted_in_any_case()
+    {
+
+        await using var client = await Server.ConnectAndEhloAsync();
+        var (_, rcpts) = await client.EnvelopeAsync("sender@client.example", "POSTMASTER@hermod.test", "PostMaster@hermod.test", "POSTMASTER");
+
+        Assert.That(rcpts.Select(rcpt => rcpt.Code), Is.EqualTo(new[] { 250, 250, 250 }), Explain(client));
+
+    }
+
+
     [Test(Description = "RFC 5321 §6.1: with 250 at the end of data the server takes responsibility, and \"MUST NOT lose the message\" - a storage that fails is a transient failure, not a 250")]
     public async Task A_storage_that_fails_is_a_transient_failure()
     {

@@ -157,7 +157,11 @@ certificate against (RFC 9525 §6.2), and the policies that are a domain's alone
 M-11, T-10) tests MTA-STS (RFC 8461) further: the media type of a policy and its parameters
 (§3.2), the refresh of a cached policy before it expires (§3.3, §10.2), and the report of a
 policy fetch that fails while a cached policy applies (§6); its line numbers refer to
-`b8140b3c`.
+`b8140b3c`. The forty-first (C-27, E-30) tests the case of what SMTP says (RFC 5321 §2.4):
+keywords and values of the parameters in any case, the local-part of a mailbox kept as it was
+given - on the server, in the relay, in its reports, in the submission client and in the
+envelope the message builder gives - and the postmaster in any case (§4.5.1); its line numbers
+refer to `80cc4873`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -165,7 +169,10 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [C-27](#c-27) | medium | client | Two recipients whose local-parts differed in case alone were one: `Smith` and `smith` got one RCPT, and one of them nothing | 4 |
+| [E-30](#e-30) | low | message format | `MimeMessageBuilder.Recipients` named one of two recipients whose local-parts differed in case alone | 1 |
 
 ### Closed
 
@@ -1852,6 +1859,23 @@ BINARYMIME, each with a line of 1200 octets and with a NUL; guard:
 Fixed: to a server that does not offer BINARYMIME and CHUNKING, binary data is not sent -
 `MailSentStatus.BinaryNotSupported`, decided before MAIL. There is no conversion, which
 would break the signatures over the content.
+
+### C-27
+**Open.** **Two recipients whose local-parts differed in case alone were one**
+(`EMail/EMailEnvelop.cs:181` to `:186`: the recipients of a message - To, Cc and Bcc - are
+made distinct by their address in lower case). RFC 5321 §2.4: "The local-part of a mailbox MUST
+BE treated as case sensitive. Therefore, SMTP implementations MUST take care to preserve the
+case of mailbox local-parts. In particular, for some hosts, the user "smith" is different from
+the user "Smith"." Whether `Smith@scripted.test` and `smith@scripted.test` are one mailbox is
+for the host of scripted.test to say; the client cannot know. A message to both gets one RCPT,
+for the first - in To and Cc, in To and Bcc, twice in To: the other recipient gets nothing,
+and nobody is told. The envelope is the one the submission client sends and `MailSender` queues
+and sends, so the relay does the same with a message an application gives it. Tests:
+`Recipients_that_differ_in_case_alone_are_two_recipients` - To and Cc, To and Bcc, both in To;
+`A_message_for_recipients_that_differ_in_case_alone_goes_to_both` (`MailSender.SendDirectAsync`);
+guards: `The_client_keeps_the_case_of_the_local_parts`,
+`A_mailbox_whose_domain_differs_in_case_alone_is_one_recipient` ("Mailbox domains follow normal
+DNS rules and are hence not case sensitive"), `A_message_keeps_the_case_of_its_local_parts`.
 
 ---
 
@@ -4977,6 +5001,16 @@ no 8bit data is said to be, and a relay that keeps to the 1000 octets of a line 
 Fixed: the lines are measured, after their line ends are made CRLF; a line over 998 octets
 or a NUL is binary. The message is still attached octet for octet - a mail that carries a
 binary one is binary, and needs BDAT with BODY=BINARYMIME (RFC 3030) to be sent.
+
+### E-30
+**Open.** **`MimeMessageBuilder.Recipients` named one of two recipients whose local-parts
+differed in case alone** (`EMail/Mime/MimeMessageBuilder.cs:107` to `:111`: the addresses of To,
+Cc and Bcc made distinct in lower case). The property is "the RCPT TO of its envelope"; RFC 5321
+§2.4: "The local-part of a mailbox MUST BE treated as case sensitive ... for some hosts, the
+user "smith" is different from the user "Smith"" - as C-27, in the builder. An application that
+takes the RCPT TO from it sends to `Smith@example.org` and not to `smith@example.org`. Test:
+`The_recipients_of_the_envelope_keep_local_parts_that_differ_in_case_alone`; guard:
+`A_recipient_whose_domain_differs_in_case_alone_is_one_recipient_of_the_envelope`.
 
 ## Reports that arrive
 
