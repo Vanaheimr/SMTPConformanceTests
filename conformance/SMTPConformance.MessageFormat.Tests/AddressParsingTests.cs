@@ -1,5 +1,7 @@
 using NUnit.Framework;
 
+using SMTPConformance.Core;
+
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
 namespace SMTPConformance.MessageFormat.Tests;
@@ -38,5 +40,40 @@ public sealed class AddressParsingTests
     {
         Assert.That(MailAddressParser.ParseAddressList(Header), Is.EqualTo(Expected));
     }
+
+
+    #region E-31
+
+    // RFC 5322 §3.2.4: qtext = %d33 / %d35-91 / %d93-126 / obs-qtext - "<" (60) and ">" (62)
+    // among it; §3.4.1: local-part = dot-atom / quoted-string / obs-local-part, and §4.4:
+    // obs-local-part = word *("." word), a word being an atom or a quoted-string.
+    [TestCase("\"a<b\"@victim.example",                         "\"a<b\"@victim.example")]
+    [TestCase("Name <\"a>b\"@victim.example>",                  "\"a>b\"@victim.example")]
+    [TestCase("Name <\"a<b\"@victim.example>",                  "\"a<b\"@victim.example")]
+    [TestCase("a.\"b<c\".d@victim.example",                     "a.\"b<c\".d@victim.example")]
+    [TestCase("Group: \"a<b\"@victim.example;",                 "\"a<b\"@victim.example")]
+    [TestCase("\"a<b\"@victim.example, me@evil.example",        "\"a<b\"@victim.example", "me@evil.example")]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "E-31")]
+    public void An_angle_bracket_in_a_quoted_local_part_is_text(String Header, params String[] Expected)
+    {
+        Assert.That(MailAddressParser.ParseAddressList(Header), Is.EqualTo(Expected));
+    }
+
+    // The quoted-strings the parser reads already: the specials of §3.2.3 in a quoted local-part,
+    // and "<", ">" and "," in a quoted display-name before the angle-addr.
+    [TestCase("\"a>b\"@victim.example",                         "\"a>b\"@victim.example")]
+    [TestCase("\"a,b\"@victim.example",                         "\"a,b\"@victim.example")]
+    [TestCase("\"a(b\"@victim.example",                         "\"a(b\"@victim.example")]
+    [TestCase("\"a:b\"@victim.example",                         "\"a:b\"@victim.example")]
+    [TestCase("\"a@b\"@victim.example",                         "\"a@b\"@victim.example")]
+    [TestCase("\"The CEO, <ceo@board.example>\" <ceo@victim.example>", "ceo@victim.example")]
+    [TestCase("\"x\\\"<y\" <ceo@victim.example>",               "ceo@victim.example")]
+    public void Specials_in_a_quoted_string_are_text(String Header, params String[] Expected)
+    {
+        Assert.That(MailAddressParser.ParseAddressList(Header), Is.EqualTo(Expected));
+    }
+
+    #endregion
 
 }

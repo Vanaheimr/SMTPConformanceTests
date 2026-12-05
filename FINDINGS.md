@@ -174,7 +174,11 @@ open - and the enhanced status code of a command line that is too long (RFC 3463
 beside the reverse-path, a domain of a single label, a malformed one; its line numbers refer to
 `271cb978`, under `libs/Hermod/Hermod/SMTP/`. With it, the relay's fallback to HELO was tried
 against a next hop that refuses EHLO: no parameter, no 8-bit message and no REQUIRETLS message
-went to it, as none should.
+went to it, as none should. The forty-fifth (E-31, V-41) tests the addresses of RFC 5322 §3.4
+as `MailAddressParser` reads them - the author of a message among them, the domain DMARC
+evaluates (RFC 7489 §6.6.1): a quoted-string with the specials of §3.2.3 in it, as a
+local-part, in an obsolete local-part of several words, and as a display-name; its line
+numbers refer to `30b7453f`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -182,7 +186,10 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [E-31](#e-31) | low | message format | An address whose quoted local-part holds a "<" or a ">" was not read: `"a<b"@victim.example` was no address at all | 6 |
+| [V-41](#v-41) | medium | DMARC | An author the parser could not read was not checked by DMARC: a message from `"ceo<x"@` a domain with p=reject was delivered, and beside a second author DMARC passed on that one | 2 |
 
 ### Closed
 
@@ -3930,6 +3937,25 @@ Authentication-Results as one of its own: `spf=fail smtp.helo=forged-helo.test`.
 recorded, not enforced - DMARC aligns on the reverse-path's result alone (RFC 7489 §4.1); a null
 reverse-path keeps its one check, the HELO identity's.
 
+### V-41
+**Open.** **An author the parser could not read was not checked by DMARC**
+(`DNSVerifications/DNSVerifier.cs:91`: the From domain is that of the address E-31's parser
+found - none, for `"ceo<x"@victim3.test`). RFC 7489 §6.6.1: "The domain in the RFC5322.From
+field is extracted as the domain to be evaluated by DMARC", and "The case of a syntactically
+valid multi-valued RFC5322.From field presents a particular challenge. The process in this case
+is to apply the DMARC check using each of those domains found in the RFC5322.From field as the
+Author Domain and apply the most strict policy selected among the checks that fail." A message
+`From: "ceo<x"@victim3.test`, whose domain has p=reject, sent from attacker3.test with nothing
+of victim3.test to authenticate it, was delivered with `dmarc=none
+header.from=attacker3.test` - DMARC not applied, and the domain of the envelope written down as
+that of the author (`SMTPSession.cs:1889`). `From: "ceo<x"@victim4.test, <me@attacker4.test>`,
+signed by attacker4.test, counted one author (`SMTPSession.cs:2040`), not two, and was delivered
+with `dmarc=pass header.from=attacker4.test` - while a reader is shown victim4.test first. Tests:
+`An_author_with_an_angle_bracket_in_a_quoted_local_part_is_checked_by_DMARC`,
+`A_second_author_does_not_pass_DMARC_beside_one_with_an_angle_bracket_in_its_local_part`;
+guard: `An_author_behind_a_quoted_display_name_with_angle_brackets_is_checked_by_DMARC` - a
+quoted display-name with "<", ">" and "," in it, the author after it refused with 550.
+
 ## ARC
 
 RFC 8617 as `ArcValidator` checks the chain of every unauthenticated message and the
@@ -5168,6 +5194,21 @@ takes the RCPT TO from it sends to `Smith@example.org` and not to `smith@example
 
 Fixed: as C-27, by `Idna.MailboxKey` - and a domain in U-labels and the same in A-labels,
 which the builder had made two recipients, is one.
+
+### E-31
+**Open.** **An address whose quoted local-part holds a "<" or a ">" was not read**
+(`MailAddressParser.cs:71`, `:74`: the last "<" of a mailbox begins its angle-addr and the first
+">" after it ends it, inside a quoted-string or not). RFC 5322 §3.4.1: `local-part = dot-atom /
+quoted-string / obs-local-part`; §3.2.4: `qtext = %d33 / %d35-91 / %d93-126 / obs-qtext` - "<"
+(60) and ">" (62) are qtext, as the other specials of §3.2.3 are; §4.4: `obs-local-part = word
+*("." word)`, a word an atom or a quoted-string, and §4: obsolete forms "MUST be accepted and
+parsed by a conformant receiver". `"a<b"@victim.example` was no address at all, nor was
+`Name <"a>b"@victim.example>`, `a."b<c".d@victim.example` or the same in a group; of
+`"a<b"@victim.example, me@evil.example` the second alone was read. The parser is what the
+server reads From: with (`EMailMessage.cs:116`) and counts its authors with
+(`SMTPSession.cs:2040`) - see V-41. Test: `An_angle_bracket_in_a_quoted_local_part_is_text` -
+the six; guard: `Specials_in_a_quoted_string_are_text` - ">", ",", "(", ":" and "@" in a quoted
+local-part, "<", ">" and "," in a quoted display-name, an escaped quote before a "<".
 
 ## Reports that arrive
 

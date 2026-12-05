@@ -274,6 +274,68 @@ public sealed class MessageAuthenticationTests : HermodServerTestBase
     }
 
 
+    #region V-41
+
+    [Test(Description = "RFC 5322 §3.4.1: local-part = dot-atom / quoted-string / obs-local-part, and §3.2.4: qtext = %d33 / %d35-91 / %d93-126 - \"<\" and \">\" among it; RFC 7489 §6.6.1: \"The domain in the RFC5322.From field is extracted as the domain to be evaluated by DMARC\" - an author at a domain with p=reject, unauthenticated, is not delivered because a \"<\" in the quoted local-part hid the address")]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "V-41")]
+    public async Task An_author_with_an_angle_bracket_in_a_quoted_local_part_is_checked_by_DMARC()
+    {
+
+        Publish("victim3.test",   Dmarc: "v=DMARC1; p=reject");
+        Publish("attacker3.test", Spf:   "v=spf1 ip4:127.0.0.1 -all");
+
+        // A reader shows "ceo<x"@victim3.test; nothing of victim3.test authenticated it.
+        var marker = Marker();
+        var (final, stored, explanation) = await Deliver("mx.attacker3.test", "me@attacker3.test",
+                                                         Message("From: \"ceo<x\"@victim3.test\r\n", marker), marker);
+        var results = AuthenticationResults(stored);
+
+        Assert.That(final?.Class == 5 || Says(results, "dmarc=fail"), Is.True,
+                    $"delivered without DMARC failing: {results}{explanation}");
+
+    }
+
+
+    [Test(Description = "RFC 5322 §3.2.4, §3.4.1; RFC 7489 §6.6.1: \"The case of a syntactically valid multi-valued RFC5322.From field presents a particular challenge. The process in this case is to apply the DMARC check using each of those domains\" - an author whose quoted local-part holds a \">\" is one of two, and DMARC must not pass on the other while a reader is shown both")]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "V-41")]
+    public async Task A_second_author_does_not_pass_DMARC_beside_one_with_an_angle_bracket_in_its_local_part()
+    {
+
+        Publish("victim4.test",   Dmarc: "v=DMARC1; p=reject");
+        Publish("attacker4.test", Spf:   "v=spf1 ip4:127.0.0.1 -all", Dmarc: "v=DMARC1; p=none");
+        using var key = KeyFor("attacker4.test");
+
+        var marker = Marker();
+        var (final, stored, explanation) = await Deliver("mx.attacker4.test", "me@attacker4.test",
+                                                         key.Sign(Message("From: \"ceo<x\"@victim4.test, <me@attacker4.test>\r\n", marker)), marker);
+        var results = AuthenticationResults(stored);
+
+        Assert.That(final?.Class == 5 || !Says(results, "dmarc=pass"), Is.True,
+                    $"delivered as dmarc=pass: {results}{explanation}");
+
+    }
+
+
+    [Test(Description = "RFC 5322 §3.4: a display-name that is a quoted-string with \"<\", \">\" and \",\" in it - the angle-addr after it is the author, checked by DMARC")]
+    public async Task An_author_behind_a_quoted_display_name_with_angle_brackets_is_checked_by_DMARC()
+    {
+
+        Publish("victim5.test",   Dmarc: "v=DMARC1; p=reject");
+        Publish("attacker5.test", Spf:   "v=spf1 ip4:127.0.0.1 -all");
+
+        var marker = Marker();
+        var (final, _, explanation) = await Deliver("mx.attacker5.test", "me@attacker5.test",
+                                                    Message("From: \"The CEO, <ceo@board.test>\" <ceo@victim5.test>\r\n", marker), marker);
+
+        Assert.That(final?.Code, Is.EqualTo(550), explanation);
+
+    }
+
+    #endregion
+
+
     [Test(Description = "RFC 7489 §4.2, §10.1: forwarded mail fails SPF for the forwarder's envelope, but the author's aligned DKIM signature satisfies DMARC - an early SPF rejection must not pre-empt it")]
     public async Task Forwarded_mail_with_the_authors_signature_passes_DMARC_despite_an_SPF_fail()
     {
