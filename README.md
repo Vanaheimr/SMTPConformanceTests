@@ -13,15 +13,15 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-05, Hermod `30b7453f`):** 1535 tests, 1527 pass, 8 fail on 2 open
-findings. A forty-fifth round tested the addresses of RFC 5322 §3.4 as Hermod reads them, and
+**State (2026-12-05, Hermod `0c48eeaf`):** 1535 tests, **all pass**. A forty-fifth round tested the addresses of RFC 5322 §3.4 as Hermod reads them, and
 the author's among them, whose domain DMARC evaluates (RFC 7489 §6.6.1) - 16 tests, 2 findings:
 an address whose quoted local-part holds a "<" or a ">" was not read, although "<" and ">" are
 qtext (RFC 5322 §3.2.4) - `"a<b"@victim.example` was no address at all
 ([E-31](FINDINGS.md#e-31)); and an author the parser could not read was not checked by DMARC -
 a message from `"ceo<x"@` a domain with p=reject was delivered with `dmarc=none`, and beside a
 second author DMARC passed on that one, while a reader is shown the first
-([V-41](FINDINGS.md#v-41)).
+([V-41](FINDINGS.md#v-41)). Both fixed in
+[#392](https://github.com/Vanaheimr/Hermod/pull/392).
 A forty-fourth round tested the identities SPF checks (RFC 7208 §2.3, §2.4, §4.3) - 13
 tests, 2 findings: a domain of a single label was looked up and evaluated, although
 check_host() "immediately returns the result "none"" for a domain that "is not a multi-label
@@ -597,8 +597,8 @@ vectors, and the four Linux tools.
 | RFC 7505 §3, §4.1: the null MX - no delivery and no host looked up, 556 5.1.10; the bounce of a relayed message, a bounce to a sender with a null MX; RFC 7208 §5.4 the mx mechanism | 6 | 0 | none |
 | RFC 5321 §3.2, §4.1.1.1: the reply to HELO - the server named first, one line, no transaction left open; RFC 3463 §3.6, RFC 4954 §6: the code of a command line that is too long | 4 | 0 | ~~S-62~~, ~~S-63~~ fixed |
 | RFC 7208 §2.3, §2.4, §4.3, §4.8: the identities SPF checks - the HELO identity beside the reverse-path, a domain of a single label, a malformed one, a target of a single label | 13 | 0 | ~~V-39~~, ~~V-40~~ fixed |
-| RFC 5322 §3.2.4, §3.4.1, §4.4: the specials of a quoted-string in a local-part, an obsolete local-part and a display-name; RFC 7489 §6.6.1: the author DMARC checks | 16 | 8 | E-31, V-41 |
-| **Total** | **1535** | **8** | |
+| RFC 5322 §3.2.4, §3.4.1, §4.4: the specials of a quoted-string in a local-part, an obsolete local-part and a display-name; RFC 7489 §6.6.1: the author DMARC checks | 16 | 0 | ~~E-31~~, ~~V-41~~ fixed |
+| **Total** | **1535** | **0** | |
 
 ## External test partners
 

@@ -1,7 +1,5 @@
 using NUnit.Framework;
 
-using SMTPConformance.Core;
-
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
 namespace SMTPConformance.MessageFormat.Tests;
@@ -53,7 +51,6 @@ public sealed class AddressParsingTests
     [TestCase("a.\"b<c\".d@victim.example",                     "a.\"b<c\".d@victim.example")]
     [TestCase("Group: \"a<b\"@victim.example;",                 "\"a<b\"@victim.example")]
     [TestCase("\"a<b\"@victim.example, me@evil.example",        "\"a<b\"@victim.example", "me@evil.example")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "E-31")]
     public void An_angle_bracket_in_a_quoted_local_part_is_text(String Header, params String[] Expected)
     {

@@ -277,7 +277,6 @@ public sealed class MessageAuthenticationTests : HermodServerTestBase
     #region V-41
 
     [Test(Description = "RFC 5322 §3.4.1: local-part = dot-atom / quoted-string / obs-local-part, and §3.2.4: qtext = %d33 / %d35-91 / %d93-126 - \"<\" and \">\" among it; RFC 7489 §6.6.1: \"The domain in the RFC5322.From field is extracted as the domain to be evaluated by DMARC\" - an author at a domain with p=reject, unauthenticated, is not delivered because a \"<\" in the quoted local-part hid the address")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "V-41")]
     public async Task An_author_with_an_angle_bracket_in_a_quoted_local_part_is_checked_by_DMARC()
     {
@@ -298,7 +297,6 @@ public sealed class MessageAuthenticationTests : HermodServerTestBase
 
 
     [Test(Description = "RFC 5322 §3.2.4, §3.4.1; RFC 7489 §6.6.1: \"The case of a syntactically valid multi-valued RFC5322.From field presents a particular challenge. The process in this case is to apply the DMARC check using each of those domains\" - an author whose quoted local-part holds a \">\" is one of two, and DMARC must not pass on the other while a reader is shown both")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "V-41")]
     public async Task A_second_author_does_not_pass_DMARC_beside_one_with_an_angle_bracket_in_its_local_part()
     {

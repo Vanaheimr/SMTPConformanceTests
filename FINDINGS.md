@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `30b7453f`**
-(Styx `6dc4bb30`), which closes every finding of all forty-four rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `0c48eeaf`**
+(Styx `6dc4bb30`), which closes every finding of all forty-five rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -186,10 +186,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [E-31](#e-31) | low | message format | An address whose quoted local-part holds a "<" or a ">" was not read: `"a<b"@victim.example` was no address at all | 6 |
-| [V-41](#v-41) | medium | DMARC | An author the parser could not read was not checked by DMARC: a message from `"ceo<x"@` a domain with p=reject was delivered, and beside a second author DMARC passed on that one | 2 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -444,6 +441,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [V-38](#v-38) | low | SPF | %{p} was "unknown" also for a client with a validated name | 1 | [Vanaheimr/Hermod#362](https://github.com/Vanaheimr/Hermod/pull/362) |
 | [V-39](#v-39) | low | SPF | A domain of a single label was looked up and evaluated, not "none" at once: a sender at `workstation` was refused with 5.7.23 | 3 | [Vanaheimr/Hermod#388](https://github.com/Vanaheimr/Hermod/pull/388) |
 | [V-40](#v-40) | low | SPF | The HELO identity was checked only for a null reverse-path, never beside the reverse-path's | 1 | [Vanaheimr/Hermod#388](https://github.com/Vanaheimr/Hermod/pull/388) |
+| [V-41](#v-41) | medium | DMARC | An author the parser could not read was not checked by DMARC: a message from `"ceo<x"@` a domain with p=reject was delivered, and beside a second author DMARC passed on that one | 2 | [Vanaheimr/Hermod#392](https://github.com/Vanaheimr/Hermod/pull/392) |
 | [E-1](#e-1) | **high** | message format | A comment after the address named the mailbox: `From: mallory@evil.example (<ceo@company.example>)` read as ceo@company.example, and was DKIM-signed for company.example | 7 | [Vanaheimr/Hermod#269](https://github.com/Vanaheimr/Hermod/pull/269) |
 | [I-1](#i-1) | **high** | TLS-RPT ingest | A gzip bomb was inflated whole, in memory and onto disk, before the reply to DATA | 1 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
 | [I-2](#i-2) | **high** | DMARC reader | Deeply nested XML overflowed the stack and ended the process | 1 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
@@ -486,6 +484,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [E-28](#e-28) | low | MIME | An attached message with UTF-8 in its header was written message/rfc822, not message/global | 3 | [Vanaheimr/Hermod#326](https://github.com/Vanaheimr/Hermod/pull/326) |
 | [E-29](#e-29) | low | MIME | An attached message with a line over 998 octets or a NUL was written 7bit or 8bit, not binary | 3 | [Vanaheimr/Hermod#326](https://github.com/Vanaheimr/Hermod/pull/326) |
 | [E-30](#e-30) | low | message format | `MimeMessageBuilder.Recipients` named one of two recipients whose local-parts differed in case alone | 1 | [Vanaheimr/Hermod#377](https://github.com/Vanaheimr/Hermod/pull/377) |
+| [E-31](#e-31) | low | message format | An address whose quoted local-part holds a "<" or a ">" was not read: `"a<b"@victim.example` was no address at all | 6 | [Vanaheimr/Hermod#392](https://github.com/Vanaheimr/Hermod/pull/392) |
 | [I-5](#i-5) | low | DMARC reader | A date_range outside years 1 to 9999 threw `ArgumentOutOfRangeException` | 2 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
 | [I-6](#i-6) | low | DSN | A next hop's status code with leading zeros went into the DSN as it was | 3 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
 | [I-7](#i-7) | low | TLS-RPT ingest | The preamble of the multipart was read as a report part | 1 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
@@ -499,7 +498,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 691 tests for these are part of the merge gate now; the observations the first
+The 699 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -3938,7 +3937,7 @@ recorded, not enforced - DMARC aligns on the reverse-path's result alone (RFC 74
 reverse-path keeps its one check, the HELO identity's.
 
 ### V-41
-**Open.** **An author the parser could not read was not checked by DMARC**
+**Closed** in [Vanaheimr/Hermod#392](https://github.com/Vanaheimr/Hermod/pull/392) (`0c48eeaf`). **An author the parser could not read was not checked by DMARC**
 (`DNSVerifications/DNSVerifier.cs:91`: the From domain is that of the address E-31's parser
 found - none, for `"ceo<x"@victim3.test`). RFC 7489 §6.6.1: "The domain in the RFC5322.From
 field is extracted as the domain to be evaluated by DMARC", and "The case of a syntactically
@@ -3955,6 +3954,11 @@ with `dmarc=pass header.from=attacker4.test` - while a reader is shown victim4.t
 `A_second_author_does_not_pass_DMARC_beside_one_with_an_angle_bracket_in_its_local_part`;
 guard: `An_author_behind_a_quoted_display_name_with_angle_brackets_is_checked_by_DMARC` - a
 quoted display-name with "<", ">" and "," in it, the author after it refused with 550.
+
+Fixed: with E-31 the author is read, and DMARC evaluates its domain - `"ceo<x"@victim3.test` is
+refused under p=reject, and the From: field with two authors as any that names more than one.
+Where From: names no domain, Authentication-Results says `dmarc=none` without a header.from,
+instead of the domain of the envelope.
 
 ## ARC
 
@@ -5196,7 +5200,7 @@ Fixed: as C-27, by `Idna.MailboxKey` - and a domain in U-labels and the same in 
 which the builder had made two recipients, is one.
 
 ### E-31
-**Open.** **An address whose quoted local-part holds a "<" or a ">" was not read**
+**Closed** in [Vanaheimr/Hermod#392](https://github.com/Vanaheimr/Hermod/pull/392) (`0c48eeaf`). **An address whose quoted local-part holds a "<" or a ">" was not read**
 (`MailAddressParser.cs:71`, `:74`: the last "<" of a mailbox begins its angle-addr and the first
 ">" after it ends it, inside a quoted-string or not). RFC 5322 §3.4.1: `local-part = dot-atom /
 quoted-string / obs-local-part`; §3.2.4: `qtext = %d33 / %d35-91 / %d93-126 / obs-qtext` - "<"
@@ -5209,6 +5213,9 @@ server reads From: with (`EMailMessage.cs:116`) and counts its authors with
 (`SMTPSession.cs:2040`) - see V-41. Test: `An_angle_bracket_in_a_quoted_local_part_is_text` -
 the six; guard: `Specials_in_a_quoted_string_are_text` - ">", ",", "(", ":" and "@" in a quoted
 local-part, "<", ">" and "," in a quoted display-name, an escaped quote before a "<".
+
+Fixed: the angle-addr of a mailbox is the one whose "<" and ">" lie outside the quoted-strings
+of the display-name and the local-part, and outside a domain-literal.
 
 ## Reports that arrive
 
