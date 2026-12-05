@@ -166,7 +166,10 @@ server asks them: what an answer means - any A record, whatever its value (§6),
 without one (§2.1) - and a list that names 127.0.0.1, which no list may (§5): one that answers
 every name; its line numbers refer to `5cd27ce2`, under `libs/Hermod/Hermod/SMTP/`. With it
 came the first tests of the null MX (RFC 7505), which found nothing: the relay, its bounces and
-SPF's mx mechanism.
+SPF's mx mechanism. The forty-third (S-62, S-63) tests the opening of a session with HELO - the
+reply that names the server (RFC 5321 §4.1.1.1), is one line (§3.2) and leaves no transaction
+open - and the enhanced status code of a command line that is too long (RFC 3463 §3.6, RFC 4954
+§6); its line numbers refer to `069722ed`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -174,7 +177,10 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-62](#s-62) | low | server | The reply to HELO did not name the server: "250 Hello client.example, pleased to meet you" | 1 |
+| [S-63](#s-63) | low | server | A command line that is too long was answered with 5.5.6, the code of an authentication exchange line that is too long | 1 |
 
 ### Closed
 
@@ -1507,6 +1513,34 @@ must not exist answers every name: it is not used, and a warning is logged; one 
 entry that must exist is logged, and still used. What they said holds for
 `DnsBlocklistConfig.TestEntriesInterval`, 5 minutes by default; a check that cannot be made -
 the list did not answer - is no verdict, and the list is not used for that client.
+
+### S-62
+**Open.** **The reply to HELO did not name the server** (`SMTPSession.cs:403`: `250 Hello
+{hostname}, pleased to meet you`). RFC 5321 §4.1.1.1, of EHLO and HELO alike: "The SMTP server
+identifies itself to the SMTP client in the connection greeting reply and in the response to
+this command." The reply to EHLO does - "250-mx.hermod.test Hello client.example", as
+ehlo-ok-rsp = "250" SP Domain [ SP ehlo-greet ] has it -, the reply to HELO begins with
+"Hello" and names the client alone. A client that falls back to HELO (§3.2) - an older one, or
+one whose EHLO was refused - learns nothing of whom it speaks to, and a log of the session shows
+no name of the server. RFC 821 §4.1.1 already said the same of HELO. Test:
+`Helo_reply_names_the_server_first`; guards: `Helo_reply_is_a_single_line` (§3.2: "Servers MUST
+NOT return the extended EHLO-style response to a HELO command"),
+`A_helo_aborts_the_open_transaction` (§4.1.1.1: "a "250 OK" reply to one of them" confirms that
+"there is no transaction in progress").
+
+### S-63
+**Open.** **A command line that is too long was answered with 5.5.6** (`SMTPSession.cs:165`:
+`500 5.5.6 Line too long`). X.5.6 is RFC 4954's "Authentication Exchange line is too long"
+(§6): "This enhanced status code SHOULD be returned when the server fails the AUTH command due to
+the client sending a [BASE64] response which is longer than the maximum buffer size available
+for the currently selected SASL mechanism." The same code for a command line outside any AUTH
+exchange tells the client that its authentication failed, when it did not authenticate at all.
+RFC 5321 §4.2.2: "500 Syntax error, command unrecognized (This may include errors such as
+command line too long)"; RFC 3463 §3.6: "X.5.2 Syntax error - A mail transaction protocol
+command was issued which could not be interpreted". The server's own AUTH exchange keeps 5.5.6
+(`SMTPSession.cs:157`), as it should. Test:
+`An_overlong_command_line_is_a_syntax_error_not_an_authentication_one`; the AUTH case:
+`A_line_too_long_in_the_exchange_fails_the_AUTH_command` (Auth.Tests).
 
 ---
 

@@ -89,6 +89,61 @@ public sealed partial class GreetingAndEhloTests : HermodServerTestBase
     }
 
 
+    [Test(Description = "RFC 5321 §4.1.1.1: \"The SMTP server identifies itself to the SMTP client in the connection greeting reply and in the response to this command\" - the reply to HELO names the server first, as the reply to EHLO does (ehlo-ok-rsp = \"250\" SP Domain [ SP ehlo-greet ]), and as RFC 821 §4.1.1 already had it")]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "S-62")]
+    public async Task Helo_reply_names_the_server_first()
+    {
+
+        var (client, _) = await Server.ConnectMtaAsync();
+        await using var __ = client;
+
+        var reply = await client.CommandAsync("HELO client.example");
+
+        Assert.That(reply.Text.Split(' ')[0], Is.EqualTo(Server.Config.Hostname), Explain(client));
+
+    }
+
+
+    [Test(Description = "RFC 5321 §3.2: \"Servers MUST NOT return the extended EHLO-style response to a HELO command\" - the reply to HELO is a single line, no list of extensions")]
+    public async Task Helo_reply_is_a_single_line()
+    {
+
+        var (client, _) = await Server.ConnectMtaAsync();
+        await using var __ = client;
+
+        var reply = await client.CommandAsync("HELO client.example");
+
+        Assert.Multiple(() => {
+            Assert.That(reply.Code,  Is.EqualTo(250), Explain(client));
+            Assert.That(reply.RawLines, Has.Count.EqualTo(1), Explain(client));
+        });
+
+    }
+
+
+    [Test(Description = "RFC 5321 §4.1.1.1: \"These commands, and a \"250 OK\" reply to one of them, confirm that both the SMTP client and the SMTP server are in the initial state, that is, there is no transaction in progress\" - a HELO inside a transaction ends it, as an EHLO does")]
+    public async Task A_helo_aborts_the_open_transaction()
+    {
+
+        var (client, _) = await Server.ConnectMtaAsync();
+        await using var __ = client;
+
+        await client.CommandAsync("HELO client.example");
+        var mail = await client.CommandAsync("MAIL FROM:<sender@client.example>");
+        Assume.That(mail.Code, Is.EqualTo(250), Explain(client));
+
+        var helo = await client.CommandAsync("HELO client.example");
+        var rcpt = await client.CommandAsync("RCPT TO:<alice@hermod.test>");
+
+        Assert.Multiple(() => {
+            Assert.That(helo.Code, Is.EqualTo(250), Explain(client));
+            Assert.That(rcpt.Code, Is.EqualTo(503), "RCPT after HELO must find no open transaction" + Explain(client));
+        });
+
+    }
+
+
     [Test(Description = "RFC 5321 §4.1.1.1, §4.1.4: an address literal is a valid EHLO argument")]
     public async Task Ehlo_with_an_address_literal_is_accepted()
     {
