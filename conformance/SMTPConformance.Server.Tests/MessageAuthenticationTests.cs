@@ -381,7 +381,6 @@ public sealed class MessageAuthenticationTests : HermodServerTestBase
     #region V-39, V-40: the HELO identity (RFC 7208 §2.3, §4.3)
 
     [Test(Description = "RFC 7208 §2.3: \"It is RECOMMENDED that SPF verifiers not only check the \"MAIL FROM\" identity but also separately check the \"HELO\" identity by applying the check_host() function\"; §8.4: on \"fail\" the server \"MAY reject\"; RFC 8601 §2.7.2: the result names \"either \"mailfrom\" or \"helo\"\" - a HELO name whose SPF record authorizes nobody is either refused or recorded as spf=fail smtp.helo=, even where the reverse-path passes")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "V-40")]
     public async Task The_HELO_identity_is_checked_as_well()
     {
@@ -422,7 +421,6 @@ public sealed class MessageAuthenticationTests : HermodServerTestBase
 
 
     [Test(Description = "RFC 7208 §4.3: a <domain> that \"is not a multi-label domain name\" is \"none\" at once, without a lookup - a reverse-path of a single label is not refused for the record a single label happens to have, or a resolver finds for it through its search list")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "V-39")]
     public async Task A_sender_of_a_single_label_domain_is_not_judged_by_SPF()
     {

@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `271cb978`**
-(Styx `6dc4bb30`), which closes every finding of all forty-three rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `30b7453f`**
+(Styx `6dc4bb30`), which closes every finding of all forty-four rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -182,10 +182,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [V-39](#v-39) | low | SPF | A domain of a single label was looked up and evaluated, not "none" at once: a sender at `workstation` was refused with 5.7.23 | 3 |
-| [V-40](#v-40) | low | SPF | The HELO identity was checked only for a null reverse-path, never beside the reverse-path's | 1 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -438,6 +435,8 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [V-36](#v-36) | low | SPF | The transformers of a macro not applied as RFC 7208 §7 has them - an upper-case R reversed nothing, a DIGIT of 0 was no error, a DIGIT of twenty digits a temperror | 4 | [Vanaheimr/Hermod#362](https://github.com/Vanaheimr/Hermod/pull/362) |
 | [V-37](#v-37) | low | SPF | A "/" as delimiter in the domain-spec of a or mx was a permerror | 3 | [Vanaheimr/Hermod#362](https://github.com/Vanaheimr/Hermod/pull/362) |
 | [V-38](#v-38) | low | SPF | %{p} was "unknown" also for a client with a validated name | 1 | [Vanaheimr/Hermod#362](https://github.com/Vanaheimr/Hermod/pull/362) |
+| [V-39](#v-39) | low | SPF | A domain of a single label was looked up and evaluated, not "none" at once: a sender at `workstation` was refused with 5.7.23 | 3 | [Vanaheimr/Hermod#388](https://github.com/Vanaheimr/Hermod/pull/388) |
+| [V-40](#v-40) | low | SPF | The HELO identity was checked only for a null reverse-path, never beside the reverse-path's | 1 | [Vanaheimr/Hermod#388](https://github.com/Vanaheimr/Hermod/pull/388) |
 | [E-1](#e-1) | **high** | message format | A comment after the address named the mailbox: `From: mallory@evil.example (<ceo@company.example>)` read as ceo@company.example, and was DKIM-signed for company.example | 7 | [Vanaheimr/Hermod#269](https://github.com/Vanaheimr/Hermod/pull/269) |
 | [I-1](#i-1) | **high** | TLS-RPT ingest | A gzip bomb was inflated whole, in memory and onto disk, before the reply to DATA | 1 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
 | [I-2](#i-2) | **high** | DMARC reader | Deeply nested XML overflowed the stack and ended the process | 1 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
@@ -493,7 +492,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 687 tests for these are part of the merge gate now; the observations the first
+The 691 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -3888,7 +3887,7 @@ for ptr (§5.5); the domain is preferred, then a subdomain of it, then any valid
 "unknown" without one.
 
 ### V-39
-**Open.** **A domain of a single label was looked up and evaluated, not "none" at once**
+**Closed** in [Vanaheimr/Hermod#388](https://github.com/Vanaheimr/Hermod/pull/388) (`30b7453f`). **A domain of a single label was looked up and evaluated, not "none" at once**
 (`DNSVerifications/DNSVerifier.cs:209`: the SPF record of any domain that parses is looked up).
 RFC 7208 §4.3: "If the <domain> is malformed (e.g., label longer than 63 characters,
 zero-length label not at the end, etc.) or is not a multi-label domain name, or if the DNS
@@ -3907,8 +3906,12 @@ single label (§4.8: domain-end = ( "." toplabel [ "." ] ) / macro-expand);
 - the null reverse-path's HELO identity of a single label is passed over already
 (`SMTPSession.cs:1433`).
 
+Fixed: the record of a name without a dot is not looked up - check_host() of it is "none", and
+an include: or a redirect= whose macro expands to a single label, include:%{l}, a "permerror"
+(§5.2, §6.1).
+
 ### V-40
-**Open.** **The HELO identity was checked only for a null reverse-path** (`DNSVerifications/DNSVerifier.cs:62`:
+**Closed** in [Vanaheimr/Hermod#388](https://github.com/Vanaheimr/Hermod/pull/388) (`30b7453f`). **The HELO identity was checked only for a null reverse-path** (`DNSVerifications/DNSVerifier.cs:62`:
 one check_host(), for the reverse-path's domain or, without one, the HELO name's). RFC 7208
 §2.3: "It is RECOMMENDED that SPF verifiers not only check the "MAIL FROM" identity but also
 separately check the "HELO" identity by applying the check_host() function (Section 4) to the
@@ -3920,6 +3923,12 @@ authorizes nobody ("v=spf1 -all"), and sends from a reverse-path that passes is 
 §2.7.2: the result names "either "mailfrom" or "helo""). Test:
 `The_HELO_identity_is_checked_as_well`; guard:
 `An_address_literal_as_HELO_leaves_the_reverse_paths_result_alone`.
+
+Fixed: beside a reverse-path the HELO identity is checked as well, where it is a domain name of
+more than one label, with postmaster@ the name as <sender>, and its result goes into
+Authentication-Results as one of its own: `spf=fail smtp.helo=forged-helo.test`. It is
+recorded, not enforced - DMARC aligns on the reverse-path's result alone (RFC 7489 §4.1); a null
+reverse-path keeps its one check, the HELO identity's.
 
 ## ARC
 

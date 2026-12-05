@@ -13,14 +13,14 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-05, Hermod `271cb978`):** 1519 tests, 1515 pass, 4 fail on 2 open
-findings. A forty-fourth round tested the identities SPF checks (RFC 7208 §2.3, §2.4, §4.3) - 13
+**State (2026-12-05, Hermod `30b7453f`):** 1519 tests, **all pass**. A forty-fourth round tested the identities SPF checks (RFC 7208 §2.3, §2.4, §4.3) - 13
 tests, 2 findings: a domain of a single label was looked up and evaluated, although
 check_host() "immediately returns the result "none"" for a domain that "is not a multi-label
 domain name" (§4.3) - a sender at `workstation` was refused with 5.7.23
 ([V-39](FINDINGS.md#v-39)); and the HELO identity was checked only for a null reverse-path,
 although "It is RECOMMENDED that SPF verifiers ... also separately check the "HELO" identity"
-(§2.3) ([V-40](FINDINGS.md#v-40)). The relay's fallback to HELO, tried by hand against a next
+(§2.3) ([V-40](FINDINGS.md#v-40)). Both fixed in
+[#388](https://github.com/Vanaheimr/Hermod/pull/388). The relay's fallback to HELO, tried by hand against a next
 hop that refuses EHLO, sent no parameter, no 8-bit message and no REQUIRETLS message.
 A forty-third round tested the opening of a session with HELO and the code of a command
 line that is too long - 4 tests, 2 findings: the reply to HELO did not name the server, although
@@ -587,8 +587,8 @@ vectors, and the four Linux tools.
 | RFC 5782 §2.1, §5, §6: DNS blocklists - any A record lists the client, a TXT record alone does not; the test entries 127.0.0.2 and 127.0.0.1, a list that answers every name | 9 | 0 | ~~S-60~~, ~~S-61~~ fixed |
 | RFC 7505 §3, §4.1: the null MX - no delivery and no host looked up, 556 5.1.10; the bounce of a relayed message, a bounce to a sender with a null MX; RFC 7208 §5.4 the mx mechanism | 6 | 0 | none |
 | RFC 5321 §3.2, §4.1.1.1: the reply to HELO - the server named first, one line, no transaction left open; RFC 3463 §3.6, RFC 4954 §6: the code of a command line that is too long | 4 | 0 | ~~S-62~~, ~~S-63~~ fixed |
-| RFC 7208 §2.3, §2.4, §4.3, §4.8: the identities SPF checks - the HELO identity beside the reverse-path, a domain of a single label, a malformed one, a target of a single label | 13 | 4 | V-39, V-40 |
-| **Total** | **1519** | **4** | |
+| RFC 7208 §2.3, §2.4, §4.3, §4.8: the identities SPF checks - the HELO identity beside the reverse-path, a domain of a single label, a malformed one, a target of a single label | 13 | 0 | ~~V-39~~, ~~V-40~~ fixed |
+| **Total** | **1519** | **0** | |
 
 ## External test partners
 

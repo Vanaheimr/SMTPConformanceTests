@@ -367,7 +367,6 @@ public sealed class SpfEvaluationTests
     [TestCase("localhost")]
     [TestCase("workstation")]
     [Test(Description = "RFC 7208 §4.3: \"If the <domain> is malformed (e.g., label longer than 63 characters, zero-length label not at the end, etc.) or is not a multi-label domain name, ... check_host() immediately returns the result \"none\"\" - a single label is not looked up, and the record a resolver might find for it, through its search list or not, does not count")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "V-39")]
     public async Task A_domain_of_a_single_label_is_none_without_a_lookup(String Domain)
     {
