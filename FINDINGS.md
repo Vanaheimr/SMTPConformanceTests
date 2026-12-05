@@ -169,7 +169,12 @@ came the first tests of the null MX (RFC 7505), which found nothing: the relay, 
 SPF's mx mechanism. The forty-third (S-62, S-63) tests the opening of a session with HELO - the
 reply that names the server (RFC 5321 §4.1.1.1), is one line (§3.2) and leaves no transaction
 open - and the enhanced status code of a command line that is too long (RFC 3463 §3.6, RFC 4954
-§6); its line numbers refer to `069722ed`, under `libs/Hermod/Hermod/SMTP/`.
+§6); its line numbers refer to `069722ed`, under `libs/Hermod/Hermod/SMTP/`. The forty-fourth
+(V-39, V-40) tests the identities SPF checks (RFC 7208 §2.3, §2.4, §4.3): the HELO identity
+beside the reverse-path, a domain of a single label, a malformed one; its line numbers refer to
+`271cb978`, under `libs/Hermod/Hermod/SMTP/`. With it, the relay's fallback to HELO was tried
+against a next hop that refuses EHLO: no parameter, no 8-bit message and no REQUIRETLS message
+went to it, as none should.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -177,7 +182,10 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [V-39](#v-39) | low | SPF | A domain of a single label was looked up and evaluated, not "none" at once: a sender at `workstation` was refused with 5.7.23 | 3 |
+| [V-40](#v-40) | low | SPF | The HELO identity was checked only for a null reverse-path, never beside the reverse-path's | 1 |
 
 ### Closed
 
@@ -3878,6 +3886,40 @@ Fixed: where a %{p} asks for it, the reverse names of the client are looked up o
 check_host() - the PTR query counted against the limit of ten - and the first ten validated as
 for ptr (§5.5); the domain is preferred, then a subdomain of it, then any validated name, and
 "unknown" without one.
+
+### V-39
+**Open.** **A domain of a single label was looked up and evaluated, not "none" at once**
+(`DNSVerifications/DNSVerifier.cs:209`: the SPF record of any domain that parses is looked up).
+RFC 7208 §4.3: "If the <domain> is malformed (e.g., label longer than 63 characters,
+zero-length label not at the end, etc.) or is not a multi-label domain name, or if the DNS
+lookup returns "Name Error" (RCODE 3, also known as "NXDOMAIN" [RFC2308]), check_host()
+immediately returns the result "none"." A malformed domain is "none" without a lookup; one of a
+single label - `localhost`, `workstation` - is looked up and its record evaluated. The server
+takes `MAIL FROM:<news@workstation>`, and refuses the message with 550 5.7.23 when a TXT record
+for `workstation` says "-all": a record a single label has in the test's DNS, and one a resolver
+may find for it through its search list in a real one - the record of a name in the receiver's
+own domain, judging a stranger's mail. Tests: `A_domain_of_a_single_label_is_none_without_a_lookup`
+- `localhost`, `workstation`; `A_sender_of_a_single_label_domain_is_not_judged_by_SPF`; guards:
+`A_malformed_domain_is_none_without_a_lookup` - an empty label inside and at the start, a label of
+66 characters; `A_target_of_a_single_label_is_a_permerror` - include:, redirect= and a: of a
+single label (§4.8: domain-end = ( "." toplabel [ "." ] ) / macro-expand);
+`A_domain_of_two_labels_is_evaluated`; `A_bounce_from_a_single_label_HELO_is_not_judged_by_SPF`
+- the null reverse-path's HELO identity of a single label is passed over already
+(`SMTPSession.cs:1433`).
+
+### V-40
+**Open.** **The HELO identity was checked only for a null reverse-path** (`DNSVerifications/DNSVerifier.cs:62`:
+one check_host(), for the reverse-path's domain or, without one, the HELO name's). RFC 7208
+§2.3: "It is RECOMMENDED that SPF verifiers not only check the "MAIL FROM" identity but also
+separately check the "HELO" identity by applying the check_host() function (Section 4) to the
+"HELO" identity as the <sender>"; "This SPF check can only be performed when the "HELO" string
+is a valid, multi-label domain name." A client that greets as `forged-helo.test`, whose record
+authorizes nobody ("v=spf1 -all"), and sends from a reverse-path that passes is delivered with
+`spf=pass smtp.mailfrom=...` and nothing said of the name it gave: neither refused (§8.4: on
+"fail" the server "MAY reject") nor recorded as `spf=fail smtp.helo=forged-helo.test` (RFC 8601
+§2.7.2: the result names "either "mailfrom" or "helo""). Test:
+`The_HELO_identity_is_checked_as_well`; guard:
+`An_address_literal_as_HELO_leaves_the_reverse_paths_result_alone`.
 
 ## ARC
 

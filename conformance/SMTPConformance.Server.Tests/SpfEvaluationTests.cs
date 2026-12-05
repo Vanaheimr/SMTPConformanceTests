@@ -362,4 +362,74 @@ public sealed class SpfEvaluationTests
 
     #endregion
 
+    #region V-39: a domain that is no multi-label domain name (§4.3)
+
+    [TestCase("localhost")]
+    [TestCase("workstation")]
+    [Test(Description = "RFC 7208 §4.3: \"If the <domain> is malformed (e.g., label longer than 63 characters, zero-length label not at the end, etc.) or is not a multi-label domain name, ... check_host() immediately returns the result \"none\"\" - a single label is not looked up, and the record a resolver might find for it, through its search list or not, does not count")]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "V-39")]
+    public async Task A_domain_of_a_single_label_is_none_without_a_lookup(String Domain)
+    {
+
+        var (result, queries) = await CheckHost(Publish((Domain, "v=spf1 -all")), Domain);
+
+        Assert.Multiple(() => {
+            Assert.That(result,  Is.EqualTo(SPFResult.None),  queries);
+            Assert.That(queries, Is.EqualTo("queries: "),       "no lookup");
+        });
+
+    }
+
+
+    [TestCase("a..b.test",                           Description = "a zero-length label not at the end")]
+    [TestCase(".lead.test",                          Description = "a zero-length label at the start")]
+    [TestCase("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.test", Description = "a label of 66 characters")]
+    [Test(Description = "RFC 7208 §4.3: a malformed <domain> - \"label longer than 63 characters, zero-length label not at the end\" - is \"none\" at once, without a lookup - a guard for V-39")]
+    [Property("Finding", "V-39")]
+    public async Task A_malformed_domain_is_none_without_a_lookup(String Domain)
+    {
+
+        var (result, queries) = await CheckHost(new StubDnsClient(), Domain);
+
+        Assert.Multiple(() => {
+            Assert.That(result,  Is.EqualTo(SPFResult.None),  queries);
+            Assert.That(queries, Is.EqualTo("queries: "),       "no lookup");
+        });
+
+    }
+
+
+    [TestCase("v=spf1 include:workstation -all")]
+    [TestCase("v=spf1 redirect=workstation")]
+    [TestCase("v=spf1 a:workstation -all")]
+    [Test(Description = "RFC 7208 §4.8: domain-end = ( \".\" toplabel [ \".\" ] ) / macro-expand - a target of a single label in a mechanism or a modifier is a syntax error, permerror, and is not looked up - a guard for V-39")]
+    [Property("Finding", "V-39")]
+    public async Task A_target_of_a_single_label_is_a_permerror(String Record)
+    {
+
+        var dns = Publish(("target.test", Record), ("workstation", "v=spf1 +all"));
+        var (result, queries) = await CheckHost(dns, "target.test");
+
+        Assert.Multiple(() => {
+            Assert.That(result,  Is.EqualTo(SPFResult.PermError),  queries);
+            Assert.That(queries, Does.Not.Contain("workstation"),   queries);
+        });
+
+    }
+
+
+    [Test(Description = "RFC 7208 §4.3: a domain of two labels is looked up and evaluated - a guard for V-39")]
+    [Property("Finding", "V-39")]
+    public async Task A_domain_of_two_labels_is_evaluated()
+    {
+
+        var (result, queries) = await CheckHost(Publish(("two.test", "v=spf1 -all")), "two.test");
+
+        Assert.That(result, Is.EqualTo(SPFResult.Fail), queries);
+
+    }
+
+    #endregion
+
 }

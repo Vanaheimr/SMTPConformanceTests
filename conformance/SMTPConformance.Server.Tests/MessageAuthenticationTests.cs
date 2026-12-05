@@ -378,6 +378,92 @@ public sealed class MessageAuthenticationTests : HermodServerTestBase
     }
 
 
+    #region V-39, V-40: the HELO identity (RFC 7208 §2.3, §4.3)
+
+    [Test(Description = "RFC 7208 §2.3: \"It is RECOMMENDED that SPF verifiers not only check the \"MAIL FROM\" identity but also separately check the \"HELO\" identity by applying the check_host() function\"; §8.4: on \"fail\" the server \"MAY reject\"; RFC 8601 §2.7.2: the result names \"either \"mailfrom\" or \"helo\"\" - a HELO name whose SPF record authorizes nobody is either refused or recorded as spf=fail smtp.helo=, even where the reverse-path passes")]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "V-40")]
+    public async Task The_HELO_identity_is_checked_as_well()
+    {
+
+        Publish("forged-helo.test", Spf: "v=spf1 -all");
+        Publish("honest.test",      Spf: "v=spf1 ip4:127.0.0.1 -all");
+
+        var marker = Marker();
+        var (final, stored, explanation) = await Deliver("forged-helo.test", "news@honest.test",
+                                                         Message("From: <news@honest.test>\r\n", marker), marker);
+        var results = AuthenticationResults(stored);
+
+        Assert.That(final?.Class == 5 || Says(results, "spf=fail") && Says(results, "smtp.helo=forged-helo.test"), Is.True,
+                    $"the HELO identity's fail is neither refused nor recorded: {results}{explanation}");
+
+    }
+
+
+    [Test(Description = "RFC 7208 §2.3: \"This SPF check can only be performed when the \"HELO\" string is a valid, multi-label domain name\" - an address literal as HELO leaves the reverse-path's result alone - a guard for V-40")]
+    [Property("Finding", "V-40")]
+    public async Task An_address_literal_as_HELO_leaves_the_reverse_paths_result_alone()
+    {
+
+        Publish("literal-helo.test", Spf: "v=spf1 ip4:127.0.0.1 -all");
+
+        var marker = Marker();
+        var (final, stored, explanation) = await Deliver("[127.0.0.1]", "news@literal-helo.test",
+                                                         Message("From: <news@literal-helo.test>\r\n", marker), marker);
+        var results = AuthenticationResults(stored);
+
+        Assert.Multiple(() => {
+            Assert.That(final?.Code,                Is.EqualTo(250),  explanation);
+            Assert.That(Says(results, "spf=pass"),   Is.True,          results);
+            Assert.That(Says(results, "spf=fail"),   Is.False,         results);
+        });
+
+    }
+
+
+    [Test(Description = "RFC 7208 §4.3: a <domain> that \"is not a multi-label domain name\" is \"none\" at once, without a lookup - a reverse-path of a single label is not refused for the record a single label happens to have, or a resolver finds for it through its search list")]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "V-39")]
+    public async Task A_sender_of_a_single_label_domain_is_not_judged_by_SPF()
+    {
+
+        Publish("workstation", Spf: "v=spf1 -all");
+
+        var marker = Marker();
+        var (final, stored, explanation) = await Deliver("client.example", "news@workstation",
+                                                         Message("From: <news@client.example>\r\n", marker), marker);
+        var results = AuthenticationResults(stored);
+
+        Assert.Multiple(() => {
+            Assert.That(final?.Code,               Is.EqualTo(250),  explanation);
+            Assert.That(Says(results, "spf=fail"),  Is.False,         results);
+        });
+
+    }
+
+
+    [Test(Description = "RFC 7208 §2.4: with a null reverse-path the identity is postmaster@ the HELO name; §4.3: a <domain> that \"is not a multi-label domain name\" is \"none\" at once - a bounce from a host that greets with a single label is not refused for the record a single label happens to have - a guard for V-39")]
+    [Property("Finding", "V-39")]
+    public async Task A_bounce_from_a_single_label_HELO_is_not_judged_by_SPF()
+    {
+
+        Publish("workstation", Spf: "v=spf1 -all");
+
+        var marker = Marker();
+        var (final, stored, explanation) = await Deliver("workstation", "",
+                                                         Message("From: <mailer-daemon@client.example>\r\n", marker), marker);
+        var results = AuthenticationResults(stored);
+
+        Assert.Multiple(() => {
+            Assert.That(final?.Code,               Is.EqualTo(250),  explanation);
+            Assert.That(Says(results, "spf=fail"),  Is.False,         results);
+        });
+
+    }
+
+    #endregion
+
+
     #region S-43, S-44: Authentication-Results fields the message brought along (RFC 8601 §5)
 
     /// <summary>
