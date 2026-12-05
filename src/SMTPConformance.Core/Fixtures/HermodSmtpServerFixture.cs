@@ -295,8 +295,9 @@ public sealed class HermodSmtpServerFixture : IAsyncDisposable
     /// <summary>
     /// Connect to the MTA port (25 in production) and read the greeting.
     /// </summary>
-    public Task<(RawSmtpClient Client, SmtpReply Greeting)> ConnectMtaAsync()
-        => RawSmtpClient.ConnectAndGreetAsync(Host, MtaPort);
+    /// <param name="From">The local address to connect from; null: the platform's choice.</param>
+    public Task<(RawSmtpClient Client, SmtpReply Greeting)> ConnectMtaAsync(System.Net.IPAddress? From = null)
+        => RawSmtpClient.ConnectAndGreetAsync(Host, MtaPort, From: From);
 
     /// <summary>
     /// Connect to the submission port (587 in production) and read the greeting.
@@ -314,9 +315,10 @@ public sealed class HermodSmtpServerFixture : IAsyncDisposable
     /// <summary>
     /// Connect to the MTA port, EHLO, and return the client ready for MAIL.
     /// </summary>
-    public async Task<RawSmtpClient> ConnectAndEhloAsync(String Domain = "client.example")
+    /// <param name="From">The local address to connect from; null: the platform's choice.</param>
+    public async Task<RawSmtpClient> ConnectAndEhloAsync(String Domain = "client.example", System.Net.IPAddress? From = null)
     {
-        var (client, _) = await ConnectMtaAsync();
+        var (client, _) = await ConnectMtaAsync(From);
         await client.EhloAsync(Domain);
         return client;
     }

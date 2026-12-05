@@ -32,13 +32,18 @@ public sealed class RawSmtpClient : SmtpWire
     /// Open a connection. Nothing is read: the caller reads the greeting.
     /// </summary>
     /// <param name="ImplicitTls">Start TLS before the first SMTP byte (RFC 8314 §3.3).</param>
-    public static async Task<RawSmtpClient> ConnectAsync(String   Host,
-                                                         UInt16   Port,
-                                                         Boolean  ImplicitTls  = false,
-                                                         TimeSpan? Timeout     = null)
+    /// <param name="From">The local address to connect from - 127.0.0.9 rather than 127.0.0.1,
+    /// say, for a server that is to see a client of its own. Null: whatever the platform picks.</param>
+    public static async Task<RawSmtpClient> ConnectAsync(String                 Host,
+                                                         UInt16                 Port,
+                                                         Boolean                ImplicitTls  = false,
+                                                         TimeSpan?              Timeout      = null,
+                                                         System.Net.IPAddress?  From         = null)
     {
 
-        var tcp = new TcpClient { NoDelay = true };
+        var tcp = From is null
+                      ? new TcpClient { NoDelay = true }
+                      : new TcpClient(new System.Net.IPEndPoint(From, 0)) { NoDelay = true };
 
         using (var cts = new CancellationTokenSource(Timeout ?? TimeSpan.FromSeconds(10)))
             await tcp.ConnectAsync(Host, Port, cts.Token);
@@ -69,11 +74,12 @@ public sealed class RawSmtpClient : SmtpWire
     /// <summary>
     /// Connect and read the greeting.
     /// </summary>
-    public static async Task<(RawSmtpClient Client, SmtpReply Greeting)> ConnectAndGreetAsync(String   Host,
-                                                                                               UInt16   Port,
-                                                                                               Boolean  ImplicitTls = false)
+    public static async Task<(RawSmtpClient Client, SmtpReply Greeting)> ConnectAndGreetAsync(String                 Host,
+                                                                                               UInt16                 Port,
+                                                                                               Boolean                ImplicitTls  = false,
+                                                                                               System.Net.IPAddress?  From         = null)
     {
-        var client   = await ConnectAsync(Host, Port, ImplicitTls);
+        var client   = await ConnectAsync(Host, Port, ImplicitTls, From: From);
         var greeting = await client.ReadReplyAsync();
         return (client, greeting);
     }

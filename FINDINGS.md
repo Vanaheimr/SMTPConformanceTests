@@ -161,7 +161,10 @@ policy fetch that fails while a cached policy applies (§6); its line numbers re
 keywords and values of the parameters in any case, the local-part of a mailbox kept as it was
 given - on the server, in the relay, in its reports, in the submission client and in the
 envelope the message builder gives - and the postmaster in any case (§4.5.1); its line numbers
-refer to `80cc4873`.
+refer to `80cc4873`. The forty-second (S-60, S-61) tests the DNS blocklists of RFC 5782 as the
+server asks them: what an answer means - any A record, whatever its value (§6), a TXT record
+without one (§2.1) - and a list that names 127.0.0.1, which no list may (§5): one that answers
+every name; its line numbers refer to `5cd27ce2`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -169,7 +172,10 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-60](#s-60) | low | server | An A record of a DNS blocklist outside 127.0.0.0/8, or in 127.255.255.0/24, did not list the client | 2 |
+| [S-61](#s-61) | medium | server | A DNS blocklist that named 127.0.0.1 - one that answers every name with 127.0.0.2 - was used: every client was refused | 1 |
 
 ### Closed
 
@@ -1456,6 +1462,39 @@ digits, each 255 at most; after "IPv6:", without regard to case, IPv6-full, IPv6
 IPv6v4-full and IPv6v4-comp as written, "::" for at least two groups of zeros; no other
 Standardized-tag, since none is registered. A path whose domain holds a bracket is taken only
 when that domain is an address literal; otherwise it is 501 5.5.4.
+
+### S-60
+**Open.** **An A record of a DNS blocklist outside 127.0.0.0/8, or in 127.255.255.0/24, did not
+list the client** (`DNSVerifications/DNSVerifier.Blocklists.cs:97` to `:108`: an answer whose
+first octet is not 127 is "no answer of a blocklist", one in 127.255.255.0/24 "refused the
+question" - both are logged and not counted). RFC 5782 §6: "A client MUST interpret any returned
+A record as meaning that an address or domain is listed in a DNSxL." That its value SHOULD lie
+in 127.0.0.0/8 (§2.3) is the list's duty, not a condition of the client's reading. The list of
+the test names its test address 127.0.0.2 and not 127.0.0.1, as §5 has it, so the answer is the
+list's and no resolver's that answers every name; a client it names with `192.0.2.1` or
+`127.255.255.254` is served. What the filter defends against - a resolver or a parked domain
+that answers every name, Spamhaus refusing a question that came through a public resolver - is
+what the test entries of §5 tell (S-61): a list that answers so answers for 127.0.0.1 too. Test:
+`Any_A_record_lists_the_client` - `192.0.2.1`, `127.255.255.254`; guards: the same for
+`127.0.0.10`, the bit mask `127.0.0.6` and the two sublists `127.0.1.1` and `127.0.1.2`;
+`A_TXT_record_alone_does_not_list_the_client` (§2.1: "Client software MUST check the A
+record"); `An_IPv4_client_the_list_does_not_name_is_served`; `A_parked_domain_refuses_nobody`.
+
+### S-61
+**Open.** **A DNS blocklist that named 127.0.0.1 - one that answers every name with 127.0.0.2 -
+was used: every client was refused** (`DNSVerifications/DNSVerifier.Blocklists.cs:49` to `:66`:
+the client's address is asked about, and nothing else). RFC 5782 §5: "IPv4-based DNSxLs MUST
+contain an entry for 127.0.0.2 for testing purposes. IPv4-based DNSxLs MUST NOT contain an entry
+for 127.0.0.1"; "The combination of a test address that MUST exist and an address that MUST NOT
+exist allows a client system to check that a domain still contains DNSxL data, and to defend
+against DNSxLs that deliberately or by accident install a wildcard that returns an A record for
+all queries. DNSxL clients SHOULD periodically check appropriate test entries to ensure that the
+DNSxLs they are using are still operating." A list whose zone answers every name with
+127.0.0.2 - a list that "lists the world" when it is given up, or by a mistake in its zone -
+has the server refuse every client that is not signed in, with 554 5.7.1 at RCPT, until
+someone takes the list out of the configuration; only the postmaster is reached. The answer
+outside 127.0.0.0/8 of a parked domain is kept out only by the filter of S-60. Test:
+`A_list_that_names_127_0_0_1_refuses_nobody`; guard: `A_parked_domain_refuses_nobody`.
 
 ---
 
@@ -3143,7 +3182,10 @@ one do not pass DMARC on either; forwarded mail with the author's aligned signat
 passes DMARC despite an SPF fail, and with only a foreign one does not; DMARC passes on
 the author's signature behind a mail service's; a null sender is not exempt from DMARC.
 `BlocklistTests` (RFC 5782): the reversed octets and nibbles, a listed client refused
-with 5.7.1 at RCPT and still reaching the postmaster.
+with 5.7.1 at RCPT and still reaching the postmaster; any A record in 127.0.0.0/8 lists the
+client - a value of the list's own, a bit mask, two sublists -, a TXT record alone does not,
+and a client the list does not name is served. The listed client is 127.0.0.9, not
+127.0.0.1, which no list may name (RFC 5782 §5); S-60 and S-61 are entered under the server.
 
 ### V-1
 **Closed** in [Vanaheimr/Hermod#258](https://github.com/Vanaheimr/Hermod/pull/258) (`4053085f`).

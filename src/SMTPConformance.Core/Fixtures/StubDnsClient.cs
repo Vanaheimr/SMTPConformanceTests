@@ -32,6 +32,7 @@ public sealed class StubDnsClient : IDNSClientWithDNSSEC
     private readonly Dictionary<(String Name, DNSResourceRecordTypes Type), DNSResponseCodes>          failures = [];
     private readonly Dictionary<(String Name, DNSResourceRecordTypes Type), Exception>                 exceptions = [];
     private readonly Dictionary<(String Name, DNSResourceRecordTypes Type), List<IDNSResourceRecord>> proofs = [];
+    private readonly Dictionary<(String Zone, DNSResourceRecordTypes Type), Func<String, IDNSResourceRecord[]>> wildcards = [];
     private readonly Lock tableLock = new();
 
     private static readonly DNSServerConfig origin = new(IPv4Address.Localhost, IPPort.DNS);
@@ -56,6 +57,19 @@ public sealed class StubDnsClient : IDNSClientWithDNSSEC
     {
         lock (tableLock)
             table[(Key(Name), Type)] = [.. Records];
+        return this;
+    }
+
+    /// <summary>
+    /// Answer every name below a zone that has no answer of its own - as a wildcard "*.zone" would,
+    /// with records made for the name asked. Returns this, for chaining.
+    /// </summary>
+    public StubDnsClient AnswerEvery(String                                Zone,
+                                     DNSResourceRecordTypes                Type,
+                                     Func<String, IDNSResourceRecord[]>    Records)
+    {
+        lock (tableLock)
+            wildcards[(Key(Zone), Type)] = Records;
         return this;
     }
 
@@ -123,6 +137,12 @@ public sealed class StubDnsClient : IDNSClientWithDNSSEC
 
                 else if (table.TryGetValue((Key(Name), type), out var records))
                     answers.AddRange(records);
+
+                else if (wildcards.Where (wildcard => wildcard.Key.Type == type && Key(Name).EndsWith("." + wildcard.Key.Zone)).
+                                   OrderByDescending(wildcard => wildcard.Key.Zone.Length).
+                                   Select(wildcard => wildcard.Value).
+                                   FirstOrDefault() is { } wildcard)
+                    answers.AddRange(wildcard(Key(Name)));
 
                 if (proofs.TryGetValue((Key(Name), type), out var proof))
                     authorities.AddRange(proof);
