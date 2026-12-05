@@ -365,7 +365,6 @@ public sealed class MtaStsTests
 
     [Test(Description = "RFC 8461 §3.3: \"MTAs SHOULD proactively refresh cached policies before they expire; a suggested refresh frequency is once per day\"; §10.2: \"implementers SHOULD NOT wait until a cached policy has expired before checking for an update\", \"regardless of the state of the \"_mta-sts\" TXT record\" - a policy of max_age one week, the same id two days later")]
     [NonParallelizable]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "M-9")]
     public async Task A_cached_policy_is_refreshed_before_it_expires()
     {
@@ -390,7 +389,6 @@ public sealed class MtaStsTests
 
     [Test(Description = "RFC 8461 §10.2: \"Because this attack is also possible upon refresh of a cached policy, implementers SHOULD NOT wait until a cached policy has expired before checking for an update; if senders attempt to refresh the cache regularly ... an attacker would have to foil policy discovery consistently over the lifetime of a cached policy to prevent a successful refresh\" - a policy of max_age one week, the policy host fails from the third day on: on the eighth day the policy refreshed on the second still applies")]
     [NonParallelizable]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "M-9")]
     public async Task A_refreshed_policy_outlives_a_policy_host_that_fails_afterwards()
     {
@@ -455,7 +453,6 @@ public sealed class MtaStsTests
     #region M-10, M-11: the media type of the policy
 
     [Test(Description = "RFC 8461 §3.2: \"senders SHOULD validate that the media type is \"text/plain\" to guard against cases where web servers allow untrusted users to host non-text content\" - an answer without a Content-Type is of no media type the sender knows, and not text/plain (RFC 9110 §8.3: the recipient \"MAY either assume a media type of \"application/octet-stream\" ... or examine the data to determine its type\")")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "M-10")]
     public async Task A_policy_without_a_media_type_does_not_count()
     {
@@ -468,9 +465,8 @@ public sealed class MtaStsTests
 
         TestCaseData Case(String ContentType, String What, Boolean Finding)
         {
-            var data = new TestCaseData(ContentType).SetName($"A policy of {ContentType} counts: {What}{(Finding ? "" : " (a guard for M-11)")}")
-                                                    .SetProperty("Finding", "M-11");
-            return Finding ? data.SetCategory(TestCategories.KnownIssue) : data;
+            return new TestCaseData(ContentType).SetName($"A policy of {ContentType} counts: {What}{(Finding ? "" : " (a guard for M-11)")}")
+                                                .SetProperty("Finding", "M-11");
         }
 
         yield return Case("text/plain; charset=utf-16",       "a charset the policy is not in",     true);

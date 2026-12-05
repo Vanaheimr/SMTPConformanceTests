@@ -299,8 +299,8 @@ public sealed partial class OutboundClientTests
 
     #region T-10: a policy fetch that fails while a cached policy applies (RFC 8461 §6)
 
-    [TestCase("enforce", true,  TestName = "A policy fetch that fails while a cached enforce policy applies is reported", Category = TestCategories.KnownIssue)]
-    [TestCase("testing", true,  TestName = "A policy fetch that fails while a cached testing policy applies is reported", Category = TestCategories.KnownIssue)]
+    [TestCase("enforce", true,  TestName = "A policy fetch that fails while a cached enforce policy applies is reported")]
+    [TestCase("testing", true,  TestName = "A policy fetch that fails while a cached testing policy applies is reported")]
     [TestCase("none",    false, TestName = "A policy fetch that fails while a cached policy of mode none applies is not reported (a guard for T-10)")]
     [Description("RFC 8461 §6: \"senders that also implement TLSRPT SHOULD treat the following events as reportable failures: ... Policy fetch failures of any kind when a valid policy exists in the policy cache, except if that policy's mode is \"none\"\"; RFC 8460 §4.3.2.2: \"sts-policy-fetch-error\" - the TXT record announces a new id, its policy cannot be had, and the cached one applies")]
     [Property("Finding", "T-10")]

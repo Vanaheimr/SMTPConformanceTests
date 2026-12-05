@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `b8140b3c`**
-(Styx `6dc4bb30`), which closes every finding of all thirty-nine rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `80cc4873`**
+(Styx `6dc4bb30`), which closes every finding of all forty rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -165,12 +165,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [M-9](#m-9) | medium | MTA-STS | A cached policy was not refreshed before it expired: a policy host kept from answering at that moment removed the policy | 2 |
-| [M-10](#m-10) | low | MTA-STS | A policy without a media type counted | 1 |
-| [M-11](#m-11) | low | MTA-STS | A policy whose charset parameter was not UTF-8 or US-ASCII was read in that charset - and did not count | 2 |
-| [T-10](#t-10) | low | TLS reporting | A policy fetch that failed while a cached policy applied was not reported | 2 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -322,6 +317,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [M-6](#m-6) | low | MTA-STS | Through a smart host, the recipient domain's policy was applied to it | 1 | [Vanaheimr/Hermod#135](https://github.com/Vanaheimr/Hermod/pull/135) |
 | [M-7](#m-7) | low | MTA-STS | A policy host that failed was asked again at every delivery, not after five minutes for the same id | 2 | [Vanaheimr/Hermod#366](https://github.com/Vanaheimr/Hermod/pull/366) |
 | [M-8](#m-8) | low | MTA-STS | An IPv6 address literal was looked up for an MTA-STS policy, as a domain | 1 | [Vanaheimr/Hermod#372](https://github.com/Vanaheimr/Hermod/pull/372) |
+| [M-9](#m-9) | medium | MTA-STS | A cached policy was not refreshed before it expired: a policy host kept from answering at that moment removed the policy | 2 | [Vanaheimr/Hermod#376](https://github.com/Vanaheimr/Hermod/pull/376) |
+| [M-10](#m-10) | low | MTA-STS | A policy without a media type counted | 1 | [Vanaheimr/Hermod#376](https://github.com/Vanaheimr/Hermod/pull/376) |
+| [M-11](#m-11) | low | MTA-STS | A policy whose charset parameter was not UTF-8 or US-ASCII was read in that charset - and did not count | 2 | [Vanaheimr/Hermod#376](https://github.com/Vanaheimr/Hermod/pull/376) |
 | [N-3](#n-3) | **high** | DANE | DANE-TA accepted any certificate of the trust anchor, whatever its name | 3 | [Vanaheimr/Hermod#136](https://github.com/Vanaheimr/Hermod/pull/136) |
 | [N-4](#n-4) | medium | DANE | Secure but unusable TLSA records made delivery impossible | 2 | [Vanaheimr/Hermod#136](https://github.com/Vanaheimr/Hermod/pull/136) |
 | [N-1](#n-1) | **high** | DANE | A failed TLSA lookup was taken as "no TLSA records" | 4 | [Vanaheimr/Hermod#144](https://github.com/Vanaheimr/Hermod/pull/144) |
@@ -363,6 +361,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [T-7](#t-7) | medium | TLS-RPT | A TLS report sent by SMTP honored MTA-STS and DANE failures: to a next hop whose TLS failed its policy the report waited, as any other message | 2 | [Vanaheimr/Hermod#366](https://github.com/Vanaheimr/Hermod/pull/366) |
 | [T-8](#t-8) | low | TLS-RPT | An MTA-STS policy that could not be fetched or was not valid was not reported - the session counted as a success without a policy | 3 | [Vanaheimr/Hermod#366](https://github.com/Vanaheimr/Hermod/pull/366) |
 | [T-9](#t-9) | low | TLS-RPT | A failure reported as certificate-not-trusted or validation-failure had no failure-reason-code | 2 | [Vanaheimr/Hermod#366](https://github.com/Vanaheimr/Hermod/pull/366) |
+| [T-10](#t-10) | low | TLS-RPT | A policy fetch that failed while a cached policy applied was not reported | 2 | [Vanaheimr/Hermod#376](https://github.com/Vanaheimr/Hermod/pull/376) |
 | [Q-1](#q-1) | low | MT-PRIORITY | `+3`, `-0`, `05` were taken | 3 | [Vanaheimr/Hermod#263](https://github.com/Vanaheimr/Hermod/pull/263) |
 | [Q-2](#q-2) | low | MT-PRIORITY | MT-PRIORITY twice was taken | 1 | [Vanaheimr/Hermod#263](https://github.com/Vanaheimr/Hermod/pull/263) |
 | [Q-3](#q-3) | medium | MT-PRIORITY | A client nobody vouched for raised its own priority | 1 | [Vanaheimr/Hermod#263](https://github.com/Vanaheimr/Hermod/pull/263) |
@@ -468,7 +467,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 670 tests for these are part of the merge gate now; the observations the first
+The 677 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -2795,7 +2794,7 @@ guard.
 Fixed: no host in brackets, and no address, is looked up for an MTA-STS policy.
 
 ### M-9
-**Open.** **A cached policy was not refreshed before it expired** (`MtaStsResolver.cs:139`: a
+**Closed** in [Vanaheimr/Hermod#376](https://github.com/Vanaheimr/Hermod/pull/376) (`80cc4873`). **A cached policy was not refreshed before it expired** (`MtaStsResolver.cs:139`: a
 cached policy whose id the TXT record still names is returned as it is, until its max_age has
 passed). RFC 8461 §3.3: "MTAs SHOULD proactively refresh cached policies before they expire; a
 suggested refresh frequency is once per day"; §10.2: "implementers SHOULD NOT wait until a
@@ -2810,8 +2809,12 @@ refreshed on the second day would still apply. Tests:
 `A_refreshed_policy_outlives_a_policy_host_that_fails_afterwards`; guard:
 `A_refresh_that_fails_leaves_the_cached_policy_in_force`.
 
+Fixed: a cached policy is fetched again once a day, whatever the TXT record says; a refresh
+that succeeds renews its max_age, one that fails leaves it in force and is held back five
+minutes, as any fetch of an id that failed (M-7).
+
 ### M-10
-**Open.** **A policy without a media type counted** (`MtaStsResolver.cs:230`: only a media
+**Closed** in [Vanaheimr/Hermod#376](https://github.com/Vanaheimr/Hermod/pull/376) (`80cc4873`). **A policy without a media type counted** (`MtaStsResolver.cs:230`: only a media
 type that is there and not text/plain is refused). RFC 8461 §3.2: "senders SHOULD validate that
 the media type is "text/plain" to guard against cases where web servers allow untrusted users
 to host non-text content (typically, HTML or images) at a user-defined path". An answer without
@@ -2819,8 +2822,10 @@ a Content-Type was taken as a policy - of no media type, not text/plain: RFC 911
 one the recipient "MAY either assume a media type of "application/octet-stream" ... or examine
 the data to determine its type". Test: `A_policy_without_a_media_type_does_not_count`.
 
+Fixed: an answer without a Content-Type is `sts-policy-invalid`, "no media type".
+
 ### M-11
-**Open.** **A policy whose charset parameter was not UTF-8 or US-ASCII was read in that
+**Closed** in [Vanaheimr/Hermod#376](https://github.com/Vanaheimr/Hermod/pull/376) (`80cc4873`). **A policy whose charset parameter was not UTF-8 or US-ASCII was read in that
 charset** (`MtaStsResolver.cs:236`: `ReadAsStringAsync` decodes the body in the charset the
 Content-Type names). RFC 8461 §3.2: "All parameters other than charset=utf-8 or
 charset=us-ascii are ignored." The policy is ASCII, as its grammar has it, and UTF-8 at most in
@@ -2828,6 +2833,9 @@ the value of an extension field. `text/plain; charset=utf-16` made it unreadable
 the platform does not know, `charset=x-unknown`, made reading it fail: either way the relay went
 on without the policy. Test: `A_policy_of_text_plain_counts_whatever_its_parameters`, the two;
 guards: charset=utf-8, charset=us-ascii, charset=iso-8859-1, format=flowed, `Text/Plain`.
+
+Fixed: the policy is read as UTF-8, whatever the charset parameter says - a byte order mark
+skipped, as before; octets that are no UTF-8 are `sts-policy-invalid`, "not UTF-8".
 
 ---
 
@@ -4214,7 +4222,7 @@ the JSON - the status of the certificate chain, a certificate no TLSA record mat
 host the policy does not name, what went wrong with a policy that could not be had.
 
 ### T-10
-**Open.** **A policy fetch that failed while a cached policy applied was not reported**
+**Closed** in [Vanaheimr/Hermod#376](https://github.com/Vanaheimr/Hermod/pull/376) (`80cc4873`). **A policy fetch that failed while a cached policy applied was not reported**
 (`MtaStsResolver.cs:167`: the cached policy is returned, and the failure is forgotten;
 `SMTPOutboundClient.cs:654`: a failure is reported only for a policy that could not be had and
 has no cached one). RFC 8461 §6: "senders that also implement TLSRPT SHOULD treat the following
@@ -4225,6 +4233,11 @@ the cached enforce or testing policy applied: the session was reported as a succ
 and the policy domain learned nothing of a policy it published and no sender could fetch. Test:
 `A_policy_fetch_that_fails_while_a_cached_policy_applies_is_reported`, enforce and testing;
 guard: a cached policy of mode none.
+
+Fixed: when a new id, or the refresh of M-9, cannot be had, the cached policy that applies
+carries why; a session under it that succeeded is reported as that failure -
+`sts-policy-fetch-error`, `HTTP 500` - with the cached policy as the policy-string. What failed
+in the session itself comes first; a cached policy of mode none says nothing.
 
 ## Priorities and limits
 
