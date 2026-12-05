@@ -55,6 +55,12 @@ public sealed record TestArcSealOptions
     /// </summary>
     public Func<String, String>? AmsTags { get; init; }
 
+    /// <summary>
+    /// The tags of the ARC-Seal before b=, changed as given and then signed as they are - an
+    /// ARC-Seal without a=, say.
+    /// </summary>
+    public Func<String, String>? SealTags { get; init; }
+
 }
 
 
@@ -108,8 +114,9 @@ public static partial class TestArc
 
         // §4.1.3: the AS signs the ARC sets 1..i in increasing order, each as AAR, AMS, AS,
         // the AS being made with b= empty and without its final CRLF.
-        var asTags     = $"i={instance}; a={o.Algorithm}; cv={cv}; d={Key.Domain}; s={Key.Selector}; t={t}" +
-                         (o.ExtraSealTags is not null ? "; " + o.ExtraSealTags : "");
+        var asTags     = (o.SealTags ?? (tags => tags))(
+                             $"i={instance}; a={o.Algorithm}; cv={cv}; d={Key.Domain}; s={Key.Selector}; t={t}" +
+                             (o.ExtraSealTags is not null ? "; " + o.ExtraSealTags : ""));
         var asInput    = new StringBuilder();
 
         for (var i = 1; i < instance; i++)
@@ -189,6 +196,10 @@ public static partial class TestArc
 
         if (amsTags.GetValueOrDefault("a") != "rsa-sha256")
             return ("fail", $"AMS {n}: a={amsTags.GetValueOrDefault("a")}");
+
+        // §4.1.2, RFC 6376 §6.1.1: "PERMFAIL (From field not signed)".
+        if (!(amsTags.GetValueOrDefault("h") ?? "").Split(':').Any(name => name.Trim().Equals("from", StringComparison.OrdinalIgnoreCase)))
+            return ("fail", $"AMS {n}: From not signed");
 
         if (amsTags.GetValueOrDefault("c") != "relaxed/relaxed")
             return ("fail", $"AMS {n}: c={amsTags.GetValueOrDefault("c")} - the suite validates relaxed/relaxed only");

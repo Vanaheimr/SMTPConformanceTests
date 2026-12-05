@@ -163,6 +163,9 @@ public sealed class ArcToolingTests
             Assert.That(Status(Message, new(), new TestArcSealOptions { Cv = "fail; cv=pass" }),        Is.EqualTo("fail"), "cv twice");
             Assert.That(Status(Message, new TestArcSealOptions { ExtraSealTags = "h=from:to" }),        Is.EqualTo("fail"), "h= in the AS");
             Assert.That(Status(Message, new TestArcSealOptions { Algorithm = "rsa-sha1" }),             Is.EqualTo("fail"), "rsa-sha1");
+            Assert.That(Status(Message, new TestArcSealOptions { AmsTags  = NoAlgorithm }),             Is.EqualTo("fail"), "an AMS without a=");
+            Assert.That(Status(Message, new TestArcSealOptions { SealTags = NoAlgorithm }),             Is.EqualTo("fail"), "an AS without a=");
+            Assert.That(Status(Message, new TestArcSealOptions { SignedHeaders = [ "to", "subject" ] }), Is.EqualTo("fail"), "an AMS without From");
         });
 
     }
@@ -179,8 +182,14 @@ public sealed class ArcToolingTests
             Assert.That(TestArc.Validate(TestArc.Seal(TestArc.Seal(Message, key), key, new() { Cv = "fail; cv=pass" }), rsa).Detail,  Does.Contain("twice"));
             Assert.That(TestArc.Validate(TestArc.Seal(Message, key, new() { ExtraSealTags = "h=from:to" }), rsa).Detail,              Does.Contain("h= tag"));
             Assert.That(TestArc.Validate(TestArc.Seal(Message, key, new() { Algorithm = "rsa-sha1" }), rsa).Detail,                   Does.Contain("a=rsa-sha1"));
+            Assert.That(TestArc.Validate(TestArc.Seal(Message, key, new() { AmsTags  = NoAlgorithm }), rsa).Detail,                   Is.EqualTo("AMS 1: a="));
+            Assert.That(TestArc.Validate(TestArc.Seal(Message, key, new() { SealTags = NoAlgorithm }), rsa).Detail,                   Is.EqualTo("AS 1: a="));
+            Assert.That(TestArc.Validate(TestArc.Seal(Message, key, new() { SignedHeaders = [ "to", "subject" ] }), rsa).Detail,      Does.Contain("From not signed"));
         });
 
     }
+
+    private static String NoAlgorithm(String Tags)
+        => Tags.Replace("a=rsa-sha256; ", "");
 
 }

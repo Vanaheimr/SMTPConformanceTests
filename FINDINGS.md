@@ -178,7 +178,13 @@ went to it, as none should. The forty-fifth (E-31, V-41) tests the addresses of 
 as `MailAddressParser` reads them - the author of a message among them, the domain DMARC
 evaluates (RFC 7489 §6.6.1): a quoted-string with the specials of §3.2.3 in it, as a
 local-part, in an obsolete local-part of several words, and as a display-name; its line
-numbers refer to `30b7453f`, under `libs/Hermod/Hermod/SMTP/`.
+numbers refer to `30b7453f`, under `libs/Hermod/Hermod/SMTP/`. The forty-sixth (A-8, A-9) tests
+the signatures of an ARC set as DKIM's (RFC 8617 §4.1.2, §4.1.3, §5.2, RFC 6376 §6.1, RFC 8301
+§3.2): the size of the key, the tags of its key record, the tags of the AMS and the AS that
+RFC 6376 requires, and From among the fields the AMS signs; its line numbers refer to
+`0c48eeaf`, under `libs/Hermod/Hermod/SMTP/`. With it, the verifier of DKIM was given the
+Ed25519 signature of RFC 8463 Appendix A and verified it, as it should; and refused the same
+under a key record of k=rsa, of h=sha1, or of an Ed25519 key of more than 32 octets.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -186,7 +192,10 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [A-8](#a-8) | medium | ARC | The key of an ARC signature was taken without the checks of a DKIM key: a chain sealed with a key of 512 bits passed, as did one whose key record says h=sha1, s=other or k=ed25519, names k= twice or v= after k= | 6 |
+| [A-9](#a-9) | low | ARC | An ARC set DKIM would not take passed: an AMS or an AS without a=, an AMS that does not sign From | 3 |
 
 ### Closed
 
@@ -4062,6 +4071,45 @@ guard: `The_AMS_of_the_default_configuration_signs_From`.
 
 Fixed: the sealer puts From first in the h= of its AMS when the configuration does not name it;
 a configuration that names it keeps its order.
+
+### A-8
+**Open.** **The key of an ARC signature was taken without the checks of a DKIM key**
+(`DNSVerifications/DNSVerifier.Arc.cs:36` to `:41`: the key record is reduced to its p= tag;
+`Arc/ArcValidator.cs:191`: whatever RSA key that is verifies the AMS and the AS). RFC 8617 §5.2:
+"Canonicalization, hash functions, and signature validation methods are imported from
+[RFC6376]", which RFC 8301 updates - §3.2: "Verifiers MUST NOT consider signatures using RSA
+keys of less than 1024 bits as valid signatures"; RFC 6376 §6.1.2: "If the "h=" tag exists in
+the public-key record and the hash algorithm implied by the "a=" tag in the DKIM-Signature
+header field is not included in the contents of the "h=" tag, the Verifier MUST ignore the key
+record", and "If the public-key data is not suitable for use with the algorithm and key types
+defined by the "a=" and "k=" tags ... the Verifier MUST immediately return PERMFAIL"; §3.6.1,
+s=: "Verifiers for a given service type MUST ignore this record if the appropriate type is not
+listed", v=: "MUST be the first tag in the record"; §3.2: "if a tag name does occur more than
+once, the entire tag-list is invalid". The DKIM verifier checks each of these
+(`DNSVerifier.cs:1289` to `:1329`, `:1395`); the validator of ARC none: a chain sealed with a key
+of 512 bits - one that can be factored, and the chain forged with it - passed, and so did one
+whose key record says h=sha1, s=other or k=ed25519, names k= twice, or puts v=DKIM1 after k=.
+`arc=pass` is what the server writes into Authentication-Results, and what the sealer seals on
+as cv=pass (`Arc/ArcSealer.cs:105`). Tests: `An_ARC_set_sealed_with_a_key_of_512_bits_fails`,
+`An_ARC_set_whose_key_record_is_not_to_be_used_fails` - the five; guards:
+`An_ARC_set_sealed_with_a_key_of_1024_bits_passes`,
+`An_ARC_set_whose_key_record_is_as_RFC_6376_has_it_passes` - h=sha1:sha256, s=email, s=*, no v=,
+no k=.
+
+### A-9
+**Open.** **An ARC set DKIM would not take passed** (`Arc/ArcValidator.cs:179`: an a= that is
+missing is taken for rsa-sha256; `:137`: the AMS is verified over the fields its h= names,
+From among them or not). RFC 8617 §4.1.2: "The AMS header field has the same syntax and
+semantics as the DKIM-Signature field"; §4.1.3: the AS takes "a", "b", "d", "s", and "t" from
+RFC 6376 §3.5, where a= is "REQUIRED"; RFC 6376 §6.1.1: "If any tag listed as "required" in
+Section 3.5 is omitted from the DKIM-Signature header field, the Verifier MUST ignore the
+DKIM-Signature header field", and "If the "h=" tag does not include the From header field, the
+Verifier MUST ignore the DKIM-Signature header field and return PERMFAIL (From field not
+signed)". An AMS without a=, an AS without a=, and an AMS that signs To, Subject, Date and
+Message-ID but not From each passed - the last a chain that vouches for a message whose author
+anyone may change. Test: `An_ARC_set_DKIM_would_not_take_fails` - the three; guard:
+`An_AMS_that_signs_From_alone_passes`. The suite's sealer, `TestArc`, writes the AS with its tags
+as a test changes them, and its validator refuses an AMS that does not sign From.
 
 ## DMARC reports
 

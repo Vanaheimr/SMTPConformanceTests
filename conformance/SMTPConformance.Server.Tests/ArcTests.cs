@@ -256,6 +256,126 @@ public sealed class ArcValidationTests : HermodServerTestBase
 
     #endregion
 
+    #region A-8: the key of an ARC signature
+
+    /// <summary>
+    /// A key of its own for the forwarder of one test - under a domain of its own, its key
+    /// record published as given - and the message sealed with it.
+    /// </summary>
+    private String SealedWithAKeyOfItsOwn(String Message, String Label, String TagsBeforeKey = "v=DKIM1; k=rsa; ", Int32 Bits = 2048, TestArcSealOptions? Options = null)
+    {
+
+        using var key = new TestDkimKey($"{Label}.forwarder.example", "arc", Bits);
+
+        Server.Dns.Answer(key.RecordName, DNSResourceRecordTypes.TXT, key.Record(TagsBeforeKey));
+
+        return TestArc.Seal(Message, key, Options);
+
+    }
+
+
+    [Test(Description = "RFC 8617 §5.2: \"Canonicalization, hash functions, and signature validation methods are imported from [RFC6376]\", which RFC 8301 updates - §3.2: \"Verifiers MUST NOT consider signatures using RSA keys of less than 1024 bits as valid signatures\" - an ARC set sealed with a key of 512 bits")]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "A-8")]
+    public async Task An_ARC_set_sealed_with_a_key_of_512_bits_fails()
+    {
+        var marker = Marker();
+        await AssertArc(SealedWithAKeyOfItsOwn(Message(marker), "bits512", Bits: 512), marker, "fail");
+    }
+
+    [Test(Description = "RFC 8301 §3.2: \"Verifiers MUST be able to validate signatures with keys ranging from 1024 bits to 4096 bits\" - an ARC set sealed with a key of 1024 bits passes: a guard for A-8")]
+    [Property("Finding", "A-8")]
+    public async Task An_ARC_set_sealed_with_a_key_of_1024_bits_passes()
+    {
+        var marker = Marker();
+        await AssertArc(SealedWithAKeyOfItsOwn(Message(marker), "bits1024", Bits: 1024), marker, "pass");
+    }
+
+
+    public static IEnumerable<TestCaseData> KeyRecordsNotToBeUsed()
+    {
+
+        TestCaseData Case(String Name, String Label, String TagsBeforeKey)
+            => new TestCaseData(Label, TagsBeforeKey).SetName($"An ARC set whose key record is not to be used fails: {Name}")
+                                                     .SetCategory(TestCategories.KnownIssue)
+                                                     .SetProperty("Finding", "A-8");
+
+        yield return Case("h=sha1, the seal rsa-sha256",        "hsha1",     "v=DKIM1; k=rsa; h=sha1; ");
+        yield return Case("s=other, a service that is not email", "sother",  "v=DKIM1; k=rsa; s=other; ");
+        yield return Case("k=ed25519, the seal rsa-sha256",     "ked25519",  "v=DKIM1; k=ed25519; ");
+        yield return Case("k= twice",                           "ktwice",    "v=DKIM1; k=rsa; k=rsa; ");
+        yield return Case("v=DKIM1 after k=",                   "vlast",     "k=rsa; v=DKIM1; ");
+
+    }
+
+    [TestCaseSource(nameof(KeyRecordsNotToBeUsed))]
+    [Description("RFC 8617 §5.2 imports the signature validation of RFC 6376, and its key records with it - §6.1.2: \"If the \"h=\" tag exists in the public-key record and the hash algorithm implied by the \"a=\" tag in the DKIM-Signature header field is not included in the contents of the \"h=\" tag, the Verifier MUST ignore the key record\"; \"If the public-key data is not suitable for use with the algorithm and key types defined by the \"a=\" and \"k=\" tags ... the Verifier MUST immediately return PERMFAIL\"; §3.6.1, s=: \"Verifiers for a given service type MUST ignore this record if the appropriate type is not listed\"; v=: \"MUST be the first tag in the record\"; §3.2: \"if a tag name does occur more than once, the entire tag-list is invalid\"")]
+    public async Task An_ARC_set_whose_key_record_is_not_to_be_used_fails(String Label, String TagsBeforeKey)
+    {
+        var marker = Marker();
+        await AssertArc(SealedWithAKeyOfItsOwn(Message(marker), Label, TagsBeforeKey), marker, "fail");
+    }
+
+
+    public static IEnumerable<TestCaseData> KeyRecordsToBeUsed()
+    {
+
+        TestCaseData Case(String Name, String Label, String TagsBeforeKey)
+            => new TestCaseData(Label, TagsBeforeKey).SetName($"An ARC set whose key record is as RFC 6376 has it passes: {Name}")
+                                                     .SetProperty("Finding", "A-8");
+
+        yield return Case("h=sha1:sha256",                      "hboth",     "v=DKIM1; k=rsa; h=sha1:sha256; ");
+        yield return Case("s=email",                            "semail",    "v=DKIM1; k=rsa; s=email; ");
+        yield return Case("s=*",                                "sany",      "v=DKIM1; k=rsa; s=*; ");
+        yield return Case("no v=",                              "nov",       "k=rsa; ");
+        yield return Case("no k=, which is rsa",                "nok",       "v=DKIM1; ");
+
+    }
+
+    [TestCaseSource(nameof(KeyRecordsToBeUsed))]
+    [Description("RFC 6376 §3.6.1: h= naming sha256 among others, s=email and s=*, no v= (\"RECOMMENDED\") and no k= (\"rsa\" by default) - an ARC set whose key record is one of these passes: a guard for A-8")]
+    public async Task An_ARC_set_whose_key_record_is_as_RFC_6376_has_it_passes(String Label, String TagsBeforeKey)
+    {
+        var marker = Marker();
+        await AssertArc(SealedWithAKeyOfItsOwn(Message(marker), Label, TagsBeforeKey), marker, "pass");
+    }
+
+    #endregion
+
+    #region A-9: the ARC-Message-Signature and the ARC-Seal as DKIM takes a signature
+
+    public static IEnumerable<TestCaseData> SetsDkimWouldNotTake()
+    {
+
+        TestCaseData Case(String Name, TestArcSealOptions Options)
+            => new TestCaseData(Options).SetName($"An ARC set DKIM would not take fails: {Name}")
+                                        .SetCategory(TestCategories.KnownIssue)
+                                        .SetProperty("Finding", "A-9");
+
+        yield return Case("an AMS without a=",              new TestArcSealOptions { AmsTags  = tags => tags.Replace("a=rsa-sha256; ", "") });
+        yield return Case("an AS without a=",               new TestArcSealOptions { SealTags = tags => tags.Replace("a=rsa-sha256; ", "") });
+        yield return Case("an AMS that does not sign From", new TestArcSealOptions { SignedHeaders = [ "to", "subject", "date", "message-id" ] });
+
+    }
+
+    [TestCaseSource(nameof(SetsDkimWouldNotTake))]
+    [Description("RFC 8617 §4.1.2: \"The AMS header field has the same syntax and semantics as the DKIM-Signature field\"; §4.1.3: the AS takes \"a\", \"b\", \"d\", \"s\", and \"t\" from RFC 6376 §3.5, where a= is REQUIRED; RFC 6376 §6.1.1: \"If any tag listed as \"required\" in Section 3.5 is omitted from the DKIM-Signature header field, the Verifier MUST ignore the DKIM-Signature header field\"; \"If the \"h=\" tag does not include the From header field, the Verifier MUST ignore the DKIM-Signature header field and return PERMFAIL (From field not signed)\"")]
+    public async Task An_ARC_set_DKIM_would_not_take_fails(TestArcSealOptions Options)
+    {
+        var marker = Marker();
+        await AssertArc(Sealed(Message(marker), Options), marker, "fail");
+    }
+
+    [Test(Description = "RFC 6376 §5.4: From is the one field that must be signed - an AMS that signs From alone passes: a guard for A-9")]
+    [Property("Finding", "A-9")]
+    public async Task An_AMS_that_signs_From_alone_passes()
+    {
+        var marker = Marker();
+        await AssertArc(Sealed(Message(marker), new TestArcSealOptions { SignedHeaders = [ "from" ] }), marker, "pass");
+    }
+
+    #endregion
+
 }
 
 

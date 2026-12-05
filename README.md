@@ -13,7 +13,14 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-05, Hermod `0c48eeaf`):** 1535 tests, **all pass**. A forty-fifth round tested the addresses of RFC 5322 §3.4 as Hermod reads them, and
+**State (2026-12-05, Hermod `0c48eeaf`):** 1551 tests, 1542 pass, 9 fail on 2 open
+findings. A forty-sixth round tested the signatures of an ARC set as DKIM's (RFC 8617 §4.1.2,
+§4.1.3, §5.2) - 16 tests, 2 findings: the key of an ARC signature was taken without the checks
+of a DKIM key - a chain sealed with a key of 512 bits passed (RFC 8301 §3.2), as did one whose
+key record says h=sha1, s=other or k=ed25519 (RFC 6376 §6.1.2, §3.6.1)
+([A-8](FINDINGS.md#a-8)); and an ARC set DKIM would not take passed - an AMS or an AS without
+a=, an AMS that does not sign From (RFC 6376 §6.1.1) ([A-9](FINDINGS.md#a-9)).
+A forty-fifth round tested the addresses of RFC 5322 §3.4 as Hermod reads them, and
 the author's among them, whose domain DMARC evaluates (RFC 7489 §6.6.1) - 16 tests, 2 findings:
 an address whose quoted local-part holds a "<" or a ">" was not read, although "<" and ">" are
 qtext (RFC 5322 §3.2.4) - `"a<b"@victim.example` was no address at all
@@ -598,7 +605,8 @@ vectors, and the four Linux tools.
 | RFC 5321 §3.2, §4.1.1.1: the reply to HELO - the server named first, one line, no transaction left open; RFC 3463 §3.6, RFC 4954 §6: the code of a command line that is too long | 4 | 0 | ~~S-62~~, ~~S-63~~ fixed |
 | RFC 7208 §2.3, §2.4, §4.3, §4.8: the identities SPF checks - the HELO identity beside the reverse-path, a domain of a single label, a malformed one, a target of a single label | 13 | 0 | ~~V-39~~, ~~V-40~~ fixed |
 | RFC 5322 §3.2.4, §3.4.1, §4.4: the specials of a quoted-string in a local-part, an obsolete local-part and a display-name; RFC 7489 §6.6.1: the author DMARC checks | 16 | 0 | ~~E-31~~, ~~V-41~~ fixed |
-| **Total** | **1535** | **0** | |
+| RFC 8617 §4.1.2, §4.1.3, §5.2; RFC 6376 §3.6.1, §6.1.1, §6.1.2; RFC 8301 §3.2: the signatures of an ARC set as DKIM's - the size of the key, the tags of its key record, a=, From signed | 16 | 9 | A-8, A-9 |
+| **Total** | **1551** | **9** | |
 
 ## External test partners
 
