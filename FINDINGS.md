@@ -164,7 +164,9 @@ envelope the message builder gives - and the postmaster in any case (§4.5.1); i
 refer to `80cc4873`. The forty-second (S-60, S-61) tests the DNS blocklists of RFC 5782 as the
 server asks them: what an answer means - any A record, whatever its value (§6), a TXT record
 without one (§2.1) - and a list that names 127.0.0.1, which no list may (§5): one that answers
-every name; its line numbers refer to `5cd27ce2`, under `libs/Hermod/Hermod/SMTP/`.
+every name; its line numbers refer to `5cd27ce2`, under `libs/Hermod/Hermod/SMTP/`. With it
+came the first tests of the null MX (RFC 7505), which found nothing: the relay, its bounces and
+SPF's mx mechanism.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -2018,7 +2020,13 @@ Test: `A_421_to_EHLO_is_not_answered_with_HELO`.
 
 Fixed: HELO after 500, 501, 502, 504 and 550 only.
 
-The eighth round's routing tests (`OutboundClientTests.Routing.cs`) deliver through MX records of the test's DNS. The client connects to MX hosts on port 25, which no test can listen on; what it does is seen in its DNS queries - it asks for the addresses of a host when it is about to connect to it, and only then. Covered without a finding: a domain without MX records is its own MX.
+The eighth round's routing tests (`OutboundClientTests.Routing.cs`) deliver through MX records of the test's DNS. The client connects to MX hosts on port 25, which no test can listen on; what it does is seen in its DNS queries - it asks for the addresses of a host when it is about to connect to it, and only then. Covered without a finding: a domain without MX records is its own MX. The null MX of RFC
+7505, "MX 0 ." (`OutboundClientTests.NullMx.cs`), also without a finding: a domain that
+publishes it is a permanent failure at the first attempt, 556 5.1.10 (§4.1), and neither "."
+nor the domain itself is looked up to connect to (§3, RFC 5321 §5.1); a relayed message for it
+bounces at its first attempt - Action failed, Status 5.1.10, no Remote-MTA -; and a bounce to a
+sender whose domain publishes it fails at its first attempt, with no notification about it (RFC
+5321 §3.6.3).
 
 ### O-9
 **Closed** in [Vanaheimr/Hermod#280](https://github.com/Vanaheimr/Hermod/pull/280)
@@ -3252,7 +3260,8 @@ evaluation the server applies to the MAIL FROM and HELO identities - against the
 DNS; its DKIM tests (`DkimVerifierTests`) call `DNSVerifier.VerifyDkimAsync`, and
 `VerifyAsync` for DMARC, with signatures of the suite's own signer that are valid over what
 they say. Covered without a finding: NXDOMAIN in a mechanism's lookup counts as no records;
-unknown modifiers are ignored; ten MX names and two void lookups are within the limits; a
+unknown modifiers are ignored; ten MX names and two void lookups are within the limits; an mx
+term for a domain with a null MX (RFC 7505) does not match and is no error; a
 reverse name whose addresses are not the client's is not validated; a key of 1024 bits, an
 i= in a subdomain of d=, and key records with h=sha1:sha256, s=email, s=* or t=s for an i= of
 d= itself verify.

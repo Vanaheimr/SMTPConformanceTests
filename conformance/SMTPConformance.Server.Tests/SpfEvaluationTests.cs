@@ -284,6 +284,25 @@ public sealed class SpfEvaluationTests
 
     #endregion
 
+    #region mx and the null MX (RFC 7505)
+
+    [TestCase("v=spf1 mx:nomail.test -all",                      SPFResult.Fail,  Description = "the mx term alone: no match, and the default -all")]
+    [TestCase("v=spf1 mx:nomail.test ip4:" + ClientAddress + " -all", SPFResult.Pass,  Description = "the mx term before the one that matches")]
+    [Description("RFC 7208 §5.4: \"check_host() first performs an MX lookup on the <target-name>. Then it performs an address lookup on each MX name returned\"; RFC 7505 §3: the null MX \"MX 0 .\" names \".\", which \"is not a valid host name\" - an mx term for a domain that publishes it names no address of the client, and is no error")]
+    public async Task An_mx_mechanism_for_a_domain_with_a_null_MX_does_not_match(String Record, SPFResult Expected)
+    {
+
+        var dns = Publish(("spf.test", Record));
+        dns.Answer("nomail.test", DNSResourceRecordTypes.MX, Mx("nomail.test", 0, "."));
+
+        var (result, queries) = await CheckHost(dns, "spf.test");
+
+        Assert.That(result, Is.EqualTo(Expected), queries);
+
+    }
+
+    #endregion
+
     #region V-11: void lookups
 
     [Test(Description = "RFC 7208 §4.6.4: \"SPF implementations SHOULD limit \"void lookups\" to two ... Exceeding the limit produces a \"permerror\" result\" - three a: terms for names without an address")]
