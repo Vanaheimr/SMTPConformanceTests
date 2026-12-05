@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `069722ed`**
-(Styx `6dc4bb30`), which closes every finding of all forty-two rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `271cb978`**
+(Styx `6dc4bb30`), which closes every finding of all forty-three rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -177,10 +177,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [S-62](#s-62) | low | server | The reply to HELO did not name the server: "250 Hello client.example, pleased to meet you" | 1 |
-| [S-63](#s-63) | low | server | A command line that is too long was answered with 5.5.6, the code of an authentication exchange line that is too long | 1 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -256,6 +253,8 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [S-59](#s-59) | low | server | A path with no address literal - [300.1.1.1], [1.2.3], [], [IPv6:zz::1], an unclosed bracket - was taken in MAIL and RCPT | 7 | [Vanaheimr/Hermod#372](https://github.com/Vanaheimr/Hermod/pull/372) |
 | [S-60](#s-60) | low | server | An A record of a DNS blocklist outside 127.0.0.0/8, or in 127.255.255.0/24, did not list the client | 2 | [Vanaheimr/Hermod#382](https://github.com/Vanaheimr/Hermod/pull/382) |
 | [S-61](#s-61) | medium | server | A DNS blocklist that named 127.0.0.1 - one that answers every name with 127.0.0.2 - was used: every client was refused | 1 | [Vanaheimr/Hermod#382](https://github.com/Vanaheimr/Hermod/pull/382) |
+| [S-62](#s-62) | low | server | The reply to HELO did not name the server: "250 Hello client.example, pleased to meet you" | 1 | [Vanaheimr/Hermod#383](https://github.com/Vanaheimr/Hermod/pull/383) |
+| [S-63](#s-63) | low | server | A command line that is too long was answered with 5.5.6, the code of an authentication exchange line that is too long | 1 | [Vanaheimr/Hermod#383](https://github.com/Vanaheimr/Hermod/pull/383) |
 | [C-10](#c-10) | low | client | PIPELINING and CHUNKING were never used | 2 | [Vanaheimr/Hermod#127](https://github.com/Vanaheimr/Hermod/pull/127) |
 | [O-1](#o-1) | **high** | outbound | Every reply but EHLO's was read as one line: a multi-line reply shifted all that followed | 5 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
 | [O-2](#o-2) | **high** | outbound | A recipient the next hop refused disappeared: no bounce, no retry | 2 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
@@ -486,7 +485,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 685 tests for these are part of the merge gate now; the observations the first
+The 687 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -1515,7 +1514,7 @@ entry that must exist is logged, and still used. What they said holds for
 the list did not answer - is no verdict, and the list is not used for that client.
 
 ### S-62
-**Open.** **The reply to HELO did not name the server** (`SMTPSession.cs:403`: `250 Hello
+**Closed** in [Vanaheimr/Hermod#383](https://github.com/Vanaheimr/Hermod/pull/383) (`271cb978`). **The reply to HELO did not name the server** (`SMTPSession.cs:403`: `250 Hello
 {hostname}, pleased to meet you`). RFC 5321 §4.1.1.1, of EHLO and HELO alike: "The SMTP server
 identifies itself to the SMTP client in the connection greeting reply and in the response to
 this command." The reply to EHLO does - "250-mx.hermod.test Hello client.example", as
@@ -1528,8 +1527,11 @@ NOT return the extended EHLO-style response to a HELO command"),
 `A_helo_aborts_the_open_transaction` (§4.1.1.1: "a "250 OK" reply to one of them" confirms that
 "there is no transaction in progress").
 
+Fixed: the reply to HELO is "250 mx.example Hello client.example" - the server's name first, as
+in the first line of the reply to EHLO, and one line still.
+
 ### S-63
-**Open.** **A command line that is too long was answered with 5.5.6** (`SMTPSession.cs:165`:
+**Closed** in [Vanaheimr/Hermod#383](https://github.com/Vanaheimr/Hermod/pull/383) (`271cb978`). **A command line that is too long was answered with 5.5.6** (`SMTPSession.cs:165`:
 `500 5.5.6 Line too long`). X.5.6 is RFC 4954's "Authentication Exchange line is too long"
 (§6): "This enhanced status code SHOULD be returned when the server fails the AUTH command due to
 the client sending a [BASE64] response which is longer than the maximum buffer size available
@@ -1541,6 +1543,9 @@ command was issued which could not be interpreted". The server's own AUTH exchan
 (`SMTPSession.cs:157`), as it should. Test:
 `An_overlong_command_line_is_a_syntax_error_not_an_authentication_one`; the AUTH case:
 `A_line_too_long_in_the_exchange_fails_the_AUTH_command` (Auth.Tests).
+
+Fixed: a command line over the limit is answered with "500 5.5.2 Line too long"; a line over
+the limit inside an AUTH exchange keeps 5.5.6.
 
 ---
 

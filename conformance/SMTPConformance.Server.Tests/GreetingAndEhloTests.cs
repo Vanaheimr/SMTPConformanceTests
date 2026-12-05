@@ -90,7 +90,6 @@ public sealed partial class GreetingAndEhloTests : HermodServerTestBase
 
 
     [Test(Description = "RFC 5321 §4.1.1.1: \"The SMTP server identifies itself to the SMTP client in the connection greeting reply and in the response to this command\" - the reply to HELO names the server first, as the reply to EHLO does (ehlo-ok-rsp = \"250\" SP Domain [ SP ehlo-greet ]), and as RFC 821 §4.1.1 already had it")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "S-62")]
     public async Task Helo_reply_names_the_server_first()
     {

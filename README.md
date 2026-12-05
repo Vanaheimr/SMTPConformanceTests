@@ -13,13 +13,13 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-05, Hermod `069722ed`):** 1506 tests, 1504 pass, 2 fail on 2 open
-findings. A forty-third round tested the opening of a session with HELO and the code of a command
+**State (2026-12-05, Hermod `271cb978`):** 1506 tests, **all pass**. A forty-third round tested the opening of a session with HELO and the code of a command
 line that is too long - 4 tests, 2 findings: the reply to HELO did not name the server, although
 "The SMTP server identifies itself to the SMTP client in the connection greeting reply and in
 the response to this command" (RFC 5321 §4.1.1.1) ([S-62](FINDINGS.md#s-62)); and a command
 line that is too long was answered with 5.5.6, RFC 4954's code for an authentication exchange
-line that is too long, not with X.5.2 "Syntax error" (RFC 3463 §3.6) ([S-63](FINDINGS.md#s-63)).
+line that is too long, not with X.5.2 "Syntax error" (RFC 3463 §3.6) ([S-63](FINDINGS.md#s-63)). Both fixed in
+[#383](https://github.com/Vanaheimr/Hermod/pull/383).
 A forty-second round tested the DNS blocklists of RFC 5782 as the server asks them -
 what an answer means, a TXT record without an A record, a list that names 127.0.0.1, which no
 list may (§5) - 9 tests, 2 findings: an A record outside 127.0.0.0/8 or in 127.255.255.0/24 did
@@ -577,8 +577,8 @@ vectors, and the four Linux tools.
 | RFC 5321 §2.4, §4.5.1: case - the keywords and values of the parameters, the local-part of a mailbox on the server, in the relay, its ORCPT and its bounces, in the submission client and the message builder; the postmaster | 30 | 0 | ~~C-27~~, ~~E-30~~ fixed |
 | RFC 5782 §2.1, §5, §6: DNS blocklists - any A record lists the client, a TXT record alone does not; the test entries 127.0.0.2 and 127.0.0.1, a list that answers every name | 9 | 0 | ~~S-60~~, ~~S-61~~ fixed |
 | RFC 7505 §3, §4.1: the null MX - no delivery and no host looked up, 556 5.1.10; the bounce of a relayed message, a bounce to a sender with a null MX; RFC 7208 §5.4 the mx mechanism | 6 | 0 | none |
-| RFC 5321 §3.2, §4.1.1.1: the reply to HELO - the server named first, one line, no transaction left open; RFC 3463 §3.6, RFC 4954 §6: the code of a command line that is too long | 4 | 2 | S-62, S-63 |
-| **Total** | **1506** | **2** | |
+| RFC 5321 §3.2, §4.1.1.1: the reply to HELO - the server named first, one line, no transaction left open; RFC 3463 §3.6, RFC 4954 §6: the code of a command line that is too long | 4 | 0 | ~~S-62~~, ~~S-63~~ fixed |
+| **Total** | **1506** | **0** | |
 
 ## External test partners
 

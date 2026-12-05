@@ -89,7 +89,6 @@ public sealed class CommandSyntaxTests : HermodServerTestBase
 
 
     [Test(Description = "RFC 3463 §3.6: X.5.2 Syntax error, \"A mail transaction protocol command was issued which could not be interpreted\" - RFC 5321 §4.2.2: \"500 Syntax error, command unrecognized (This may include errors such as command line too long)\". X.5.6 is RFC 4954's \"Authentication Exchange line is too long\", for \"a [BASE64] response that is longer than the maximum buffer size available for the currently selected SASL mechanism\" - not for a command line, outside of any AUTH exchange")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "S-63")]
     public async Task An_overlong_command_line_is_a_syntax_error_not_an_authentication_one()
     {
