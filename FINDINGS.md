@@ -189,7 +189,12 @@ forty-seventh (A-10, A-11) goes on with ARC as DKIM: d= and s= in U-labels (RFC 
 RFC 8616 §3), and the values of the tags t=, x=, l= and q= (RFC 6376 §3.5, §6.1.1); its line
 numbers refer to `4fff7e59`, under `libs/Hermod/Hermod/SMTP/`. With it, the DKIM verifier was
 given s= and i= in U-labels, i= in U-labels under d= in A-labels and the other way round, and an
-i= with a local-part in UTF-8 - each passed, as it should.
+i= with a local-part in UTF-8 - each passed, as it should. The forty-eighth (R-15, R-16) reads the
+failure reports the server sends over the wire for what they say about the failure: the
+Auth-Failure type of a DKIM failure report (RFC 6591 §3.3) and the SPF-DNS fields (RFC 6591
+§3.2.6); its line numbers refer to `2434068d`, under `libs/Hermod/Hermod/SMTP/`. With it, the
+SPF macros of a record were checked for their syntax, the fields of an ARF report for theirs,
+and the Authentication-Results of a failure report for one method only - each as it should be.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -197,7 +202,10 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [R-15](#r-15) | low | DMARC reports | A DKIM failure report said `Auth-Failure: signature` of every failed signature: of a body hash that did not match, of a revoked key too | 2 |
+| [R-16](#r-16) | low | DMARC reports | A failure report had one SPF-DNS field, for the record at the domain: none for the record its redirect= or include: named | 3 |
 
 ### Closed
 
@@ -4381,6 +4389,40 @@ Tests: `A_failure_report_is_auto_replied` - fo=0, d, s; guard:
 
 Fixed: the failure report - DMARC, DKIM and SPF - says `Auto-Submitted: auto-replied`; the
 aggregate report stays auto-generated.
+
+### R-15
+**Open.** **A DKIM failure report said `Auth-Failure: signature` of every failed signature**
+(`Reporting/DmarcReportService.cs:358`: fo=d asks for the type "signature";
+`DNSVerifications/DkimSignatureOutcome.cs:30`: of a signature only its result is kept, not why
+it failed - `DNSVerifier.cs:1300`, `:1349` know it). RFC 7489 §7.3: failure reports are ARF "as
+augmented by Authentication Failure Reporting [RFC6591]"; RFC 6591 §3.3 tells the ways a
+signature fails apart: "bodyhash: The body hash in the signature and the body hash computed by
+the verifier did not match", "revoked: The DKIM key referenced by the signature on the message
+has been revoked", and "signature: The DKIM signature on the message did not successfully
+verify against the header hash and public key"; Appendix B shows a report of the first kind,
+`Auth-Failure: bodyhash`. Over the wire, under a policy with fo=d: a signed message with a line
+added to its body after signing, and one whose key record is `v=DKIM1; k=rsa; p=` (RFC 6376
+§3.6.1: "An empty value means that this public key has been revoked"), each got a report that
+says `Auth-Failure: signature`. Tests (`FailureReportFieldTests`):
+`A_DKIM_failure_report_on_a_body_changed_after_signing_says_bodyhash`,
+`A_DKIM_failure_report_on_a_revoked_key_says_revoked`; guard:
+`A_DKIM_failure_report_on_a_header_changed_after_signing_says_signature`.
+
+### R-16
+**Open.** **A failure report had one SPF-DNS field, for the record at the domain**
+(`Reporting/ArfReport.cs:209` to `:213`: one field, of `DmarcEvaluation.SpfRecord`;
+`DNSVerifier.cs:1730`: the record of the domain checked, not the ones it led to). RFC 6591
+§3.2.6, "Required for SPF Reports": "SPF-DNS: This field MUST appear once for every SPF record
+[SPF] used to obtain the SPF result. It MUST include the DNS RRTYPE used, the DNS domain from
+which the record was retrieved, and the content of that record."; RFC 7489 §7.3.1 has SPF-DNS
+REQUIRED in a DMARC failure report as well. A record `v=spf1 redirect=_spf.domain` takes its
+result from the record at `_spf.domain` (RFC 7208 §6.1), and `v=spf1 include:_spf.domain ~all`
+evaluates that one first (§5.2). Over the wire, each softfailing: the SPF failure report (fo=s)
+of either, and the DMARC failure report (fo=0) of the first, had one SPF-DNS field, for the
+domain of MAIL FROM, and none for `_spf.domain`. Test:
+`A_failure_report_has_an_SPF_DNS_field_for_every_SPF_record_used` - redirect= with fo=s,
+include: with fo=s, redirect= with fo=0; guard:
+`A_failure_report_on_one_SPF_record_has_one_SPF_DNS_field`.
 
 ## TLS reporting
 
