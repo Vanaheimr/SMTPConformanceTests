@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `4fff7e59`**
-(Styx `6dc4bb30`), which closes every finding of all forty-six rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `2434068d`**
+(Styx `6dc4bb30`), which closes every finding of all forty-seven rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -197,10 +197,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [A-10](#a-10) | low | ARC | An ARC set whose d= or s= is in U-labels failed: its key was looked up under the UTF-8 octets read as Latin-1, not under the A-labels | 2 |
-| [A-11](#a-11) | low | ARC | The values of the tags of an AMS and an AS were not checked as DKIM's: a t= of letters, an x= not after t=, an l= of letters or longer than the body, a q= of no known method passed | 10 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -419,6 +416,8 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [A-7](#a-7) | low | ARC | The sealer's AMS signed From only when the configuration named it: without it, an AMS that does not sign the author | 2 | [Vanaheimr/Hermod#352](https://github.com/Vanaheimr/Hermod/pull/352) |
 | [A-8](#a-8) | medium | ARC | The key of an ARC signature was taken without the checks of a DKIM key: a chain sealed with a key of 512 bits passed, as did one whose key record says h=sha1, s=other or k=ed25519, names k= twice or v= after k= | 6 | [Vanaheimr/Hermod#399](https://github.com/Vanaheimr/Hermod/pull/399) |
 | [A-9](#a-9) | low | ARC | An ARC set DKIM would not take passed: an AMS or an AS without a=, an AMS that does not sign From | 3 | [Vanaheimr/Hermod#399](https://github.com/Vanaheimr/Hermod/pull/399) |
+| [A-10](#a-10) | low | ARC | An ARC set whose d= or s= is in U-labels failed: its key was looked up under the UTF-8 octets read as Latin-1, not under the A-labels | 2 | [Vanaheimr/Hermod#402](https://github.com/Vanaheimr/Hermod/pull/402) |
+| [A-11](#a-11) | low | ARC | The values of the tags of an AMS and an AS were not checked as DKIM's: a t= of letters, an x= not after t=, an l= of letters or longer than the body, a q= of no known method passed | 10 | [Vanaheimr/Hermod#402](https://github.com/Vanaheimr/Hermod/pull/402) |
 | [V-3](#v-3) | medium | DKIM, ARC | rsa-sha1 signatures verified | 2 | [Vanaheimr/Hermod#260](https://github.com/Vanaheimr/Hermod/pull/260) |
 | [V-4](#v-4) | medium | DKIM, ARC | A signature whose b= tag came first never verified | 2 | [Vanaheimr/Hermod#260](https://github.com/Vanaheimr/Hermod/pull/260) |
 | [V-5](#v-5) | medium | SPF | A DNS error - SERVFAIL, a timeout - was taken for no record or no match: `none`, or `fail` under `-all`, never `temperror` | 6 | [Vanaheimr/Hermod#277](https://github.com/Vanaheimr/Hermod/pull/277) |
@@ -514,7 +513,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 708 tests for these are part of the merge gate now; the observations the first
+The 720 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -4127,7 +4126,7 @@ Fixed: an AMS or an AS without a= fails, and so does an AMS whose h= does not na
 has no h=.
 
 ### A-10
-**Open.** **An ARC set whose d= or s= is in U-labels failed**
+**Closed** in [Vanaheimr/Hermod#402](https://github.com/Vanaheimr/Hermod/pull/402) (`2434068d`). **An ARC set whose d= or s= is in U-labels failed**
 (`DNSVerifications/DNSVerifier.Arc.cs:42`: the key is looked up at `{selector}._domainkey.{domain}`
 as the tags give them; `Arc/ArcValidator.cs:52`: the tags of a message given as octets are read
 as Latin-1). RFC 8617 §4.1.4: "In all ARC header fields, the d= and s= tags can contain
@@ -4141,8 +4140,12 @@ UTF-8 and looks up their A-labels (`DNSVerifier.cs:1267`). Test:
 `An_ARC_set_whose_key_is_named_in_U_labels_passes` - d=, s=; guard:
 `An_ARC_set_whose_key_is_named_in_A_labels_passes`.
 
+Fixed: the validator gives the key lookup the d= and s= of a message given as octets as the
+UTF-8 they are (`DNSVerifier.Utf8OfOctets`), and the lookup goes to their A-labels
+(`Idna.ToAscii`) - both as the DKIM verifier does.
+
 ### A-11
-**Open.** **The values of the tags of an AMS and an AS were not checked as DKIM's**
+**Closed** in [Vanaheimr/Hermod#402](https://github.com/Vanaheimr/Hermod/pull/402) (`2434068d`). **The values of the tags of an AMS and an AS were not checked as DKIM's**
 (`Arc/ArcValidator.cs:112`, `:156`: of the tags only those it needs are read). RFC 8617 §4.1.2:
 "The AMS header field has the same syntax and semantics as the DKIM-Signature field"; §4.1.3:
 the AS takes t= from RFC 6376 §3.5 - where `sig-t-tag` and `sig-x-tag` are 1*12DIGIT, "The value
@@ -4158,6 +4161,11 @@ octets, q=dns and q=foo/bar, and an AS with t=yesterday. Test:
 `An_ARC_set_with_a_tag_of_an_unexpected_value_fails` - the ten; guard:
 `An_ARC_set_with_tags_as_RFC_6376_has_them_passes` - x= a day after t=, l= the length of the
 body, q=dns/txt, q=foo/bar:dns/txt.
+
+Fixed: the AMS goes through the DKIM verifier's own check of t=, x=, l= and q=
+(`DNSVerifier.OptionalTagError`), and fails where its l= is not the length of the canonicalized
+body - after a shorter one stands content nobody signed, as the DKIM verifier has it (RFC 6376
+§6.1.3); of the AS its t= is checked, the one of these tags it has.
 
 ## DMARC reports
 

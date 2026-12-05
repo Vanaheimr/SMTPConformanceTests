@@ -404,7 +404,6 @@ public sealed class ArcValidationTests : HermodServerTestBase
 
         TestCaseData Case(String Name, String Domain, String Selector, String RecordName)
             => new TestCaseData(Domain, Selector, RecordName).SetName($"An ARC set whose key is named in U-labels passes: {Name}")
-                                                             .SetCategory(TestCategories.KnownIssue)
                                                              .SetProperty("Finding", "A-10");
 
         yield return Case("d=arc.bücher.test",  "arc.bücher.test",  "arc",        "arc._domainkey.arc.xn--bcher-kva.test");
@@ -446,7 +445,6 @@ public sealed class ArcValidationTests : HermodServerTestBase
 
         TestCaseData Case(String Name, TestArcSealOptions Options)
             => new TestCaseData(Options).SetName($"An ARC set with a tag of an unexpected value fails: {Name}")
-                                        .SetCategory(TestCategories.KnownIssue)
                                         .SetProperty("Finding", "A-11");
 
         // sig-t-tag = %x74 [FWS] "=" [FWS] 1*12DIGIT; sig-x-tag the same.
