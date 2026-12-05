@@ -13,14 +13,14 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-05, Hermod `80cc4873`):** 1487 tests, 1482 pass, 5 fail on 2 open
-findings. A forty-first round tested the case of what SMTP says (RFC 5321 §2.4) - the
+**State (2026-12-05, Hermod `5cd27ce2`):** 1487 tests, **all pass**. A forty-first round tested the case of what SMTP says (RFC 5321 §2.4) - the
 keywords and values of the parameters, the local-part of a mailbox on the server, in the relay
 and its reports, in the submission client and the message builder, the postmaster (§4.5.1) -
 30 tests, 2 findings: two recipients whose local-parts differed in case alone, `Smith` and
 `smith`, were one, so that one of them got nothing - in the submission client and in a message
 an application gives the relay ([C-27](FINDINGS.md#c-27)), and in the RCPT TO the message
-builder names ([E-30](FINDINGS.md#e-30)).
+builder names ([E-30](FINDINGS.md#e-30)). Both fixed in
+[#377](https://github.com/Vanaheimr/Hermod/pull/377).
 A fortieth round tested MTA-STS (RFC 8461) further - the media type of a policy, the
 refresh of a cached one, the report of a fetch that fails - 14 tests, 4 findings: a cached
 policy was not refreshed before it expired, so that a policy host kept from answering at that
@@ -554,8 +554,8 @@ vectors, and the four Linux tools.
 | RFC 6698 §2.1.1, RFC 7672 §3.2.3, §2.1.2: DANE-TA as a certification path from the trust anchor - the signature, the basic constraints, the validity period; wildcards and the common name; a "bogus" MX lookup | 12 | 0 | ~~N-8~~, ~~N-9~~ fixed |
 | RFC 5321 §4.1.3 address literals: the grammar on the server and in the relay; RFC 6066 §3 the SNI and RFC 9525 §6.2 the certificate of the host of one; RFC 7672 §2.2, RFC 8461 §3.4 no DANE, no MTA-STS | 28 | 0 | ~~S-59~~, ~~O-34~~, ~~O-35~~, ~~O-36~~, ~~N-10~~, ~~M-8~~ fixed |
 | RFC 8461 §3.2, §3.3, §6, §10.2 MTA-STS in detail: the media type of the policy and its parameters, the refresh of a cached policy, a fetch that fails while a cached policy applies | 14 | 0 | ~~M-9~~, ~~M-10~~, ~~M-11~~, ~~T-10~~ fixed |
-| RFC 5321 §2.4, §4.5.1: case - the keywords and values of the parameters, the local-part of a mailbox on the server, in the relay, its ORCPT and its bounces, in the submission client and the message builder; the postmaster | 30 | 5 | C-27, E-30 |
-| **Total** | **1487** | **5** | |
+| RFC 5321 §2.4, §4.5.1: case - the keywords and values of the parameters, the local-part of a mailbox on the server, in the relay, its ORCPT and its bounces, in the submission client and the message builder; the postmaster | 30 | 0 | ~~C-27~~, ~~E-30~~ fixed |
+| **Total** | **1487** | **0** | |
 
 ## External test partners
 

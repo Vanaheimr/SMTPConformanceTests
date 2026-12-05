@@ -117,7 +117,6 @@ public sealed partial class OutboundClientTests
 
 
     [Test(Description = "RFC 5321 §2.4: \"for some hosts, the user \"smith\" is different from the user \"Smith\"\" - a message an application gives the relay for Smith and for smith is for two recipients, and goes to both")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "C-27")]
     public async Task A_message_for_recipients_that_differ_in_case_alone_goes_to_both()
     {

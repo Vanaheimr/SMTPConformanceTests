@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `80cc4873`**
-(Styx `6dc4bb30`), which closes every finding of all forty rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `5cd27ce2`**
+(Styx `6dc4bb30`), which closes every finding of all forty-one rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -169,10 +169,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [C-27](#c-27) | medium | client | Two recipients whose local-parts differed in case alone were one: `Smith` and `smith` got one RCPT, and one of them nothing | 4 |
-| [E-30](#e-30) | low | message format | `MimeMessageBuilder.Recipients` named one of two recipients whose local-parts differed in case alone | 1 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -299,6 +296,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [C-24](#c-24) | low | DSN | NOTIFY=NEVER could not be asked for: `DsnNotify.Never` was taken for no request, and the failed DSNs came | 2 | [Vanaheimr/Hermod#311](https://github.com/Vanaheimr/Hermod/pull/311) |
 | [C-25](#c-25) | low | client | Binary data went as BODY=8BITMIME to a server that offers BINARYMIME | 2 | [Vanaheimr/Hermod#331](https://github.com/Vanaheimr/Hermod/pull/331) |
 | [C-26](#c-26) | medium | client | Binary data - a line of more than 998 octets, a NUL - went to a server without BINARYMIME | 4 | [Vanaheimr/Hermod#331](https://github.com/Vanaheimr/Hermod/pull/331) |
+| [C-27](#c-27) | medium | client | Two recipients whose local-parts differed in case alone were one: `Smith` and `smith` got one RCPT, and one of them nothing | 4 | [Vanaheimr/Hermod#377](https://github.com/Vanaheimr/Hermod/pull/377) |
 | [D-1](#d-1) | **high** | reports | Bounces had CR CR LF line ends | 1 | [Vanaheimr/Hermod#134](https://github.com/Vanaheimr/Hermod/pull/134) |
 | [D-4](#d-4) | **high** | reports | A message that mentions "multipart/report" or quotes a bounce failed without a bounce | 3 | [Vanaheimr/Hermod#134](https://github.com/Vanaheimr/Hermod/pull/134) |
 | [D-2](#d-2) | medium | reports | Every bounce had the same Message-ID, `System.Func`1[System.Guid]`, and an invalid boundary | 1 | [Vanaheimr/Hermod#134](https://github.com/Vanaheimr/Hermod/pull/134) |
@@ -461,6 +459,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [E-27](#e-27) | low | MIME | A message part of a subtype the reader does not know was lost: neither the text nor an attachment | 3 | [Vanaheimr/Hermod#326](https://github.com/Vanaheimr/Hermod/pull/326) |
 | [E-28](#e-28) | low | MIME | An attached message with UTF-8 in its header was written message/rfc822, not message/global | 3 | [Vanaheimr/Hermod#326](https://github.com/Vanaheimr/Hermod/pull/326) |
 | [E-29](#e-29) | low | MIME | An attached message with a line over 998 octets or a NUL was written 7bit or 8bit, not binary | 3 | [Vanaheimr/Hermod#326](https://github.com/Vanaheimr/Hermod/pull/326) |
+| [E-30](#e-30) | low | message format | `MimeMessageBuilder.Recipients` named one of two recipients whose local-parts differed in case alone | 1 | [Vanaheimr/Hermod#377](https://github.com/Vanaheimr/Hermod/pull/377) |
 | [I-5](#i-5) | low | DMARC reader | A date_range outside years 1 to 9999 threw `ArgumentOutOfRangeException` | 2 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
 | [I-6](#i-6) | low | DSN | A next hop's status code with leading zeros went into the DSN as it was | 3 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
 | [I-7](#i-7) | low | TLS-RPT ingest | The preamble of the multipart was read as a report part | 1 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
@@ -474,7 +473,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 677 tests for these are part of the merge gate now; the observations the first
+The 682 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -1861,7 +1860,7 @@ Fixed: to a server that does not offer BINARYMIME and CHUNKING, binary data is n
 would break the signatures over the content.
 
 ### C-27
-**Open.** **Two recipients whose local-parts differed in case alone were one**
+**Closed** in [Vanaheimr/Hermod#377](https://github.com/Vanaheimr/Hermod/pull/377) (`5cd27ce2`). **Two recipients whose local-parts differed in case alone were one**
 (`EMail/EMailEnvelop.cs:181` to `:186`: the recipients of a message - To, Cc and Bcc - are
 made distinct by their address in lower case). RFC 5321 §2.4: "The local-part of a mailbox MUST
 BE treated as case sensitive. Therefore, SMTP implementations MUST take care to preserve the
@@ -1876,6 +1875,10 @@ and sends, so the relay does the same with a message an application gives it. Te
 guards: `The_client_keeps_the_case_of_the_local_parts`,
 `A_mailbox_whose_domain_differs_in_case_alone_is_one_recipient` ("Mailbox domains follow normal
 DNS rules and are hence not case sensitive"), `A_message_keeps_the_case_of_its_local_parts`.
+
+Fixed: the recipients are made distinct by `Idna.MailboxKey` - the local-part as it is written,
+the domain in A-labels and lower case: `Smith@` and `smith@` are two recipients,
+`smith@example.org` and `smith@EXAMPLE.org` one, the first as it is written.
 
 ---
 
@@ -5003,7 +5006,7 @@ or a NUL is binary. The message is still attached octet for octet - a mail that 
 binary one is binary, and needs BDAT with BODY=BINARYMIME (RFC 3030) to be sent.
 
 ### E-30
-**Open.** **`MimeMessageBuilder.Recipients` named one of two recipients whose local-parts
+**Closed** in [Vanaheimr/Hermod#377](https://github.com/Vanaheimr/Hermod/pull/377) (`5cd27ce2`). **`MimeMessageBuilder.Recipients` named one of two recipients whose local-parts
 differed in case alone** (`EMail/Mime/MimeMessageBuilder.cs:107` to `:111`: the addresses of To,
 Cc and Bcc made distinct in lower case). The property is "the RCPT TO of its envelope"; RFC 5321
 §2.4: "The local-part of a mailbox MUST BE treated as case sensitive ... for some hosts, the
@@ -5011,6 +5014,9 @@ user "smith" is different from the user "Smith"" - as C-27, in the builder. An a
 takes the RCPT TO from it sends to `Smith@example.org` and not to `smith@example.org`. Test:
 `The_recipients_of_the_envelope_keep_local_parts_that_differ_in_case_alone`; guard:
 `A_recipient_whose_domain_differs_in_case_alone_is_one_recipient_of_the_envelope`.
+
+Fixed: as C-27, by `Idna.MailboxKey` - and a domain in U-labels and the same in A-labels,
+which the builder had made two recipients, is one.
 
 ## Reports that arrive
 

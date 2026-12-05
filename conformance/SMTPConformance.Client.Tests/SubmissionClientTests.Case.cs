@@ -59,8 +59,7 @@ public sealed partial class SubmissionClientTests
 
         TestCaseData Case(String Where, params String[] Fields)
             => new TestCaseData((Object) Fields).SetName($"Smith and smith are two recipients: {Where}")
-                                                .SetProperty("Finding", "C-27")
-                                                .SetCategory(TestCategories.KnownIssue);
+                                                .SetProperty("Finding", "C-27");
 
         yield return Case("To and Cc",      "To: Smith@scripted.test",                          "Cc: smith@scripted.test");
         yield return Case("To and Bcc",     "To: Smith@scripted.test",                          "Bcc: smith@scripted.test");
