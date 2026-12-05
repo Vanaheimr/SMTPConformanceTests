@@ -275,7 +275,6 @@ public sealed class ArcValidationTests : HermodServerTestBase
 
 
     [Test(Description = "RFC 8617 §5.2: \"Canonicalization, hash functions, and signature validation methods are imported from [RFC6376]\", which RFC 8301 updates - §3.2: \"Verifiers MUST NOT consider signatures using RSA keys of less than 1024 bits as valid signatures\" - an ARC set sealed with a key of 512 bits")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "A-8")]
     public async Task An_ARC_set_sealed_with_a_key_of_512_bits_fails()
     {
@@ -297,7 +296,6 @@ public sealed class ArcValidationTests : HermodServerTestBase
 
         TestCaseData Case(String Name, String Label, String TagsBeforeKey)
             => new TestCaseData(Label, TagsBeforeKey).SetName($"An ARC set whose key record is not to be used fails: {Name}")
-                                                     .SetCategory(TestCategories.KnownIssue)
                                                      .SetProperty("Finding", "A-8");
 
         yield return Case("h=sha1, the seal rsa-sha256",        "hsha1",     "v=DKIM1; k=rsa; h=sha1; ");
@@ -349,7 +347,6 @@ public sealed class ArcValidationTests : HermodServerTestBase
 
         TestCaseData Case(String Name, TestArcSealOptions Options)
             => new TestCaseData(Options).SetName($"An ARC set DKIM would not take fails: {Name}")
-                                        .SetCategory(TestCategories.KnownIssue)
                                         .SetProperty("Finding", "A-9");
 
         yield return Case("an AMS without a=",              new TestArcSealOptions { AmsTags  = tags => tags.Replace("a=rsa-sha256; ", "") });

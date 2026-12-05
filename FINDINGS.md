@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `0c48eeaf`**
-(Styx `6dc4bb30`), which closes every finding of all forty-five rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `4fff7e59`**
+(Styx `6dc4bb30`), which closes every finding of all forty-six rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -192,10 +192,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [A-8](#a-8) | medium | ARC | The key of an ARC signature was taken without the checks of a DKIM key: a chain sealed with a key of 512 bits passed, as did one whose key record says h=sha1, s=other or k=ed25519, names k= twice or v= after k= | 6 |
-| [A-9](#a-9) | low | ARC | An ARC set DKIM would not take passed: an AMS or an AS without a=, an AMS that does not sign From | 3 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -412,6 +409,8 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [A-5](#a-5) | low | ARC | The sealer's AMS signed the ARC header fields it was configured to | 1 | [Vanaheimr/Hermod#260](https://github.com/Vanaheimr/Hermod/pull/260) |
 | [A-6](#a-6) | low | ARC | The ARC-Message-Signature was not read as a DKIM-Signature: no c= was relaxed/relaxed, c=relaxed was relaxed/relaxed, a bh= with white space failed | 4 | [Vanaheimr/Hermod#346](https://github.com/Vanaheimr/Hermod/pull/346) |
 | [A-7](#a-7) | low | ARC | The sealer's AMS signed From only when the configuration named it: without it, an AMS that does not sign the author | 2 | [Vanaheimr/Hermod#352](https://github.com/Vanaheimr/Hermod/pull/352) |
+| [A-8](#a-8) | medium | ARC | The key of an ARC signature was taken without the checks of a DKIM key: a chain sealed with a key of 512 bits passed, as did one whose key record says h=sha1, s=other or k=ed25519, names k= twice or v= after k= | 6 | [Vanaheimr/Hermod#399](https://github.com/Vanaheimr/Hermod/pull/399) |
+| [A-9](#a-9) | low | ARC | An ARC set DKIM would not take passed: an AMS or an AS without a=, an AMS that does not sign From | 3 | [Vanaheimr/Hermod#399](https://github.com/Vanaheimr/Hermod/pull/399) |
 | [V-3](#v-3) | medium | DKIM, ARC | rsa-sha1 signatures verified | 2 | [Vanaheimr/Hermod#260](https://github.com/Vanaheimr/Hermod/pull/260) |
 | [V-4](#v-4) | medium | DKIM, ARC | A signature whose b= tag came first never verified | 2 | [Vanaheimr/Hermod#260](https://github.com/Vanaheimr/Hermod/pull/260) |
 | [V-5](#v-5) | medium | SPF | A DNS error - SERVFAIL, a timeout - was taken for no record or no match: `none`, or `fail` under `-all`, never `temperror` | 6 | [Vanaheimr/Hermod#277](https://github.com/Vanaheimr/Hermod/pull/277) |
@@ -507,7 +506,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 699 tests for these are part of the merge gate now; the observations the first
+The 708 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -4073,7 +4072,7 @@ Fixed: the sealer puts From first in the h= of its AMS when the configuration do
 a configuration that names it keeps its order.
 
 ### A-8
-**Open.** **The key of an ARC signature was taken without the checks of a DKIM key**
+**Closed** in [Vanaheimr/Hermod#399](https://github.com/Vanaheimr/Hermod/pull/399) (`4fff7e59`). **The key of an ARC signature was taken without the checks of a DKIM key**
 (`DNSVerifications/DNSVerifier.Arc.cs:36` to `:41`: the key record is reduced to its p= tag;
 `Arc/ArcValidator.cs:191`: whatever RSA key that is verifies the AMS and the AS). RFC 8617 §5.2:
 "Canonicalization, hash functions, and signature validation methods are imported from
@@ -4096,8 +4095,13 @@ as cv=pass (`Arc/ArcSealer.cs:105`). Tests: `An_ARC_set_sealed_with_a_key_of_512
 `An_ARC_set_whose_key_record_is_as_RFC_6376_has_it_passes` - h=sha1:sha256, s=email, s=*, no v=,
 no k=.
 
+Fixed: the validator refuses an RSA key of fewer than 1024 bits, and the key lookup of ARC gives
+no key for a record not to be used for an rsa-sha256 signature - a tag twice, v= not first, a k=
+other than rsa, an h= without sha256, an s= without email or "*" (`DNSVerifier.UnusableForArc`,
+the checks of the DKIM verifier).
+
 ### A-9
-**Open.** **An ARC set DKIM would not take passed** (`Arc/ArcValidator.cs:179`: an a= that is
+**Closed** in [Vanaheimr/Hermod#399](https://github.com/Vanaheimr/Hermod/pull/399) (`4fff7e59`). **An ARC set DKIM would not take passed** (`Arc/ArcValidator.cs:179`: an a= that is
 missing is taken for rsa-sha256; `:137`: the AMS is verified over the fields its h= names,
 From among them or not). RFC 8617 §4.1.2: "The AMS header field has the same syntax and
 semantics as the DKIM-Signature field"; §4.1.3: the AS takes "a", "b", "d", "s", and "t" from
@@ -4110,6 +4114,9 @@ Message-ID but not From each passed - the last a chain that vouches for a messag
 anyone may change. Test: `An_ARC_set_DKIM_would_not_take_fails` - the three; guard:
 `An_AMS_that_signs_From_alone_passes`. The suite's sealer, `TestArc`, writes the AS with its tags
 as a test changes them, and its validator refuses an AMS that does not sign From.
+
+Fixed: an AMS or an AS without a= fails, and so does an AMS whose h= does not name From, or that
+has no h=.
 
 ## DMARC reports
 
