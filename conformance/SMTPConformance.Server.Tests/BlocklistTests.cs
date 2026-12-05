@@ -6,7 +6,6 @@ using org.GraphDefined.Vanaheimr.Hermod;
 using org.GraphDefined.Vanaheimr.Hermod.DNS;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -161,8 +160,7 @@ public sealed class BlocklistTests : HermodServerTestBase
             => new TestCaseData(Client).SetName($"Any A record lists the client: {Answer}");
 
         TestCaseData Finding(String Client, String Answer)
-            => Case(Client, Answer).SetProperty("Finding", "S-60")
-                                   .SetCategory(TestCategories.KnownIssue);
+            => Case(Client, Answer).SetProperty("Finding", "S-60");
 
         yield return Case   ("127.0.0.10", "127.0.0.10, a value of the list's own");
         yield return Case   ("127.0.0.11", "127.0.0.6, a bit mask");
@@ -270,7 +268,6 @@ public sealed class BlocklistNamingEverybodyTests : HermodServerTestBase
 
     [Test(Description = "RFC 5782 §5: \"DNSxL clients SHOULD periodically check appropriate test entries to ensure that the DNSxLs they are using are still operating\" - a list that answers 127.0.0.2 for 127.0.0.1, which it \"MUST NOT contain\", answers so for every address: a wildcard, and no reason to refuse a client")]
     [Property("Finding", "S-61")]
-    [Category(TestCategories.KnownIssue)]
     public async Task A_list_that_names_127_0_0_1_refuses_nobody()
     {
 

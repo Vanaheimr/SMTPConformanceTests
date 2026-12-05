@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `5cd27ce2`**
-(Styx `6dc4bb30`), which closes every finding of all forty-one rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `069722ed`**
+(Styx `6dc4bb30`), which closes every finding of all forty-two rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -174,10 +174,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [S-60](#s-60) | low | server | An A record of a DNS blocklist outside 127.0.0.0/8, or in 127.255.255.0/24, did not list the client | 2 |
-| [S-61](#s-61) | medium | server | A DNS blocklist that named 127.0.0.1 - one that answers every name with 127.0.0.2 - was used: every client was refused | 1 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -251,6 +248,8 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [S-57](#s-57) | low | submission | A submitted message without a Message-ID went on without one | 1 | [Vanaheimr/Hermod#340](https://github.com/Vanaheimr/Hermod/pull/340) |
 | [S-58](#s-58) | low | submission | A single-label domain in the envelope of a submission was taken, and the message queued for it | 2 | [Vanaheimr/Hermod#340](https://github.com/Vanaheimr/Hermod/pull/340) |
 | [S-59](#s-59) | low | server | A path with no address literal - [300.1.1.1], [1.2.3], [], [IPv6:zz::1], an unclosed bracket - was taken in MAIL and RCPT | 7 | [Vanaheimr/Hermod#372](https://github.com/Vanaheimr/Hermod/pull/372) |
+| [S-60](#s-60) | low | server | An A record of a DNS blocklist outside 127.0.0.0/8, or in 127.255.255.0/24, did not list the client | 2 | [Vanaheimr/Hermod#382](https://github.com/Vanaheimr/Hermod/pull/382) |
+| [S-61](#s-61) | medium | server | A DNS blocklist that named 127.0.0.1 - one that answers every name with 127.0.0.2 - was used: every client was refused | 1 | [Vanaheimr/Hermod#382](https://github.com/Vanaheimr/Hermod/pull/382) |
 | [C-10](#c-10) | low | client | PIPELINING and CHUNKING were never used | 2 | [Vanaheimr/Hermod#127](https://github.com/Vanaheimr/Hermod/pull/127) |
 | [O-1](#o-1) | **high** | outbound | Every reply but EHLO's was read as one line: a multi-line reply shifted all that followed | 5 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
 | [O-2](#o-2) | **high** | outbound | A recipient the next hop refused disappeared: no bounce, no retry | 2 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
@@ -481,7 +480,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 682 tests for these are part of the merge gate now; the observations the first
+The 685 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -1466,7 +1465,7 @@ Standardized-tag, since none is registered. A path whose domain holds a bracket 
 when that domain is an address literal; otherwise it is 501 5.5.4.
 
 ### S-60
-**Open.** **An A record of a DNS blocklist outside 127.0.0.0/8, or in 127.255.255.0/24, did not
+**Closed** in [Vanaheimr/Hermod#382](https://github.com/Vanaheimr/Hermod/pull/382) (`069722ed`). **An A record of a DNS blocklist outside 127.0.0.0/8, or in 127.255.255.0/24, did not
 list the client** (`DNSVerifications/DNSVerifier.Blocklists.cs:97` to `:108`: an answer whose
 first octet is not 127 is "no answer of a blocklist", one in 127.255.255.0/24 "refused the
 question" - both are logged and not counted). RFC 5782 §6: "A client MUST interpret any returned
@@ -1482,8 +1481,12 @@ what the test entries of §5 tell (S-61): a list that answers so answers for 127
 `A_TXT_record_alone_does_not_list_the_client` (§2.1: "Client software MUST check the A
 record"); `An_IPv4_client_the_list_does_not_name_is_served`; `A_parked_domain_refuses_nobody`.
 
+Fixed: the first A record a list answers is the listing, whatever its value; that it lies
+outside 127.0.0.0/8 no longer keeps it out. What the filter defended against is told by the
+test entries now (S-61).
+
 ### S-61
-**Open.** **A DNS blocklist that named 127.0.0.1 - one that answers every name with 127.0.0.2 -
+**Closed** in [Vanaheimr/Hermod#382](https://github.com/Vanaheimr/Hermod/pull/382) (`069722ed`). **A DNS blocklist that named 127.0.0.1 - one that answers every name with 127.0.0.2 -
 was used: every client was refused** (`DNSVerifications/DNSVerifier.Blocklists.cs:49` to `:66`:
 the client's address is asked about, and nothing else). RFC 5782 §5: "IPv4-based DNSxLs MUST
 contain an entry for 127.0.0.2 for testing purposes. IPv4-based DNSxLs MUST NOT contain an entry
@@ -1497,6 +1500,13 @@ has the server refuse every client that is not signed in, with 554 5.7.1 at RCPT
 someone takes the list out of the configuration; only the postmaster is reached. The answer
 outside 127.0.0.0/8 of a parked domain is kept out only by the filter of S-60. Test:
 `A_list_that_names_127_0_0_1_refuses_nobody`; guard: `A_parked_domain_refuses_nobody`.
+
+Fixed: with the client's own question the test entries of its address family are asked -
+127.0.0.1 and 127.0.0.2, or ::FFFF:7F00:1 and ::FFFF:7F00:2. A list that names the entry that
+must not exist answers every name: it is not used, and a warning is logged; one without the
+entry that must exist is logged, and still used. What they said holds for
+`DnsBlocklistConfig.TestEntriesInterval`, 5 minutes by default; a check that cannot be made -
+the list did not answer - is no verdict, and the list is not used for that client.
 
 ---
 

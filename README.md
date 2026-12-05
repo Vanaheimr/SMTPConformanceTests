@@ -13,14 +13,14 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-05, Hermod `5cd27ce2`):** 1502 tests, 1499 pass, 3 fail on 2 open
-findings. A forty-second round tested the DNS blocklists of RFC 5782 as the server asks them -
+**State (2026-12-05, Hermod `069722ed`):** 1502 tests, **all pass**. A forty-second round tested the DNS blocklists of RFC 5782 as the server asks them -
 what an answer means, a TXT record without an A record, a list that names 127.0.0.1, which no
 list may (§5) - 9 tests, 2 findings: an A record outside 127.0.0.0/8 or in 127.255.255.0/24 did
 not list the client, although "A client MUST interpret any returned A record as meaning that an
 address or domain is listed" (§6) ([S-60](FINDINGS.md#s-60)); and a list that answers every
 name with 127.0.0.2 was used, so that every client was refused - the test entries 127.0.0.2
-and 127.0.0.1 "SHOULD" be checked to tell such a list ([S-61](FINDINGS.md#s-61)). The listed
+and 127.0.0.1 "SHOULD" be checked to tell such a list ([S-61](FINDINGS.md#s-61)). Both fixed
+in [#382](https://github.com/Vanaheimr/Hermod/pull/382). The listed
 client of the earlier blocklist tests is now 127.0.0.9, so that the list they ask is one as
 §5 has it. The null MX of RFC 7505 got its first 6 tests, without a finding: a domain that
 publishes "MX 0 ." is a permanent failure at once, 556 5.1.10, with no host looked up; a
@@ -568,9 +568,9 @@ vectors, and the four Linux tools.
 | RFC 5321 §4.1.3 address literals: the grammar on the server and in the relay; RFC 6066 §3 the SNI and RFC 9525 §6.2 the certificate of the host of one; RFC 7672 §2.2, RFC 8461 §3.4 no DANE, no MTA-STS | 28 | 0 | ~~S-59~~, ~~O-34~~, ~~O-35~~, ~~O-36~~, ~~N-10~~, ~~M-8~~ fixed |
 | RFC 8461 §3.2, §3.3, §6, §10.2 MTA-STS in detail: the media type of the policy and its parameters, the refresh of a cached policy, a fetch that fails while a cached policy applies | 14 | 0 | ~~M-9~~, ~~M-10~~, ~~M-11~~, ~~T-10~~ fixed |
 | RFC 5321 §2.4, §4.5.1: case - the keywords and values of the parameters, the local-part of a mailbox on the server, in the relay, its ORCPT and its bounces, in the submission client and the message builder; the postmaster | 30 | 0 | ~~C-27~~, ~~E-30~~ fixed |
-| RFC 5782 §2.1, §5, §6: DNS blocklists - any A record lists the client, a TXT record alone does not; the test entries 127.0.0.2 and 127.0.0.1, a list that answers every name | 9 | 3 | S-60, S-61 |
+| RFC 5782 §2.1, §5, §6: DNS blocklists - any A record lists the client, a TXT record alone does not; the test entries 127.0.0.2 and 127.0.0.1, a list that answers every name | 9 | 0 | ~~S-60~~, ~~S-61~~ fixed |
 | RFC 7505 §3, §4.1: the null MX - no delivery and no host looked up, 556 5.1.10; the bounce of a relayed message, a bounce to a sender with a null MX; RFC 7208 §5.4 the mx mechanism | 6 | 0 | none |
-| **Total** | **1502** | **3** | |
+| **Total** | **1502** | **0** | |
 
 ## External test partners
 
