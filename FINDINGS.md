@@ -184,7 +184,12 @@ the signatures of an ARC set as DKIM's (RFC 8617 §4.1.2, §4.1.3, §5.2, RFC 63
 RFC 6376 requires, and From among the fields the AMS signs; its line numbers refer to
 `0c48eeaf`, under `libs/Hermod/Hermod/SMTP/`. With it, the verifier of DKIM was given the
 Ed25519 signature of RFC 8463 Appendix A and verified it, as it should; and refused the same
-under a key record of k=rsa, of h=sha1, or of an Ed25519 key of more than 32 octets.
+under a key record of k=rsa, of h=sha1, or of an Ed25519 key of more than 32 octets. The
+forty-seventh (A-10, A-11) goes on with ARC as DKIM: d= and s= in U-labels (RFC 8617 §4.1.4,
+RFC 8616 §3), and the values of the tags t=, x=, l= and q= (RFC 6376 §3.5, §6.1.1); its line
+numbers refer to `4fff7e59`, under `libs/Hermod/Hermod/SMTP/`. With it, the DKIM verifier was
+given s= and i= in U-labels, i= in U-labels under d= in A-labels and the other way round, and an
+i= with a local-part in UTF-8 - each passed, as it should.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -192,7 +197,10 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [A-10](#a-10) | low | ARC | An ARC set whose d= or s= is in U-labels failed: its key was looked up under the UTF-8 octets read as Latin-1, not under the A-labels | 2 |
+| [A-11](#a-11) | low | ARC | The values of the tags of an AMS and an AS were not checked as DKIM's: a t= of letters, an x= not after t=, an l= of letters or longer than the body, a q= of no known method passed | 10 |
 
 ### Closed
 
@@ -4117,6 +4125,39 @@ as a test changes them, and its validator refuses an AMS that does not sign From
 
 Fixed: an AMS or an AS without a= fails, and so does an AMS whose h= does not name From, or that
 has no h=.
+
+### A-10
+**Open.** **An ARC set whose d= or s= is in U-labels failed**
+(`DNSVerifications/DNSVerifier.Arc.cs:42`: the key is looked up at `{selector}._domainkey.{domain}`
+as the tags give them; `Arc/ArcValidator.cs:52`: the tags of a message given as octets are read
+as Latin-1). RFC 8617 §4.1.4: "In all ARC header fields, the d= and s= tags can contain
+U-labels", the changes "inherited from DKIM as updated by [RFC8616]"; RFC 8616 §3: "When a domain
+name found in a mail header field includes U-labels, those labels are translated to A-labels
+before being looked up in the DNS, as described in [RFC5891]." An ARC set sealed under
+`d=arc.bücher.test`, on a message sent with SMTPUTF8, was looked up at
+`arc._domainkey.arc.bã¼cher.test` - the UTF-8 of "ü" read as two Latin-1 characters, and no
+A-labels - and failed; so did one under `s=schlüssel`. The DKIM verifier reads the same tags as
+UTF-8 and looks up their A-labels (`DNSVerifier.cs:1267`). Test:
+`An_ARC_set_whose_key_is_named_in_U_labels_passes` - d=, s=; guard:
+`An_ARC_set_whose_key_is_named_in_A_labels_passes`.
+
+### A-11
+**Open.** **The values of the tags of an AMS and an AS were not checked as DKIM's**
+(`Arc/ArcValidator.cs:112`, `:156`: of the tags only those it needs are read). RFC 8617 §4.1.2:
+"The AMS header field has the same syntax and semantics as the DKIM-Signature field"; §4.1.3:
+the AS takes t= from RFC 6376 §3.5 - where `sig-t-tag` and `sig-x-tag` are 1*12DIGIT, "The value
+of the "x=" tag MUST be greater than the value of the "t=" tag if both are present", `sig-l-tag`
+is 1*76DIGIT and l= "MUST NOT be larger than the actual number of octets in the canonicalized
+message body", and of q= "The only option defined for the "dns" query type is "txt", which MUST
+be included", "Unrecognized query mechanisms MUST be ignored". RFC 6376 §6.1.1: "any
+inconsistency or unexpected values MUST cause the header field to be completely ignored and the
+Verifier to return PERMFAIL (signature syntax error)". The DKIM verifier checks these
+(`DNSVerifier.cs:1235`, `OptionalTagError` - V-33 to V-35); the validator of ARC passed an AMS
+with t=yesterday, t=-5, x=tomorrow, x= the same as t= or before it, l=abc, l=1000 of a body of 23
+octets, q=dns and q=foo/bar, and an AS with t=yesterday. Test:
+`An_ARC_set_with_a_tag_of_an_unexpected_value_fails` - the ten; guard:
+`An_ARC_set_with_tags_as_RFC_6376_has_them_passes` - x= a day after t=, l= the length of the
+body, q=dns/txt, q=foo/bar:dns/txt.
 
 ## DMARC reports
 

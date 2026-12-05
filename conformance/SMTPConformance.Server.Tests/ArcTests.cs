@@ -57,12 +57,15 @@ public sealed class ArcValidationTests : HermodServerTestBase
     /// One transaction from the forwarder to alice: the final reply (null if none came in
     /// time), the arc= result of the stored message ("" if none), and what to print.
     /// </summary>
-    private async Task<(SmtpReply? Final, String Arc, String Explanation)> Deliver(String Message, String Marker)
+    private async Task<(SmtpReply? Final, String Arc, String Explanation)> Deliver(String Message, String Marker, Boolean Utf8 = false)
     {
 
         await using var client = await Server.ConnectAndEhloAsync("mx.forwarder.example");
 
-        var (mail, rcpts) = await client.EnvelopeAsync("list@forwarder.example", "alice@hermod.test");
+        var (mail, rcpts) = Utf8
+                                ? (await client.CommandAsync("MAIL FROM:<list@forwarder.example> SMTPUTF8"),
+                                   new[] { await client.CommandAsync("RCPT TO:<alice@hermod.test>") })
+                                : await client.EnvelopeAsync("list@forwarder.example", "alice@hermod.test");
         Assert.That(mail.Code,      Is.EqualTo(250), Explain(client));
         Assert.That(rcpts[0].Code,  Is.EqualTo(250), Explain(client));
 
@@ -87,10 +90,11 @@ public sealed class ArcValidationTests : HermodServerTestBase
 
     }
 
-    private async Task AssertArc(String Message, String Marker, String Expected)
+    /// <param name="Utf8">MAIL FROM with SMTPUTF8 - for a message whose header fields hold UTF-8.</param>
+    private async Task AssertArc(String Message, String Marker, String Expected, Boolean Utf8 = false)
     {
 
-        var (final, arc, explanation) = await Deliver(Message, Marker);
+        var (final, arc, explanation) = await Deliver(Message, Marker, Utf8);
 
         Assert.Multiple(() => {
             Assert.That(final?.Code, Is.EqualTo(250),      explanation);
@@ -369,6 +373,127 @@ public sealed class ArcValidationTests : HermodServerTestBase
     {
         var marker = Marker();
         await AssertArc(Sealed(Message(marker), new TestArcSealOptions { SignedHeaders = [ "from" ] }), marker, "pass");
+    }
+
+    #endregion
+
+    #region A-10: d= and s= in U-labels
+
+    // RFC 8617 §4.1.4: "In all ARC header fields, the d= and s= tags can contain U-labels", the
+    // changes "inherited from DKIM as updated by [RFC8616]" - and RFC 8616 §3: "When a domain
+    // name found in a mail header field includes U-labels, those labels are translated to
+    // A-labels before being looked up in the DNS, as described in [RFC5891]."
+
+    /// <summary>
+    /// The message sealed with a key of its own, under d= and s= as given - its key record
+    /// published at the name given, the A-labels of selector._domainkey.domain.
+    /// </summary>
+    private String SealedUnder(String Message, String Domain, String Selector, String RecordName)
+    {
+
+        using var key = new TestDkimKey(Domain, Selector);
+
+        Server.Dns.Answer(RecordName, DNSResourceRecordTypes.TXT, key.Record());
+
+        return TestArc.Seal(Message, key);
+
+    }
+
+    public static IEnumerable<TestCaseData> SetsUnderUnicodeNames()
+    {
+
+        TestCaseData Case(String Name, String Domain, String Selector, String RecordName)
+            => new TestCaseData(Domain, Selector, RecordName).SetName($"An ARC set whose key is named in U-labels passes: {Name}")
+                                                             .SetCategory(TestCategories.KnownIssue)
+                                                             .SetProperty("Finding", "A-10");
+
+        yield return Case("d=arc.bücher.test",  "arc.bücher.test",  "arc",        "arc._domainkey.arc.xn--bcher-kva.test");
+        yield return Case("s=schlüssel",        "arc.u-label.test", "schlüssel",  "xn--schlssel-95a._domainkey.arc.u-label.test");
+
+    }
+
+    [TestCaseSource(nameof(SetsUnderUnicodeNames))]
+    [Description("RFC 8617 §4.1.4: \"In all ARC header fields, the d= and s= tags can contain U-labels\"; RFC 8616 §3: \"When a domain name found in a mail header field includes U-labels, those labels are translated to A-labels before being looked up in the DNS\" - an ARC set sealed under d= or s= in U-labels, on a message sent with SMTPUTF8, its key at the A-labels")]
+    public async Task An_ARC_set_whose_key_is_named_in_U_labels_passes(String Domain, String Selector, String RecordName)
+    {
+        var marker = Marker();
+        await AssertArc(SealedUnder(Message(marker), Domain, Selector, RecordName), marker, "pass", Utf8: true);
+    }
+
+    [Test(Description = "RFC 8616 §5: \"A-labels remain valid\" - an ARC set sealed under d= in A-labels, on a message sent with SMTPUTF8, passes: a guard for A-10")]
+    [Property("Finding", "A-10")]
+    public async Task An_ARC_set_whose_key_is_named_in_A_labels_passes()
+    {
+        var marker = Marker();
+        await AssertArc(SealedUnder(Message(marker), "arc2.xn--bcher-kva.test", "arc", "arc._domainkey.arc2.xn--bcher-kva.test"), marker, "pass", Utf8: true);
+    }
+
+    #endregion
+
+    #region A-11: the values of the tags of the AMS and the AS
+
+    /// <summary>
+    /// The t= the suite's sealer wrote into the tags.
+    /// </summary>
+    private static Int64 TimestampOf(String Tags)
+        => Int64.Parse(Regex.Match(Tags, @"(?:^|;)\s*t=(\d+)").Groups[1].Value);
+
+    private static String WithTimestamp(String Tags, String Value)
+        => Regex.Replace(Tags, @"(^|;\s*)t=\d+", "${1}t=" + Value);
+
+    public static IEnumerable<TestCaseData> TagsOfAnUnexpectedValue()
+    {
+
+        TestCaseData Case(String Name, TestArcSealOptions Options)
+            => new TestCaseData(Options).SetName($"An ARC set with a tag of an unexpected value fails: {Name}")
+                                        .SetCategory(TestCategories.KnownIssue)
+                                        .SetProperty("Finding", "A-11");
+
+        // sig-t-tag = %x74 [FWS] "=" [FWS] 1*12DIGIT; sig-x-tag the same.
+        yield return Case("the AMS with t=yesterday",          new TestArcSealOptions { AmsTags  = tags => WithTimestamp(tags, "yesterday") });
+        yield return Case("the AMS with t=-5",                 new TestArcSealOptions { AmsTags  = tags => WithTimestamp(tags, "-5") });
+        yield return Case("the AMS with x=tomorrow",           new TestArcSealOptions { AmsTags  = tags => tags + "; x=tomorrow" });
+        // "The value of the "x=" tag MUST be greater than the value of the "t=" tag if both are present."
+        yield return Case("the AMS with x= the same as t=",    new TestArcSealOptions { AmsTags  = tags => tags + $"; x={TimestampOf(tags)}" });
+        yield return Case("the AMS with x= an hour before t=", new TestArcSealOptions { AmsTags  = tags => tags + $"; x={TimestampOf(tags) - 3600}" });
+        // sig-l-tag = %x6c [FWS] "=" [FWS] 1*76DIGIT, "MUST NOT be larger than the actual number of octets in the canonicalized message body".
+        yield return Case("the AMS with l=abc",                new TestArcSealOptions { AmsTags  = tags => tags + "; l=abc" });
+        yield return Case("the AMS with l=1000, of a body of 23 octets", new TestArcSealOptions { AmsTags = tags => tags + "; l=1000" });
+        // "The only option defined for the "dns" query type is "txt", which MUST be included"; "Unrecognized query mechanisms MUST be ignored".
+        yield return Case("the AMS with q=dns, without txt",   new TestArcSealOptions { AmsTags  = tags => tags + "; q=dns" });
+        yield return Case("the AMS with q=foo/bar",            new TestArcSealOptions { AmsTags  = tags => tags + "; q=foo/bar" });
+        yield return Case("the AS with t=yesterday",           new TestArcSealOptions { SealTags = tags => WithTimestamp(tags, "yesterday") });
+
+    }
+
+    [TestCaseSource(nameof(TagsOfAnUnexpectedValue))]
+    [Description("RFC 8617 §4.1.2: \"The AMS header field has the same syntax and semantics as the DKIM-Signature field\"; §4.1.3: the AS takes t= from RFC 6376 §3.5 - where t= and x= are 1*12DIGIT, \"The value of the \"x=\" tag MUST be greater than the value of the \"t=\" tag if both are present\", l= is 1*76DIGIT and \"MUST NOT be larger than the actual number of octets in the canonicalized message body\", and of q= \"the only valid value is \"dns/txt\"\"; RFC 6376 §6.1.1: \"any inconsistency or unexpected values MUST cause the header field to be completely ignored and the Verifier to return PERMFAIL (signature syntax error)\"")]
+    public async Task An_ARC_set_with_a_tag_of_an_unexpected_value_fails(TestArcSealOptions Options)
+    {
+        var marker = Marker();
+        await AssertArc(Sealed(Message(marker), Options), marker, "fail");
+    }
+
+    public static IEnumerable<TestCaseData> TagsAsRfc6376HasThem()
+    {
+
+        TestCaseData Case(String Name, TestArcSealOptions Options)
+            => new TestCaseData(Options).SetName($"An ARC set with tags as RFC 6376 has them passes: {Name}")
+                                        .SetProperty("Finding", "A-11");
+
+        yield return Case("the AMS with x= a day after t=",           new TestArcSealOptions { AmsTags = tags => tags + $"; x={TimestampOf(tags) + 86400}" });
+        yield return Case("the AMS with l= the 23 octets of the body", new TestArcSealOptions { AmsTags = tags => tags + "; l=23" });
+        yield return Case("the AMS with q=dns/txt",                    new TestArcSealOptions { AmsTags = tags => tags + "; q=dns/txt" });
+        yield return Case("the AMS with q=foo/bar:dns/txt",            new TestArcSealOptions { AmsTags = tags => tags + "; q=foo/bar:dns/txt" });
+
+    }
+
+    [TestCaseSource(nameof(TagsAsRfc6376HasThem))]
+    [Description("RFC 6376 §3.5: an x= after t=, an l= of the length of the canonicalized body - \"Hello through a list.\" and CRLF, 23 octets - and a q= with dns/txt (\"Unrecognized query mechanisms MUST be ignored\") - an ARC set whose AMS has one of these passes: a guard for A-11")]
+    public async Task An_ARC_set_with_tags_as_RFC_6376_has_them_passes(TestArcSealOptions Options)
+    {
+        var marker = Marker();
+        await AssertArc(Sealed(Message(marker), Options), marker, "pass");
     }
 
     #endregion

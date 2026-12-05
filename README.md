@@ -13,7 +13,14 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-05, Hermod `4fff7e59`):** 1551 tests, **all pass**. A forty-sixth round tested the signatures of an ARC set as DKIM's (RFC 8617 §4.1.2,
+**State (2026-12-05, Hermod `4fff7e59`):** 1568 tests, 1556 pass, 12 fail on 2 open
+findings. A forty-seventh round went on with ARC as DKIM - 17 tests, 2 findings: an ARC set
+whose d= or s= is in U-labels failed, its key looked up under the UTF-8 octets read as Latin-1
+instead of the A-labels (RFC 8617 §4.1.4, RFC 8616 §3) ([A-10](FINDINGS.md#a-10)); and the
+values of the tags of an AMS and an AS were not checked as DKIM's - a t= of letters, an x= not
+after t=, an l= longer than the body, a q= of no known method passed (RFC 6376 §3.5, §6.1.1)
+([A-11](FINDINGS.md#a-11)).
+A forty-sixth round tested the signatures of an ARC set as DKIM's (RFC 8617 §4.1.2,
 §4.1.3, §5.2) - 16 tests, 2 findings: the key of an ARC signature was taken without the checks
 of a DKIM key - a chain sealed with a key of 512 bits passed (RFC 8301 §3.2), as did one whose
 key record says h=sha1, s=other or k=ed25519 (RFC 6376 §6.1.2, §3.6.1)
@@ -606,7 +613,8 @@ vectors, and the four Linux tools.
 | RFC 7208 §2.3, §2.4, §4.3, §4.8: the identities SPF checks - the HELO identity beside the reverse-path, a domain of a single label, a malformed one, a target of a single label | 13 | 0 | ~~V-39~~, ~~V-40~~ fixed |
 | RFC 5322 §3.2.4, §3.4.1, §4.4: the specials of a quoted-string in a local-part, an obsolete local-part and a display-name; RFC 7489 §6.6.1: the author DMARC checks | 16 | 0 | ~~E-31~~, ~~V-41~~ fixed |
 | RFC 8617 §4.1.2, §4.1.3, §5.2; RFC 6376 §3.6.1, §6.1.1, §6.1.2; RFC 8301 §3.2: the signatures of an ARC set as DKIM's - the size of the key, the tags of its key record, a=, From signed | 16 | 0 | ~~A-8~~, ~~A-9~~ fixed |
-| **Total** | **1551** | **0** | |
+| RFC 8617 §4.1.4, RFC 8616 §3: d= and s= of an ARC set in U-labels; RFC 6376 §3.5, §6.1.1: the values of t=, x=, l= and q= in the AMS and the AS | 17 | 12 | A-10, A-11 |
+| **Total** | **1568** | **12** | |
 
 ## External test partners
 
