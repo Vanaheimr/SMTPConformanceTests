@@ -13,7 +13,14 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-06, Hermod `ba8d6bb2`):** 1590 tests, **all pass**. A fiftieth round read what a record of the DMARC aggregate report says of its messages
+**State (2026-12-06, Hermod `ba8d6bb2`):** 1603 tests, 1597 pass, 6 fail on 2 open
+findings. A fifty-first round tested tags of the DMARC record whose value is outside the syntax
+of RFC 7489 §6.4, which §6.3 discards "in favor of default values (if any)" - 13 tests, 2
+findings: a pct= with a sign was read as a number, pct=-1 or pct=+0 quarantining what p=reject
+should reject ([V-42](FINDINGS.md#v-42)); and a fo= outside its syntax - fo=ds, fo=2 - asked for
+no failure report at all, where the default, 0, reports a DMARC failure
+([R-19](FINDINGS.md#r-19)).
+A fiftieth round read what a record of the DMARC aggregate report says of its messages
 - 8 tests, 2 findings: a record had one dkim result at most, of a passing signature - a signature
 that failed was not reported, nor a second one that passed -, where RFC 7489 §7.2 asks for "The
 identifier evaluated by DKIM and the DKIM result, if any" and Appendix C allows "multiple DKIM
@@ -635,7 +642,8 @@ vectors, and the four Linux tools.
 | RFC 6591 §3.3, §3.2.6: the Auth-Failure type of a DKIM failure report, an SPF-DNS field for every SPF record used | 7 | 0 | ~~R-15~~, ~~R-16~~ fixed |
 | RFC 5321 §4.4, §4.5.4.1, §6.1; RFC 3461 §5.2.2, RFC 3464 §2.3: a queued message stored here - its Return-Path, the give-up time when the mail store cannot take it, its DSN | 7 | 0 | ~~O-37~~, ~~O-38~~, ~~D-18~~ fixed |
 | RFC 7489 §7.2, Appendix C: a dkim result for every signature in a record of the aggregate report, the reason `sampled_out` | 8 | 0 | ~~R-17~~, ~~R-18~~ fixed |
-| **Total** | **1590** | **0** | |
+| RFC 7489 §6.3, §6.4: a tag of the DMARC record outside its syntax is the default - pct= with a sign, fo= with values it does not have | 13 | 6 | V-42, R-19 |
+| **Total** | **1603** | **6** | |
 
 ## External test partners
 

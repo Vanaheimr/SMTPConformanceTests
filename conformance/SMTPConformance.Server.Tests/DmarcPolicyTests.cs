@@ -21,7 +21,7 @@ namespace SMTPConformance.Server.Tests;
 /// wherever it is applied.
 /// </summary>
 [TestFixture]
-public sealed class DmarcPolicyTests
+public sealed partial class DmarcPolicyTests
 {
 
     #region Setup

@@ -202,7 +202,10 @@ delivery (RFC 5321 §4.4), the give-up time of a message the mail store cannot t
 refer to `8d2b048d`, under `libs/Hermod/Hermod/SMTP/`. The fiftieth (R-17, R-18) reads what a record of
 the aggregate report says of its messages (RFC 7489 §7.2, Appendix C): the DKIM signatures
 evaluated, and why a disposition is not the policy published; its line numbers refer to
-`23079ce1`, under `libs/Hermod/Hermod/SMTP/`.
+`23079ce1`, under `libs/Hermod/Hermod/SMTP/`. The fifty-first (V-42, R-19) tests a tag of the
+DMARC record whose value is outside the syntax of RFC 7489 §6.4 - pct= with a sign, fo= with
+values it does not have -, which §6.3 discards "in favor of default values (if any)"; its line
+numbers refer to `ba8d6bb2`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -210,7 +213,10 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [V-42](#v-42) | low | DMARC | A pct= with a sign was read as a number: pct=-1 or pct=+0 sampled every failing message out of p=reject, and quarantined it | 3 |
+| [R-19](#r-19) | low | DMARC reports | A fo= outside its syntax asked for no failure report at all: fo=ds, fo=2, fo=x - not the default, 0 | 3 |
 
 ### Closed
 
@@ -4052,6 +4058,19 @@ refused under p=reject, and the From: field with two authors as any that names m
 Where From: names no domain, Authentication-Results says `dmarc=none` without a header.from,
 instead of the domain of the envelope.
 
+### V-42
+**Open.** **A pct= with a sign was read as a number** (`DNSVerifications/DNSVerifier.cs:1885`,
+`:1886`: `int.TryParse`, which takes a sign, then clamped to 0 to 100). RFC 7489 §6.3: "pct:
+(plain-text integer between 0 and 100, inclusive; OPTIONAL; default is 100)"; §6.4:
+`dmarc-percent = "pct" *WSP "=" *WSP 1*3DIGIT`, no sign; §6.3: "Syntax errors in the remainder of
+the record SHOULD be discarded in favor of default values (if any) or ignored outright". Under
+"v=DMARC1; p=reject; pct=-1" - or pct=-100, or pct=+0 - a message that fails DMARC is sampled
+out of the policy as under pct=0, quarantined and not rejected (`:1728`, `ApplyPct`); the
+evaluation, and the aggregate report's policy_published, say pct 0. Test:
+`A_pct_outside_its_syntax_leaves_the_policy_applied_to_every_message` - pct=-1, pct=-100,
+pct=+0; guard: `A_pct_is_read_as_RFC_7489_writes_it` - pct=abc and pct=150 reject, pct=0
+quarantines.
+
 ## ARC
 
 RFC 8617 as `ArcValidator` checks the chain of every unauthenticated message and the
@@ -4542,6 +4561,21 @@ p=reject, p=quarantine; guard: `A_disposition_as_the_policy_asks_has_no_reason`.
 Fixed: a failing message whose policy applied is not the one requested for it - sp= for a
 subdomain under the organizational domain's record, else p= - was sampled out
 (`DmarcEvaluation.SampledOut`), and its record's policy_evaluated has the reason `sampled_out`.
+
+### R-19
+**Open.** **A fo= outside its syntax asked for no failure report at all**
+(`Reporting/DmarcReportService.cs:344`: the values between the colons, whatever they are; `:347`,
+`:348`: the default "0" only where there is none; `DNSVerifications/DNSVerifier.cs:1900`: fo= as
+the record has it). RFC 7489 §6.3: "fo:  Failure reporting options (plain-text; OPTIONAL;
+default is "0")"; §6.4: `dmarc-fo = "fo" *WSP "=" *WSP ( "0" / "1" / "d" / "s" ) *(*WSP ":"
+*WSP ( "0" / "1" / "d" / "s" ))`; §6.3: "Syntax errors in the remainder of the record SHOULD be
+discarded in favor of default values (if any) or ignored outright" - either way fo=0. Under
+"v=DMARC1; p=none; ruf=mailto:ruf@policy.test; fo=ds" - "d" and "s" without the colon -, fo=2 or
+fo=x, a message that fails DMARC gets no failure report: the domain owner who asked for reports
+at ruf= receives none. Tests (`DmarcReportTests.FailureOptions`, the evaluation by
+`DNSVerifier`): `A_fo_outside_its_syntax_is_the_default` - fo=ds, fo=2, fo=x; guard:
+`A_fo_is_read_as_RFC_7489_writes_it` - fo=0 and fo=1 report the DMARC failure, fo=d and fo=d:s
+nothing of an unsigned message whose SPF is none.
 
 ## TLS reporting
 
