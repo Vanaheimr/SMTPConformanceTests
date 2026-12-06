@@ -199,7 +199,10 @@ The forty-ninth (O-37, O-38, D-18) tests what the queue does with a message for 
 server's own domains since it stores it here (`LocalDelivery`): the Return-Path of the final
 delivery (RFC 5321 §4.4), the give-up time of a message the mail store cannot take (§4.5.4.1,
 §6.1), and the DSN of a message stored here (RFC 3461 §5.2.2, RFC 3464 §2.3); its line numbers
-refer to `8d2b048d`, under `libs/Hermod/Hermod/SMTP/`.
+refer to `8d2b048d`, under `libs/Hermod/Hermod/SMTP/`. The fiftieth (R-17, R-18) reads what a record of
+the aggregate report says of its messages (RFC 7489 §7.2, Appendix C): the DKIM signatures
+evaluated, and why a disposition is not the policy published; its line numbers refer to
+`23079ce1`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -207,7 +210,10 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [R-17](#r-17) | low | DMARC reports | A record of the aggregate report had one dkim result at most, of a passing signature: a signature that failed, or could not be evaluated, was not reported, nor a second one that passed | 4 |
+| [R-18](#r-18) | low | DMARC reports | A disposition the pct= sampled out gave no reason: quarantine under p=reject, none under p=quarantine, with no `sampled_out` | 2 |
 
 ### Closed
 
@@ -4495,6 +4501,39 @@ include: with fo=s, redirect= with fo=0; guard:
 Fixed: the SPF evaluation keeps the records its include: and redirect= led to, in the order they
 were evaluated (`DmarcEvaluation.SpfRecordsLedTo`), and the failure report writes an SPF-DNS field
 for each, after the one for the record of the domain.
+
+### R-17
+**Open.** **A record of the aggregate report had one dkim result at most, of a passing
+signature** (`Reporting/DmarcAggregator.cs:128`, `:129`: a record keeps `DmarcEvaluation.DkimDomain`
+and `DkimResult` alone - `DNSVerifier.cs:1711`: the domain of a signature that passes, none where
+none passes -; `Reporting/DmarcReportXml.cs:71`: no dkim element without that domain; the
+`DkimSignatures` of the evaluation are not read). RFC 7489 §7.2: "The report SHOULD include the
+following data:" - among them "The identifier evaluated by DKIM and the DKIM result, if any".
+Appendix C: AuthResultType has dkim with minOccurs="0" maxOccurs="unbounded", "There may be no
+DKIM signatures, or multiple DKIM signatures"; of DKIMAuthResultType the domain is "The "d="
+parameter in the signature", and the result one of none, pass, fail, policy, neutral, temperror,
+permerror. A message whose one signature failed, or whose key could not be had, has a record
+with no dkim element at all - the domain owner reads it as unsigned; a message the author's
+domain signed and a mailing list re-signed, the first failing, has the list's pass alone; and of
+two signatures that pass, the second is not reported. Tests (`DmarcReportTests.Records`):
+`A_record_has_a_dkim_result_for_every_signature_evaluated` - one that fails, one that fails
+beside one that passes, two that pass, one of temperror; guards:
+`A_record_of_one_passing_signature_has_its_dkim_result`,
+`A_record_of_an_unsigned_message_has_no_dkim_result`.
+
+### R-18
+**Open.** **A disposition the pct= sampled out gave no reason** (`Reporting/DmarcReportXml.cs:88`:
+policy_evaluated has disposition, dkim and spf, never a reason; `Reporting/DmarcAggregator.cs:124`:
+of the evaluation the disposition is kept, not that it is not the policy). RFC 7489 §6.6.4: of a
+message not subject to the "reject" policy (due to the "pct" tag), "the Mail Receiver SHOULD treat
+the email as though the "quarantine" policy applies"; §7.2: the report SHOULD include "The policy
+requested by the Domain Owner and the policy actually applied (if different)"; Appendix C:
+PolicyEvaluatedType has reason, of PolicyOverrideType - "sampled_out: The message was exempted
+from application of policy by the "pct" setting in the DMARC policy record". A failing message
+under p=reject; pct=0 is reported as quarantined, one under p=quarantine; pct=0 as delivered,
+each without a reason: the record does not tell a message the pct= exempted from one a local
+policy let through. Test: `A_disposition_the_pct_sampled_out_has_the_reason_sampled_out` -
+p=reject, p=quarantine; guard: `A_disposition_as_the_policy_asks_has_no_reason`.
 
 ## TLS reporting
 

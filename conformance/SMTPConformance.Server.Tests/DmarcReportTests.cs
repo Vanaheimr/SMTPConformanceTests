@@ -19,7 +19,7 @@ namespace SMTPConformance.Server.Tests;
 /// the server feeds it the same evaluations - and read from the mail it queues.
 /// </summary>
 [TestFixture]
-public sealed class DmarcReportTests
+public sealed partial class DmarcReportTests
 {
 
     #region Setup
