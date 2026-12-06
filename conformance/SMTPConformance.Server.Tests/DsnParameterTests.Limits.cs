@@ -15,7 +15,6 @@ public sealed partial class DsnParameterTests
     #region S-64: a command line of 1036 characters
 
     [Test(Description = "RFC 3461 §5.4: \"A conforming MTA MUST be able to accept SMTP command-lines which are at least 1036 characters long\" - a NOOP line of 1036 octets with its CR LF is read as a command")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "S-64")]
     public async Task A_command_line_of_1036_characters_is_accepted()
     {
@@ -59,7 +58,6 @@ public sealed partial class DsnParameterTests
     [TestCase("a+0D+0Ab",  TestName = "An ENVID that stands for CR LF is refused with 501")]
     [TestCase("a+00b",     TestName = "An ENVID that stands for a NUL is refused with 501")]
     [TestCase("caf+C3+A9", TestName = "An ENVID that stands for octets beyond US-ASCII is refused with 501")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "S-65")]
     [Description("RFC 3461 §4.4: \"the value of the ENVID parameter prior to encoding as \"xtext\" MUST consist entirely of printable (graphic and white space) characters from the US-ASCII [4] repertoire\"; §5.1: \"if the associated esmtp-value is not valid (i.e., contains illegal characters), ... the server MUST issue the reply-code 501\"")]
     public async Task An_ENVID_that_stands_for_characters_it_may_not_have_is_refused(String Envid)
@@ -76,7 +74,6 @@ public sealed partial class DsnParameterTests
 
     [TestCase("rfc822;a+0D+0Ab@hermod.test", TestName = "An ORCPT that stands for CR LF is refused with 501")]
     [TestCase("rfc822;a+00b@hermod.test",    TestName = "An ORCPT that stands for a NUL is refused with 501")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "S-65")]
     [Description("RFC 3461 §4.2: \"the value of the original recipient address prior to encoding as \"xtext\" MUST consist entirely of printable (graphic and white space) characters from the US-ASCII [4] repertoire\"; §5.1: \"if any of the associated esmtp-values are not valid ... the server SHOULD issue the response \"501 syntax error in parameter\"\"")]
     public async Task An_ORCPT_that_stands_for_characters_it_may_not_have_is_refused(String Orcpt)

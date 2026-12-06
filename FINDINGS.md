@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `200a4ac3`**
-(Styx `6dc4bb30`), which closes every finding of all fifty-two rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `19e1a306`**
+(Styx `6dc4bb30`), which closes every finding of all fifty-three rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -221,10 +221,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [S-64](#s-64) | low | server | A command line of 1023 to 1036 characters was refused with 500 Line too long, where RFC 3461 asks for 1036 | 1 |
-| [S-65](#s-65) | low | server | An ENVID or ORCPT that stood for CR LF, a NUL or octets beyond US-ASCII was taken - only the xtext was checked, not what it stands for | 5 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -302,6 +299,8 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [S-61](#s-61) | medium | server | A DNS blocklist that named 127.0.0.1 - one that answers every name with 127.0.0.2 - was used: every client was refused | 1 | [Vanaheimr/Hermod#382](https://github.com/Vanaheimr/Hermod/pull/382) |
 | [S-62](#s-62) | low | server | The reply to HELO did not name the server: "250 Hello client.example, pleased to meet you" | 1 | [Vanaheimr/Hermod#383](https://github.com/Vanaheimr/Hermod/pull/383) |
 | [S-63](#s-63) | low | server | A command line that is too long was answered with 5.5.6, the code of an authentication exchange line that is too long | 1 | [Vanaheimr/Hermod#383](https://github.com/Vanaheimr/Hermod/pull/383) |
+| [S-64](#s-64) | low | server | A command line of 1023 to 1036 characters was refused with 500 Line too long, where RFC 3461 asks for 1036 | 1 | [Vanaheimr/Hermod#430](https://github.com/Vanaheimr/Hermod/pull/430) |
+| [S-65](#s-65) | low | server | An ENVID or ORCPT that stood for CR LF, a NUL or octets beyond US-ASCII was taken - only the xtext was checked, not what it stands for | 5 | [Vanaheimr/Hermod#430](https://github.com/Vanaheimr/Hermod/pull/430) |
 | [C-10](#c-10) | low | client | PIPELINING and CHUNKING were never used | 2 | [Vanaheimr/Hermod#127](https://github.com/Vanaheimr/Hermod/pull/127) |
 | [O-1](#o-1) | **high** | outbound | Every reply but EHLO's was read as one line: a multi-line reply shifted all that followed | 5 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
 | [O-2](#o-2) | **high** | outbound | A recipient the next hop refused disappeared: no bounce, no retry | 2 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
@@ -552,7 +551,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 745 tests for these are part of the merge gate now; the observations the first
+The 751 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -1615,7 +1614,7 @@ Fixed: a command line over the limit is answered with "500 5.5.2 Line too long";
 the limit inside an AUTH exchange keeps 5.5.6.
 
 ### S-64
-**Open.** **A command line of 1023 to 1036 characters was refused** (`SMTPServerConfig.cs:121`:
+**Closed** in [Vanaheimr/Hermod#430](https://github.com/Vanaheimr/Hermod/pull/430) (`19e1a306`). **A command line of 1023 to 1036 characters was refused** (`SMTPServerConfig.cs:121`:
 `MaxCommandLineLength` is 1024 by default; `SMTPSession.cs:147`: a line longer, with its CR LF, is
 "500 5.5.2 Line too long"). RFC 3461 §5.4: "A conforming MTA MUST be able to accept SMTP
 command-lines which are at least 1036 characters long" - "(530 characters for the ORCPT and
@@ -1628,8 +1627,13 @@ that command." The server advertises DSN; a NOOP line of 1036 octets with its CR
 `The_DSN_parameters_of_their_minimum_sizes_are_accepted` - ENVID of 100 characters, NOTIFY of
 28, ORCPT of 500 (§5.4 (a) to (c)).
 
+Fixed: `MaxCommandLineLength` is 2048 by default - an RCPT with an ORCPT of 500 and a NOTIFY of
+28, and a MAIL with SIZE, BODY, AUTH, an ENVID of 100, RET, SMTPUTF8, MT-PRIORITY and REQUIRETLS,
+each on one line. The fixture of the suite takes that default now rather than 1024 of its own,
+so the test measures the server's limit.
+
 ### S-65
-**Open.** **An ENVID or ORCPT that stood for characters it may not have was taken**
+**Closed** in [Vanaheimr/Hermod#430](https://github.com/Vanaheimr/Hermod/pull/430) (`19e1a306`). **An ENVID or ORCPT that stood for characters it may not have was taken**
 (`ESMTPParameters.cs:70`: the xtext of RFC 3461 §4 - any "+" and two hex digits is a hexchar;
 `:175`: ENVID is checked against it, `:249`: the address of ORCPT too; neither is decoded).
 RFC 3461 §4.4: "the value of the ENVID parameter prior to encoding as "xtext" MUST consist
@@ -1646,6 +1650,15 @@ octets as they are, in a message/delivery-status that is 7bit. Tests
 CR LF, NUL, beyond US-ASCII; `An_ORCPT_that_stands_for_characters_it_may_not_have_is_refused` -
 CR LF, NUL; guard: `Printable_characters_encoded_as_hexchar_are_accepted` - a space and a "+" in
 an ENVID, a "+" in an ORCPT.
+
+Fixed: an ENVID that stands for anything but graphic US-ASCII, the space and the tab is answered
+"501 5.5.4 Invalid ENVID value"; an ORCPT that stands for a control character - C0, DEL, C1 - or
+for octets that are no UTF-8 is answered "501 5.5.4 Invalid ORCPT value". An ORCPT that stands
+for well-formed UTF-8 is still taken: Postfix writes the "rfc822" type and the xtext of the
+UTF-8 octets for a UTF-8 original recipient (`ORCPT=rfc822;j+C3+B6ran@hermod.test`, as
+`A_UTF8_recipient_reaches_the_next_hop_through_Postfix` shows), RFC 6533 §3 asks a server that
+offers SMTPUTF8 and DSN to accept a UTF-8 address in an ORCPT, and the 501 of §5.1 (b) is a
+SHOULD.
 
 ---
 
