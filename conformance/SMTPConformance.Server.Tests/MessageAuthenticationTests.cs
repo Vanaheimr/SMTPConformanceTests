@@ -17,7 +17,7 @@ namespace SMTPConformance.Server.Tests;
 /// suite's own DKIM signer, not by Hermod's.
 /// </summary>
 [TestFixture]
-public sealed class MessageAuthenticationTests : HermodServerTestBase
+public sealed partial class MessageAuthenticationTests : HermodServerTestBase
 {
 
     #region Setup

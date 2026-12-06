@@ -13,7 +13,15 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-06, Hermod `19e1a306`):** 1620 tests, **all pass**. A fifty-third round tested what the server takes of the DSN extension beyond the
+**State (2026-12-06, Hermod `19e1a306`):** 1636 tests, 1631 pass, 5 fail on 2 open
+findings. A fifty-fourth round read the receiver's own Authentication-Results field with the
+grammar of RFC 8601 §2.2 - 16 tests, 2 findings: an address literal of the reverse-path or of
+From: was written as a bare pvalue, `smtp.mailfrom=[127.0.0.1]`, where a pvalue is a token, a
+quoted-string or a domain-name "excluding address-literal" ([S-66](FINDINGS.md#s-66)); and the d=
+of a signature that did not verify went into header.d as it was, so that
+`d=evil.example dkim=pass header.d=bank.example` wrote a DKIM pass for bank.example into the
+field, where RFC 6376 §3.5 has d= be a domain-name ([S-67](FINDINGS.md#s-67)).
+A fifty-third round tested what the server takes of the DSN extension beyond the
 syntax of its parameters - 9 tests, 2 findings: a command line of 1036 characters, which RFC 3461
 §5.4 says a conforming MTA "MUST be able to accept", was refused as too long
 ([S-64](FINDINGS.md#s-64)); and an ENVID or ORCPT that stood for CR LF, a NUL or octets beyond
@@ -657,7 +665,8 @@ vectors, and the four Linux tools.
 | RFC 7489 §6.3, §6.4: a tag of the DMARC record outside its syntax is the default - pct= with a sign, fo= with values it does not have | 13 | 0 | ~~V-42~~, ~~R-19~~ fixed |
 | RFC 8460 §4.3.2.1, §4.1; RFC 7489 §7.2: tlsa-invalid for a secure TLSA RRset with no usable record, the full UTC day of a TLS report, the hour boundaries of an aggregate report | 8 | 0 | ~~T-11~~, ~~T-12~~, ~~R-20~~ fixed |
 | RFC 3461 §5.4, §4.2, §4.4, §5.1: the command line of 1036 characters, what an ENVID or an ORCPT stands for once its xtext is decoded | 9 | 0 | ~~S-64~~, ~~S-65~~ fixed |
-| **Total** | **1620** | **0** | |
+| RFC 8601 §2.2, §2.7.1; RFC 6376 §3.5: the receiver's Authentication-Results read with the grammar - an address literal as pvalue, a d= that is no domain-name as header.d | 16 | 5 | S-66, S-67 |
+| **Total** | **1636** | **5** | |
 
 ## External test partners
 

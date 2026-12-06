@@ -213,7 +213,10 @@ under `libs/Hermod/Hermod/SMTP/`. The fifty-third (S-64, S-65) tests what the se
 DSN extension beyond the syntax of its parameters: the command line of 1036 characters a
 conforming MTA must be able to read (RFC 3461 §5.4), and the characters an ENVID or an ORCPT may
 stand for once its xtext is decoded (§4.2, §4.4, §5.1); its line numbers refer to `200a4ac3`,
-under `libs/Hermod/Hermod/SMTP/`.
+under `libs/Hermod/Hermod/SMTP/`. The fifty-fourth (S-66, S-67) reads the receiver's own
+Authentication-Results field with the grammar of RFC 8601 §2.2: an address literal where a pvalue
+is a token, a quoted-string or a domain-name, and a d= that is no domain-name written as header.d;
+its line numbers refer to `19e1a306`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -221,7 +224,10 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-66](#s-66) | low | server | An address literal of the reverse-path or of From: was written into Authentication-Results as a bare pvalue: smtp.mailfrom=[127.0.0.1] | 2 |
+| [S-67](#s-67) | medium | server | The d= of a DKIM signature that did not verify was written as header.d as it was: a d= with a space in it wrote a second dkim=pass of the signer's choosing into Authentication-Results | 3 |
 
 ### Closed
 
@@ -1659,6 +1665,48 @@ UTF-8 octets for a UTF-8 original recipient (`ORCPT=rfc822;j+C3+B6ran@hermod.tes
 `A_UTF8_recipient_reaches_the_next_hop_through_Postfix` shows), RFC 6533 §3 asks a server that
 offers SMTPUTF8 and DSN to accept a UTF-8 address in an ORCPT, and the 501 of §5.1 (b) is a
 SHOULD.
+
+### S-66
+**Open.** **An address literal was written into Authentication-Results as a bare pvalue**
+(`SMTPSession.cs:1431`: the domain of the reverse-path, `:1559`: the domain of From:, are taken
+as they are; `:1885`: `smtp.mailfrom={senderDomain}`, `:1891`: `header.from={fromDomain}`). RFC
+8601 §2.2: "pvalue = [CFWS] ( value / [ [ local-part ] "@" ] domain-name ) [CFWS]" - "The "value"
+is as defined in Section 5.1 of [MIME]", a token or a quoted-string, whose tspecials "[" and "]"
+"Must be in quoted-string"; "The "domain-name" is as defined in Section 3.5 of [DKIM]", there
+"excluding address-literal". `MAIL FROM:<news@[127.0.0.1]>` gives `spf=none
+smtp.mailfrom=[127.0.0.1]`, and `From: <ceo@[127.0.0.1]>` gives `dmarc=none
+header.from=[127.0.0.1]` - neither a token nor a domain-name, and no quoted-string. SPF has
+nothing to say of an address literal ("is not a multi-label domain name", RFC 7208 §4.3: "none"),
+and DMARC no author domain to evaluate; the result is right, the field around it is not one a
+parser of RFC 8601 reads. Tests (`MessageAuthenticationTests.Pvalues`):
+`An_address_literal_in_the_reverse_path_is_no_bare_pvalue`,
+`An_address_literal_in_From_is_no_bare_pvalue`; guard:
+`The_Authentication_Results_of_a_signed_message_fit_the_grammar` - SPF pass, an aligned
+signature, a DMARC policy and its comment. `The_grammar_of_RFC_8601_reads_what_it_should` is the
+guard of the grammar the tests read the field with.
+
+### S-67
+**Open.** **The d= of a signature that did not verify was written as header.d as it was**
+(`DNSVerifications/DNSVerifier.cs:1545`: a tag value is whatever lies between "=" and ";", its
+inner white space kept; `:1173`: d= is taken from there for the field, `:1189` also of a
+signature that failed; `SMTPSession.cs:1895`: `header.d={v.DkimDomain}`). RFC 6376 §3.5:
+"sig-d-tag = %x64 [FWS] "=" [FWS] domain-name"; §6.1.1: "Implementers MUST meticulously validate
+the format and values in the DKIM-Signature header field; any inconsistency or unexpected values
+MUST cause the header field to be completely ignored" - the result is `permerror`, as it should
+be, but its d= still goes into the field. RFC 8601 §2.7.1: header.d "refers to the content of
+the "d" (signing domain) tag", and §2.2 has a pvalue be a token, a quoted-string or a
+domain-name. A tag value may hold white space, "(" and DQUOTE (RFC 6376 §3.2: VALCHAR is
+%x21-3A / %x3C-7E). A signature with `d=evil.example dkim=pass header.d=bank.example` gives
+`dkim=permerror header.d=evil.example dkim=pass header.d=bank.example`: whoever reads the field
+loosely reads a DKIM pass for bank.example, which the sender wrote itself; RFC 8601 §7.1 knows
+the danger of "false conclusions based on forged header fields". `d=evil.example(` opens a
+comment that never ends and takes the rest of the field with it - `dmarc=none
+header.from=bank.example` included -, `d=evil.example"` a quoted-string. The same d= goes into
+the Authentication-Results of a failure report (`Reporting/DmarcReportService.cs:305`). Tests
+(`MessageAuthenticationTests.Pvalues`): `A_d_tag_that_is_no_domain_name_stays_out_of_the_grammar`
+- white space and a second result, "(", DQUOTE; guard:
+`A_signature_that_does_not_verify_is_named_by_its_signing_domain` - a d= that is a domain-name is
+still header.d of a signature that does not verify.
 
 ---
 
