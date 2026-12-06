@@ -236,7 +236,6 @@ public sealed partial class MessageAuthenticationTests
     #region S-66: an address literal as a pvalue
 
     [Test(Description = "RFC 8601 §2.2: pvalue = [CFWS] ( value / [ [ local-part ] \"@\" ] domain-name ) [CFWS] - value \"as defined in Section 5.1 of [MIME]\", token / quoted-string, whose tspecials \"[\" and \"]\" \"Must be in quoted-string\"; domain-name of RFC 6376 §3.5 \"excluding address-literal\" - a reverse-path of an address literal is named by a pvalue of that grammar, or not at all")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "S-66")]
     public async Task An_address_literal_in_the_reverse_path_is_no_bare_pvalue()
     {
@@ -256,7 +255,6 @@ public sealed partial class MessageAuthenticationTests
 
 
     [Test(Description = "RFC 8601 §2.2: a pvalue is a token, a quoted-string or a domain-name \"excluding address-literal\" (RFC 6376 §3.5); RFC 7489 §11.1: header.from is \"the domain portion of the RFC5322.From field\" - an author at an address literal is named by a pvalue of that grammar, or not at all")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "S-66")]
     public async Task An_address_literal_in_From_is_no_bare_pvalue()
     {
@@ -315,7 +313,6 @@ public sealed partial class MessageAuthenticationTests
     [TestCase("evil.example dkim=pass header.d=bank.example", TestName = "A d= with a second result in it writes no dkim=pass into Authentication-Results")]
     [TestCase("evil.example(",                                TestName = "A d= with a parenthesis in it does not open a comment in Authentication-Results")]
     [TestCase("evil.example\"",                               TestName = "A d= with a DQUOTE in it does not open a quoted-string in Authentication-Results")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "S-67")]
     [Description("RFC 6376 §3.5: sig-d-tag = %x64 [FWS] \"=\" [FWS] domain-name, and §6.1.1: \"any inconsistency or unexpected values MUST cause the header field to be completely ignored\"; RFC 8601 §2.7.1: header.d \"refers to the content of the \"d\" (signing domain) tag\", and §2.2: a pvalue is a token, a quoted-string or a domain-name - a d= that is no domain-name is not written into the field as it is, where it ends the propspec and begins a result of the signer's choosing")]
     public async Task A_d_tag_that_is_no_domain_name_stays_out_of_the_grammar(String D)

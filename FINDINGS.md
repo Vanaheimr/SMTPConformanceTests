@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `19e1a306`**
-(Styx `6dc4bb30`), which closes every finding of all fifty-three rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `a6e289fd`**
+(Styx `6dc4bb30`), which closes every finding of all fifty-four rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -224,10 +224,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [S-66](#s-66) | low | server | An address literal of the reverse-path or of From: was written into Authentication-Results as a bare pvalue: smtp.mailfrom=[127.0.0.1] | 2 |
-| [S-67](#s-67) | medium | server | The d= of a DKIM signature that did not verify was written as header.d as it was: a d= with a space in it wrote a second dkim=pass of the signer's choosing into Authentication-Results | 3 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -307,6 +304,8 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [S-63](#s-63) | low | server | A command line that is too long was answered with 5.5.6, the code of an authentication exchange line that is too long | 1 | [Vanaheimr/Hermod#383](https://github.com/Vanaheimr/Hermod/pull/383) |
 | [S-64](#s-64) | low | server | A command line of 1023 to 1036 characters was refused with 500 Line too long, where RFC 3461 asks for 1036 | 1 | [Vanaheimr/Hermod#430](https://github.com/Vanaheimr/Hermod/pull/430) |
 | [S-65](#s-65) | low | server | An ENVID or ORCPT that stood for CR LF, a NUL or octets beyond US-ASCII was taken - only the xtext was checked, not what it stands for | 5 | [Vanaheimr/Hermod#430](https://github.com/Vanaheimr/Hermod/pull/430) |
+| [S-66](#s-66) | low | server | An address literal of the reverse-path or of From: was written into Authentication-Results as a bare pvalue: smtp.mailfrom=[127.0.0.1] | 2 | [Vanaheimr/Hermod#437](https://github.com/Vanaheimr/Hermod/pull/437) |
+| [S-67](#s-67) | medium | server | The d= of a DKIM signature that did not verify was written as header.d as it was: a d= with a space in it wrote a second dkim=pass of the signer's choosing into Authentication-Results | 3 | [Vanaheimr/Hermod#437](https://github.com/Vanaheimr/Hermod/pull/437) |
 | [C-10](#c-10) | low | client | PIPELINING and CHUNKING were never used | 2 | [Vanaheimr/Hermod#127](https://github.com/Vanaheimr/Hermod/pull/127) |
 | [O-1](#o-1) | **high** | outbound | Every reply but EHLO's was read as one line: a multi-line reply shifted all that followed | 5 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
 | [O-2](#o-2) | **high** | outbound | A recipient the next hop refused disappeared: no bounce, no retry | 2 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
@@ -557,7 +556,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 751 tests for these are part of the merge gate now; the observations the first
+The 756 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -1667,7 +1666,7 @@ offers SMTPUTF8 and DSN to accept a UTF-8 address in an ORCPT, and the 501 of §
 SHOULD.
 
 ### S-66
-**Open.** **An address literal was written into Authentication-Results as a bare pvalue**
+**Closed** in [Vanaheimr/Hermod#437](https://github.com/Vanaheimr/Hermod/pull/437) (`a6e289fd`). **An address literal was written into Authentication-Results as a bare pvalue**
 (`SMTPSession.cs:1431`: the domain of the reverse-path, `:1559`: the domain of From:, are taken
 as they are; `:1885`: `smtp.mailfrom={senderDomain}`, `:1891`: `header.from={fromDomain}`). RFC
 8601 §2.2: "pvalue = [CFWS] ( value / [ [ local-part ] "@" ] domain-name ) [CFWS]" - "The "value"
@@ -1685,8 +1684,15 @@ parser of RFC 8601 reads. Tests (`MessageAuthenticationTests.Pvalues`):
 signature, a DMARC policy and its comment. `The_grammar_of_RFC_8601_reads_what_it_should` is the
 guard of the grammar the tests read the field with.
 
+Fixed: a domain goes into the field as a pvalue only where it is a Domain of RFC 5321 §4.1.2 -
+a domain-name, in U-labels too, or a single label, which is a token -; an address literal is
+none, and its propspec is left out: `spf=none` and `dmarc=none` stand without smtp.mailfrom and
+header.from. §2.2: "If the value portion of a "pvalue" construction identifies something
+intended to be an email identity, then it MUST use the right-hand portion of that ABNF
+definition" - a quoted-string would not do.
+
 ### S-67
-**Open.** **The d= of a signature that did not verify was written as header.d as it was**
+**Closed** in [Vanaheimr/Hermod#437](https://github.com/Vanaheimr/Hermod/pull/437) (`a6e289fd`). **The d= of a signature that did not verify was written as header.d as it was**
 (`DNSVerifications/DNSVerifier.cs:1545`: a tag value is whatever lies between "=" and ";", its
 inner white space kept; `:1173`: d= is taken from there for the field, `:1189` also of a
 signature that failed; `SMTPSession.cs:1895`: `header.d={v.DkimDomain}`). RFC 6376 §3.5:
@@ -1707,6 +1713,11 @@ the Authentication-Results of a failure report (`Reporting/DmarcReportService.cs
 - white space and a second result, "(", DQUOTE; guard:
 `A_signature_that_does_not_verify_is_named_by_its_signing_domain` - a d= that is a domain-name is
 still header.d of a signature that does not verify.
+
+Fixed: a d= that is no domain-name is not written as header.d - the result, `dkim=permerror`,
+stands without it, and the rest of the field is the server's. A d= that is one is still
+header.d, of a signature that does not verify too; the failure report's header.d is held to the
+same.
 
 ---
 
