@@ -9,7 +9,7 @@ namespace SMTPConformance.Server.Tests;
 /// RFC 3461: SMTP Service Extension for Delivery Status Notifications — the parameters.
 /// </summary>
 [TestFixture]
-public sealed class DsnParameterTests : HermodServerTestBase
+public sealed partial class DsnParameterTests : HermodServerTestBase
 {
 
     [Test(Description = "RFC 3461 §4: DSN is advertised")]

@@ -13,7 +13,14 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-06, Hermod `200a4ac3`):** 1611 tests, **all pass**. A fifty-second round tested what the reports say of DANE and of the time they cover -
+**State (2026-12-06, Hermod `200a4ac3`):** 1620 tests, 1614 pass, 6 fail on 2 open
+findings. A fifty-third round tested what the server takes of the DSN extension beyond the
+syntax of its parameters - 9 tests, 2 findings: a command line of 1036 characters, which RFC 3461
+§5.4 says a conforming MTA "MUST be able to accept", was refused as too long
+([S-64](FINDINGS.md#s-64)); and an ENVID or ORCPT that stood for CR LF, a NUL or octets beyond
+US-ASCII was taken, where §4.4 and §4.2 allow "printable (graphic and white space) characters
+from the US-ASCII [4] repertoire" and §5.1 asks for 501 ([S-65](FINDINGS.md#s-65)).
+A fifty-second round tested what the reports say of DANE and of the time they cover -
 8 tests, 3 findings: a secure TLSA RRset none of whose records was usable was reported as a
 success under no-policy-found, where RFC 8460 §4.3.2.1 has `tlsa-invalid`
 ([T-11](FINDINGS.md#t-11)); a TLS report covered the time since the last one, where §4.1 asks for
@@ -650,7 +657,8 @@ vectors, and the four Linux tools.
 | RFC 7489 §7.2, Appendix C: a dkim result for every signature in a record of the aggregate report, the reason `sampled_out` | 8 | 0 | ~~R-17~~, ~~R-18~~ fixed |
 | RFC 7489 §6.3, §6.4: a tag of the DMARC record outside its syntax is the default - pct= with a sign, fo= with values it does not have | 13 | 0 | ~~V-42~~, ~~R-19~~ fixed |
 | RFC 8460 §4.3.2.1, §4.1; RFC 7489 §7.2: tlsa-invalid for a secure TLSA RRset with no usable record, the full UTC day of a TLS report, the hour boundaries of an aggregate report | 8 | 0 | ~~T-11~~, ~~T-12~~, ~~R-20~~ fixed |
-| **Total** | **1611** | **0** | |
+| RFC 3461 §5.4, §4.2, §4.4, §5.1: the command line of 1036 characters, what an ENVID or an ORCPT stands for once its xtext is decoded | 9 | 6 | S-64, S-65 |
+| **Total** | **1620** | **6** | |
 
 ## External test partners
 

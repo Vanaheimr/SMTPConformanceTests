@@ -209,6 +209,10 @@ numbers refer to `ba8d6bb2`, under `libs/Hermod/Hermod/SMTP/`. The fifty-second 
 R-20) tests what the reports say of DANE and of the time they cover: a secure TLSA RRset none of
 whose records is usable (RFC 8460 §4.3.2.1), the full UTC day of a TLS report (§4.1), and the hour
 boundaries of an aggregate report's period (RFC 7489 §7.2); its line numbers refer to `dea6cd90`,
+under `libs/Hermod/Hermod/SMTP/`. The fifty-third (S-64, S-65) tests what the server takes of the
+DSN extension beyond the syntax of its parameters: the command line of 1036 characters a
+conforming MTA must be able to read (RFC 3461 §5.4), and the characters an ENVID or an ORCPT may
+stand for once its xtext is decoded (§4.2, §4.4, §5.1); its line numbers refer to `200a4ac3`,
 under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
@@ -219,7 +223,8 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 | ID | Severity | Area | Summary | Tests |
 |---|---|---|---|---|
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| [S-64](#s-64) | low | server | A command line of 1023 to 1036 characters was refused with 500 Line too long, where RFC 3461 asks for 1036 | 1 |
+| [S-65](#s-65) | low | server | An ENVID or ORCPT that stood for CR LF, a NUL or octets beyond US-ASCII was taken - only the xtext was checked, not what it stands for | 5 |
 
 ### Closed
 
@@ -1608,6 +1613,39 @@ command was issued which could not be interpreted". The server's own AUTH exchan
 
 Fixed: a command line over the limit is answered with "500 5.5.2 Line too long"; a line over
 the limit inside an AUTH exchange keeps 5.5.6.
+
+### S-64
+**Open.** **A command line of 1023 to 1036 characters was refused** (`SMTPServerConfig.cs:121`:
+`MaxCommandLineLength` is 1024 by default; `SMTPSession.cs:147`: a line longer, with its CR LF, is
+"500 5.5.2 Line too long"). RFC 3461 §5.4: "A conforming MTA MUST be able to accept SMTP
+command-lines which are at least 1036 characters long" - "(530 characters for the ORCPT and
+NOTIFY parameters of the RCPT command, in addition to the 512 characters required by [1])"; and
+"If other SMTP extensions are supported by the MTA, the MTA MUST be able to accept a command-line
+large enough for each SMTP command and any combination of ESMTP parameters which may be used with
+that command." The server advertises DSN; a NOOP line of 1036 octets with its CR LF is answered
+`500 5.5.2 Line too long`. Test (`DsnParameterTests.Limits`):
+`A_command_line_of_1036_characters_is_accepted`; guard:
+`The_DSN_parameters_of_their_minimum_sizes_are_accepted` - ENVID of 100 characters, NOTIFY of
+28, ORCPT of 500 (§5.4 (a) to (c)).
+
+### S-65
+**Open.** **An ENVID or ORCPT that stood for characters it may not have was taken**
+(`ESMTPParameters.cs:70`: the xtext of RFC 3461 §4 - any "+" and two hex digits is a hexchar;
+`:175`: ENVID is checked against it, `:249`: the address of ORCPT too; neither is decoded).
+RFC 3461 §4.4: "the value of the ENVID parameter prior to encoding as "xtext" MUST consist
+entirely of printable (graphic and white space) characters from the US-ASCII [4] repertoire";
+§4.2 the same of "the value of the original recipient address". §5.1 (a): "if the associated
+esmtp-value is not valid (i.e., contains illegal characters), ... the server MUST issue the
+reply-code 501"; (b), for ORCPT: "the server SHOULD issue the response "501 syntax error in
+parameter"". `MAIL FROM:<sender@client.example> ENVID=a+0D+0Ab` - CR LF -, `ENVID=a+00b` - a
+NUL - and `ENVID=caf+C3+A9` - octets beyond US-ASCII - are answered `250`, and so is an ORCPT
+that stands for CR LF or a NUL. What they stand for goes into the DSN of the message
+(`DsnGenerator.cs:293`, `:306`): the line break as a space (`:450`), the NUL and the 8-bit
+octets as they are, in a message/delivery-status that is 7bit. Tests
+(`DsnParameterTests.Limits`): `An_ENVID_that_stands_for_characters_it_may_not_have_is_refused` -
+CR LF, NUL, beyond US-ASCII; `An_ORCPT_that_stands_for_characters_it_may_not_have_is_refused` -
+CR LF, NUL; guard: `Printable_characters_encoded_as_hexchar_are_accepted` - a space and a "+" in
+an ENVID, a "+" in an ORCPT.
 
 ---
 
