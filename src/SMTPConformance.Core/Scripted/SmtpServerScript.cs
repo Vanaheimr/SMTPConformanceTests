@@ -128,6 +128,18 @@ public sealed class SmtpServerScript
     /// </summary>
     public String?                  ScramFirstChallenge { get; init; }
 
+    /// <summary>
+    /// Attributes put before the nonce of the server-first-message, with their comma: the
+    /// reserved-mext of RFC 5802 §7, "m=ext", say.
+    /// </summary>
+    public String?                  ScramServerFirstPrefix { get; init; }
+
+    /// <summary>
+    /// Attributes put after the iteration count of the server-first-message, with their comma:
+    /// the extensions of RFC 5802 §7.
+    /// </summary>
+    public String?                  ScramServerFirstSuffix { get; init; }
+
     public String                   MailReply          { get; init; } = "250 2.1.0 Ok";
 
     /// <summary>
@@ -418,7 +430,9 @@ public sealed class SmtpServerScript
         var clientNonce  = bare.Split(',').First(attribute => attribute.StartsWith("r="))[2..];
 
         var salt         = RandomNumberGenerator.GetBytes(16);
-        var serverFirst  = $"r={clientNonce}{Convert.ToBase64String(RandomNumberGenerator.GetBytes(18))},s={Convert.ToBase64String(salt)},i=4096";
+        var serverFirst  = (ScramServerFirstPrefix is null ? "" : ScramServerFirstPrefix + ",") +
+                           $"r={clientNonce}{Convert.ToBase64String(RandomNumberGenerator.GetBytes(18))},s={Convert.ToBase64String(salt)},i=4096" +
+                           (ScramServerFirstSuffix is null ? "" : "," + ScramServerFirstSuffix);
 
         await s.ReplyAsync("334 " + B64(serverFirst));
 

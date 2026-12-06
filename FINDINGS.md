@@ -216,7 +216,11 @@ stand for once its xtext is decoded (§4.2, §4.4, §5.1); its line numbers refe
 under `libs/Hermod/Hermod/SMTP/`. The fifty-fourth (S-66, S-67) reads the receiver's own
 Authentication-Results field with the grammar of RFC 8601 §2.2: an address literal where a pvalue
 is a token, a quoted-string or a domain-name, and a d= that is no domain-name written as header.d;
-its line numbers refer to `19e1a306`, under `libs/Hermod/Hermod/SMTP/`.
+its line numbers refer to `19e1a306`, under `libs/Hermod/Hermod/SMTP/`. The fifty-fifth (A-12,
+C-28) tests two ends of an exchange the earlier rounds took for granted: the ARC-Authentication-Results
+of a hop that authenticated nothing (RFC 8617 §4.1.1, RFC 8601 §2.2), and the attribute m= that
+RFC 5802 §5.1 reserves in a SCRAM server-first-message; its line numbers refer to `a6e289fd`,
+under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -224,7 +228,10 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [A-12](#a-12) | low | ARC | The sealer wrote the AAR of a hop that authenticated nothing as `i=1; forwarder.example` - neither a result nor "none" after the authserv-id | 2 |
+| [C-28](#c-28) | low | client | A SCRAM server-first-message with m= was taken: the client signed in and sent the message, where RFC 5802 §5.1 has m= "MUST cause authentication failure" | 2 |
 
 ### Closed
 
@@ -2141,6 +2148,22 @@ DNS rules and are hence not case sensitive"), `A_message_keeps_the_case_of_its_l
 Fixed: the recipients are made distinct by `Idna.MailboxKey` - the local-part as it is written,
 the domain in A-labels and lower case: `Smith@` and `smith@` are two recipients,
 `smith@example.org` and `smith@EXAMPLE.org` one, the first as it is written.
+
+### C-28
+**Open.** **A SCRAM server-first-message with m= was taken**
+(`SMTPSubmissionClient/SMTPSubmissionClient.cs:682` to `:684`: the attributes of the
+server-first-message are put into a dictionary, and only r=, s= and i= are looked up in it).
+RFC 5802 §5.1: "m: This attribute is reserved for future extensibility. In this version of SCRAM,
+its presence in a client or a server message MUST cause authentication failure when the
+attribute is parsed by the other end"; §7: `server-first-message = [reserved-mext ","] nonce ","
+salt "," iteration-count ["," extensions]`, `reserved-mext = "m=" 1*(value-char)` - "Reserved for
+signaling mandatory extensions", and §5.1: "Mandatory extensions sent by one peer but not
+understood by the other MUST cause authentication failure". A server-first-message of `m=ext,r=...,s=...,i=4096`
+is answered with a proof, the client takes the server's signature, and the message is sent - to
+a server that asked for an extension the client does not know. Test:
+`A_server_first_message_with_m_does_not_authenticate` - m=ext, m=mandatory-x; guard:
+`A_server_first_message_with_an_optional_extension_authenticates` - an x= after i=, as "Unknown
+optional extensions MUST be ignored upon receipt".
 
 ---
 
@@ -4383,6 +4406,22 @@ Fixed: the AMS goes through the DKIM verifier's own check of t=, x=, l= and q=
 (`DNSVerifier.OptionalTagError`), and fails where its l= is not the length of the canonicalized
 body - after a shorter one stands content nobody signed, as the DKIM verifier has it (RFC 6376
 §6.1.3); of the AS its t= is checked, the one of these tags it has.
+
+### A-12
+**Open.** **The AAR of a hop that authenticated nothing said nothing**
+(`Arc/ArcSealer.cs:110`: with results that are empty or white space, the AAR is the instance and
+the authserv-id, and nothing after it). RFC 8617 §4.1.1: `arc-info = instance [CFWS] ";"
+authres-payload`, and "The AAR header field is similar in syntax and semantics to an
+Authentication-Results field [RFC8601]"; RFC 8601 §2.2: `authres-payload = [CFWS] authserv-id
+[ CFWS authres-version ] ( no-result / 1*resinfo ) [CFWS] CRLF`, `no-result = [CFWS] ";" [CFWS]
+"none"` - "the special case of "none" is used to indicate that no message authentication was
+performed". `Seal(message, "forwarder.example", "", ...)` writes `ARC-Authentication-Results:
+i=1; forwarder.example`: neither a resinfo nor the no-result, a field no parser of RFC 8601
+reads. The chain itself still validates - RFC 8617 §3.4: "The accuracy or syntax of the
+authres-payload field does not affect the validity of the ARC Chain itself" -, but the AAR is
+what the next hop is to read of this one. Hermod's server does not seal; `ArcSealer` is
+public, for an application that forwards. Test:
+`An_AAR_of_a_hop_that_authenticated_nothing_says_none` - no results, white space; guard: `An_AAR_carries_the_results_after_the_authserv_id`.
 
 ## DMARC reports
 

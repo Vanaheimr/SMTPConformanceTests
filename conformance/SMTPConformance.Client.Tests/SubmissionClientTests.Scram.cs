@@ -12,7 +12,7 @@ namespace SMTPConformance.Client.Tests;
 public sealed partial class SubmissionClientTests
 {
 
-    #region SCRAM-SHA-256 (C-12, C-13)
+    #region SCRAM-SHA-256 (C-12, C-13, C-28)
 
     /// <summary>
     /// Send one message through a scripted server that offers SCRAM-SHA-256 only, over
@@ -20,14 +20,18 @@ public sealed partial class SubmissionClientTests
     /// </summary>
     private static async Task<(MailSentStatus Result, Boolean SentMail, String Explanation)> SendWithScram(ScramEnding  Ending,
                                                                                                            String       ServerPassword  = "secret",
-                                                                                                           String       ClientPassword  = "secret")
+                                                                                                           String       ClientPassword  = "secret",
+                                                                                                           String?      Prefix          = null,
+                                                                                                           String?      Suffix          = null)
     {
 
         var script = new SmtpServerScript {
                          Certificate     = TestCertificate.CreateServerCertificate(),
                          AuthMechanisms  = [ "SCRAM-SHA-256" ],
                          ScramPassword   = ServerPassword,
-                         ScramEnding     = Ending
+                         ScramEnding     = Ending,
+                         ScramServerFirstPrefix  = Prefix,
+                         ScramServerFirstSuffix  = Suffix
                      };
 
         await using var server = ScriptedSmtpServer.Start(script);
@@ -92,6 +96,39 @@ public sealed partial class SubmissionClientTests
                                                            ClientPassword:  "Äpfelbaum");
 
         Assert.That(result, Is.EqualTo(MailSentStatus.ok), explanation);
+
+    }
+
+
+    [TestCase("m=ext",          TestName = "A server-first-message with m= does not authenticate: m=ext")]
+    [TestCase("m=mandatory-x",  TestName = "A server-first-message with m= does not authenticate: m=mandatory-x")]
+    [Description("RFC 5802 §5.1: \"m: This attribute is reserved for future extensibility. In this version of SCRAM, its presence in a client or a server message MUST cause authentication failure when the attribute is parsed by the other end\" - and the server-first-message of §7 is [reserved-mext \",\"] nonce \",\" salt \",\" iteration-count: a server that sends m= is not signed in to, and no message goes to it")]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "C-28")]
+    public async Task A_server_first_message_with_m_does_not_authenticate(String Mext)
+    {
+
+        var (result, sentMail, explanation) = await SendWithScram(ScramEnding.ServerFinalAsChallenge, Prefix: Mext);
+
+        Assert.Multiple(() => {
+            Assert.That(sentMail,  Is.False,                          "a server-first-message with m= MUST cause authentication failure" + explanation);
+            Assert.That(result,    Is.Not.EqualTo(MailSentStatus.ok), explanation);
+        });
+
+    }
+
+
+    [Test(Description = "RFC 5802 §5.1: \"Unknown optional extensions MUST be ignored upon receipt\", and §7: server-first-message = ... iteration-count [\",\" extensions] - an x= after i= is no reason to fail: a guard for C-28")]
+    [Property("Finding", "C-28")]
+    public async Task A_server_first_message_with_an_optional_extension_authenticates()
+    {
+
+        var (result, sentMail, explanation) = await SendWithScram(ScramEnding.ServerFinalAsChallenge, Suffix: "x=ignored");
+
+        Assert.Multiple(() => {
+            Assert.That(result,    Is.EqualTo(MailSentStatus.ok), explanation);
+            Assert.That(sentMail,  Is.True,                       explanation);
+        });
 
     }
 

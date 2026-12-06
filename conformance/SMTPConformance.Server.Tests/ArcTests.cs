@@ -674,4 +674,39 @@ public sealed class ArcSealerTests
 
     }
 
+
+    private static String Aar(String Sealed)
+        => Regex.Replace(TestArc.Header(Sealed, TestArc.AAR).Single(), @"\s+", " ");
+
+
+    [TestCase("",   TestName = "An AAR of a hop that authenticated nothing says none: no results")]
+    [TestCase(" ",  TestName = "An AAR of a hop that authenticated nothing says none: white space")]
+    [Description("RFC 8617 §4.1.1: arc-info = instance [CFWS] \";\" authres-payload, and RFC 8601 §2.2: authres-payload = [CFWS] authserv-id [ CFWS authres-version ] ( no-result / 1*resinfo ) [CFWS] CRLF, no-result = [CFWS] \";\" [CFWS] \"none\" - \"the special case of \"none\" is used to indicate that no message authentication was performed\". \"i=1; forwarder.example\" has neither")]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "A-12")]
+    public void An_AAR_of_a_hop_that_authenticated_nothing_says_none(String Results)
+    {
+
+        using var key    = new TestDkimKey("forwarder.example", "arc");
+
+        var sealed_      = Sealer(key).Seal(Message(), "forwarder.example", Results, ArcResult.None);
+
+        Assert.That(Aar(sealed_), Is.EqualTo("i=1; forwarder.example; none"), sealed_);
+
+    }
+
+
+    [Test(Description = "RFC 8617 §4.1.1: the AAR is the instance, then the authres-payload of RFC 8601 §2.2 - the authserv-id, then the results it was given: a guard for A-12")]
+    [Property("Finding", "A-12")]
+    public void An_AAR_carries_the_results_after_the_authserv_id()
+    {
+
+        using var key    = new TestDkimKey("forwarder.example", "arc");
+
+        var sealed_      = Sealer(key).Seal(Message(), "forwarder.example", "spf=pass smtp.mailfrom=origin.example", ArcResult.None);
+
+        Assert.That(Aar(sealed_), Is.EqualTo("i=1; forwarder.example; spf=pass smtp.mailfrom=origin.example"), sealed_);
+
+    }
+
 }
