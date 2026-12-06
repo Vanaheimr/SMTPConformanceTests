@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `f8caa66f`**
-(Styx `6dc4bb30`), which closes every finding of all fifty-five rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `0cb1d9d9`**
+(Styx `6dc4bb30`), which closes every finding of all fifty-six rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -231,10 +231,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [S-68](#s-68) | low | server | A local part that is no Dot-string - `a..b`, `.alice`, `alice.`, `john doe`, `a,b` - was taken in MAIL and RCPT | 6 |
-| [S-69](#s-69) | low | server | A domain that is no Domain - `elsewhere..example`, `-elsewhere.example`, `else_where.example`, nothing after the "@", no "@" at all - was taken in MAIL and RCPT | 7 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -316,6 +313,8 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [S-65](#s-65) | low | server | An ENVID or ORCPT that stood for CR LF, a NUL or octets beyond US-ASCII was taken - only the xtext was checked, not what it stands for | 5 | [Vanaheimr/Hermod#430](https://github.com/Vanaheimr/Hermod/pull/430) |
 | [S-66](#s-66) | low | server | An address literal of the reverse-path or of From: was written into Authentication-Results as a bare pvalue: smtp.mailfrom=[127.0.0.1] | 2 | [Vanaheimr/Hermod#437](https://github.com/Vanaheimr/Hermod/pull/437) |
 | [S-67](#s-67) | medium | server | The d= of a DKIM signature that did not verify was written as header.d as it was: a d= with a space in it wrote a second dkim=pass of the signer's choosing into Authentication-Results | 3 | [Vanaheimr/Hermod#437](https://github.com/Vanaheimr/Hermod/pull/437) |
+| [S-68](#s-68) | low | server | A local part that is no Dot-string - `a..b`, `.alice`, `alice.`, `john doe`, `a,b` - was taken in MAIL and RCPT | 6 | [Vanaheimr/Hermod#444](https://github.com/Vanaheimr/Hermod/pull/444) |
+| [S-69](#s-69) | low | server | A domain that is no Domain - `elsewhere..example`, `-elsewhere.example`, `else_where.example`, nothing after the "@", no "@" at all - was taken in MAIL and RCPT | 7 | [Vanaheimr/Hermod#444](https://github.com/Vanaheimr/Hermod/pull/444) |
 | [C-10](#c-10) | low | client | PIPELINING and CHUNKING were never used | 2 | [Vanaheimr/Hermod#127](https://github.com/Vanaheimr/Hermod/pull/127) |
 | [O-1](#o-1) | **high** | outbound | Every reply but EHLO's was read as one line: a multi-line reply shifted all that followed | 5 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
 | [O-2](#o-2) | **high** | outbound | A recipient the next hop refused disappeared: no bounce, no retry | 2 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
@@ -568,7 +567,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 760 tests for these are part of the merge gate now; the observations the first
+The 773 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -1732,7 +1731,7 @@ header.d, of a signature that does not verify too; the failure report's header.d
 same.
 
 ### S-68
-**Open.** **A local part that is no Dot-string was taken in MAIL and RCPT** (`SmtpPath.cs:146`:
+**Closed** in [Vanaheimr/Hermod#444](https://github.com/Vanaheimr/Hermod/pull/444) (`0cb1d9d9`). **A local part that is no Dot-string was taken in MAIL and RCPT** (`SmtpPath.cs:146`:
 the mailbox is what lies between "<" and ">", and of it only a domain in brackets is read, since
 S-59). RFC 5321 §4.1.2: `Mailbox = Local-part "@" ( Domain / address-literal )`, `Local-part =
 Dot-string / Quoted-string`, `Dot-string = Atom *("."  Atom)`, `Atom = 1*atext`, and atext is
@@ -1745,8 +1744,12 @@ no mailbox of this grammar is, or is relayed to one, and its bounces go to a sen
 `A_local_part_that_is_a_dot_string_or_a_quoted_string_is_accepted` - `first.last`, every atext
 special, `"a..b"` quoted, and a reverse-path of two atoms.
 
+Fixed: the new `SmtpPath.IsMailbox` reads the local part with the grammar - a Dot-string of
+atext, or a Quoted-string of qtextSMTP and quoted-pairSMTP, with the UTF8-non-ascii RFC 6531 §3.3
+adds to both, which SMTPUTF8 still decides on. A path whose local part is neither is 501 5.5.4.
+
 ### S-69
-**Open.** **A domain that is no Domain was taken in MAIL and RCPT** (`SmtpPath.cs:141` to `:146`:
+**Closed** in [Vanaheimr/Hermod#444](https://github.com/Vanaheimr/Hermod/pull/444) (`0cb1d9d9`). **A domain that is no Domain was taken in MAIL and RCPT** (`SmtpPath.cs:141` to `:146`:
 the domain is read only when it holds a bracket; `SMTPSession.cs:958`, `:978`: what follows the
 "@" is the recipient's domain, local or relayed, whatever it is). RFC 5321 §4.1.2: `Domain =
 sub-domain *("." sub-domain)`, `sub-domain = Let-dig [Ldh-str]`, `Let-dig = ALPHA / DIGIT`,
@@ -1759,6 +1762,12 @@ grammar names, and bounces it afterwards. 501 answers a syntax error in an argum
 a mailbox "syntax incorrect". Test: `A_path_with_no_domain_is_refused`, seven cases; guard:
 `A_path_with_a_domain_is_accepted` - a hyphen and a digit inside a label, a label that begins
 with a digit, `<Postmaster>`, and a reverse-path.
+
+Fixed: a domain is read in A-labels as sub-domains of letters, digits and hyphens, a hyphen at
+neither end - a U-label is one when it has an A-label -, and a domain in brackets as an address
+literal, as since S-59. A path that is no mailbox is 501 5.5.4, except "<>" in MAIL and
+"<Postmaster>" in RCPT. A final dot makes no Domain either: `<bob@intranet.>` is 501 now, before
+RFC 6409 §4.2 asks whether the domain is fully qualified.
 
 ---
 

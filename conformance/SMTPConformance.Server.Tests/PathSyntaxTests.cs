@@ -314,7 +314,6 @@ public sealed class PathSyntaxTests : HermodServerTestBase
 
 
     [TestCaseSource(nameof(NoDotStrings))]
-    [Category(TestCategories.KnownIssue)]
     [Description("RFC 5321 §4.1.2: Mailbox = Local-part \"@\" ( Domain / address-literal ), Local-part = Dot-string / Quoted-string, Dot-string = Atom *(\".\"  Atom), Atom = 1*atext - a local part that is neither is no mailbox: 501, \"Syntax error in parameters or arguments\" (§4.2.2), or 553, \"mailbox syntax incorrect\" - not a recipient that is stored, nor a sender that bounces go to")]
     public async Task A_local_part_that_is_no_dot_string_is_refused(String Command)
     {
@@ -374,7 +373,6 @@ public sealed class PathSyntaxTests : HermodServerTestBase
 
 
     [TestCaseSource(nameof(NoDomains))]
-    [Category(TestCategories.KnownIssue)]
     [Description("RFC 5321 §4.1.2: Mailbox = Local-part \"@\" ( Domain / address-literal ), Domain = sub-domain *(\".\" sub-domain), sub-domain = Let-dig [Ldh-str], Let-dig = ALPHA / DIGIT, Ldh-str = *( ALPHA / DIGIT / \"-\" ) Let-dig; §4.1.1.3: \"RCPT TO:\" ( \"<Postmaster@\" Domain \">\" / \"<Postmaster>\" / Forward-path ) - a path with no Domain is no mailbox: 501, \"Syntax error in parameters or arguments\" (§4.2.2), or 553, \"mailbox syntax incorrect\" - not a recipient the relay queues for a host that does not exist")]
     public async Task A_path_with_no_domain_is_refused(String Command)
     {

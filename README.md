@@ -13,13 +13,12 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-06, Hermod `f8caa66f`):** 1663 tests, 1650 pass, 13 fail on 2 open
-findings. A fifty-sixth round read the mailbox of a path with the grammar of RFC 5321 §4.1.2 -
+**State (2026-12-07, Hermod `0cb1d9d9`):** 1663 tests, **all pass**. A fifty-sixth round read the mailbox of a path with the grammar of RFC 5321 §4.1.2 -
 21 tests, 2 findings: a local part that is no Dot-string - `a..b`, `.alice`, `alice.`,
 `john doe`, `a,b` - was taken in MAIL and RCPT, where `Local-part = Dot-string / Quoted-string`
 ([S-68](FINDINGS.md#s-68)); and so was a domain that is no Domain - an empty label, a hyphen at
 either end of a label, an underscore, nothing after the "@", no "@" at all -, where `Domain =
-sub-domain *("." sub-domain)` and only `<Postmaster>` goes without one ([S-69](FINDINGS.md#s-69)).
+sub-domain *("." sub-domain)` and only `<Postmaster>` goes without one ([S-69](FINDINGS.md#s-69)). Both fixed in [#444](https://github.com/Vanaheimr/Hermod/pull/444).
 A fifty-fifth round tested two ends of an exchange the earlier rounds took for
 granted - 6 tests, 2 findings: the ARC sealer wrote the AAR of a hop that authenticated nothing
 as `i=1; forwarder.example`, where RFC 8601 §2.2 has a result or "none" follow the authserv-id
@@ -679,8 +678,8 @@ vectors, and the four Linux tools.
 | RFC 3461 §5.4, §4.2, §4.4, §5.1: the command line of 1036 characters, what an ENVID or an ORCPT stands for once its xtext is decoded | 9 | 0 | ~~S-64~~, ~~S-65~~ fixed |
 | RFC 8601 §2.2, §2.7.1; RFC 6376 §3.5: the receiver's Authentication-Results read with the grammar - an address literal as pvalue, a d= that is no domain-name as header.d | 16 | 0 | ~~S-66~~, ~~S-67~~ fixed |
 | RFC 8617 §4.1.1, RFC 8601 §2.2: the AAR of a hop that authenticated nothing; RFC 5802 §5.1, §7: m= in a SCRAM server-first-message | 6 | 0 | ~~A-12~~, ~~C-28~~ fixed |
-| RFC 5321 §4.1.2, §4.1.1.3: the mailbox of a path as the grammar has it - a local part that is a Dot-string or a Quoted-string, a domain of sub-domains | 21 | 13 | S-68, S-69 |
-| **Total** | **1663** | **13** | |
+| RFC 5321 §4.1.2, §4.1.1.3: the mailbox of a path as the grammar has it - a local part that is a Dot-string or a Quoted-string, a domain of sub-domains | 21 | 0 | ~~S-68~~, ~~S-69~~ fixed |
+| **Total** | **1663** | **0** | |
 
 ## External test partners
 
