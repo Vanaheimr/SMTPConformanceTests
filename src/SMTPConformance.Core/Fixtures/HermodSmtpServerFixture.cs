@@ -50,7 +50,11 @@ public sealed class HermodSmtpServerFixtureOptions
 
     public Int32                                      MaxRecipients            { get; init; } = 100;
 
-    public Int32                                      MaxCommandLineLength     { get; init; } = 1024;
+    /// <summary>
+    /// Hermod's own command line limit by default, not one of the suite's - what a test of
+    /// the limit measures is the server's.
+    /// </summary>
+    public Int32                                      MaxCommandLineLength     { get; init; } = new SMTPServerConfig { Hostname = "mx.hermod.test" }.MaxCommandLineLength;
 
     public Int32                                      MaxTextLineLength        { get; init; } = 2048;
 
