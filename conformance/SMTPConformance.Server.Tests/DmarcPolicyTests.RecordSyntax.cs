@@ -24,7 +24,6 @@ public sealed partial class DmarcPolicyTests
     [TestCase("-1",   TestName = "A pct with a sign is no percentage: p=reject rejects (pct=-1)")]
     [TestCase("-100", TestName = "A pct with a sign is no percentage: p=reject rejects (pct=-100)")]
     [TestCase("+0",   TestName = "A pct with a sign is no percentage: p=reject rejects (pct=+0)")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "V-42")]
     [Description("RFC 7489 §6.4: dmarc-percent = \"pct\" *WSP \"=\" *WSP 1*3DIGIT; §6.3: \"Syntax errors in the remainder of the record SHOULD be discarded in favor of default values (if any) or ignored outright\" - pct's default is 100: a failing message under p=reject is rejected")]
     public async Task A_pct_outside_its_syntax_leaves_the_policy_applied_to_every_message(String Pct)

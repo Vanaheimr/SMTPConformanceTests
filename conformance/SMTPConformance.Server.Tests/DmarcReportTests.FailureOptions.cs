@@ -69,7 +69,6 @@ public sealed partial class DmarcReportTests
     [TestCase("ds", TestName = "A fo outside its syntax is the default, 0: a DMARC failure is reported (fo=ds)")]
     [TestCase("2",  TestName = "A fo outside its syntax is the default, 0: a DMARC failure is reported (fo=2)")]
     [TestCase("x",  TestName = "A fo outside its syntax is the default, 0: a DMARC failure is reported (fo=x)")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "R-19")]
     [Description("RFC 7489 §6.4: dmarc-fo is \"0\", \"1\", \"d\" or \"s\", separated by \":\"; §6.3: \"Syntax errors in the remainder of the record SHOULD be discarded in favor of default values (if any) or ignored outright\" - fo's default is \"0\": a message that fails DMARC gets a DMARC failure report")]
     public async Task A_fo_outside_its_syntax_is_the_default(String Fo)

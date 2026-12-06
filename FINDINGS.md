@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `ba8d6bb2`**
-(Styx `6dc4bb30`), which closes every finding of all fifty rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `dea6cd90`**
+(Styx `6dc4bb30`), which closes every finding of all fifty-one rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -213,10 +213,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [V-42](#v-42) | low | DMARC | A pct= with a sign was read as a number: pct=-1 or pct=+0 sampled every failing message out of p=reject, and quarantined it | 3 |
-| [R-19](#r-19) | low | DMARC reports | A fo= outside its syntax asked for no failure report at all: fo=ds, fo=2, fo=x - not the default, 0 | 3 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -415,6 +412,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [R-16](#r-16) | low | DMARC reports | A failure report had one SPF-DNS field, for the record at the domain: none for the record its redirect= or include: named | 3 | [Vanaheimr/Hermod#411](https://github.com/Vanaheimr/Hermod/pull/411) |
 | [R-17](#r-17) | low | DMARC reports | A record of the aggregate report had one dkim result at most, of a passing signature: a signature that failed, or could not be evaluated, was not reported, nor a second one that passed | 4 | [Vanaheimr/Hermod#416](https://github.com/Vanaheimr/Hermod/pull/416) |
 | [R-18](#r-18) | low | DMARC reports | A disposition the pct= sampled out gave no reason: quarantine under p=reject, none under p=quarantine, with no `sampled_out` | 2 | [Vanaheimr/Hermod#416](https://github.com/Vanaheimr/Hermod/pull/416) |
+| [R-19](#r-19) | low | DMARC reports | A fo= outside its syntax asked for no failure report at all: fo=ds, fo=2, fo=x - not the default, 0 | 3 | [Vanaheimr/Hermod#421](https://github.com/Vanaheimr/Hermod/pull/421) |
 | [T-1](#t-1) | medium | TLS-RPT | Two records, a record not beginning with `v=TLSRPTv1;`, or `v=tlsrptv1` still named destinations | 3 | [Vanaheimr/Hermod#262](https://github.com/Vanaheimr/Hermod/pull/262) |
 | [T-2](#t-2) | low | TLS-RPT | No policy-string in the JSON | 1 | [Vanaheimr/Hermod#262](https://github.com/Vanaheimr/Hermod/pull/262) |
 | [T-3](#t-3) | medium | TLS-RPT | Under an MTA-STS policy in testing mode, a certificate that failed the policy was reported as a success | 1 | [Vanaheimr/Hermod#262](https://github.com/Vanaheimr/Hermod/pull/262) |
@@ -483,6 +481,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [V-39](#v-39) | low | SPF | A domain of a single label was looked up and evaluated, not "none" at once: a sender at `workstation` was refused with 5.7.23 | 3 | [Vanaheimr/Hermod#388](https://github.com/Vanaheimr/Hermod/pull/388) |
 | [V-40](#v-40) | low | SPF | The HELO identity was checked only for a null reverse-path, never beside the reverse-path's | 1 | [Vanaheimr/Hermod#388](https://github.com/Vanaheimr/Hermod/pull/388) |
 | [V-41](#v-41) | medium | DMARC | An author the parser could not read was not checked by DMARC: a message from `"ceo<x"@` a domain with p=reject was delivered, and beside a second author DMARC passed on that one | 2 | [Vanaheimr/Hermod#392](https://github.com/Vanaheimr/Hermod/pull/392) |
+| [V-42](#v-42) | low | DMARC | A pct= with a sign was read as a number: pct=-1 or pct=+0 sampled every failing message out of p=reject, and quarantined it | 3 | [Vanaheimr/Hermod#421](https://github.com/Vanaheimr/Hermod/pull/421) |
 | [E-1](#e-1) | **high** | message format | A comment after the address named the mailbox: `From: mallory@evil.example (<ceo@company.example>)` read as ceo@company.example, and was DKIM-signed for company.example | 7 | [Vanaheimr/Hermod#269](https://github.com/Vanaheimr/Hermod/pull/269) |
 | [I-1](#i-1) | **high** | TLS-RPT ingest | A gzip bomb was inflated whole, in memory and onto disk, before the reply to DATA | 1 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
 | [I-2](#i-2) | **high** | DMARC reader | Deeply nested XML overflowed the stack and ended the process | 1 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
@@ -539,7 +538,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 735 tests for these are part of the merge gate now; the observations the first
+The 741 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -4059,7 +4058,7 @@ Where From: names no domain, Authentication-Results says `dmarc=none` without a 
 instead of the domain of the envelope.
 
 ### V-42
-**Open.** **A pct= with a sign was read as a number** (`DNSVerifications/DNSVerifier.cs:1885`,
+**Closed** in [Vanaheimr/Hermod#421](https://github.com/Vanaheimr/Hermod/pull/421) (`dea6cd90`). **A pct= with a sign was read as a number** (`DNSVerifications/DNSVerifier.cs:1885`,
 `:1886`: `int.TryParse`, which takes a sign, then clamped to 0 to 100). RFC 7489 §6.3: "pct:
 (plain-text integer between 0 and 100, inclusive; OPTIONAL; default is 100)"; §6.4:
 `dmarc-percent = "pct" *WSP "=" *WSP 1*3DIGIT`, no sign; §6.3: "Syntax errors in the remainder of
@@ -4070,6 +4069,9 @@ evaluation, and the aggregate report's policy_published, say pct 0. Test:
 `A_pct_outside_its_syntax_leaves_the_policy_applied_to_every_message` - pct=-1, pct=-100,
 pct=+0; guard: `A_pct_is_read_as_RFC_7489_writes_it` - pct=abc and pct=150 reject, pct=0
 quarantines.
+
+Fixed: a pct= of one to three digits, at most 100, is the percentage; any other is 100, and
+p=reject rejects the failing message.
 
 ## ARC
 
@@ -4563,7 +4565,7 @@ subdomain under the organizational domain's record, else p= - was sampled out
 (`DmarcEvaluation.SampledOut`), and its record's policy_evaluated has the reason `sampled_out`.
 
 ### R-19
-**Open.** **A fo= outside its syntax asked for no failure report at all**
+**Closed** in [Vanaheimr/Hermod#421](https://github.com/Vanaheimr/Hermod/pull/421) (`dea6cd90`). **A fo= outside its syntax asked for no failure report at all**
 (`Reporting/DmarcReportService.cs:344`: the values between the colons, whatever they are; `:347`,
 `:348`: the default "0" only where there is none; `DNSVerifications/DNSVerifier.cs:1900`: fo= as
 the record has it). RFC 7489 §6.3: "fo:  Failure reporting options (plain-text; OPTIONAL;
@@ -4576,6 +4578,9 @@ at ruf= receives none. Tests (`DmarcReportTests.FailureOptions`, the evaluation 
 `DNSVerifier`): `A_fo_outside_its_syntax_is_the_default` - fo=ds, fo=2, fo=x; guard:
 `A_fo_is_read_as_RFC_7489_writes_it` - fo=0 and fo=1 report the DMARC failure, fo=d and fo=d:s
 nothing of an unsigned message whose SPF is none.
+
+Fixed: the record parser discards a fo= outside dmarc-fo (`DNSVerifier.IsFailureOptions`), and
+`RequestedFailureReports` takes one it is handed as "0" - the DMARC failure is reported.
 
 ## TLS reporting
 
