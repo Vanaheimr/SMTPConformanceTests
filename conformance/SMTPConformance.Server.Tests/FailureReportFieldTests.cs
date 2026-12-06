@@ -141,7 +141,6 @@ public sealed class FailureReportFieldTests : HermodServerTestBase
     // header hash and public key".
 
     [Test(Description = "RFC 6591 §3.3: \"bodyhash: The body hash in the signature and the body hash computed by the verifier did not match\" - a line added to the body after signing; Appendix B shows such a report: \"Auth-Failure: bodyhash\"")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "R-15")]
     public async Task A_DKIM_failure_report_on_a_body_changed_after_signing_says_bodyhash()
     {
@@ -159,7 +158,6 @@ public sealed class FailureReportFieldTests : HermodServerTestBase
 
 
     [Test(Description = "RFC 6591 §3.3: \"revoked: The DKIM key referenced by the signature on the message has been revoked\" - RFC 6376 §3.6.1: \"An empty value means that this public key has been revoked\", the key record \"v=DKIM1; k=rsa; p=\"")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "R-15")]
     public async Task A_DKIM_failure_report_on_a_revoked_key_says_revoked()
     {
@@ -208,7 +206,6 @@ public sealed class FailureReportFieldTests : HermodServerTestBase
 
         TestCaseData Case(String Name, String Fo, String Record, String Second, String SecondRecord)
             => new TestCaseData(Fo, Record, Second, SecondRecord).SetName($"A failure report has an SPF-DNS field for every SPF record used: {Name}")
-                                                                 .SetCategory(TestCategories.KnownIssue)
                                                                  .SetProperty("Finding", "R-16");
 
         // RFC 7208 §6.1: "the redirect modifier ... the result of evaluating the new domain's

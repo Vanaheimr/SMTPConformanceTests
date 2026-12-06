@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `2434068d`**
-(Styx `6dc4bb30`), which closes every finding of all forty-seven rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `8d2b048d`**
+(Styx `6dc4bb30`), which closes every finding of all forty-eight rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -202,10 +202,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [R-15](#r-15) | low | DMARC reports | A DKIM failure report said `Auth-Failure: signature` of every failed signature: of a body hash that did not match, of a revoked key too | 2 |
-| [R-16](#r-16) | low | DMARC reports | A failure report had one SPF-DNS field, for the record at the domain: none for the record its redirect= or include: named | 3 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -397,6 +394,8 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [R-12](#r-12) | low | DMARC reports | An IPv6 Source-IP was no IPv6 address literal: no "IPv6:" | 1 | [Vanaheimr/Hermod#316](https://github.com/Vanaheimr/Hermod/pull/316) |
 | [R-13](#r-13) | medium | DMARC reports | A failure report was sent in answer to an ARF report | 3 | [Vanaheimr/Hermod#332](https://github.com/Vanaheimr/Hermod/pull/332) |
 | [R-14](#r-14) | low | DMARC reports | A failure report was labelled Auto-Submitted: auto-generated | 3 | [Vanaheimr/Hermod#332](https://github.com/Vanaheimr/Hermod/pull/332) |
+| [R-15](#r-15) | low | DMARC reports | A DKIM failure report said `Auth-Failure: signature` of every failed signature: of a body hash that did not match, of a revoked key too | 2 | [Vanaheimr/Hermod#411](https://github.com/Vanaheimr/Hermod/pull/411) |
+| [R-16](#r-16) | low | DMARC reports | A failure report had one SPF-DNS field, for the record at the domain: none for the record its redirect= or include: named | 3 | [Vanaheimr/Hermod#411](https://github.com/Vanaheimr/Hermod/pull/411) |
 | [T-1](#t-1) | medium | TLS-RPT | Two records, a record not beginning with `v=TLSRPTv1;`, or `v=tlsrptv1` still named destinations | 3 | [Vanaheimr/Hermod#262](https://github.com/Vanaheimr/Hermod/pull/262) |
 | [T-2](#t-2) | low | TLS-RPT | No policy-string in the JSON | 1 | [Vanaheimr/Hermod#262](https://github.com/Vanaheimr/Hermod/pull/262) |
 | [T-3](#t-3) | medium | TLS-RPT | Under an MTA-STS policy in testing mode, a certificate that failed the policy was reported as a success | 1 | [Vanaheimr/Hermod#262](https://github.com/Vanaheimr/Hermod/pull/262) |
@@ -521,7 +520,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 720 tests for these are part of the merge gate now; the observations the first
+The 725 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -4391,7 +4390,7 @@ Fixed: the failure report - DMARC, DKIM and SPF - says `Auto-Submitted: auto-rep
 aggregate report stays auto-generated.
 
 ### R-15
-**Open.** **A DKIM failure report said `Auth-Failure: signature` of every failed signature**
+**Closed** in [Vanaheimr/Hermod#411](https://github.com/Vanaheimr/Hermod/pull/411) (`8d2b048d`). **A DKIM failure report said `Auth-Failure: signature` of every failed signature**
 (`Reporting/DmarcReportService.cs:358`: fo=d asks for the type "signature";
 `DNSVerifications/DkimSignatureOutcome.cs:30`: of a signature only its result is kept, not why
 it failed - `DNSVerifier.cs:1300`, `:1349` know it). RFC 7489 §7.3: failure reports are ARF "as
@@ -4408,8 +4407,12 @@ says `Auth-Failure: signature`. Tests (`FailureReportFieldTests`):
 `A_DKIM_failure_report_on_a_revoked_key_says_revoked`; guard:
 `A_DKIM_failure_report_on_a_header_changed_after_signing_says_signature`.
 
+Fixed: of a signature that fails, `DkimSignatureOutcome.AuthFailure` keeps how - `bodyhash`
+where the body hash does not match, `revoked` where p= is empty, `signature` otherwise - and the
+DKIM failure report says that type in its Auth-Failure field.
+
 ### R-16
-**Open.** **A failure report had one SPF-DNS field, for the record at the domain**
+**Closed** in [Vanaheimr/Hermod#411](https://github.com/Vanaheimr/Hermod/pull/411) (`8d2b048d`). **A failure report had one SPF-DNS field, for the record at the domain**
 (`Reporting/ArfReport.cs:209` to `:213`: one field, of `DmarcEvaluation.SpfRecord`;
 `DNSVerifier.cs:1730`: the record of the domain checked, not the ones it led to). RFC 6591
 §3.2.6, "Required for SPF Reports": "SPF-DNS: This field MUST appear once for every SPF record
@@ -4423,6 +4426,10 @@ domain of MAIL FROM, and none for `_spf.domain`. Test:
 `A_failure_report_has_an_SPF_DNS_field_for_every_SPF_record_used` - redirect= with fo=s,
 include: with fo=s, redirect= with fo=0; guard:
 `A_failure_report_on_one_SPF_record_has_one_SPF_DNS_field`.
+
+Fixed: the SPF evaluation keeps the records its include: and redirect= led to, in the order they
+were evaluated (`DmarcEvaluation.SpfRecordsLedTo`), and the failure report writes an SPF-DNS field
+for each, after the one for the record of the domain.
 
 ## TLS reporting
 

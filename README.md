@@ -13,13 +13,12 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-05, Hermod `2434068d`):** 1575 tests, 1570 pass, 5 fail on 2 open
-findings. A forty-eighth round read the failure reports the server sends for what they say
+**State (2026-12-06, Hermod `8d2b048d`):** 1575 tests, **all pass**. A forty-eighth round read the failure reports the server sends for what they say
 about the failure - 7 tests, 2 findings: a DKIM failure report said `Auth-Failure: signature`
 of a body hash that did not match and of a revoked key, where RFC 6591 §3.3 has "bodyhash" and
 "revoked" ([R-15](FINDINGS.md#r-15)); and a failure report had one SPF-DNS field, none for the
 record a redirect= or an include: named, where RFC 6591 §3.2.6 wants one "for every SPF record
-[SPF] used to obtain the SPF result" ([R-16](FINDINGS.md#r-16)).
+[SPF] used to obtain the SPF result" ([R-16](FINDINGS.md#r-16)). Both fixed in [#411](https://github.com/Vanaheimr/Hermod/pull/411).
 A forty-seventh round went on with ARC as DKIM - 17 tests, 2 findings: an ARC set
 whose d= or s= is in U-labels failed, its key looked up under the UTF-8 octets read as Latin-1
 instead of the A-labels (RFC 8617 §4.1.4, RFC 8616 §3) ([A-10](FINDINGS.md#a-10)); and the
@@ -620,8 +619,8 @@ vectors, and the four Linux tools.
 | RFC 5322 §3.2.4, §3.4.1, §4.4: the specials of a quoted-string in a local-part, an obsolete local-part and a display-name; RFC 7489 §6.6.1: the author DMARC checks | 16 | 0 | ~~E-31~~, ~~V-41~~ fixed |
 | RFC 8617 §4.1.2, §4.1.3, §5.2; RFC 6376 §3.6.1, §6.1.1, §6.1.2; RFC 8301 §3.2: the signatures of an ARC set as DKIM's - the size of the key, the tags of its key record, a=, From signed | 16 | 0 | ~~A-8~~, ~~A-9~~ fixed |
 | RFC 8617 §4.1.4, RFC 8616 §3: d= and s= of an ARC set in U-labels; RFC 6376 §3.5, §6.1.1: the values of t=, x=, l= and q= in the AMS and the AS | 17 | 0 | ~~A-10~~, ~~A-11~~ fixed |
-| RFC 6591 §3.3, §3.2.6: the Auth-Failure type of a DKIM failure report, an SPF-DNS field for every SPF record used | 7 | 5 | R-15, R-16 |
-| **Total** | **1575** | **5** | |
+| RFC 6591 §3.3, §3.2.6: the Auth-Failure type of a DKIM failure report, an SPF-DNS field for every SPF record used | 7 | 0 | ~~R-15~~, ~~R-16~~ fixed |
+| **Total** | **1575** | **0** | |
 
 ## External test partners
 
