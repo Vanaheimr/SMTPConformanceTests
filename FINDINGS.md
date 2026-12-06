@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `a6e289fd`**
-(Styx `6dc4bb30`), which closes every finding of all fifty-four rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `f8caa66f`**
+(Styx `6dc4bb30`), which closes every finding of all fifty-five rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -228,10 +228,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [A-12](#a-12) | low | ARC | The sealer wrote the AAR of a hop that authenticated nothing as `i=1; forwarder.example` - neither a result nor "none" after the authserv-id | 2 |
-| [C-28](#c-28) | low | client | A SCRAM server-first-message with m= was taken: the client signed in and sent the message, where RFC 5802 §5.1 has m= "MUST cause authentication failure" | 2 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -369,6 +366,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [C-25](#c-25) | low | client | Binary data went as BODY=8BITMIME to a server that offers BINARYMIME | 2 | [Vanaheimr/Hermod#331](https://github.com/Vanaheimr/Hermod/pull/331) |
 | [C-26](#c-26) | medium | client | Binary data - a line of more than 998 octets, a NUL - went to a server without BINARYMIME | 4 | [Vanaheimr/Hermod#331](https://github.com/Vanaheimr/Hermod/pull/331) |
 | [C-27](#c-27) | medium | client | Two recipients whose local-parts differed in case alone were one: `Smith` and `smith` got one RCPT, and one of them nothing | 4 | [Vanaheimr/Hermod#377](https://github.com/Vanaheimr/Hermod/pull/377) |
+| [C-28](#c-28) | low | client | A SCRAM server-first-message with m= was taken: the client signed in and sent the message, where RFC 5802 §5.1 has m= "MUST cause authentication failure" | 2 | [Vanaheimr/Hermod#441](https://github.com/Vanaheimr/Hermod/pull/441) |
 | [D-1](#d-1) | **high** | reports | Bounces had CR CR LF line ends | 1 | [Vanaheimr/Hermod#134](https://github.com/Vanaheimr/Hermod/pull/134) |
 | [D-4](#d-4) | **high** | reports | A message that mentions "multipart/report" or quotes a bounce failed without a bounce | 3 | [Vanaheimr/Hermod#134](https://github.com/Vanaheimr/Hermod/pull/134) |
 | [D-2](#d-2) | medium | reports | Every bounce had the same Message-ID, `System.Func`1[System.Guid]`, and an invalid boundary | 1 | [Vanaheimr/Hermod#134](https://github.com/Vanaheimr/Hermod/pull/134) |
@@ -467,6 +465,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [A-9](#a-9) | low | ARC | An ARC set DKIM would not take passed: an AMS or an AS without a=, an AMS that does not sign From | 3 | [Vanaheimr/Hermod#399](https://github.com/Vanaheimr/Hermod/pull/399) |
 | [A-10](#a-10) | low | ARC | An ARC set whose d= or s= is in U-labels failed: its key was looked up under the UTF-8 octets read as Latin-1, not under the A-labels | 2 | [Vanaheimr/Hermod#402](https://github.com/Vanaheimr/Hermod/pull/402) |
 | [A-11](#a-11) | low | ARC | The values of the tags of an AMS and an AS were not checked as DKIM's: a t= of letters, an x= not after t=, an l= of letters or longer than the body, a q= of no known method passed | 10 | [Vanaheimr/Hermod#402](https://github.com/Vanaheimr/Hermod/pull/402) |
+| [A-12](#a-12) | low | ARC | The sealer wrote the AAR of a hop that authenticated nothing as `i=1; forwarder.example` - neither a result nor "none" after the authserv-id | 2 | [Vanaheimr/Hermod#441](https://github.com/Vanaheimr/Hermod/pull/441) |
 | [V-3](#v-3) | medium | DKIM, ARC | rsa-sha1 signatures verified | 2 | [Vanaheimr/Hermod#260](https://github.com/Vanaheimr/Hermod/pull/260) |
 | [V-4](#v-4) | medium | DKIM, ARC | A signature whose b= tag came first never verified | 2 | [Vanaheimr/Hermod#260](https://github.com/Vanaheimr/Hermod/pull/260) |
 | [V-5](#v-5) | medium | SPF | A DNS error - SERVFAIL, a timeout - was taken for no record or no match: `none`, or `fail` under `-all`, never `temperror` | 6 | [Vanaheimr/Hermod#277](https://github.com/Vanaheimr/Hermod/pull/277) |
@@ -563,7 +562,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 756 tests for these are part of the merge gate now; the observations the first
+The 760 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -2150,7 +2149,7 @@ the domain in A-labels and lower case: `Smith@` and `smith@` are two recipients,
 `smith@example.org` and `smith@EXAMPLE.org` one, the first as it is written.
 
 ### C-28
-**Open.** **A SCRAM server-first-message with m= was taken**
+**Closed** in [Vanaheimr/Hermod#441](https://github.com/Vanaheimr/Hermod/pull/441) (`f8caa66f`). **A SCRAM server-first-message with m= was taken**
 (`SMTPSubmissionClient/SMTPSubmissionClient.cs:682` to `:684`: the attributes of the
 server-first-message are put into a dictionary, and only r=, s= and i= are looked up in it).
 RFC 5802 §5.1: "m: This attribute is reserved for future extensibility. In this version of SCRAM,
@@ -2164,6 +2163,12 @@ a server that asked for an extension the client does not know. Test:
 `A_server_first_message_with_m_does_not_authenticate` - m=ext, m=mandatory-x; guard:
 `A_server_first_message_with_an_optional_extension_authenticates` - an x= after i=, as "Unknown
 optional extensions MUST be ignored upon receipt".
+
+Fixed: a server-first-message with m= ends the exchange; an optional extension after i= is still
+ignored. A server-first-message the client does not answer with a proof - one with m=, one whose
+nonce does not begin with the client's, one without s= or i= - is answered with "*" (RFC 4954
+§4: "If the client wishes to cancel the authentication exchange, it issues a line with a single
+"*""), where before the server's challenge was left without a response.
 
 ---
 
@@ -4408,7 +4413,7 @@ body - after a shorter one stands content nobody signed, as the DKIM verifier ha
 §6.1.3); of the AS its t= is checked, the one of these tags it has.
 
 ### A-12
-**Open.** **The AAR of a hop that authenticated nothing said nothing**
+**Closed** in [Vanaheimr/Hermod#441](https://github.com/Vanaheimr/Hermod/pull/441) (`f8caa66f`). **The AAR of a hop that authenticated nothing said nothing**
 (`Arc/ArcSealer.cs:110`: with results that are empty or white space, the AAR is the instance and
 the authserv-id, and nothing after it). RFC 8617 §4.1.1: `arc-info = instance [CFWS] ";"
 authres-payload`, and "The AAR header field is similar in syntax and semantics to an
@@ -4422,6 +4427,9 @@ authres-payload field does not affect the validity of the ARC Chain itself" -, b
 what the next hop is to read of this one. Hermod's server does not seal; `ArcSealer` is
 public, for an application that forwards. Test:
 `An_AAR_of_a_hop_that_authenticated_nothing_says_none` - no results, white space; guard: `An_AAR_carries_the_results_after_the_authserv_id`.
+
+Fixed: an AAR without results ends in "none" - `i=1; forwarder.example; none`; with results it
+is as it was, and the chain validates as before.
 
 ## DMARC reports
 

@@ -682,7 +682,6 @@ public sealed class ArcSealerTests
     [TestCase("",   TestName = "An AAR of a hop that authenticated nothing says none: no results")]
     [TestCase(" ",  TestName = "An AAR of a hop that authenticated nothing says none: white space")]
     [Description("RFC 8617 §4.1.1: arc-info = instance [CFWS] \";\" authres-payload, and RFC 8601 §2.2: authres-payload = [CFWS] authserv-id [ CFWS authres-version ] ( no-result / 1*resinfo ) [CFWS] CRLF, no-result = [CFWS] \";\" [CFWS] \"none\" - \"the special case of \"none\" is used to indicate that no message authentication was performed\". \"i=1; forwarder.example\" has neither")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "A-12")]
     public void An_AAR_of_a_hop_that_authenticated_nothing_says_none(String Results)
     {

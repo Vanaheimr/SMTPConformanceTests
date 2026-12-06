@@ -103,7 +103,6 @@ public sealed partial class SubmissionClientTests
     [TestCase("m=ext",          TestName = "A server-first-message with m= does not authenticate: m=ext")]
     [TestCase("m=mandatory-x",  TestName = "A server-first-message with m= does not authenticate: m=mandatory-x")]
     [Description("RFC 5802 §5.1: \"m: This attribute is reserved for future extensibility. In this version of SCRAM, its presence in a client or a server message MUST cause authentication failure when the attribute is parsed by the other end\" - and the server-first-message of §7 is [reserved-mext \",\"] nonce \",\" salt \",\" iteration-count: a server that sends m= is not signed in to, and no message goes to it")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "C-28")]
     public async Task A_server_first_message_with_m_does_not_authenticate(String Mext)
     {

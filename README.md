@@ -13,13 +13,12 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-06, Hermod `a6e289fd`):** 1642 tests, 1638 pass, 4 fail on 2 open
-findings. A fifty-fifth round tested two ends of an exchange the earlier rounds took for
+**State (2026-12-06, Hermod `f8caa66f`):** 1642 tests, **all pass**. A fifty-fifth round tested two ends of an exchange the earlier rounds took for
 granted - 6 tests, 2 findings: the ARC sealer wrote the AAR of a hop that authenticated nothing
 as `i=1; forwarder.example`, where RFC 8601 §2.2 has a result or "none" follow the authserv-id
 ([A-12](FINDINGS.md#a-12)); and the submission client signed in to a SCRAM server whose
 server-first-message carried m=, which RFC 5802 §5.1 says "MUST cause authentication failure"
-([C-28](FINDINGS.md#c-28)).
+([C-28](FINDINGS.md#c-28)). Both fixed in [#441](https://github.com/Vanaheimr/Hermod/pull/441).
 A fifty-fourth round read the receiver's own Authentication-Results field with the
 grammar of RFC 8601 §2.2 - 16 tests, 2 findings: an address literal of the reverse-path or of
 From: was written as a bare pvalue, `smtp.mailfrom=[127.0.0.1]`, where a pvalue is a token, a
@@ -672,8 +671,8 @@ vectors, and the four Linux tools.
 | RFC 8460 §4.3.2.1, §4.1; RFC 7489 §7.2: tlsa-invalid for a secure TLSA RRset with no usable record, the full UTC day of a TLS report, the hour boundaries of an aggregate report | 8 | 0 | ~~T-11~~, ~~T-12~~, ~~R-20~~ fixed |
 | RFC 3461 §5.4, §4.2, §4.4, §5.1: the command line of 1036 characters, what an ENVID or an ORCPT stands for once its xtext is decoded | 9 | 0 | ~~S-64~~, ~~S-65~~ fixed |
 | RFC 8601 §2.2, §2.7.1; RFC 6376 §3.5: the receiver's Authentication-Results read with the grammar - an address literal as pvalue, a d= that is no domain-name as header.d | 16 | 0 | ~~S-66~~, ~~S-67~~ fixed |
-| RFC 8617 §4.1.1, RFC 8601 §2.2: the AAR of a hop that authenticated nothing; RFC 5802 §5.1, §7: m= in a SCRAM server-first-message | 6 | 4 | A-12, C-28 |
-| **Total** | **1642** | **4** | |
+| RFC 8617 §4.1.1, RFC 8601 §2.2: the AAR of a hop that authenticated nothing; RFC 5802 §5.1, §7: m= in a SCRAM server-first-message | 6 | 0 | ~~A-12~~, ~~C-28~~ fixed |
+| **Total** | **1642** | **0** | |
 
 ## External test partners
 
