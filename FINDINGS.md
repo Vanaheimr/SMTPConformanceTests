@@ -220,7 +220,10 @@ its line numbers refer to `19e1a306`, under `libs/Hermod/Hermod/SMTP/`. The fift
 C-28) tests two ends of an exchange the earlier rounds took for granted: the ARC-Authentication-Results
 of a hop that authenticated nothing (RFC 8617 §4.1.1, RFC 8601 §2.2), and the attribute m= that
 RFC 5802 §5.1 reserves in a SCRAM server-first-message; its line numbers refer to `a6e289fd`,
-under `libs/Hermod/Hermod/SMTP/`.
+under `libs/Hermod/Hermod/SMTP/`. The fifty-sixth (S-68, S-69) reads the mailbox of a path with
+the grammar of RFC 5321 §4.1.2, beyond the address literals of S-59: a local part that is a
+Dot-string or a Quoted-string, and a domain made of sub-domains; its line numbers refer to
+`f8caa66f`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -228,7 +231,10 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-68](#s-68) | low | server | A local part that is no Dot-string - `a..b`, `.alice`, `alice.`, `john doe`, `a,b` - was taken in MAIL and RCPT | 6 |
+| [S-69](#s-69) | low | server | A domain that is no Domain - `elsewhere..example`, `-elsewhere.example`, `else_where.example`, nothing after the "@", no "@" at all - was taken in MAIL and RCPT | 7 |
 
 ### Closed
 
@@ -1724,6 +1730,35 @@ Fixed: a d= that is no domain-name is not written as header.d - the result, `dki
 stands without it, and the rest of the field is the server's. A d= that is one is still
 header.d, of a signature that does not verify too; the failure report's header.d is held to the
 same.
+
+### S-68
+**Open.** **A local part that is no Dot-string was taken in MAIL and RCPT** (`SmtpPath.cs:146`:
+the mailbox is what lies between "<" and ">", and of it only a domain in brackets is read, since
+S-59). RFC 5321 §4.1.2: `Mailbox = Local-part "@" ( Domain / address-literal )`, `Local-part =
+Dot-string / Quoted-string`, `Dot-string = Atom *("."  Atom)`, `Atom = 1*atext`, and atext is
+that of RFC 5322 §3.2.3 - letters, digits and ``!#$%&'*+-/=?^_`{|}~``. `RCPT TO:<a..b@hermod.test>`,
+`<.alice@hermod.test>`, `<alice.@hermod.test>`, `<john doe@hermod.test>` and `<a,b@hermod.test>`
+are 250, and so is `MAIL FROM:<a..b@client.example>`: the message is stored for a recipient that
+no mailbox of this grammar is, or is relayed to one, and its bounces go to a sender that is none.
+501 answers a syntax error in an argument (§4.2.2), 553 a mailbox "syntax incorrect". Test:
+`A_local_part_that_is_no_dot_string_is_refused`, six cases; guard:
+`A_local_part_that_is_a_dot_string_or_a_quoted_string_is_accepted` - `first.last`, every atext
+special, `"a..b"` quoted, and a reverse-path of two atoms.
+
+### S-69
+**Open.** **A domain that is no Domain was taken in MAIL and RCPT** (`SmtpPath.cs:141` to `:146`:
+the domain is read only when it holds a bracket; `SMTPSession.cs:958`, `:978`: what follows the
+"@" is the recipient's domain, local or relayed, whatever it is). RFC 5321 §4.1.2: `Domain =
+sub-domain *("." sub-domain)`, `sub-domain = Let-dig [Ldh-str]`, `Let-dig = ALPHA / DIGIT`,
+`Ldh-str = *( ALPHA / DIGIT / "-" ) Let-dig`; §4.1.1.3: `"RCPT TO:" ( "<Postmaster@" Domain ">" /
+"<Postmaster>" / Forward-path )` - only the postmaster goes without a domain.
+`RCPT TO:<bob@elsewhere..example>`, `<bob@-elsewhere.example>`, `<bob@elsewhere-.example>`,
+`<bob@else_where.example>`, `<bob@>` and `<bob>` are 250, and so is
+`MAIL FROM:<sender@client..example>`: the relay queues the message for a host no name of this
+grammar names, and bounces it afterwards. 501 answers a syntax error in an argument (§4.2.2), 553
+a mailbox "syntax incorrect". Test: `A_path_with_no_domain_is_refused`, seven cases; guard:
+`A_path_with_a_domain_is_accepted` - a hyphen and a digit inside a label, a label that begins
+with a digit, `<Postmaster>`, and a reverse-path.
 
 ---
 

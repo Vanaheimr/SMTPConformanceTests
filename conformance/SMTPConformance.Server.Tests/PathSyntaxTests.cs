@@ -294,4 +294,123 @@ public sealed class PathSyntaxTests : HermodServerTestBase
 
     #endregion
 
+    #region S-68: local parts that are no Dot-string
+
+    public static IEnumerable<TestCaseData> NoDotStrings()
+    {
+
+        static TestCaseData Case(String Command, String What)
+            => new TestCaseData(Command).SetName($"{Command} is refused: {What}")
+                                        .SetProperty("Finding", "S-68");
+
+        yield return Case("RCPT TO:<a..b@hermod.test>",         "two dots in a row");
+        yield return Case("RCPT TO:<.alice@hermod.test>",       "a dot first");
+        yield return Case("RCPT TO:<alice.@hermod.test>",       "a dot last");
+        yield return Case("RCPT TO:<john doe@hermod.test>",     "a space outside a quoted string");
+        yield return Case("RCPT TO:<a,b@hermod.test>",          "a comma, which is no atext");
+        yield return Case("MAIL FROM:<a..b@client.example>",    "a reverse-path with two dots in a row");
+
+    }
+
+
+    [TestCaseSource(nameof(NoDotStrings))]
+    [Category(TestCategories.KnownIssue)]
+    [Description("RFC 5321 §4.1.2: Mailbox = Local-part \"@\" ( Domain / address-literal ), Local-part = Dot-string / Quoted-string, Dot-string = Atom *(\".\"  Atom), Atom = 1*atext - a local part that is neither is no mailbox: 501, \"Syntax error in parameters or arguments\" (§4.2.2), or 553, \"mailbox syntax incorrect\" - not a recipient that is stored, nor a sender that bounces go to")]
+    public async Task A_local_part_that_is_no_dot_string_is_refused(String Command)
+    {
+
+        await using var client = await Server.ConnectAndEhloAsync();
+
+        if (Command.StartsWith("RCPT"))
+            await client.CommandAsync("MAIL FROM:<sender@client.example>");
+
+        var reply = await client.CommandAsync(Command);
+
+        Assert.That(reply.Code, Is.AnyOf(501, 553), Explain(client));
+
+    }
+
+
+    [TestCase("RCPT TO:<first.last@hermod.test>",                 TestName = "RCPT TO a Dot-string of two atoms is accepted (a guard for S-68)")]
+    [TestCase("RCPT TO:<!#$%&'*+-/=?^_`{|}~@hermod.test>",        TestName = "RCPT TO a local part of every atext special is accepted (a guard for S-68)")]
+    [TestCase("RCPT TO:<\"a..b\"@hermod.test>",                    TestName = "RCPT TO a Quoted-string with two dots in a row is accepted (a guard for S-68)")]
+    [TestCase("MAIL FROM:<first.last@client.example>",            TestName = "MAIL FROM a Dot-string of two atoms is accepted (a guard for S-68)")]
+    [Description("RFC 5321 §4.1.2: atext as RFC 5322 §3.2.3 has it - ALPHA, DIGIT and !#$%&'*+-/=?^_`{|}~ -, atoms with dots between them, and in a Quoted-string what qtextSMTP allows")]
+    [Property("Finding", "S-68")]
+    public async Task A_local_part_that_is_a_dot_string_or_a_quoted_string_is_accepted(String Command)
+    {
+
+        await using var client = await Server.ConnectAndEhloAsync();
+
+        if (Command.StartsWith("RCPT"))
+            await client.CommandAsync("MAIL FROM:<sender@client.example>");
+
+        var reply = await client.CommandAsync(Command);
+
+        Assert.That(reply.Code, Is.EqualTo(250), Explain(client));
+
+    }
+
+    #endregion
+
+    #region S-69: domains that are no Domain
+
+    public static IEnumerable<TestCaseData> NoDomains()
+    {
+
+        static TestCaseData Case(String Command, String What)
+            => new TestCaseData(Command).SetName($"{Command} is refused: {What}")
+                                        .SetProperty("Finding", "S-69");
+
+        yield return Case("RCPT TO:<bob@elsewhere..example>",       "an empty label");
+        yield return Case("RCPT TO:<bob@-elsewhere.example>",       "a label that begins with a hyphen");
+        yield return Case("RCPT TO:<bob@elsewhere-.example>",       "a label that ends with a hyphen");
+        yield return Case("RCPT TO:<bob@else_where.example>",       "an underscore, which is no Let-dig");
+        yield return Case("RCPT TO:<bob@>",                         "no domain after the @");
+        yield return Case("RCPT TO:<bob>",                          "no @ and no domain, and not the postmaster");
+        yield return Case("MAIL FROM:<sender@client..example>",     "a reverse-path with an empty label");
+
+    }
+
+
+    [TestCaseSource(nameof(NoDomains))]
+    [Category(TestCategories.KnownIssue)]
+    [Description("RFC 5321 §4.1.2: Mailbox = Local-part \"@\" ( Domain / address-literal ), Domain = sub-domain *(\".\" sub-domain), sub-domain = Let-dig [Ldh-str], Let-dig = ALPHA / DIGIT, Ldh-str = *( ALPHA / DIGIT / \"-\" ) Let-dig; §4.1.1.3: \"RCPT TO:\" ( \"<Postmaster@\" Domain \">\" / \"<Postmaster>\" / Forward-path ) - a path with no Domain is no mailbox: 501, \"Syntax error in parameters or arguments\" (§4.2.2), or 553, \"mailbox syntax incorrect\" - not a recipient the relay queues for a host that does not exist")]
+    public async Task A_path_with_no_domain_is_refused(String Command)
+    {
+
+        await using var client = await Server.ConnectAndEhloAsync();
+
+        if (Command.StartsWith("RCPT"))
+            await client.CommandAsync("MAIL FROM:<sender@client.example>");
+
+        var reply = await client.CommandAsync(Command);
+
+        Assert.That(reply.Code, Is.AnyOf(501, 553), Explain(client));
+
+    }
+
+
+    [TestCase("RCPT TO:<bob@x-1.elsewhere.example>",      TestName = "RCPT TO a domain with a hyphen and a digit inside a label is accepted (a guard for S-69)")]
+    [TestCase("RCPT TO:<bob@1example.example>",           TestName = "RCPT TO a domain whose label begins with a digit is accepted (a guard for S-69)")]
+    [TestCase("RCPT TO:<Postmaster>",                     TestName = "RCPT TO Postmaster without a domain is accepted (a guard for S-69)")]
+    [TestCase("MAIL FROM:<sender@x-1.client.example>",    TestName = "MAIL FROM a domain with a hyphen and a digit inside a label is accepted (a guard for S-69)")]
+    [Description("RFC 5321 §4.1.2: sub-domain = Let-dig [Ldh-str] - letters, digits and hyphens inside a label, a digit first; §4.5.1: \"RCPT TO:<Postmaster>\" \"with no domain specification\" MUST be supported")]
+    [Property("Finding", "S-69")]
+    public async Task A_path_with_a_domain_is_accepted(String Command)
+    {
+
+        await using var client = await Server.ConnectAndEhloAsync();
+
+        if (Command.StartsWith("RCPT"))
+            await client.CommandAsync("MAIL FROM:<sender@client.example>");
+
+        var reply = await client.CommandAsync(Command);
+
+        Assert.That(reply.Code, Is.EqualTo(250), Explain(client));
+
+    }
+
+    #endregion
+
 }
