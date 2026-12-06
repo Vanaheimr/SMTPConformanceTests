@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `dea6cd90`**
-(Styx `6dc4bb30`), which closes every finding of all fifty-one rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `200a4ac3`**
+(Styx `6dc4bb30`), which closes every finding of all fifty-two rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -219,9 +219,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 | ID | Severity | Area | Summary | Tests |
 |---|---|---|---|---|
-| [T-11](#t-11) | low | TLS-RPT | A secure TLSA RRset none of whose records was usable was reported as a success under no-policy-found, not as tlsa-invalid | 2 |
-| [T-12](#t-12) | low | TLS-RPT | A TLS report covered the time since the last one, not a full UTC day: the sessions of yesterday reported up to 13:54:18 today | 1 |
-| [R-20](#r-20) | low | DMARC reports | The reporting period of an aggregate report was not on hour boundaries: it ended when the reporter happened to run, 13:54:17 today | 1 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -421,6 +419,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [R-17](#r-17) | low | DMARC reports | A record of the aggregate report had one dkim result at most, of a passing signature: a signature that failed, or could not be evaluated, was not reported, nor a second one that passed | 4 | [Vanaheimr/Hermod#416](https://github.com/Vanaheimr/Hermod/pull/416) |
 | [R-18](#r-18) | low | DMARC reports | A disposition the pct= sampled out gave no reason: quarantine under p=reject, none under p=quarantine, with no `sampled_out` | 2 | [Vanaheimr/Hermod#416](https://github.com/Vanaheimr/Hermod/pull/416) |
 | [R-19](#r-19) | low | DMARC reports | A fo= outside its syntax asked for no failure report at all: fo=ds, fo=2, fo=x - not the default, 0 | 3 | [Vanaheimr/Hermod#421](https://github.com/Vanaheimr/Hermod/pull/421) |
+| [R-20](#r-20) | low | DMARC reports | The reporting period of an aggregate report was not on hour boundaries: it ended when the reporter happened to run, 13:54:17 today | 1 | [Vanaheimr/Hermod#424](https://github.com/Vanaheimr/Hermod/pull/424) |
 | [T-1](#t-1) | medium | TLS-RPT | Two records, a record not beginning with `v=TLSRPTv1;`, or `v=tlsrptv1` still named destinations | 3 | [Vanaheimr/Hermod#262](https://github.com/Vanaheimr/Hermod/pull/262) |
 | [T-2](#t-2) | low | TLS-RPT | No policy-string in the JSON | 1 | [Vanaheimr/Hermod#262](https://github.com/Vanaheimr/Hermod/pull/262) |
 | [T-3](#t-3) | medium | TLS-RPT | Under an MTA-STS policy in testing mode, a certificate that failed the policy was reported as a success | 1 | [Vanaheimr/Hermod#262](https://github.com/Vanaheimr/Hermod/pull/262) |
@@ -431,6 +430,8 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [T-8](#t-8) | low | TLS-RPT | An MTA-STS policy that could not be fetched or was not valid was not reported - the session counted as a success without a policy | 3 | [Vanaheimr/Hermod#366](https://github.com/Vanaheimr/Hermod/pull/366) |
 | [T-9](#t-9) | low | TLS-RPT | A failure reported as certificate-not-trusted or validation-failure had no failure-reason-code | 2 | [Vanaheimr/Hermod#366](https://github.com/Vanaheimr/Hermod/pull/366) |
 | [T-10](#t-10) | low | TLS-RPT | A policy fetch that failed while a cached policy applied was not reported | 2 | [Vanaheimr/Hermod#376](https://github.com/Vanaheimr/Hermod/pull/376) |
+| [T-11](#t-11) | low | TLS-RPT | A secure TLSA RRset none of whose records was usable was reported as a success under no-policy-found, not as tlsa-invalid | 2 | [Vanaheimr/Hermod#424](https://github.com/Vanaheimr/Hermod/pull/424) |
+| [T-12](#t-12) | low | TLS-RPT | A TLS report covered the time since the last one, not a full UTC day: the sessions of yesterday reported up to 13:54:18 today | 1 | [Vanaheimr/Hermod#424](https://github.com/Vanaheimr/Hermod/pull/424) |
 | [Q-1](#q-1) | low | MT-PRIORITY | `+3`, `-0`, `05` were taken | 3 | [Vanaheimr/Hermod#263](https://github.com/Vanaheimr/Hermod/pull/263) |
 | [Q-2](#q-2) | low | MT-PRIORITY | MT-PRIORITY twice was taken | 1 | [Vanaheimr/Hermod#263](https://github.com/Vanaheimr/Hermod/pull/263) |
 | [Q-3](#q-3) | medium | MT-PRIORITY | A client nobody vouched for raised its own priority | 1 | [Vanaheimr/Hermod#263](https://github.com/Vanaheimr/Hermod/pull/263) |
@@ -546,7 +547,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 741 tests for these are part of the merge gate now; the observations the first
+The 745 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -4591,7 +4592,7 @@ Fixed: the record parser discards a fo= outside dmarc-fo (`DNSVerifier.IsFailure
 `RequestedFailureReports` takes one it is handed as "0" - the DMARC failure is reported.
 
 ### R-20
-**Open.** **The reporting period of an aggregate report was not on hour boundaries**
+**Closed** in [Vanaheimr/Hermod#424](https://github.com/Vanaheimr/Hermod/pull/424) (`200a4ac3`). **The reporting period of an aggregate report was not on hour boundaries**
 (`Reporting/DmarcAggregator.cs:116`: a domain's window begins when its first message is recorded;
 `:197`, `:218`, `:231`: it ends, and the next begins, when the reports are drained;
 `Reporting/DmarcReportService.cs:80`: that is an interval after the service started). RFC 7489
@@ -4606,6 +4607,11 @@ day - a domain owner cannot lay it beside another receiver's report. Test
 - the report for the messages kept since yesterday 00:00 UTC begins and ends on the hour, and
 ends no later than it is sent; guard (reports sent at once for messages just recorded):
 `The_reporting_period_of_an_aggregate_report_is_no_time_to_come`.
+
+Fixed: a window of `DmarcAggregator` is one reporting period of one domain - whole hours, an
+hour at least, counted from 00:00 UTC; a day by default, the server's `DmarcReportInterval` when
+the server builds it. The scheduled run sends the periods that are over; a report asked for at
+once ends then, and the rest of the period goes on in a window of its own.
 
 ## TLS reporting
 
@@ -4777,7 +4783,7 @@ carries why; a session under it that succeeded is reported as that failure -
 in the session itself comes first; a cached policy of mode none says nothing.
 
 ### T-11
-**Open.** **A secure TLSA RRset none of whose records was usable was reported as a success under
+**Closed** in [Vanaheimr/Hermod#424](https://github.com/Vanaheimr/Hermod/pull/424) (`200a4ac3`). **A secure TLSA RRset none of whose records was usable was reported as a success under
 no-policy-found** (`SMTPOutboundClient.cs:551`: DANE is active only with a usable record -
 `DaneResult.cs:45`; `:679` to `:683`: without it the session is reported under no-policy-found,
 or the MTA-STS policy; `:786`: the certificate is not looked at). RFC 8460 §4.3.2.1:
@@ -4792,8 +4798,13 @@ it has no policy. Test (`OutboundClientTests.TlsRptDane`):
 guards: `A_usable_TLSA_record_that_holds_is_reported_as_a_success_under_tlsa`,
 `A_usable_TLSA_record_that_does_not_hold_is_reported_as_a_failure_under_tlsa` - DANE-EE(3).
 
+Fixed: a secure TLSA RRset with no usable record is a `tlsa-invalid` failure under policy-type
+`tlsa`, its policy-string the RRset, its failure-reason-code "none of the N TLSA record(s) is
+usable for SMTP" - unless an MTA-STS policy applies, and with what failed in the session itself
+first.
+
 ### T-12
-**Open.** **A TLS report covered the time since the last one, not a full UTC day**
+**Closed** in [Vanaheimr/Hermod#424](https://github.com/Vanaheimr/Hermod/pull/424) (`200a4ac3`). **A TLS report covered the time since the last one, not a full UTC day**
 (`Reporting/TlsRptAggregator.cs:113`: a domain's window begins when its first session is recorded;
 `:166`, `:192`, `:195`: it ends, and the next begins, when the reports are generated;
 `Reporting/TlsRptReportService.cs:77`: that is an interval after the service started). RFC 8460
@@ -4806,6 +4817,11 @@ Test (`TlsRptTests.TimeFrame`): `The_TLS_report_of_a_day_that_is_over_covers_tha
 the sessions kept since yesterday 00:00 UTC are reported for yesterday, 00:00 to 24:00 UTC;
 guard (reports generated at once for sessions just recorded):
 `A_TLS_report_covers_no_time_to_come`.
+
+Fixed: a window of `TlsRptAggregator` is one UTC day of one domain. The scheduled run sends the
+days that are over, 00:00 to 24:00 UTC; a report asked for at once ends then, and the rest of
+the day goes on in a window of its own. A state file of one window per domain, as kept so far,
+is read into the day its window began on.
 
 ## Priorities and limits
 

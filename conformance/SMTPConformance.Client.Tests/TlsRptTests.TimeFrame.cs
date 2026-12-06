@@ -18,7 +18,6 @@ public sealed partial class TlsRptTests
     #region T-12: a full UTC day
 
     [Test(Description = "RFC 8460 §4.1: \"The report SHOULD cover a full day, from 00:00-24:00 UTC.\" - §4.4: \"The report should be for a full UTC day, 00:00-24:00.\" - the sessions kept since yesterday 00:00 UTC are reported for yesterday, 00:00 to 24:00 UTC")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "T-12")]
     public async Task The_TLS_report_of_a_day_that_is_over_covers_that_full_UTC_day()
     {

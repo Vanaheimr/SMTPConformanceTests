@@ -17,7 +17,6 @@ public sealed partial class DmarcReportTests
     #region R-20: the reporting period on hour boundaries
 
     [Test(Description = "RFC 7489 §7.2: \"Report generators SHOULD, wherever possible, adhere to hour boundaries for the reporting period they are using.\" - \"For example, starting a per-day report at 00:00; starting per-hour reports at 00:00, 01:00, 02:00; etc.\" - date_range begins and ends on the hour")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "R-20")]
     public async Task The_reporting_period_of_an_aggregate_report_is_on_hour_boundaries()
     {

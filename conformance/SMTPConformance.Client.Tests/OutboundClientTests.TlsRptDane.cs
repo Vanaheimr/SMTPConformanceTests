@@ -69,7 +69,6 @@ public sealed partial class OutboundClientTests
 
     [TestCase(TLSA_CertificateUsage.PKIX_TA, TestName = "A secure TLSA RRset with no usable record is reported as tlsa-invalid: PKIX-TA(0)")]
     [TestCase(TLSA_CertificateUsage.PKIX_EE, TestName = "A secure TLSA RRset with no usable record is reported as tlsa-invalid: PKIX-EE(1)")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "T-11")]
     [Description("RFC 8460 §4.3.2.1: \"tlsa-invalid: This indicates a validation error in the TLSA record associated with a DANE policy. None of the records in the RRset were found to be valid.\" - RFC 7672 §3.1.3: PKIX-TA(0) and PKIX-EE(1) are not for SMTP; the message goes over TLS, unauthenticated, and the session is a tlsa-invalid failure under policy-type tlsa")]
     public async Task A_secure_TLSA_RRset_with_no_usable_record_is_reported_as_tlsa_invalid(TLSA_CertificateUsage Usage)
