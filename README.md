@@ -13,7 +13,15 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-06, Hermod `8d2b048d`):** 1575 tests, **all pass**. A forty-eighth round read the failure reports the server sends for what they say
+**State (2026-12-06, Hermod `8d2b048d`):** 1582 tests, 1578 pass, 4 fail on 3 open
+findings. A forty-ninth round tested what the queue does with a message for one of the server's
+own domains, which it stores here since `a552e3ca` - 7 tests, 3 findings: a queued message that
+came with a Return-Path was stored with two, where RFC 5321 §4.4 wants "exactly one return path"
+([O-37](FINDINGS.md#o-37)); a message the mail store could not take was never given up on and
+its sender never told, past any give-up time (§4.5.4.1, §6.1) ([O-38](FINDINGS.md#o-38)); and
+the DSN of a message stored here said "relayed", with a Remote-MTA "local mail store", where RFC
+3461 §5.2.2 has "delivered" ([D-18](FINDINGS.md#d-18)).
+A forty-eighth round read the failure reports the server sends for what they say
 about the failure - 7 tests, 2 findings: a DKIM failure report said `Auth-Failure: signature`
 of a body hash that did not match and of a revoked key, where RFC 6591 §3.3 has "bodyhash" and
 "revoked" ([R-15](FINDINGS.md#r-15)); and a failure report had one SPF-DNS field, none for the
@@ -620,7 +628,8 @@ vectors, and the four Linux tools.
 | RFC 8617 §4.1.2, §4.1.3, §5.2; RFC 6376 §3.6.1, §6.1.1, §6.1.2; RFC 8301 §3.2: the signatures of an ARC set as DKIM's - the size of the key, the tags of its key record, a=, From signed | 16 | 0 | ~~A-8~~, ~~A-9~~ fixed |
 | RFC 8617 §4.1.4, RFC 8616 §3: d= and s= of an ARC set in U-labels; RFC 6376 §3.5, §6.1.1: the values of t=, x=, l= and q= in the AMS and the AS | 17 | 0 | ~~A-10~~, ~~A-11~~ fixed |
 | RFC 6591 §3.3, §3.2.6: the Auth-Failure type of a DKIM failure report, an SPF-DNS field for every SPF record used | 7 | 0 | ~~R-15~~, ~~R-16~~ fixed |
-| **Total** | **1575** | **0** | |
+| RFC 5321 §4.4, §4.5.4.1, §6.1; RFC 3461 §5.2.2, RFC 3464 §2.3: a queued message stored here - its Return-Path, the give-up time when the mail store cannot take it, its DSN | 7 | 4 | O-37, O-38, D-18 |
+| **Total** | **1582** | **4** | |
 
 ## External test partners
 

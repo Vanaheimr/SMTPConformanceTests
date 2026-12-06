@@ -195,6 +195,11 @@ Auth-Failure type of a DKIM failure report (RFC 6591 §3.3) and the SPF-DNS fiel
 §3.2.6); its line numbers refer to `2434068d`, under `libs/Hermod/Hermod/SMTP/`. With it, the
 SPF macros of a record were checked for their syntax, the fields of an ARF report for theirs,
 and the Authentication-Results of a failure report for one method only - each as it should be.
+The forty-ninth (O-37, O-38, D-18) tests what the queue does with a message for one of the
+server's own domains since it stores it here (`LocalDelivery`): the Return-Path of the final
+delivery (RFC 5321 §4.4), the give-up time of a message the mail store cannot take (§4.5.4.1,
+§6.1), and the DSN of a message stored here (RFC 3461 §5.2.2, RFC 3464 §2.3); its line numbers
+refer to `8d2b048d`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -202,7 +207,11 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [O-37](#o-37) | low | outbound | A queued message the queue stored here kept the Return-Path it came with: two, the envelope's and its own | 1 |
+| [O-38](#o-38) | medium | outbound | A delivery that failed with an error - a mail store that cannot take the message - was never given up on: deferred past the give-up time, the sender never told | 1 |
+| [D-18](#d-18) | low | reports | The DSN of a message the queue stored here said "relayed", not "delivered", with a Remote-MTA "dns; local mail store" and a Diagnostic-Code of an SMTP reply nobody gave | 2 |
 
 ### Closed
 
@@ -2610,6 +2619,34 @@ platform; guard: `A_certificate_for_a_name_only_is_not_valid_for_the_host_of_an_
 Fixed: with the address as the target host (O-35), the platform matches it against the
 iPAddress entries of the certificate.
 
+### O-37
+**Open.** **A queued message the queue stored here kept the Return-Path it came with**
+(`LocalDelivery.cs:53`: the Return-Path of the envelope goes in front of the message as it is).
+RFC 5321 §4.4: "When the delivery SMTP server makes the "final delivery" of a message, it
+inserts a return-path line at the beginning of the mail data"; "exactly one return path SHOULD
+be present when the message is delivered"; "SMTP servers making final delivery MAY remove
+Return-path header fields before adding their own". The server does so with a message that
+arrives over SMTP (`SMTPSession.cs:1658`, `WithoutReturnPath`); the queue's local delivery,
+new in `a552e3ca`, does not. A message an application queues for a local recipient with a
+Return-Path of its own - one it was stored with and is now passed on - is stored with two:
+`Return-Path: <app@client.example>`, then `Return-Path: <someone@elsewhere.example>`. Test
+(`OutboundClientTests.LocalDelivery`): `A_message_the_queue_stores_here_has_one_Return_Path`;
+guard: `A_message_the_queue_stores_here_begins_with_its_Return_Path`.
+
+### O-38
+**Open.** **A delivery that failed with an error was never given up on**
+(`QueueProcessor.cs:333` to `:348`: what an attempt throws defers the message, and nothing else;
+the give-up time is looked at only for a reply of 4yz, `:389`). RFC 5321 §4.5.4.1: "Retries
+continue until the message is transmitted or the sender gives up"; "The parameters to the retry
+algorithm MUST be configurable"; §6.1: "If there is a delivery failure after acceptance of a
+message, the receiver-SMTP MUST formulate and mail a notification message". Since the queue
+stores a message for a local domain itself (`LocalDelivery`), a mail store that cannot take it
+- a disk that is full - throws into that path. With no give-up time left (`GiveUpAfter` zero),
+a message the store refuses is deferred, as at the first attempt, and its sender gets no bounce;
+it is kept and tried for as long as the store refuses, past any give-up time. Test:
+`A_message_the_mail_store_cannot_take_is_given_up_on_at_the_give_up_time`; guard:
+`By_default_a_message_the_mail_store_cannot_take_is_kept`.
+
 ---
 
 ## DSN reports
@@ -2841,6 +2878,23 @@ relayed DSN.
 
 Fixed: `DsnGenerator.MtaName` writes an address as a domain-literal, `[192.0.2.1]`, or
 `[IPv6:2001:db8::1]` (RFC 5321 §4.1.3); a name, or a literal, as it is.
+
+### D-18
+**Open.** **The DSN of a message the queue stored here said "relayed"**
+(`QueueProcessor.cs:381`: any success of an attempt makes a relayed DSN, where the next hop does
+not offer DSN; `LocalDelivery.cs:61`: a local delivery is a success of no next hop that offers
+DSN, its remote MTA "local mail store"; `BounceHandler.cs:99` to `:103`). RFC 3461 §5.2.2: of a
+message "successfully delivered to the recipient's mailbox", with NOTIFY=SUCCESS, "a
+"delivered" DSN MUST be issued"; RFC 3464 §2.3.3: "relayed" is for a message "relayed or
+gatewayed into an environment that does not accept responsibility for generating DSNs upon
+successful delivery"; §2.3.5: Remote-MTA is the MTA "that reported the delivery status", by
+its mta-name-type; §2.3.6: Diagnostic-Code is "the actual diagnostic code issued by the mail
+transport". A message an application queues for a local recipient with NOTIFY=SUCCESS is
+stored here, and its DSN says `Action: relayed`, `Remote-MTA: dns; local mail store` - no
+domain name -, and `Diagnostic-Code: smtp; 250 2.0.0 stored here, as 1` - a reply no SMTP
+server gave. Tests: `The_DSN_of_a_message_the_queue_stored_here_says_delivered`,
+`The_DSN_of_a_message_the_queue_stored_here_names_no_remote_MTA`; guard:
+`The_DSN_of_a_message_relayed_to_a_next_hop_without_DSN_says_relayed`.
 
 ---
 
