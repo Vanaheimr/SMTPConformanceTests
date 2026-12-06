@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `23079ce1`**
-(Styx `6dc4bb30`), which closes every finding of all forty-nine rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `ba8d6bb2`**
+(Styx `6dc4bb30`), which closes every finding of all fifty rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -210,10 +210,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [R-17](#r-17) | low | DMARC reports | A record of the aggregate report had one dkim result at most, of a passing signature: a signature that failed, or could not be evaluated, was not reported, nor a second one that passed | 4 |
-| [R-18](#r-18) | low | DMARC reports | A disposition the pct= sampled out gave no reason: quarantine under p=reject, none under p=quarantine, with no `sampled_out` | 2 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -410,6 +407,8 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [R-14](#r-14) | low | DMARC reports | A failure report was labelled Auto-Submitted: auto-generated | 3 | [Vanaheimr/Hermod#332](https://github.com/Vanaheimr/Hermod/pull/332) |
 | [R-15](#r-15) | low | DMARC reports | A DKIM failure report said `Auth-Failure: signature` of every failed signature: of a body hash that did not match, of a revoked key too | 2 | [Vanaheimr/Hermod#411](https://github.com/Vanaheimr/Hermod/pull/411) |
 | [R-16](#r-16) | low | DMARC reports | A failure report had one SPF-DNS field, for the record at the domain: none for the record its redirect= or include: named | 3 | [Vanaheimr/Hermod#411](https://github.com/Vanaheimr/Hermod/pull/411) |
+| [R-17](#r-17) | low | DMARC reports | A record of the aggregate report had one dkim result at most, of a passing signature: a signature that failed, or could not be evaluated, was not reported, nor a second one that passed | 4 | [Vanaheimr/Hermod#416](https://github.com/Vanaheimr/Hermod/pull/416) |
+| [R-18](#r-18) | low | DMARC reports | A disposition the pct= sampled out gave no reason: quarantine under p=reject, none under p=quarantine, with no `sampled_out` | 2 | [Vanaheimr/Hermod#416](https://github.com/Vanaheimr/Hermod/pull/416) |
 | [T-1](#t-1) | medium | TLS-RPT | Two records, a record not beginning with `v=TLSRPTv1;`, or `v=tlsrptv1` still named destinations | 3 | [Vanaheimr/Hermod#262](https://github.com/Vanaheimr/Hermod/pull/262) |
 | [T-2](#t-2) | low | TLS-RPT | No policy-string in the JSON | 1 | [Vanaheimr/Hermod#262](https://github.com/Vanaheimr/Hermod/pull/262) |
 | [T-3](#t-3) | medium | TLS-RPT | Under an MTA-STS policy in testing mode, a certificate that failed the policy was reported as a success | 1 | [Vanaheimr/Hermod#262](https://github.com/Vanaheimr/Hermod/pull/262) |
@@ -534,7 +533,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 729 tests for these are part of the merge gate now; the observations the first
+The 735 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -4503,7 +4502,7 @@ were evaluated (`DmarcEvaluation.SpfRecordsLedTo`), and the failure report write
 for each, after the one for the record of the domain.
 
 ### R-17
-**Open.** **A record of the aggregate report had one dkim result at most, of a passing
+**Closed** in [Vanaheimr/Hermod#416](https://github.com/Vanaheimr/Hermod/pull/416) (`ba8d6bb2`). **A record of the aggregate report had one dkim result at most, of a passing
 signature** (`Reporting/DmarcAggregator.cs:128`, `:129`: a record keeps `DmarcEvaluation.DkimDomain`
 and `DkimResult` alone - `DNSVerifier.cs:1711`: the domain of a signature that passes, none where
 none passes -; `Reporting/DmarcReportXml.cs:71`: no dkim element without that domain; the
@@ -4521,8 +4520,13 @@ beside one that passes, two that pass, one of temperror; guards:
 `A_record_of_one_passing_signature_has_its_dkim_result`,
 `A_record_of_an_unsigned_message_has_no_dkim_result`.
 
+Fixed: the aggregator keeps every signature of `DmarcEvaluation.DkimSignatures`, with its d=, its
+s= and its result, and the record has a dkim element for each, the selector with it; messages
+signed by other signatures are other records. A row of a state kept before has the passing
+signature it knows, as before.
+
 ### R-18
-**Open.** **A disposition the pct= sampled out gave no reason** (`Reporting/DmarcReportXml.cs:88`:
+**Closed** in [Vanaheimr/Hermod#416](https://github.com/Vanaheimr/Hermod/pull/416) (`ba8d6bb2`). **A disposition the pct= sampled out gave no reason** (`Reporting/DmarcReportXml.cs:88`:
 policy_evaluated has disposition, dkim and spf, never a reason; `Reporting/DmarcAggregator.cs:124`:
 of the evaluation the disposition is kept, not that it is not the policy). RFC 7489 §6.6.4: of a
 message not subject to the "reject" policy (due to the "pct" tag), "the Mail Receiver SHOULD treat
@@ -4534,6 +4538,10 @@ under p=reject; pct=0 is reported as quarantined, one under p=quarantine; pct=0 
 each without a reason: the record does not tell a message the pct= exempted from one a local
 policy let through. Test: `A_disposition_the_pct_sampled_out_has_the_reason_sampled_out` -
 p=reject, p=quarantine; guard: `A_disposition_as_the_policy_asks_has_no_reason`.
+
+Fixed: a failing message whose policy applied is not the one requested for it - sp= for a
+subdomain under the organizational domain's record, else p= - was sampled out
+(`DmarcEvaluation.SampledOut`), and its record's policy_evaluated has the reason `sampled_out`.
 
 ## TLS reporting
 

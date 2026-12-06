@@ -78,7 +78,6 @@ public sealed partial class DmarcReportTests
 
         TestCaseData Case(String Name, DkimSignatureOutcome[] Signatures, String[] Expected)
             => new TestCaseData(Signatures, Expected).SetName($"A record has a dkim result for every signature evaluated: {Name}")
-                                                     .SetCategory(TestCategories.KnownIssue)
                                                      .SetProperty("Finding", "R-17");
 
         yield return Case("one signature, which fails",
@@ -157,7 +156,6 @@ public sealed partial class DmarcReportTests
 
         TestCaseData Case(String Policy, String Applied)
             => new TestCaseData(Policy, Applied).SetName($"A disposition the pct sampled out has the reason sampled_out: p={Policy}, {Applied} applied")
-                                                .SetCategory(TestCategories.KnownIssue)
                                                 .SetProperty("Finding", "R-18");
 
         yield return Case("reject",     "quarantine");

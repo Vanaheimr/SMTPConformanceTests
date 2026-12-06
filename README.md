@@ -13,13 +13,12 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-06, Hermod `23079ce1`):** 1590 tests, 1584 pass, 6 fail on 2 open
-findings. A fiftieth round read what a record of the DMARC aggregate report says of its messages
+**State (2026-12-06, Hermod `ba8d6bb2`):** 1590 tests, **all pass**. A fiftieth round read what a record of the DMARC aggregate report says of its messages
 - 8 tests, 2 findings: a record had one dkim result at most, of a passing signature - a signature
 that failed was not reported, nor a second one that passed -, where RFC 7489 §7.2 asks for "The
 identifier evaluated by DKIM and the DKIM result, if any" and Appendix C allows "multiple DKIM
 signatures" ([R-17](FINDINGS.md#r-17)); and a disposition the pct= sampled out gave no reason,
-where Appendix C has `sampled_out` ([R-18](FINDINGS.md#r-18)).
+where Appendix C has `sampled_out` ([R-18](FINDINGS.md#r-18)). Both fixed in [#416](https://github.com/Vanaheimr/Hermod/pull/416).
 A forty-ninth round tested what the queue does with a message for one of the server's
 own domains, which it stores here since `a552e3ca` - 7 tests, 3 findings: a queued message that
 came with a Return-Path was stored with two, where RFC 5321 §4.4 wants "exactly one return path"
@@ -635,8 +634,8 @@ vectors, and the four Linux tools.
 | RFC 8617 §4.1.4, RFC 8616 §3: d= and s= of an ARC set in U-labels; RFC 6376 §3.5, §6.1.1: the values of t=, x=, l= and q= in the AMS and the AS | 17 | 0 | ~~A-10~~, ~~A-11~~ fixed |
 | RFC 6591 §3.3, §3.2.6: the Auth-Failure type of a DKIM failure report, an SPF-DNS field for every SPF record used | 7 | 0 | ~~R-15~~, ~~R-16~~ fixed |
 | RFC 5321 §4.4, §4.5.4.1, §6.1; RFC 3461 §5.2.2, RFC 3464 §2.3: a queued message stored here - its Return-Path, the give-up time when the mail store cannot take it, its DSN | 7 | 0 | ~~O-37~~, ~~O-38~~, ~~D-18~~ fixed |
-| RFC 7489 §7.2, Appendix C: a dkim result for every signature in a record of the aggregate report, the reason `sampled_out` | 8 | 6 | R-17, R-18 |
-| **Total** | **1590** | **6** | |
+| RFC 7489 §7.2, Appendix C: a dkim result for every signature in a record of the aggregate report, the reason `sampled_out` | 8 | 0 | ~~R-17~~, ~~R-18~~ fixed |
+| **Total** | **1590** | **0** | |
 
 ## External test partners
 
