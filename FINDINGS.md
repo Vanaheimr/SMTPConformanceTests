@@ -220,8 +220,8 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | ID | Severity | Area | Summary | Tests |
 |---|---|---|---|---|
 | [T-11](#t-11) | low | TLS-RPT | A secure TLSA RRset none of whose records was usable was reported as a success under no-policy-found, not as tlsa-invalid | 2 |
-| [T-12](#t-12) | low | TLS-RPT | A TLS report covered the time since the last one, not a full UTC day: 13:20:12 to 13:20:12 | 1 |
-| [R-20](#r-20) | low | DMARC reports | The reporting period of an aggregate report was not on hour boundaries: it began and ended when the reporter happened to run | 1 |
+| [T-12](#t-12) | low | TLS-RPT | A TLS report covered the time since the last one, not a full UTC day: the sessions of yesterday reported up to 13:54:18 today | 1 |
+| [R-20](#r-20) | low | DMARC reports | The reporting period of an aggregate report was not on hour boundaries: it ended when the reporter happened to run, 13:54:17 today | 1 |
 
 ### Closed
 
@@ -4598,12 +4598,13 @@ Fixed: the record parser discards a fo= outside dmarc-fo (`DNSVerifier.IsFailure
 §7.2: "Aggregate reports are most useful when they all cover a common time period." - "Report
 generators SHOULD, wherever possible, adhere to hour boundaries for the reporting period they are
 using." - "For example, starting a per-day report at 00:00; starting per-hour reports at 00:00,
-01:00, 02:00; etc." The date_range of a report sent at once for two messages just recorded is
-`2026-12-06 13:20:37Z .. 2026-12-06 13:20:37Z`; in service, a day from whenever the server started
-to the same time the next day - a domain owner cannot lay it beside another receiver's report.
-Test (`DmarcReportTests.Period`):
-`The_reporting_period_of_an_aggregate_report_is_on_hour_boundaries` - every report sent begins
-and ends on the hour, and ends no later than it is sent; guard:
+01:00, 02:00; etc." Two messages kept in the state file since yesterday 00:00 UTC, as a restart
+finds them, are reported for `2026-12-05 00:00:00Z .. 2026-12-06 13:54:17Z` - up to the second
+the report is sent; in service, a day from whenever the server started to the same time the next
+day - a domain owner cannot lay it beside another receiver's report. Test
+(`DmarcReportTests.Period`): `The_reporting_period_of_an_aggregate_report_is_on_hour_boundaries`
+- the report for the messages kept since yesterday 00:00 UTC begins and ends on the hour, and
+ends no later than it is sent; guard (reports sent at once for messages just recorded):
 `The_reporting_period_of_an_aggregate_report_is_no_time_to_come`.
 
 ## TLS reporting
@@ -4797,11 +4798,13 @@ guards: `A_usable_TLSA_record_that_holds_is_reported_as_a_success_under_tlsa`,
 `:166`, `:192`, `:195`: it ends, and the next begins, when the reports are generated;
 `Reporting/TlsRptReportService.cs:77`: that is an interval after the service started). RFC 8460
 §4.1: "The report SHOULD cover a full day, from 00:00-24:00 UTC."; §4.4, of the date-range: "The
-report should be for a full UTC day, 00:00-24:00." The date-range of a report generated at once
-for three sessions just recorded is `2026-12-06T13:20:12Z .. 2026-12-06T13:20:12Z`; in service, a
-day from whenever the server started, so the reports of two senders to one domain cover
-different days. Test (`TlsRptTests.TimeFrame`): `A_TLS_report_covers_full_UTC_days` - every
-report sent begins at 00:00 UTC and ends at 24:00 UTC of a day that is over; guard:
+report should be for a full UTC day, 00:00-24:00." Two sessions kept in the state file since
+yesterday 00:00 UTC, as a restart finds them, are reported for `2026-12-05T00:00:00Z ..
+2026-12-06T13:54:18Z` - up to the second the report is generated; in service, a day from
+whenever the server started, so the reports of two senders to one domain cover different days.
+Test (`TlsRptTests.TimeFrame`): `The_TLS_report_of_a_day_that_is_over_covers_that_full_UTC_day` -
+the sessions kept since yesterday 00:00 UTC are reported for yesterday, 00:00 to 24:00 UTC;
+guard (reports generated at once for sessions just recorded):
 `A_TLS_report_covers_no_time_to_come`.
 
 ## Priorities and limits

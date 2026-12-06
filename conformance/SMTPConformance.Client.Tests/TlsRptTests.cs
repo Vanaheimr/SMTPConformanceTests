@@ -32,8 +32,11 @@ public sealed partial class TlsRptTests
         public  CapturingMailQueue       Queue     { get; } = new();
         public  TlsRptReportService      Service   { get; }
 
-        public Reporter()
+        /// <param name="State">The aggregator's state file as a restart finds it, if any.</param>
+        public Reporter(String? State = null)
         {
+            if (State is not null)
+                File.WriteAllText(Path.Combine(directory, "state.json"), State);
             var log  = new CapturingLogger();
             Service  = new TlsRptReportService(new TlsRptAggregator(Path.Combine(directory, "state.json"), log),
                                                new TlsRptResolver(Dns, log),
