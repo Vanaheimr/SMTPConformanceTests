@@ -5,7 +5,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.Scripted;
 
@@ -117,7 +116,6 @@ public sealed partial class OutboundClientTests
     // the mail transport". A message stored here spoke to no MTA, and no SMTP reply was issued.
 
     [Test(Description = "RFC 3461 §5.2.2: a message delivered to the recipient's mailbox, NOTIFY=SUCCESS - \"a \\\"delivered\\\" DSN MUST be issued\": the queue stored it here, its DSN says Action: delivered, not relayed")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "D-18")]
     public async Task The_DSN_of_a_message_the_queue_stored_here_says_delivered()
     {
@@ -137,7 +135,6 @@ public sealed partial class OutboundClientTests
 
 
     [Test(Description = "RFC 3464 §2.3.5, §2.3.6: Remote-MTA names the MTA the message went to, Diagnostic-Code is the code a mail transport issued - a message the queue stored here went to none, and its DSN has neither")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "D-18")]
     public async Task The_DSN_of_a_message_the_queue_stored_here_names_no_remote_MTA()
     {
@@ -193,7 +190,6 @@ public sealed partial class OutboundClientTests
     // now passes on.
 
     [Test(Description = "RFC 5321 §4.4: \"exactly one return path SHOULD be present when the message is delivered\" - a queued message that carries a Return-Path of its own, stored here: one Return-Path, the reverse-path of its envelope")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "O-37")]
     public async Task A_message_the_queue_stores_here_has_one_Return_Path()
     {
@@ -239,7 +235,6 @@ public sealed partial class OutboundClientTests
     // a failure for now, as a 451 of a next hop is; past the give-up time, either is given up on.
 
     [Test(Description = "RFC 5321 §4.5.4.1, §6.1: past the give-up time a message is given up on and its sender told - a message the mail store keeps failing to take, with no give-up time left (GiveUpAfter zero): failed, and bounced")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "O-38")]
     public async Task A_message_the_mail_store_cannot_take_is_given_up_on_at_the_give_up_time()
     {

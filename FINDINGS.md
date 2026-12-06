@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `8d2b048d`**
-(Styx `6dc4bb30`), which closes every finding of all forty-eight rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `23079ce1`**
+(Styx `6dc4bb30`), which closes every finding of all forty-nine rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -207,11 +207,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [O-37](#o-37) | low | outbound | A queued message the queue stored here kept the Return-Path it came with: two, the envelope's and its own | 1 |
-| [O-38](#o-38) | medium | outbound | A delivery that failed with an error - a mail store that cannot take the message - was never given up on: deferred past the give-up time, the sender never told | 1 |
-| [D-18](#d-18) | low | reports | The DSN of a message the queue stored here said "relayed", not "delivered", with a Remote-MTA "dns; local mail store" and a Diagnostic-Code of an SMTP reply nobody gave | 2 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -326,6 +322,8 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [O-34](#o-34) | low | outbound | What is no address literal was delivered to as the platform reads an address: [127.1], [2130706433] and [0x7f.0.0.1] to 127.0.0.1, [IPv6:127.0.0.1] over IPv4, [::1] without "IPv6:" | 5 | [Vanaheimr/Hermod#372](https://github.com/Vanaheimr/Hermod/pull/372) |
 | [O-35](#o-35) | low | outbound | The host of an address literal was sent the literal as its name in SNI: "[127.0.0.1]", "[ipv6:::1]" | 2 | [Vanaheimr/Hermod#372](https://github.com/Vanaheimr/Hermod/pull/372) |
 | [O-36](#o-36) | medium | outbound | The certificate of the host of an address literal was checked against the text of the literal: no certificate for its address matched, and a client that wants valid certificates delivered to no address literal | 2 | [Vanaheimr/Hermod#372](https://github.com/Vanaheimr/Hermod/pull/372) |
+| [O-37](#o-37) | low | outbound | A queued message the queue stored here kept the Return-Path it came with: two, the envelope's and its own | 1 | [Vanaheimr/Hermod#413](https://github.com/Vanaheimr/Hermod/pull/413) |
+| [O-38](#o-38) | medium | outbound | A delivery that failed with an error - a mail store that cannot take the message - was never given up on: deferred past the give-up time, the sender never told | 1 | [Vanaheimr/Hermod#413](https://github.com/Vanaheimr/Hermod/pull/413) |
 | [C-11](#c-11) | low | client | One refused recipient stopped the message for all | 1 | [Vanaheimr/Hermod#131](https://github.com/Vanaheimr/Hermod/pull/131) |
 | [C-12](#c-12) | medium | SCRAM client | A 235 without the server-final-message was taken as success: the server never proved it knows the password | 1 | [Vanaheimr/Hermod#284](https://github.com/Vanaheimr/Hermod/pull/284) |
 | [C-13](#c-13) | low | SCRAM client | The client did not normalize the password (SASLprep) | 1 | [Vanaheimr/Hermod#284](https://github.com/Vanaheimr/Hermod/pull/284) |
@@ -360,6 +358,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [D-15](#d-15) | low | REQUIRETLS | The bounce of a REQUIRETLS message was queued without REQUIRETLS | 1 | [Vanaheimr/Hermod#305](https://github.com/Vanaheimr/Hermod/pull/305) |
 | [D-16](#d-16) | low | reports | A multi-line reply of the next hop lost its reply codes in Diagnostic-Code, and made a line of more than 998 characters | 6 | [Vanaheimr/Hermod#334](https://github.com/Vanaheimr/Hermod/pull/334) |
 | [D-17](#d-17) | low | reports | The Remote-MTA of a next hop known by its address was no domain-literal: "dns; 127.0.0.1" | 2 | [Vanaheimr/Hermod#334](https://github.com/Vanaheimr/Hermod/pull/334) |
+| [D-18](#d-18) | low | reports | The DSN of a message the queue stored here said "relayed", not "delivered", with a Remote-MTA "dns; local mail store" and a Diagnostic-Code of an SMTP reply nobody gave | 2 | [Vanaheimr/Hermod#413](https://github.com/Vanaheimr/Hermod/pull/413) |
 | [M-1](#m-1) | **high** | MTA-STS | `*.example.com` matched `example.com` and `foo.bar.example.com` | 7 | [Vanaheimr/Hermod#135](https://github.com/Vanaheimr/Hermod/pull/135) |
 | [M-2](#m-2) | medium | MTA-STS | Any TXT record containing "v=STSv1" announced a policy | 7 | [Vanaheimr/Hermod#135](https://github.com/Vanaheimr/Hermod/pull/135) |
 | [M-3](#m-3) | medium | MTA-STS | A policy needed only a mode; enforce without mx allowed every MX | 8 | [Vanaheimr/Hermod#135](https://github.com/Vanaheimr/Hermod/pull/135) |
@@ -529,7 +528,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 725 tests for these are part of the merge gate now; the observations the first
+The 729 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -2620,7 +2619,7 @@ Fixed: with the address as the target host (O-35), the platform matches it again
 iPAddress entries of the certificate.
 
 ### O-37
-**Open.** **A queued message the queue stored here kept the Return-Path it came with**
+**Closed** in [Vanaheimr/Hermod#413](https://github.com/Vanaheimr/Hermod/pull/413) (`23079ce1`). **A queued message the queue stored here kept the Return-Path it came with**
 (`LocalDelivery.cs:53`: the Return-Path of the envelope goes in front of the message as it is).
 RFC 5321 §4.4: "When the delivery SMTP server makes the "final delivery" of a message, it
 inserts a return-path line at the beginning of the mail data"; "exactly one return path SHOULD
@@ -2633,8 +2632,12 @@ Return-Path of its own - one it was stored with and is now passed on - is stored
 (`OutboundClientTests.LocalDelivery`): `A_message_the_queue_stores_here_has_one_Return_Path`;
 guard: `A_message_the_queue_stores_here_begins_with_its_Return_Path`.
 
+Fixed: the local delivery removes the Return-Path fields of the message before it puts the
+envelope's in front, as the server does with a message that arrives over SMTP
+(`SMTPSession.WithoutReturnPath`).
+
 ### O-38
-**Open.** **A delivery that failed with an error was never given up on**
+**Closed** in [Vanaheimr/Hermod#413](https://github.com/Vanaheimr/Hermod/pull/413) (`23079ce1`). **A delivery that failed with an error was never given up on**
 (`QueueProcessor.cs:333` to `:348`: what an attempt throws defers the message, and nothing else;
 the give-up time is looked at only for a reply of 4yz, `:389`). RFC 5321 §4.5.4.1: "Retries
 continue until the message is transmitted or the sender gives up"; "The parameters to the retry
@@ -2646,6 +2649,10 @@ a message the store refuses is deferred, as at the first attempt, and its sender
 it is kept and tried for as long as the store refuses, past any give-up time. Test:
 `A_message_the_mail_store_cannot_take_is_given_up_on_at_the_give_up_time`; guard:
 `By_default_a_message_the_mail_store_cannot_take_is_kept`.
+
+Fixed: an attempt that failed with an error is given up on as one a 4yz reply refused - past
+the give-up time or after its retries, failed, and bounced; not when the queue is being stopped,
+which cut the attempt short.
 
 ---
 
@@ -2880,7 +2887,7 @@ Fixed: `DsnGenerator.MtaName` writes an address as a domain-literal, `[192.0.2.1
 `[IPv6:2001:db8::1]` (RFC 5321 §4.1.3); a name, or a literal, as it is.
 
 ### D-18
-**Open.** **The DSN of a message the queue stored here said "relayed"**
+**Closed** in [Vanaheimr/Hermod#413](https://github.com/Vanaheimr/Hermod/pull/413) (`23079ce1`). **The DSN of a message the queue stored here said "relayed"**
 (`QueueProcessor.cs:381`: any success of an attempt makes a relayed DSN, where the next hop does
 not offer DSN; `LocalDelivery.cs:61`: a local delivery is a success of no next hop that offers
 DSN, its remote MTA "local mail store"; `BounceHandler.cs:99` to `:103`). RFC 3461 §5.2.2: of a
@@ -2895,6 +2902,10 @@ domain name -, and `Diagnostic-Code: smtp; 250 2.0.0 stored here, as 1` - a repl
 server gave. Tests: `The_DSN_of_a_message_the_queue_stored_here_says_delivered`,
 `The_DSN_of_a_message_the_queue_stored_here_names_no_remote_MTA`; guard:
 `The_DSN_of_a_message_relayed_to_a_next_hop_without_DSN_says_relayed`.
+
+Fixed: a message the queue stored here gets a delivered DSN
+(`BounceHandler.SendDeliveredNotificationAsync`), with no Remote-MTA and no Diagnostic-Code, as a
+message delivered over SMTP does; one handed to a next hop without DSN still gets a relayed one.
 
 ---
 
