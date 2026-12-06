@@ -13,7 +13,15 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-06, Hermod `dea6cd90`):** 1603 tests, **all pass**. A fifty-first round tested tags of the DMARC record whose value is outside the syntax
+**State (2026-12-06, Hermod `dea6cd90`):** 1611 tests, 1607 pass, 4 fail on 3 open
+findings. A fifty-second round tested what the reports say of DANE and of the time they cover -
+8 tests, 3 findings: a secure TLSA RRset none of whose records was usable was reported as a
+success under no-policy-found, where RFC 8460 §4.3.2.1 has `tlsa-invalid`
+([T-11](FINDINGS.md#t-11)); a TLS report covered the time since the last one, where §4.1 asks for
+"a full day, from 00:00-24:00 UTC" ([T-12](FINDINGS.md#t-12)); and an aggregate report's period
+began and ended whenever the reporter ran, where RFC 7489 §7.2 asks to "adhere to hour boundaries"
+([R-20](FINDINGS.md#r-20)).
+A fifty-first round tested tags of the DMARC record whose value is outside the syntax
 of RFC 7489 §6.4, which §6.3 discards "in favor of default values (if any)" - 13 tests, 2
 findings: a pct= with a sign was read as a number, pct=-1 or pct=+0 quarantining what p=reject
 should reject ([V-42](FINDINGS.md#v-42)); and a fo= outside its syntax - fo=ds, fo=2 - asked for
@@ -642,7 +650,8 @@ vectors, and the four Linux tools.
 | RFC 5321 §4.4, §4.5.4.1, §6.1; RFC 3461 §5.2.2, RFC 3464 §2.3: a queued message stored here - its Return-Path, the give-up time when the mail store cannot take it, its DSN | 7 | 0 | ~~O-37~~, ~~O-38~~, ~~D-18~~ fixed |
 | RFC 7489 §7.2, Appendix C: a dkim result for every signature in a record of the aggregate report, the reason `sampled_out` | 8 | 0 | ~~R-17~~, ~~R-18~~ fixed |
 | RFC 7489 §6.3, §6.4: a tag of the DMARC record outside its syntax is the default - pct= with a sign, fo= with values it does not have | 13 | 0 | ~~V-42~~, ~~R-19~~ fixed |
-| **Total** | **1603** | **0** | |
+| RFC 8460 §4.3.2.1, §4.1; RFC 7489 §7.2: tlsa-invalid for a secure TLSA RRset with no usable record, the full UTC day of a TLS report, the hour boundaries of an aggregate report | 8 | 4 | T-11, T-12, R-20 |
+| **Total** | **1611** | **4** | |
 
 ## External test partners
 

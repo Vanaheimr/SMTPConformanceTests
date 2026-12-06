@@ -205,7 +205,11 @@ evaluated, and why a disposition is not the policy published; its line numbers r
 `23079ce1`, under `libs/Hermod/Hermod/SMTP/`. The fifty-first (V-42, R-19) tests a tag of the
 DMARC record whose value is outside the syntax of RFC 7489 §6.4 - pct= with a sign, fo= with
 values it does not have -, which §6.3 discards "in favor of default values (if any)"; its line
-numbers refer to `ba8d6bb2`, under `libs/Hermod/Hermod/SMTP/`.
+numbers refer to `ba8d6bb2`, under `libs/Hermod/Hermod/SMTP/`. The fifty-second (T-11, T-12,
+R-20) tests what the reports say of DANE and of the time they cover: a secure TLSA RRset none of
+whose records is usable (RFC 8460 §4.3.2.1), the full UTC day of a TLS report (§4.1), and the hour
+boundaries of an aggregate report's period (RFC 7489 §7.2); its line numbers refer to `dea6cd90`,
+under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -213,7 +217,11 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [T-11](#t-11) | low | TLS-RPT | A secure TLSA RRset none of whose records was usable was reported as a success under no-policy-found, not as tlsa-invalid | 2 |
+| [T-12](#t-12) | low | TLS-RPT | A TLS report covered the time since the last one, not a full UTC day: 13:20:12 to 13:20:12 | 1 |
+| [R-20](#r-20) | low | DMARC reports | The reporting period of an aggregate report was not on hour boundaries: it began and ended when the reporter happened to run | 1 |
 
 ### Closed
 
@@ -4582,6 +4590,22 @@ nothing of an unsigned message whose SPF is none.
 Fixed: the record parser discards a fo= outside dmarc-fo (`DNSVerifier.IsFailureOptions`), and
 `RequestedFailureReports` takes one it is handed as "0" - the DMARC failure is reported.
 
+### R-20
+**Open.** **The reporting period of an aggregate report was not on hour boundaries**
+(`Reporting/DmarcAggregator.cs:116`: a domain's window begins when its first message is recorded;
+`:197`, `:218`, `:231`: it ends, and the next begins, when the reports are drained;
+`Reporting/DmarcReportService.cs:80`: that is an interval after the service started). RFC 7489
+§7.2: "Aggregate reports are most useful when they all cover a common time period." - "Report
+generators SHOULD, wherever possible, adhere to hour boundaries for the reporting period they are
+using." - "For example, starting a per-day report at 00:00; starting per-hour reports at 00:00,
+01:00, 02:00; etc." The date_range of a report sent at once for two messages just recorded is
+`2026-12-06 13:20:37Z .. 2026-12-06 13:20:37Z`; in service, a day from whenever the server started
+to the same time the next day - a domain owner cannot lay it beside another receiver's report.
+Test (`DmarcReportTests.Period`):
+`The_reporting_period_of_an_aggregate_report_is_on_hour_boundaries` - every report sent begins
+and ends on the hour, and ends no later than it is sent; guard:
+`The_reporting_period_of_an_aggregate_report_is_no_time_to_come`.
+
 ## TLS reporting
 
 RFC 8460 as `TlsRptReportService` reports (`TlsRptTests`, through the service directly;
@@ -4750,6 +4774,35 @@ Fixed: when a new id, or the refresh of M-9, cannot be had, the cached policy th
 carries why; a session under it that succeeded is reported as that failure -
 `sts-policy-fetch-error`, `HTTP 500` - with the cached policy as the policy-string. What failed
 in the session itself comes first; a cached policy of mode none says nothing.
+
+### T-11
+**Open.** **A secure TLSA RRset none of whose records was usable was reported as a success under
+no-policy-found** (`SMTPOutboundClient.cs:551`: DANE is active only with a usable record -
+`DaneResult.cs:45`; `:679` to `:683`: without it the session is reported under no-policy-found,
+or the MTA-STS policy; `:786`: the certificate is not looked at). RFC 8460 §4.3.2.1:
+"tlsa-invalid: This indicates a validation error in the TLSA record associated with a DANE
+policy. None of the records in the RRset were found to be valid." RFC 7672 §3.1.3: PKIX-TA(0) and
+PKIX-EE(1) are not for SMTP - the client delivers over TLS, unauthenticated (§2.2), as N-4 has
+it. The next hop "localhost", whose signed zone has a TLSA record PKIX-TA(0) or PKIX-EE(1) of the
+server's own certificate, is reported as `(NoPolicyFound, success)`: the domain owner who
+published TLSA records that no sender can use learns from the report that all is well, and that
+it has no policy. Test (`OutboundClientTests.TlsRptDane`):
+`A_secure_TLSA_RRset_with_no_usable_record_is_reported_as_tlsa_invalid` - PKIX-TA(0), PKIX-EE(1);
+guards: `A_usable_TLSA_record_that_holds_is_reported_as_a_success_under_tlsa`,
+`A_usable_TLSA_record_that_does_not_hold_is_reported_as_a_failure_under_tlsa` - DANE-EE(3).
+
+### T-12
+**Open.** **A TLS report covered the time since the last one, not a full UTC day**
+(`Reporting/TlsRptAggregator.cs:113`: a domain's window begins when its first session is recorded;
+`:166`, `:192`, `:195`: it ends, and the next begins, when the reports are generated;
+`Reporting/TlsRptReportService.cs:77`: that is an interval after the service started). RFC 8460
+§4.1: "The report SHOULD cover a full day, from 00:00-24:00 UTC."; §4.4, of the date-range: "The
+report should be for a full UTC day, 00:00-24:00." The date-range of a report generated at once
+for three sessions just recorded is `2026-12-06T13:20:12Z .. 2026-12-06T13:20:12Z`; in service, a
+day from whenever the server started, so the reports of two senders to one domain cover
+different days. Test (`TlsRptTests.TimeFrame`): `A_TLS_report_covers_full_UTC_days` - every
+report sent begins at 00:00 UTC and ends at 24:00 UTC of a day that is over; guard:
+`A_TLS_report_covers_no_time_to_come`.
 
 ## Priorities and limits
 

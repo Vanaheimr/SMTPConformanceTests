@@ -18,7 +18,7 @@ namespace SMTPConformance.Client.Tests;
 /// and read from the mail it queues.
 /// </summary>
 [TestFixture]
-public sealed class TlsRptTests
+public sealed partial class TlsRptTests
 {
 
     #region Setup
