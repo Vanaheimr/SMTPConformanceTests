@@ -226,7 +226,9 @@ Dot-string or a Quoted-string, and a domain made of sub-domains; its line number
 `f8caa66f`, under `libs/Hermod/Hermod/SMTP/`. The fifty-seventh (C-29, O-39) turns the same
 question to the two clients: what they put into MAIL and RCPT of an envelope address an
 application hands them with control characters in it (RFC 5321 §4.1.2, §2.3.8); its line numbers
-refer to `0cb1d9d9`, under `libs/Hermod/Hermod/SMTP/`.
+refer to `0cb1d9d9`, under `libs/Hermod/Hermod/SMTP/`. The fifty-eighth (C-30) asks what the
+submission client does with the reply to the EHLO it sends again inside TLS (RFC 3207 §4.2, RFC
+5321 §4.1.1.1); its line numbers refer to `c0345810`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -234,7 +236,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [C-30](#c-30) | medium | client | An EHLO the server refused inside TLS - 554, 421, 451, 550 - was taken for one: the client went on with MAIL, RCPT and DATA, and the message was delivered in a session the server had not opened | 4 |
 
 ### Closed
 
@@ -2244,6 +2248,26 @@ Fixed: the new `SmtpPath.HasControlCharacter` says whether a mailbox has one of 
 or 127 in it. An envelope whose reverse-path or a recipient has one is the caller's error, as an
 ENVID that cannot be one is: `MailSentStatus.InvalidEnvelopeAddress`, no MAIL, no RCPT, no retry,
 and the address is not logged.
+
+### C-30
+**Open.** **An EHLO the server refused inside TLS was taken for one**
+(`SMTPSubmissionClient/SMTPSubmissionClient.cs:1160`: the EHLO after the TLS handshake, its reply
+put in place of the first one's; `:1180`, `:1185`: the reply read for the extensions it offers,
+whatever its code - the first EHLO's reply is checked at `:1079` and `:1094`, this one is not).
+RFC 3207 §4.2: "Upon completion of the TLS handshake, the SMTP protocol is reset to the initial
+state (the state in SMTP after a server issues a 220 service ready greeting)", and "The client
+SHOULD send an EHLO command as the first command after a successful TLS negotiation"; RFC 5321
+§4.1.1.1: "In any event, a client MUST issue HELO or EHLO before starting a mail transaction";
+§4.1.4: to an EHLO that "is not acceptable to the SMTP server, 501, 500, 502, or 550 failure
+replies MUST be returned as appropriate. The SMTP server MUST stay in the same state after
+transmitting these replies that it was in before the EHLO was received." A server that answers
+the EHLO inside TLS with `554 5.7.1 Not you` has opened no session there - a 421 closes it, a 451
+puts it off -, and the client sent `MAIL FROM:<app@client.example>`, RCPT and DATA all the same:
+the message went in a session the server had refused, and to a server that keeps to §4.1.4 the
+MAIL is out of sequence. Nor did the client send the HELO that §3.2 has it fall back to ("the
+client SHOULD be able to fall back and send HELO"). Test (`SubmissionClientTests.EhloInTls`):
+`No_mail_transaction_after_a_refused_EHLO_inside_TLS` - 554, 421, 451, 550 (with a HELO the server
+accepted before it, a MAIL is fine); guard: `The_message_goes_after_an_accepted_EHLO_inside_TLS`.
 
 ---
 

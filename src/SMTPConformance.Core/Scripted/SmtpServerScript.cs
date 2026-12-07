@@ -87,6 +87,12 @@ public sealed class SmtpServerScript
     public String[]?                EhloReply          { get; init; }
 
     /// <summary>
+    /// When set, the complete reply to an EHLO inside TLS - after STARTTLS -, instead of
+    /// EhloReply or the extension list.
+    /// </summary>
+    public String[]?                EhloReplyInTls     { get; init; }
+
+    /// <summary>
     /// Offer STARTTLS with this certificate. Null: STARTTLS is neither advertised nor accepted.
     /// </summary>
     public X509Certificate2?        Certificate        { get; init; }
@@ -214,6 +220,11 @@ public sealed class SmtpServerScript
             {
 
                 case "EHLO":
+                    if (EhloReplyInTls is not null && s.IsTls)
+                    {
+                        await s.ReplyAsync(EhloReplyInTls);
+                        break;
+                    }
                     if (EhloReply is not null)
                     {
                         await s.ReplyAsync(EhloReply);
