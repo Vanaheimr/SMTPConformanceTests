@@ -223,7 +223,10 @@ RFC 5802 §5.1 reserves in a SCRAM server-first-message; its line numbers refer 
 under `libs/Hermod/Hermod/SMTP/`. The fifty-sixth (S-68, S-69) reads the mailbox of a path with
 the grammar of RFC 5321 §4.1.2, beyond the address literals of S-59: a local part that is a
 Dot-string or a Quoted-string, and a domain made of sub-domains; its line numbers refer to
-`f8caa66f`, under `libs/Hermod/Hermod/SMTP/`.
+`f8caa66f`, under `libs/Hermod/Hermod/SMTP/`. The fifty-seventh (C-29, O-39) turns the same
+question to the two clients: what they put into MAIL and RCPT of an envelope address an
+application hands them with control characters in it (RFC 5321 §4.1.2, §2.3.8); its line numbers
+refer to `0cb1d9d9`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -231,7 +234,10 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [C-29](#c-29) | medium | client | An envelope address with CR LF went into MAIL and RCPT as it was: `you@scripted.test\r\nRCPT TO:<postmaster` named the server a second recipient; a bare CR, a bare LF, an HT went on the wire too | 6 |
+| [O-39](#o-39) | medium | outbound | The relay put an envelope address with CR LF into MAIL and RCPT as it was: `you\r\nRCPT TO:<postmaster>...` named the next hop a second recipient; a bare LF and an HT went on the wire too | 4 |
 
 ### Closed
 
@@ -2214,6 +2220,27 @@ nonce does not begin with the client's, one without s= or i= - is answered with 
 §4: "If the client wishes to cancel the authentication exchange, it issues a line with a single
 "*""), where before the server's challenge was left without a response.
 
+### C-29
+**Open.** **An envelope address with control characters went into MAIL and RCPT as it was**
+(`SMTPSubmissionClient/SMTPSubmissionClient.cs:1451`, `:1478`: "MAIL FROM:<" and "RCPT TO:<"
+with the address between them; `EMail/Helpers/SimpleEMailAddress.cs:65`: `^<?([^@]+)@([^@\>]+)>?$`
+takes any character but "@" before the "@", and any but "@" and ">" after it - CR and LF too).
+RFC 5321 §4.1.2: "Systems MUST NOT define mailboxes in such a way as to require the use in SMTP of
+non-ASCII characters (octets with the high order bit set to one) or ASCII "control characters"
+(decimal value 0-31 and 127). These characters MUST NOT be used in MAIL or RCPT commands or other
+commands that require mailbox names"; §2.3.8: "SMTP client implementations MUST NOT transmit
+these characters except when they are intended as line terminators". A recipient
+`you@scripted.test` CR LF `RCPT TO:<postmaster` is sent as `RCPT TO:<you@scripted.test` and
+`RCPT TO:<postmaster>` - two commands, the second a recipient the application never named; so is
+one with CR LF and the command in the local part, and a reverse-path `app@client.example` CR LF
+`RCPT TO:<postmaster`. A bare LF ends the command early as well, a bare CR and an HT go into the
+RCPT as they are. Whoever puts a recipient into the envelope - an address field of a web form -
+adds recipients, and commands, of their own. No encoding carries a control character in a
+mailbox: a Quoted-string does not either (qtextSMTP, quoted-pairSMTP are %d32-126). Test
+(`SubmissionClientTests.Envelope`): `No_control_character_goes_into_MAIL_or_RCPT` - CR LF in the
+domain, in the local part, in the reverse-path, a bare LF, a bare CR, an HT; guard:
+`An_envelope_without_control_characters_is_sent`.
+
 ---
 
 ## Outbound client (`SMTPOutboundClient`)
@@ -2854,6 +2881,23 @@ it is kept and tried for as long as the store refuses, past any give-up time. Te
 Fixed: an attempt that failed with an error is given up on as one a 4yz reply refused - past
 the give-up time or after its retries, failed, and bounced; not when the queue is being stopped,
 which cut the attempt short.
+
+### O-39
+**Open.** **The relay put an envelope address with control characters into MAIL and RCPT as it
+was** (`DsnCommands.cs:186`, `:192`, `SMTPOutboundClient.cs:1035`: "MAIL FROM:<" and "RCPT TO:<"
+with the address between them, as `SMTPOutboundClient.cs:992` and `:1036` use them). RFC 5321
+§4.1.2: "These characters MUST NOT be used in MAIL or RCPT commands or other commands that
+require mailbox names", of ASCII "control characters" (decimal value 0-31 and 127); §2.3.8: "SMTP
+client implementations MUST NOT transmit these characters except when they are intended as line
+terminators". An envelope given to `MailSender.SendDirectAsync` with a recipient `you` CR LF
+`RCPT TO:<postmaster>` CR LF `NOOP <x@outbound.test` is relayed as `RCPT TO:<you`,
+`RCPT TO:<postmaster>` and `NOOP <x@outbound.test>`, and a reverse-path with CR LF and a command
+in it the same way: the next hop is named a recipient the application never named. A bare LF
+ends the command early as well, an HT goes into the RCPT as it is. The server does not take such
+a path since S-68 and S-69; an application that hands the relay its envelope directly still
+can. Test (`OutboundClientTests.Envelope`): `No_control_character_goes_into_a_relayed_MAIL_or_RCPT`
+- CR LF in the local part, in the reverse-path, a bare LF, an HT; guard:
+`A_relayed_envelope_without_control_characters_is_sent`.
 
 ---
 
