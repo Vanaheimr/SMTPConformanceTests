@@ -13,7 +13,14 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-07, Hermod `b0f713bb`):** 1682 tests, **all pass**. A fifty-eighth round asked what the submission client does with the reply to the EHLO it
+**State (2026-12-07, Hermod `b0f713bb`):** 1689 tests, 1684 pass, 5 fail on 1 open
+finding. A fifty-ninth round asked what the server puts into its Received line of the name the
+reverse DNS gives the client's address - 7 tests, 1 finding: the name of the PTR record went in as
+it was, and a PTR record with CR LF in a label - which RFC 2181 §11 allows, and which the owner of
+the address writes - made a header field of its own in every message from that address, where RFC
+5321 §4.4 has `TCP-info = address-literal / ( Domain FWS address-literal )`
+([S-70](FINDINGS.md#s-70)).
+A fifty-eighth round asked what the submission client does with the reply to the EHLO it
 sends again inside TLS - 5 tests, 1 finding: a server that answered it with `554 5.7.1 Not you`,
 421, 451 or 550 had opened no session there, and the client went on with MAIL, RCPT and DATA all
 the same, where RFC 3207 §4.2 resets the session to the greeting with the handshake and RFC 5321
@@ -693,7 +700,8 @@ vectors, and the four Linux tools.
 | RFC 5321 §4.1.2, §4.1.1.3: the mailbox of a path as the grammar has it - a local part that is a Dot-string or a Quoted-string, a domain of sub-domains | 21 | 0 | ~~S-68~~, ~~S-69~~ fixed |
 | RFC 5321 §4.1.2, §2.3.8: no control character in an envelope address the clients put into MAIL and RCPT | 14 | 0 | ~~C-29~~, ~~O-39~~ fixed |
 | RFC 3207 §4.2, RFC 5321 §4.1.1.1, §4.1.4: no mail transaction after the EHLO inside TLS was refused | 5 | 0 | ~~C-30~~ fixed |
-| **Total** | **1682** | **0** | |
+| RFC 5321 §4.4, RFC 2181 §11: no reverse name that is no Domain in the TCP-info of the Received line | 7 | 5 | S-70 |
+| **Total** | **1689** | **5** | |
 
 ## External test partners
 

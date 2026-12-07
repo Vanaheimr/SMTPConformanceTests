@@ -228,7 +228,10 @@ question to the two clients: what they put into MAIL and RCPT of an envelope add
 application hands them with control characters in it (RFC 5321 §4.1.2, §2.3.8); its line numbers
 refer to `0cb1d9d9`, under `libs/Hermod/Hermod/SMTP/`. The fifty-eighth (C-30) asks what the
 submission client does with the reply to the EHLO it sends again inside TLS (RFC 3207 §4.2, RFC
-5321 §4.1.1.1); its line numbers refer to `c0345810`, under `libs/Hermod/Hermod/SMTP/`.
+5321 §4.1.1.1); its line numbers refer to `c0345810`, under `libs/Hermod/Hermod/SMTP/`. The
+fifty-ninth (S-70) asks what the server puts into the TCP-info of its Received line of the name the
+reverse DNS gives the client's address (RFC 5321 §4.4, RFC 2181 §11); its line numbers refer to
+`b0f713bb`, under `libs/Hermod/Hermod/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -236,7 +239,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-70](#s-70) | **high** | server | The name the reverse DNS gave the client's address went into the Received line as it was: a PTR record with CR LF in a label made a header field of its own in every message from that address; a space, a parenthesis, an underscore broke the TCP-info | 5 |
 
 ### Closed
 
@@ -1776,6 +1781,31 @@ neither end - a U-label is one when it has an A-label -, and a domain in bracket
 literal, as since S-59. A path that is no mailbox is 501 5.5.4, except "<>" in MAIL and
 "<Postmaster>" in RCPT. A final dot makes no Domain either: `<bob@intranet.>` is 501 now, before
 RFC 6409 §4.2 asks whether the domain is fully qualified.
+
+### S-70
+**Open.** **The name the reverse DNS gave the client's address went into the Received line as it
+was** (`SMTP/SMTPSession.cs:1944`: the name of the PTR record, or "unknown", and `:1952`: put
+between "(" and the address literal; `SMTP/DNSVerifications/DNSVerifier.cs:1045`: the target of the
+PTR record, its trailing dot cut; `DNS/Helpers/DNSTools.cs:255`, `DNS/DNSServiceName.cs:318`: a
+label read from the wire as UTF-8, with only "\" and "." escaped). RFC 5321 §4.4:
+`TCP-info = address-literal / ( Domain FWS address-literal )`, "Information derived by server from
+TCP connection not client EHLO"; §4.1.2: `Domain = sub-domain *("." sub-domain)`, of letters,
+digits and hyphens. RFC 2181 §11: "Those restrictions aside, any binary string whatever can be used
+as the label of any resource record" - and the PTR record of an address is written by whoever owns
+the address, the client's own. One with the target `mail` CR LF `X-Injected: yes.client.example`
+made the Received line `Received: from client.example (mail` and a field of its own,
+`X-Injected: yes.client.example [127.0.0.21]) by mx.hermod.test ...`, in every message from that
+address - below the server's own Authentication-Results, above the message's own header: an
+Authentication-Results of the server's authserv-id, a spam verdict, whatever the client wants the
+mailbox to read as written by this server (RFC 5322 §2.2: header fields "are lines beginning with
+a field name, followed by a colon"). A bare LF did the same; a space, a parenthesis and an
+underscore (`mail_1.client.example`) made a TCP-info that is no `Domain FWS address-literal`. The
+check the server makes of the EHLO name since S-30 - a name that is no Domain is no From-domain -
+it does not make of the reverse name. Test (`ReceivedReverseNameTests`, the clients connecting
+from addresses of the loopback network, each with its PTR record):
+`The_Received_line_takes_no_reverse_name_that_is_no_Domain` - CR LF and a header field, a space, a
+parenthesis, an underscore, a bare LF; guard: `The_Received_line_names_the_client_by_its_reverse_name`
+- `mail.client.example`, `mail-1.sub.client.example`.
 
 ---
 
