@@ -30,7 +30,6 @@ public sealed partial class SubmissionClientTests
 
 
     [TestCaseSource(nameof(RefusedEhloInsideTls))]
-    [Category(TestCategories.KnownIssue)]
     [Description("RFC 3207 §4.2: \"Upon completion of the TLS handshake, the SMTP protocol is reset to the initial state\"; RFC 5321 §4.1.1.1: \"In any event, a client MUST issue HELO or EHLO before starting a mail transaction\" - an EHLO the server refused is none, and the client starts no transaction until a HELO or EHLO is accepted")]
     public async Task No_mail_transaction_after_a_refused_EHLO_inside_TLS(String Reply)
     {

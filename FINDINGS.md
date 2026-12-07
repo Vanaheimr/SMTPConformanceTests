@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `c0345810`**
-(Styx `6dc4bb30`), which closes every finding of all fifty-seven rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `b0f713bb`**
+(Styx `6dc4bb30`), which closes every finding of all fifty-eight rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -236,9 +236,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [C-30](#c-30) | medium | client | An EHLO the server refused inside TLS - 554, 421, 451, 550 - was taken for one: the client went on with MAIL, RCPT and DATA, and the message was delivered in a session the server had not opened | 4 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -381,6 +379,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [C-27](#c-27) | medium | client | Two recipients whose local-parts differed in case alone were one: `Smith` and `smith` got one RCPT, and one of them nothing | 4 | [Vanaheimr/Hermod#377](https://github.com/Vanaheimr/Hermod/pull/377) |
 | [C-28](#c-28) | low | client | A SCRAM server-first-message with m= was taken: the client signed in and sent the message, where RFC 5802 §5.1 has m= "MUST cause authentication failure" | 2 | [Vanaheimr/Hermod#441](https://github.com/Vanaheimr/Hermod/pull/441) |
 | [C-29](#c-29) | medium | client | An envelope address with CR LF went into MAIL and RCPT as it was: `you@scripted.test\r\nRCPT TO:<postmaster` named the server a second recipient; a bare CR, a bare LF, an HT went on the wire too | 6 | [Vanaheimr/Hermod#448](https://github.com/Vanaheimr/Hermod/pull/448) |
+| [C-30](#c-30) | medium | client | An EHLO the server refused inside TLS - 554, 421, 451, 550 - was taken for one: the client went on with MAIL, RCPT and DATA, and the message was delivered in a session the server had not opened | 4 | [Vanaheimr/Hermod#452](https://github.com/Vanaheimr/Hermod/pull/452) |
 | [D-1](#d-1) | **high** | reports | Bounces had CR CR LF line ends | 1 | [Vanaheimr/Hermod#134](https://github.com/Vanaheimr/Hermod/pull/134) |
 | [D-4](#d-4) | **high** | reports | A message that mentions "multipart/report" or quotes a bounce failed without a bounce | 3 | [Vanaheimr/Hermod#134](https://github.com/Vanaheimr/Hermod/pull/134) |
 | [D-2](#d-2) | medium | reports | Every bounce had the same Message-ID, `System.Func`1[System.Guid]`, and an invalid boundary | 1 | [Vanaheimr/Hermod#134](https://github.com/Vanaheimr/Hermod/pull/134) |
@@ -576,7 +575,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 783 tests for these are part of the merge gate now; the observations the first
+The 787 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -2250,7 +2249,7 @@ ENVID that cannot be one is: `MailSentStatus.InvalidEnvelopeAddress`, no MAIL, n
 and the address is not logged.
 
 ### C-30
-**Open.** **An EHLO the server refused inside TLS was taken for one**
+**Closed** in [Vanaheimr/Hermod#452](https://github.com/Vanaheimr/Hermod/pull/452) (`b0f713bb`). **An EHLO the server refused inside TLS was taken for one**
 (`SMTPSubmissionClient/SMTPSubmissionClient.cs:1160`: the EHLO after the TLS handshake, its reply
 put in place of the first one's; `:1180`, `:1185`: the reply read for the extensions it offers,
 whatever its code - the first EHLO's reply is checked at `:1079` and `:1094`, this one is not).
@@ -2268,6 +2267,10 @@ MAIL is out of sequence. Nor did the client send the HELO that §3.2 has it fall
 client SHOULD be able to fall back and send HELO"). Test (`SubmissionClientTests.EhloInTls`):
 `No_mail_transaction_after_a_refused_EHLO_inside_TLS` - 554, 421, 451, 550 (with a HELO the server
 accepted before it, a MAIL is fine); guard: `The_message_goes_after_an_accepted_EHLO_inside_TLS`.
+
+Fixed: both EHLOs go through the same check. To 500, 501, 502, 504 and 550 the client falls back
+to HELO, and the transaction follows an accepted HELO; to any other refusal, or a refused HELO, it
+starts no mail transaction - inside TLS as before it.
 
 ---
 
