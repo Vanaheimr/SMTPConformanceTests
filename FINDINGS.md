@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `0cb1d9d9`**
-(Styx `6dc4bb30`), which closes every finding of all fifty-six rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `c0345810`**
+(Styx `6dc4bb30`), which closes every finding of all fifty-seven rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -234,10 +234,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [C-29](#c-29) | medium | client | An envelope address with CR LF went into MAIL and RCPT as it was: `you@scripted.test\r\nRCPT TO:<postmaster` named the server a second recipient; a bare CR, a bare LF, an HT went on the wire too | 6 |
-| [O-39](#o-39) | medium | outbound | The relay put an envelope address with CR LF into MAIL and RCPT as it was: `you\r\nRCPT TO:<postmaster>...` named the next hop a second recipient; a bare LF and an HT went on the wire too | 4 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -360,6 +357,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [O-36](#o-36) | medium | outbound | The certificate of the host of an address literal was checked against the text of the literal: no certificate for its address matched, and a client that wants valid certificates delivered to no address literal | 2 | [Vanaheimr/Hermod#372](https://github.com/Vanaheimr/Hermod/pull/372) |
 | [O-37](#o-37) | low | outbound | A queued message the queue stored here kept the Return-Path it came with: two, the envelope's and its own | 1 | [Vanaheimr/Hermod#413](https://github.com/Vanaheimr/Hermod/pull/413) |
 | [O-38](#o-38) | medium | outbound | A delivery that failed with an error - a mail store that cannot take the message - was never given up on: deferred past the give-up time, the sender never told | 1 | [Vanaheimr/Hermod#413](https://github.com/Vanaheimr/Hermod/pull/413) |
+| [O-39](#o-39) | medium | outbound | The relay put an envelope address with CR LF into MAIL and RCPT as it was: `you\r\nRCPT TO:<postmaster>...` named the next hop a second recipient; a bare LF and an HT went on the wire too | 4 | [Vanaheimr/Hermod#448](https://github.com/Vanaheimr/Hermod/pull/448) |
 | [C-11](#c-11) | low | client | One refused recipient stopped the message for all | 1 | [Vanaheimr/Hermod#131](https://github.com/Vanaheimr/Hermod/pull/131) |
 | [C-12](#c-12) | medium | SCRAM client | A 235 without the server-final-message was taken as success: the server never proved it knows the password | 1 | [Vanaheimr/Hermod#284](https://github.com/Vanaheimr/Hermod/pull/284) |
 | [C-13](#c-13) | low | SCRAM client | The client did not normalize the password (SASLprep) | 1 | [Vanaheimr/Hermod#284](https://github.com/Vanaheimr/Hermod/pull/284) |
@@ -378,6 +376,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [C-26](#c-26) | medium | client | Binary data - a line of more than 998 octets, a NUL - went to a server without BINARYMIME | 4 | [Vanaheimr/Hermod#331](https://github.com/Vanaheimr/Hermod/pull/331) |
 | [C-27](#c-27) | medium | client | Two recipients whose local-parts differed in case alone were one: `Smith` and `smith` got one RCPT, and one of them nothing | 4 | [Vanaheimr/Hermod#377](https://github.com/Vanaheimr/Hermod/pull/377) |
 | [C-28](#c-28) | low | client | A SCRAM server-first-message with m= was taken: the client signed in and sent the message, where RFC 5802 §5.1 has m= "MUST cause authentication failure" | 2 | [Vanaheimr/Hermod#441](https://github.com/Vanaheimr/Hermod/pull/441) |
+| [C-29](#c-29) | medium | client | An envelope address with CR LF went into MAIL and RCPT as it was: `you@scripted.test\r\nRCPT TO:<postmaster` named the server a second recipient; a bare CR, a bare LF, an HT went on the wire too | 6 | [Vanaheimr/Hermod#448](https://github.com/Vanaheimr/Hermod/pull/448) |
 | [D-1](#d-1) | **high** | reports | Bounces had CR CR LF line ends | 1 | [Vanaheimr/Hermod#134](https://github.com/Vanaheimr/Hermod/pull/134) |
 | [D-4](#d-4) | **high** | reports | A message that mentions "multipart/report" or quotes a bounce failed without a bounce | 3 | [Vanaheimr/Hermod#134](https://github.com/Vanaheimr/Hermod/pull/134) |
 | [D-2](#d-2) | medium | reports | Every bounce had the same Message-ID, `System.Func`1[System.Guid]`, and an invalid boundary | 1 | [Vanaheimr/Hermod#134](https://github.com/Vanaheimr/Hermod/pull/134) |
@@ -573,7 +572,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 773 tests for these are part of the merge gate now; the observations the first
+The 783 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -2221,7 +2220,7 @@ nonce does not begin with the client's, one without s= or i= - is answered with 
 "*""), where before the server's challenge was left without a response.
 
 ### C-29
-**Open.** **An envelope address with control characters went into MAIL and RCPT as it was**
+**Closed** in [Vanaheimr/Hermod#448](https://github.com/Vanaheimr/Hermod/pull/448) (`c0345810`). **An envelope address with control characters went into MAIL and RCPT as it was**
 (`SMTPSubmissionClient/SMTPSubmissionClient.cs:1451`, `:1478`: "MAIL FROM:<" and "RCPT TO:<"
 with the address between them; `EMail/Helpers/SimpleEMailAddress.cs:65`: `^<?([^@]+)@([^@\>]+)>?$`
 takes any character but "@" before the "@", and any but "@" and ">" after it - CR and LF too).
@@ -2240,6 +2239,11 @@ mailbox: a Quoted-string does not either (qtextSMTP, quoted-pairSMTP are %d32-12
 (`SubmissionClientTests.Envelope`): `No_control_character_goes_into_MAIL_or_RCPT` - CR LF in the
 domain, in the local part, in the reverse-path, a bare LF, a bare CR, an HT; guard:
 `An_envelope_without_control_characters_is_sent`.
+
+Fixed: the new `SmtpPath.HasControlCharacter` says whether a mailbox has one of decimal 0 to 31
+or 127 in it. An envelope whose reverse-path or a recipient has one is the caller's error, as an
+ENVID that cannot be one is: `MailSentStatus.InvalidEnvelopeAddress`, no MAIL, no RCPT, no retry,
+and the address is not logged.
 
 ---
 
@@ -2883,7 +2887,7 @@ the give-up time or after its retries, failed, and bounced; not when the queue i
 which cut the attempt short.
 
 ### O-39
-**Open.** **The relay put an envelope address with control characters into MAIL and RCPT as it
+**Closed** in [Vanaheimr/Hermod#448](https://github.com/Vanaheimr/Hermod/pull/448) (`c0345810`). **The relay put an envelope address with control characters into MAIL and RCPT as it
 was** (`DsnCommands.cs:186`, `:192`, `SMTPOutboundClient.cs:1035`: "MAIL FROM:<" and "RCPT TO:<"
 with the address between them, as `SMTPOutboundClient.cs:992` and `:1036` use them). RFC 5321
 §4.1.2: "These characters MUST NOT be used in MAIL or RCPT commands or other commands that
@@ -2898,6 +2902,11 @@ a path since S-68 and S-69; an application that hands the relay its envelope dir
 can. Test (`OutboundClientTests.Envelope`): `No_control_character_goes_into_a_relayed_MAIL_or_RCPT`
 - CR LF in the local part, in the reverse-path, a bare LF, an HT; guard:
 `A_relayed_envelope_without_control_characters_is_sent`.
+
+Fixed: `SMTPOutboundClient.SendAsync` takes an envelope with a control character in an address to
+no host - a permanent failure, 553 with 5.1.7 for the reverse-path and 5.1.3 for a recipient (RFC
+3463 X.1.7, X.1.3) -, which covers `MailSender.SendDirectAsync` and the queue; `MailSender.SendAsync`
+does not queue such a message at all and throws an `ArgumentException`, as it does for a bad ENVID.
 
 ---
 

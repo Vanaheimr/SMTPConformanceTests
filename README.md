@@ -13,13 +13,12 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-07, Hermod `0cb1d9d9`):** 1677 tests, 1667 pass, 10 fail on 2 open
-findings. A fifty-seventh round turned the mailbox grammar to the two clients - 14 tests, 2
+**State (2026-12-07, Hermod `c0345810`):** 1677 tests, **all pass**. A fifty-seventh round turned the mailbox grammar to the two clients - 14 tests, 2
 findings: an envelope address an application handed the submission client with CR LF in it went
 into MAIL and RCPT as it was, so that `you@scripted.test` CR LF `RCPT TO:<postmaster` named the
 server a second recipient, where RFC 5321 §4.1.2 says control characters "MUST NOT be used in MAIL
 or RCPT commands" ([C-29](FINDINGS.md#c-29)); and the relay did the same with the envelope given
-to `MailSender.SendDirectAsync` ([O-39](FINDINGS.md#o-39)).
+to `MailSender.SendDirectAsync` ([O-39](FINDINGS.md#o-39)). Both fixed in [#448](https://github.com/Vanaheimr/Hermod/pull/448).
 A fifty-sixth round read the mailbox of a path with the grammar of RFC 5321 §4.1.2 -
 21 tests, 2 findings: a local part that is no Dot-string - `a..b`, `.alice`, `alice.`,
 `john doe`, `a,b` - was taken in MAIL and RCPT, where `Local-part = Dot-string / Quoted-string`
@@ -686,8 +685,8 @@ vectors, and the four Linux tools.
 | RFC 8601 §2.2, §2.7.1; RFC 6376 §3.5: the receiver's Authentication-Results read with the grammar - an address literal as pvalue, a d= that is no domain-name as header.d | 16 | 0 | ~~S-66~~, ~~S-67~~ fixed |
 | RFC 8617 §4.1.1, RFC 8601 §2.2: the AAR of a hop that authenticated nothing; RFC 5802 §5.1, §7: m= in a SCRAM server-first-message | 6 | 0 | ~~A-12~~, ~~C-28~~ fixed |
 | RFC 5321 §4.1.2, §4.1.1.3: the mailbox of a path as the grammar has it - a local part that is a Dot-string or a Quoted-string, a domain of sub-domains | 21 | 0 | ~~S-68~~, ~~S-69~~ fixed |
-| RFC 5321 §4.1.2, §2.3.8: no control character in an envelope address the clients put into MAIL and RCPT | 14 | 10 | C-29, O-39 |
-| **Total** | **1677** | **10** | |
+| RFC 5321 §4.1.2, §2.3.8: no control character in an envelope address the clients put into MAIL and RCPT | 14 | 0 | ~~C-29~~, ~~O-39~~ fixed |
+| **Total** | **1677** | **0** | |
 
 ## External test partners
 

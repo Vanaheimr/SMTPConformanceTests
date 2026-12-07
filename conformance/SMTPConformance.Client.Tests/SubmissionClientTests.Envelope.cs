@@ -64,7 +64,6 @@ public sealed partial class SubmissionClientTests
 
 
     [TestCaseSource(nameof(ControlCharactersInTheEnvelope))]
-    [Category(TestCategories.KnownIssue)]
     [Description("RFC 5321 §4.1.2: \"Systems MUST NOT define mailboxes in such a way as to require the use in SMTP of non-ASCII characters (octets with the high order bit set to one) or ASCII \"control characters\" (decimal value 0-31 and 127). These characters MUST NOT be used in MAIL or RCPT commands or other commands that require mailbox names\"; §2.3.8: \"SMTP client implementations MUST NOT transmit these characters except when they are intended as line terminators\" - an envelope address with CR, LF or another control character is sent in no MAIL or RCPT, and the command the address carries is sent as none of its own")]
     public async Task No_control_character_goes_into_MAIL_or_RCPT(String MailFrom, String RcptTo)
     {
