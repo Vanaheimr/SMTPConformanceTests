@@ -13,7 +13,15 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-09, Hermod `1b645306`):** 1689 tests, **all pass**. A fifty-ninth round asked what the server puts into its Received line of the name the
+**State (2026-12-09, Hermod `1b645306`):** 1701 tests, 1691 pass, 10 fail on 3 open
+findings. A sixtieth round asked what a read receipt takes from the subject of the message, and
+how it is dated - 12 tests, 3 findings: the subject went into the header of the receipt as it was
+decoded, and an encoded word with CR LF made a header field of its own - a Bcc, a
+Disposition-Notification-To - also in the MDNs the server sends on its own
+([K-12](FINDINGS.md#k-12)); a subject in encoded words came out as 8-bit text in the header
+([K-13](FINDINGS.md#k-13)); the receipt was dated with the obsolete zone "GMT"
+([K-14](FINDINGS.md#k-14)).
+A fifty-ninth round asked what the server puts into its Received line of the name the
 reverse DNS gives the client's address - 7 tests, 1 finding: the name of the PTR record went in as
 it was, and a PTR record with CR LF in a label - which RFC 2181 §11 allows, and which the owner of
 the address writes - made a header field of its own in every message from that address, where RFC
@@ -700,7 +708,8 @@ vectors, and the four Linux tools.
 | RFC 5321 §4.1.2, §2.3.8: no control character in an envelope address the clients put into MAIL and RCPT | 14 | 0 | ~~C-29~~, ~~O-39~~ fixed |
 | RFC 3207 §4.2, RFC 5321 §4.1.1.1, §4.1.4: no mail transaction after the EHLO inside TLS was refused | 5 | 0 | ~~C-30~~ fixed |
 | RFC 5321 §4.4, RFC 2181 §11: no reverse name that is no Domain in the TCP-info of the Received line | 7 | 0 | ~~S-70~~ fixed |
-| **Total** | **1689** | **0** | |
+| RFC 5322 §2.2, §3.3, §4, RFC 2047, RFC 8098 §2.1: what a read receipt takes from the subject, and its date | 12 | 10 | K-12, K-13, K-14 |
+| **Total** | **1701** | **10** | |
 
 ## External test partners
 

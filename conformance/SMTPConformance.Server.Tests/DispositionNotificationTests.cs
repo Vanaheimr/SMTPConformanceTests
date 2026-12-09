@@ -41,11 +41,12 @@ public sealed class DispositionNotificationTests : HermodServerTestBase
                                   String   From                       = "Sender <" + Sender + ">",
                                   Boolean  WithMessageId              = true,
                                   String   MoreHeaders                = "",
-                                  String   Body                       = "Did you get this?\r\n")
+                                  String   Body                       = "Did you get this?\r\n",
+                                  String?  Subject                    = null)
 
         => $"From: {From}\r\n" +
            "To: Alice <alice@hermod.test>\r\n" +
-           $"Subject: {Marker}\r\n" +
+           $"Subject: {Subject ?? Marker}\r\n" +
            "Date: Fri, 20 Nov 2026 10:00:00 +0100\r\n" +
            (WithMessageId ? $"Message-ID: <{Marker}@client.example>\r\n" : "") +
            (DispositionNotificationTo is not null ? $"Disposition-Notification-To: {DispositionNotificationTo}\r\n" : "") +
@@ -548,6 +549,148 @@ public sealed class DispositionNotificationTests : HermodServerTestBase
 
     #endregion
 
+
+    #region What the MDN takes from the message's Subject, and its Date
+
+    /// <summary>
+    /// A text as one encoded word of RFC 2047, UTF-8 in base64: what a sender writes into a
+    /// header in US-ASCII, whatever the text holds.
+    /// </summary>
+    internal static String EncodedWord(String Text)
+        => "=?utf-8?B?" + Convert.ToBase64String(Encoding.UTF8.GetBytes(Text)) + "?=";
+
+    /// <summary>
+    /// The header section of a message, up to the first empty line.
+    /// </summary>
+    internal static String HeaderSection(String Message)
+    {
+        var end = Message.IndexOf("\r\n\r\n", StringComparison.Ordinal);
+        return end >= 0 ? Message[..(end + 2)] : Message;
+    }
+
+    /// <summary>
+    /// The lines of a header section, broken at CR LF and at a bare CR or LF alike - whatever a
+    /// reader takes for the end of a line.
+    /// </summary>
+    internal static IReadOnlyList<String> HeaderLines(String Message)
+        => Regex.Split(HeaderSection(Message), "\r\n|\r|\n");
+
+    /// <summary>
+    /// The Subject of a message, unfolded, its encoded words (RFC 2047, B and Q, in UTF-8) decoded.
+    /// </summary>
+    internal static String DecodedSubject(String Message)
+    {
+
+        var subject = ReportMail.Headers(Message).GetValueOrDefault("Subject") ?? "";
+
+        // §6.2: white space between adjacent encoded words is ignored.
+        subject = Regex.Replace(subject, @"(\?=)\s+(=\?)", "$1$2");
+
+        return Regex.Replace(subject, @"=\?utf-8\?(?<e>[BbQq])\?(?<t>[^?]*)\?=", word => {
+            var text  = word.Groups["t"].Value;
+            var bytes = word.Groups["e"].Value is "B" or "b"
+                            ? Convert.FromBase64String(text)
+                            : Regex.Replace(text.Replace('_', ' '), "=([0-9A-Fa-f]{2})", hex => ((Char) Convert.ToByte(hex.Groups[1].Value, 16)).ToString()).
+                                    Select(c => (Byte) c).ToArray();
+            return Encoding.UTF8.GetString(bytes);
+        }, RegexOptions.IgnoreCase);
+
+    }
+
+    /// <summary>
+    /// RFC 5322 §3.3: date-time = [ day-of-week "," ] date time [CFWS], zone = (FWS ( "+" /
+    /// "-" ) 4DIGIT) / obs-zone - the zone without obs-zone, which is not to be generated (§4).
+    /// </summary>
+    internal static readonly Regex DateTimeField = new(@"^(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]*,[ \t]*)?\d{1,2}[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+\d{4}[ \t]+\d{2}:\d{2}(?::\d{2})?[ \t]+[+-]\d{4}$");
+
+
+    public static IEnumerable<TestCaseData> SubjectsWithAFieldOfTheirOwn()
+    {
+
+        static TestCaseData Case(String Subject, String Field, String What)
+            => new TestCaseData(EncodedWord(Subject), Field).SetName($"The subject makes no header field of its own in the MDN: {What}")
+                                                            .SetProperty("Finding", "K-12");
+
+        yield return Case("Termin\r\nX-Injected: yes",                              "X-Injected",                   "CR LF and a field");
+        yield return Case("Termin\r\nDisposition-Notification-To: " + Sender,     "Disposition-Notification-To",  "CR LF and a request for an MDN");
+        yield return Case("Termin\nX-Injected: yes",                                "X-Injected",                   "a bare LF and a field");
+
+    }
+
+
+    [TestCaseSource(nameof(SubjectsWithAFieldOfTheirOwn))]
+    [Category(TestCategories.KnownIssue)]
+    [Description("RFC 5322 §2.2: \"A field body MUST NOT include CR and LF except when used in \"folding\" and \"unfolding\"\"; RFC 2047 §5: an encoded word \"may replace a 'text' token\" of a Subject - a CR LF in its text is text of the Subject, and makes no field of the MDN; RFC 8098 §2.1: \"An MDN MUST NOT itself have a Disposition-Notification-To header field\"")]
+    public async Task The_subject_makes_no_header_field_of_its_own_in_the_MDN(String Subject, String Field)
+    {
+
+        var marker  = Marker();
+
+        await Deliver(Sender, Message(marker, Subject: Subject));
+
+        var content = Mdn(marker).MessageContent;
+        var header  = HeaderSection(content);
+
+        Assert.Multiple(() => {
+            Assert.That(HeaderLines(content),                         Has.None.StartsWith(Field + ":").IgnoreCase, "a header field the subject made");
+            Assert.That(Regex.IsMatch(header, "\r(?!\n)|(?<!\r)\n"),   Is.False,                                    "a bare CR or LF in the header");
+        });
+
+    }
+
+
+    [TestCase("=?utf-8?Q?Gr=C3=BC=C3=9Fe_aus_K=C3=B6ln?=",  TestName = "The MDN's header is US-ASCII for a subject in encoded words: Q")]
+    [TestCase("=?utf-8?B?R3LDvMOfZSBhdXMgS8O2bG4=?=",       TestName = "The MDN's header is US-ASCII for a subject in encoded words: B")]
+    [Category(TestCategories.KnownIssue)]
+    [Description("RFC 5322 §2.2: \"A field body may be composed of printable US-ASCII characters as well as the space (SP, ASCII value 32) and horizontal tab (HTAB, ASCII value 9) characters\"; RFC 2047 §1: \"This memo specifies a protocol for the representation of non-ASCII text in message headers\" - a message whose header is US-ASCII gets an MDN whose header is US-ASCII, the subject in encoded words, and reads as it was")]
+    [Property("Finding", "K-13")]
+    public async Task The_MDN_header_is_US_ASCII_for_a_subject_in_encoded_words(String Subject)
+    {
+
+        var marker  = Marker();
+
+        await Deliver(Sender, Message(marker, Subject: Subject));
+
+        var content = Mdn(marker).MessageContent;
+
+        Assert.Multiple(() => {
+            Assert.That(HeaderSection(content).Where(c => c >= 0x80), Is.Empty,                    "non-ASCII in the header");
+            Assert.That(DecodedSubject(content),                     Does.Contain("Grüße aus Köln"), "the subject");
+        });
+
+    }
+
+
+    [Test(Description = "The subject of the message is in the Subject of its MDN - a guard for K-12 and K-13")]
+    [Property("Finding", "K-12")]
+    public async Task The_MDN_names_the_subject_of_the_message()
+    {
+
+        var marker = Marker();
+
+        await Deliver(Sender, Message(marker, Subject: "Termin am Montag " + marker));
+
+        Assert.That(DecodedSubject(Mdn(marker).MessageContent), Does.Contain("Termin am Montag " + marker));
+
+    }
+
+
+    [Test(Description = "RFC 5322 §3.3: zone = (FWS ( \"+\" / \"-\" ) 4DIGIT) / obs-zone; §4: \"Though these syntactic forms MUST NOT be generated according to the grammar in section 3, they MUST be accepted and parsed by a conformant receiver\" - §4.3 has \"GMT\" among the obs-zone")]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "K-14")]
+    public async Task The_MDN_is_dated_with_a_numeric_zone()
+    {
+
+        var marker = Marker();
+
+        await Deliver(Sender, Message(marker));
+
+        Assert.That(ReportMail.Headers(Mdn(marker).MessageContent).GetValueOrDefault("Date") ?? "(no Date field)", Does.Match(DateTimeField.ToString()));
+
+    }
+
+    #endregion
+
 }
 
 
@@ -569,11 +712,12 @@ public sealed class DispositionNotificationApiTests
 
     private static String Raw(String  DispositionNotificationTo,
                               String  From         = "Bernd <bernd@example.net>",
-                              String  MoreHeaders  = "")
+                              String  MoreHeaders  = "",
+                              String  Subject      = "Termin")
 
         => $"From: {From}\r\n" +
            "To: anna@example.test\r\n" +
-           "Subject: Termin\r\n" +
+           $"Subject: {Subject}\r\n" +
            "Date: Fri, 20 Nov 2026 09:00:00 +0100\r\n" +
            "Message-ID: <original@example.net>\r\n" +
            $"Disposition-Notification-To: {DispositionNotificationTo}\r\n" +
@@ -760,6 +904,73 @@ public sealed class DispositionNotificationApiTests
             Assert.That(disposition.Groups["action"].Value,   Is.EqualTo("manual-action").IgnoreCase);
             Assert.That(disposition.Groups["sending"].Value,  Is.EqualTo("MDN-sent-manually").IgnoreCase);
         });
+
+    }
+
+
+    public static IEnumerable<TestCaseData> SubjectsWithAFieldOfTheirOwn()
+    {
+
+        static TestCaseData Case(String Subject, String Field, String What)
+            => new TestCaseData(DispositionNotificationTests.EncodedWord(Subject), Field).SetName($"CreateReadReceipt takes no header field from the subject: {What}")
+                                                                                         .SetProperty("Finding", "K-12");
+
+        yield return Case("Termin\r\nBcc: spy@collect.example",  "Bcc",         "CR LF and a Bcc");
+        yield return Case("Termin\nX-Injected: yes",             "X-Injected",  "a bare LF and a field");
+
+    }
+
+
+    [TestCaseSource(nameof(SubjectsWithAFieldOfTheirOwn))]
+    [Category(TestCategories.KnownIssue)]
+    [Description("RFC 5322 §2.2: \"A field body MUST NOT include CR and LF except when used in \"folding\" and \"unfolding\"\"; RFC 2047 §5: an encoded word \"may replace a 'text' token\" of a Subject - a CR LF in its text makes no field of the receipt, a Bcc that would send it to a third party least of all")]
+    public void CreateReadReceipt_takes_no_header_field_from_the_subject(String Subject, String Field)
+    {
+
+        var receipt = CreateReadReceipt(Raw("bernd@example.net", Subject: Subject));
+
+        Assert.Multiple(() => {
+            Assert.That(DispositionNotificationTests.HeaderLines(receipt),                         Has.None.StartsWith(Field + ":").IgnoreCase, "a header field the subject made");
+            Assert.That(Regex.IsMatch(DispositionNotificationTests.HeaderSection(receipt), "\r(?!\n)|(?<!\r)\n"), Is.False,                     "a bare CR or LF in the header");
+        });
+
+    }
+
+
+    [Test(Description = "RFC 5322 §2.2: a field body of \"printable US-ASCII characters\"; RFC 2047 §1: \"This memo specifies a protocol for the representation of non-ASCII text in message headers\" - the receipt for a subject in encoded words has a header in US-ASCII, and the subject reads as it was")]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "K-13")]
+    public void CreateReadReceipt_writes_a_header_in_US_ASCII_for_a_subject_in_encoded_words()
+    {
+
+        var receipt = CreateReadReceipt(Raw("bernd@example.net", Subject: "=?utf-8?Q?Gr=C3=BC=C3=9Fe_aus_K=C3=B6ln?="));
+
+        Assert.Multiple(() => {
+            Assert.That(DispositionNotificationTests.HeaderSection(receipt).Where(c => c >= 0x80), Is.Empty,                     "non-ASCII in the header");
+            Assert.That(DispositionNotificationTests.DecodedSubject(receipt),                     Does.Contain("Grüße aus Köln"), "the subject");
+        });
+
+    }
+
+
+    [Test(Description = "The subject of the message is in the Subject of the receipt - a guard for K-12 and K-13")]
+    [Property("Finding", "K-12")]
+    public void CreateReadReceipt_names_the_subject_of_the_message()
+    {
+
+        Assert.That(DispositionNotificationTests.DecodedSubject(CreateReadReceipt(Raw("bernd@example.net", Subject: "Termin am Montag"))), Does.Contain("Termin am Montag"));
+
+    }
+
+
+    [Test(Description = "RFC 5322 §3.3: zone = (FWS ( \"+\" / \"-\" ) 4DIGIT) / obs-zone; §4: \"Though these syntactic forms MUST NOT be generated according to the grammar in section 3, they MUST be accepted and parsed by a conformant receiver\" - §4.3 has \"GMT\" among the obs-zone")]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "K-14")]
+    public void CreateReadReceipt_dates_the_receipt_with_a_numeric_zone()
+    {
+
+        Assert.That(ReportMail.Headers(CreateReadReceipt(Raw("bernd@example.net"))).GetValueOrDefault("Date") ?? "(no Date field)",
+                    Does.Match(DispositionNotificationTests.DateTimeField.ToString()));
 
     }
 

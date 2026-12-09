@@ -231,7 +231,9 @@ submission client does with the reply to the EHLO it sends again inside TLS (RFC
 5321 §4.1.1.1); its line numbers refer to `c0345810`, under `libs/Hermod/Hermod/SMTP/`. The
 fifty-ninth (S-70) asks what the server puts into the TCP-info of its Received line of the name the
 reverse DNS gives the client's address (RFC 5321 §4.4, RFC 2181 §11); its line numbers refer to
-`b0f713bb`, under `libs/Hermod/Hermod/`.
+`b0f713bb`, under `libs/Hermod/Hermod/`. The sixtieth (K-12 to K-14) asks what a read receipt
+takes from the subject of the message, and how it is dated (RFC 5322 §2.2, §3.3, §4, RFC 2047,
+RFC 8098 §2.1); its line numbers refer to `1b645306`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -239,7 +241,11 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [K-12](#k-12) | **high** | MDN | The subject of the message went into the header of the read receipt as it was decoded: an encoded word with CR LF made a header field of its own - a Bcc, a Disposition-Notification-To, whatever the sender wrote - also in the MDNs the server sends on its own | 5 |
+| [K-13](#k-13) | medium | MDN | A subject in encoded words went into the header of the read receipt as 8-bit text - "Read receipt: Grüße" - where the message had a header in US-ASCII | 3 |
+| [K-14](#k-14) | low | MDN | The read receipt was dated with the obsolete zone "GMT" | 2 |
 
 ### Closed
 
@@ -6288,6 +6294,53 @@ stays the guard.
 Fixed: `MdnGeneratingMailStorage` skips a recipient it has already reported for, compared as
 RFC 8098 §2.1 compares addresses - the local-part case-sensitive and without its quotes, the
 domain case-insensitive.
+
+### K-12
+**Open.** **The subject of the message went into the header of the read receipt as it was
+decoded** (`EMail/EMail.cs:140`: the Subject, its encoded words decoded; `:639`:
+`$"Subject: Read receipt: {Subject}"`, a line of the receipt as it is; `:715`, `ToText`, the
+fields as they are; `MailStorage/MdnGeneratingMailStorage.cs:195` and `:206`: the receipt the
+server sends on its own, `EnableAutoMdn`, is this one). RFC 2047 §5: "An 'encoded-word' may
+replace a 'text' token (as defined by RFC 822) in any Subject or Comments header field" - and
+the text of an encoded word is whatever the sender encoded, a CR LF too. RFC 5322 §2.2: "A field
+body MUST NOT include CR and LF except when used in "folding" and "unfolding"". A subject
+`=?utf-8?B?...?=` of `Termin` CR LF `X-Injected: yes` made the MDN the server queued begin
+`Subject: Read receipt: Termin` and go on with a field `X-Injected: yes` of its own; with
+`Disposition-Notification-To: sender@client.example` the MDN asked for an MDN, where RFC 8098
+§2.1 has "An MDN MUST NOT itself have a Disposition-Notification-To header field"; a bare LF
+left a bare LF in the header and the field all the same. The receipt goes to the reverse-path
+that asked for it (K-1), so the sender writes into a message the server composes, From: the
+local recipient - one that a server which signs what it sends (`SMTPOutboundClient.cs:131` to
+`:134`, the signer of the From domain) signs as its own. `CreateReadReceipt`, which a mail
+user agent calls, took a `Bcc: spy@collect.example` from the subject the same way - a field
+by which the program that sends the receipt sends it to a third party, past the consent of
+§2.1. `DispositionNotification.Build` (`EMail/Mime/DispositionNotification.cs:223`) writes
+the subject through the builder, in encoded words, and is not affected. Tests:
+`The_subject_makes_no_header_field_of_its_own_in_the_MDN` - CR LF and a field, CR LF and a
+request for an MDN, a bare LF and a field; `CreateReadReceipt_takes_no_header_field_from_the_subject`
+- CR LF and a Bcc, a bare LF and a field; guards: `The_MDN_names_the_subject_of_the_message`,
+`CreateReadReceipt_names_the_subject_of_the_message`.
+
+### K-13
+**Open.** **A subject in encoded words went into the header of the read receipt as 8-bit
+text** (`EMail/EMail.cs:140` and `:639`, as in K-12). RFC 5322 §2.2: "A field body may be
+composed of printable US-ASCII characters as well as the space (SP, ASCII value 32) and
+horizontal tab (HTAB, ASCII value 9) characters"; RFC 2047 §1: "This memo specifies a protocol
+for the representation of non-ASCII text in message headers". A message whose header is
+US-ASCII, its subject `=?utf-8?Q?Gr=C3=BC=C3=9Fe_aus_K=C3=B6ln?=` (or the same in B), was
+answered with `Subject: Read receipt: Grüße aus Köln` in UTF-8 - the MDN the server queued, and
+the one `CreateReadReceipt` writes. A next hop without SMTPUTF8 has no way to take it as it
+is. Tests: `The_MDN_header_is_US_ASCII_for_a_subject_in_encoded_words` - Q, B;
+`CreateReadReceipt_writes_a_header_in_US_ASCII_for_a_subject_in_encoded_words`.
+
+### K-14
+**Open.** **The read receipt was dated with the obsolete zone "GMT"** (`EMail/EMail.cs:640`:
+`$"Date: {Timestamp.Now:R}"`, the RFC 1123 pattern of .NET - `Wed, 09 Dec 2026 16:48:48 GMT`).
+RFC 5322 §3.3: `zone = (FWS ( "+" / "-" ) 4DIGIT) / obs-zone`; §4.3 has "GMT" among the
+obs-zone; §4: "Though these syntactic forms MUST NOT be generated according to the grammar in
+section 3, they MUST be accepted and parsed by a conformant receiver". The DSNs of
+`DsnGenerator` write `+0000`. Tests: `The_MDN_is_dated_with_a_numeric_zone`,
+`CreateReadReceipt_dates_the_receipt_with_a_numeric_zone`.
 
 ## PGP/MIME and the Public Suffix List
 
