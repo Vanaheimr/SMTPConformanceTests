@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `b0f713bb`**
-(Styx `6dc4bb30`), which closes every finding of all fifty-eight rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `1b645306`**
+(Styx `6dc4bb30`), which closes every finding of all fifty-nine rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -239,9 +239,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [S-70](#s-70) | **high** | server | The name the reverse DNS gave the client's address went into the Received line as it was: a PTR record with CR LF in a label made a header field of its own in every message from that address; a space, a parenthesis, an underscore broke the TCP-info | 5 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -325,6 +323,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [S-67](#s-67) | medium | server | The d= of a DKIM signature that did not verify was written as header.d as it was: a d= with a space in it wrote a second dkim=pass of the signer's choosing into Authentication-Results | 3 | [Vanaheimr/Hermod#437](https://github.com/Vanaheimr/Hermod/pull/437) |
 | [S-68](#s-68) | low | server | A local part that is no Dot-string - `a..b`, `.alice`, `alice.`, `john doe`, `a,b` - was taken in MAIL and RCPT | 6 | [Vanaheimr/Hermod#444](https://github.com/Vanaheimr/Hermod/pull/444) |
 | [S-69](#s-69) | low | server | A domain that is no Domain - `elsewhere..example`, `-elsewhere.example`, `else_where.example`, nothing after the "@", no "@" at all - was taken in MAIL and RCPT | 7 | [Vanaheimr/Hermod#444](https://github.com/Vanaheimr/Hermod/pull/444) |
+| [S-70](#s-70) | **high** | server | The name the reverse DNS gave the client's address went into the Received line as it was: a PTR record with CR LF in a label made a header field of its own in every message from that address; a space, a parenthesis, an underscore broke the TCP-info | 5 | [Vanaheimr/Hermod#458](https://github.com/Vanaheimr/Hermod/pull/458) |
 | [C-10](#c-10) | low | client | PIPELINING and CHUNKING were never used | 2 | [Vanaheimr/Hermod#127](https://github.com/Vanaheimr/Hermod/pull/127) |
 | [O-1](#o-1) | **high** | outbound | Every reply but EHLO's was read as one line: a multi-line reply shifted all that followed | 5 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
 | [O-2](#o-2) | **high** | outbound | A recipient the next hop refused disappeared: no bounce, no retry | 2 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
@@ -580,7 +579,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 787 tests for these are part of the merge gate now; the observations the first
+The 792 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -1783,7 +1782,7 @@ literal, as since S-59. A path that is no mailbox is 501 5.5.4, except "<>" in M
 RFC 6409 §4.2 asks whether the domain is fully qualified.
 
 ### S-70
-**Open.** **The name the reverse DNS gave the client's address went into the Received line as it
+**Closed** in [Vanaheimr/Hermod#458](https://github.com/Vanaheimr/Hermod/pull/458) (`1b645306`). **The name the reverse DNS gave the client's address went into the Received line as it
 was** (`SMTP/SMTPSession.cs:1944`: the name of the PTR record, or "unknown", and `:1952`: put
 between "(" and the address literal; `SMTP/DNSVerifications/DNSVerifier.cs:1045`: the target of the
 PTR record, its trailing dot cut; `DNS/Helpers/DNSTools.cs:255`, `DNS/DNSServiceName.cs:318`: a
@@ -1806,6 +1805,10 @@ from addresses of the loopback network, each with its PTR record):
 `The_Received_line_takes_no_reverse_name_that_is_no_Domain` - CR LF and a header field, a space, a
 parenthesis, an underscore, a bare LF; guard: `The_Received_line_names_the_client_by_its_reverse_name`
 - `mail.client.example`, `mail-1.sub.client.example`.
+
+Fixed: the server takes the reverse name into the Received line only if it is a Domain - labels
+of letters, digits and hyphens, checked to the end of the name, a final line feed too - and writes
+"unknown" otherwise, as it does when there is no PTR record.
 
 ---
 

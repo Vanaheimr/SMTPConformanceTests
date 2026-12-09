@@ -114,7 +114,6 @@ public sealed partial class ReceivedReverseNameTests : HermodServerTestBase
 
 
     [TestCaseSource(nameof(ReverseNamesThatAreNoDomain))]
-    [Category(TestCategories.KnownIssue)]
     [Description("RFC 5321 §4.4: TCP-info = address-literal / ( Domain FWS address-literal ), \"Information derived by server from TCP connection\" - a name the reverse DNS gives the client's address that is no Domain is not put into the Received line, which has the address alone; RFC 5322 §2.2: a header field is a name, a colon and a body - a CR LF in the name makes no field of its own")]
     public async Task The_Received_line_takes_no_reverse_name_that_is_no_Domain(String Client)
     {

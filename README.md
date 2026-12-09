@@ -13,13 +13,12 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-07, Hermod `b0f713bb`):** 1689 tests, 1684 pass, 5 fail on 1 open
-finding. A fifty-ninth round asked what the server puts into its Received line of the name the
+**State (2026-12-09, Hermod `1b645306`):** 1689 tests, **all pass**. A fifty-ninth round asked what the server puts into its Received line of the name the
 reverse DNS gives the client's address - 7 tests, 1 finding: the name of the PTR record went in as
 it was, and a PTR record with CR LF in a label - which RFC 2181 §11 allows, and which the owner of
 the address writes - made a header field of its own in every message from that address, where RFC
 5321 §4.4 has `TCP-info = address-literal / ( Domain FWS address-literal )`
-([S-70](FINDINGS.md#s-70)).
+([S-70](FINDINGS.md#s-70)). Fixed in [#458](https://github.com/Vanaheimr/Hermod/pull/458).
 A fifty-eighth round asked what the submission client does with the reply to the EHLO it
 sends again inside TLS - 5 tests, 1 finding: a server that answered it with `554 5.7.1 Not you`,
 421, 451 or 550 had opened no session there, and the client went on with MAIL, RCPT and DATA all
@@ -700,8 +699,8 @@ vectors, and the four Linux tools.
 | RFC 5321 §4.1.2, §4.1.1.3: the mailbox of a path as the grammar has it - a local part that is a Dot-string or a Quoted-string, a domain of sub-domains | 21 | 0 | ~~S-68~~, ~~S-69~~ fixed |
 | RFC 5321 §4.1.2, §2.3.8: no control character in an envelope address the clients put into MAIL and RCPT | 14 | 0 | ~~C-29~~, ~~O-39~~ fixed |
 | RFC 3207 §4.2, RFC 5321 §4.1.1.1, §4.1.4: no mail transaction after the EHLO inside TLS was refused | 5 | 0 | ~~C-30~~ fixed |
-| RFC 5321 §4.4, RFC 2181 §11: no reverse name that is no Domain in the TCP-info of the Received line | 7 | 5 | S-70 |
-| **Total** | **1689** | **5** | |
+| RFC 5321 §4.4, RFC 2181 §11: no reverse name that is no Domain in the TCP-info of the Received line | 7 | 0 | ~~S-70~~ fixed |
+| **Total** | **1689** | **0** | |
 
 ## External test partners
 
