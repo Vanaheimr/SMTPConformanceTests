@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `1b645306`**
-(Styx `6dc4bb30`), which closes every finding of all fifty-nine rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `af1012b0`**
+(Styx `6dc4bb30`), which closes every finding of all sixty rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -241,11 +241,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [K-12](#k-12) | **high** | MDN | The subject of the message went into the header of the read receipt as it was decoded: an encoded word with CR LF made a header field of its own - a Bcc, a Disposition-Notification-To, whatever the sender wrote - also in the MDNs the server sends on its own | 5 |
-| [K-13](#k-13) | medium | MDN | A subject in encoded words went into the header of the read receipt as 8-bit text - "Read receipt: Grüße" - where the message had a header in US-ASCII | 3 |
-| [K-14](#k-14) | low | MDN | The read receipt was dated with the obsolete zone "GMT" | 2 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -581,11 +577,14 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [K-9](#k-9) | low | MDN | The delivering server wrote no Original-Recipient header field from ORCPT | 1 | [Vanaheimr/Hermod#272](https://github.com/Vanaheimr/Hermod/pull/272), [#274](https://github.com/Vanaheimr/Hermod/pull/274) |
 | [K-10](#k-10) | low | MDN | The returned header lost all but the first of repeated fields and the white space of folded ones | 2 | [Vanaheimr/Hermod#272](https://github.com/Vanaheimr/Hermod/pull/272) |
 | [K-11](#k-11) | low | MDN | A recipient named twice was sent two MDNs | 1 | [Vanaheimr/Hermod#332](https://github.com/Vanaheimr/Hermod/pull/332) |
+| [K-12](#k-12) | **high** | MDN | The subject of the message went into the header of the read receipt as it was decoded: an encoded word with CR LF made a header field of its own - a Bcc, a Disposition-Notification-To, whatever the sender wrote - also in the MDNs the server sends on its own | 5 | [Vanaheimr/Hermod#462](https://github.com/Vanaheimr/Hermod/pull/462) |
+| [K-13](#k-13) | medium | MDN | A subject in encoded words went into the header of the read receipt as 8-bit text - "Read receipt: Grüße" - where the message had a header in US-ASCII | 3 | [Vanaheimr/Hermod#462](https://github.com/Vanaheimr/Hermod/pull/462) |
+| [K-14](#k-14) | low | MDN | The read receipt was dated with the obsolete zone "GMT" | 2 | [Vanaheimr/Hermod#462](https://github.com/Vanaheimr/Hermod/pull/462) |
 | [G-4](#g-4) | low | PGP/MIME | A broken signature part threw out of `VerifyPgpSignature` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 792 tests for these are part of the merge gate now; the observations the first
+The 802 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -6296,7 +6295,7 @@ RFC 8098 §2.1 compares addresses - the local-part case-sensitive and without it
 domain case-insensitive.
 
 ### K-12
-**Open.** **The subject of the message went into the header of the read receipt as it was
+**Closed** in [Vanaheimr/Hermod#462](https://github.com/Vanaheimr/Hermod/pull/462) (`af1012b0`). **The subject of the message went into the header of the read receipt as it was
 decoded** (`EMail/EMail.cs:140`: the Subject, its encoded words decoded; `:639`:
 `$"Subject: Read receipt: {Subject}"`, a line of the receipt as it is; `:715`, `ToText`, the
 fields as they are; `MailStorage/MdnGeneratingMailStorage.cs:195` and `:206`: the receipt the
@@ -6321,8 +6320,11 @@ request for an MDN, a bare LF and a field; `CreateReadReceipt_takes_no_header_fi
 - CR LF and a Bcc, a bare LF and a field; guards: `The_MDN_names_the_subject_of_the_message`,
 `CreateReadReceipt_names_the_subject_of_the_message`.
 
+Fixed: the subject goes through `MimeEncoding.UnstructuredHeader`, as the builders write theirs:
+a line break or NUL in its text is a space, and the receipt has no field the sender wrote.
+
 ### K-13
-**Open.** **A subject in encoded words went into the header of the read receipt as 8-bit
+**Closed** in [Vanaheimr/Hermod#462](https://github.com/Vanaheimr/Hermod/pull/462) (`af1012b0`). **A subject in encoded words went into the header of the read receipt as 8-bit
 text** (`EMail/EMail.cs:140` and `:639`, as in K-12). RFC 5322 §2.2: "A field body may be
 composed of printable US-ASCII characters as well as the space (SP, ASCII value 32) and
 horizontal tab (HTAB, ASCII value 9) characters"; RFC 2047 §1: "This memo specifies a protocol
@@ -6333,14 +6335,19 @@ the one `CreateReadReceipt` writes. A next hop without SMTPUTF8 has no way to ta
 is. Tests: `The_MDN_header_is_US_ASCII_for_a_subject_in_encoded_words` - Q, B;
 `CreateReadReceipt_writes_a_header_in_US_ASCII_for_a_subject_in_encoded_words`.
 
+Fixed: text of the subject that is not ASCII is written in encoded words again; an ASCII
+subject is written as it is.
+
 ### K-14
-**Open.** **The read receipt was dated with the obsolete zone "GMT"** (`EMail/EMail.cs:640`:
+**Closed** in [Vanaheimr/Hermod#462](https://github.com/Vanaheimr/Hermod/pull/462) (`af1012b0`). **The read receipt was dated with the obsolete zone "GMT"** (`EMail/EMail.cs:640`:
 `$"Date: {Timestamp.Now:R}"`, the RFC 1123 pattern of .NET - `Wed, 09 Dec 2026 16:48:48 GMT`).
 RFC 5322 §3.3: `zone = (FWS ( "+" / "-" ) 4DIGIT) / obs-zone`; §4.3 has "GMT" among the
 obs-zone; §4: "Though these syntactic forms MUST NOT be generated according to the grammar in
 section 3, they MUST be accepted and parsed by a conformant receiver". The DSNs of
 `DsnGenerator` write `+0000`. Tests: `The_MDN_is_dated_with_a_numeric_zone`,
 `CreateReadReceipt_dates_the_receipt_with_a_numeric_zone`.
+
+Fixed: the receipt is dated with `MimeEncoding.Date`, a numeric zone.
 
 ## PGP/MIME and the Public Suffix List
 

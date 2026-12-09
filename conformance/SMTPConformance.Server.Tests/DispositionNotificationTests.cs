@@ -619,7 +619,6 @@ public sealed class DispositionNotificationTests : HermodServerTestBase
 
 
     [TestCaseSource(nameof(SubjectsWithAFieldOfTheirOwn))]
-    [Category(TestCategories.KnownIssue)]
     [Description("RFC 5322 §2.2: \"A field body MUST NOT include CR and LF except when used in \"folding\" and \"unfolding\"\"; RFC 2047 §5: an encoded word \"may replace a 'text' token\" of a Subject - a CR LF in its text is text of the Subject, and makes no field of the MDN; RFC 8098 §2.1: \"An MDN MUST NOT itself have a Disposition-Notification-To header field\"")]
     public async Task The_subject_makes_no_header_field_of_its_own_in_the_MDN(String Subject, String Field)
     {
@@ -641,7 +640,6 @@ public sealed class DispositionNotificationTests : HermodServerTestBase
 
     [TestCase("=?utf-8?Q?Gr=C3=BC=C3=9Fe_aus_K=C3=B6ln?=",  TestName = "The MDN's header is US-ASCII for a subject in encoded words: Q")]
     [TestCase("=?utf-8?B?R3LDvMOfZSBhdXMgS8O2bG4=?=",       TestName = "The MDN's header is US-ASCII for a subject in encoded words: B")]
-    [Category(TestCategories.KnownIssue)]
     [Description("RFC 5322 §2.2: \"A field body may be composed of printable US-ASCII characters as well as the space (SP, ASCII value 32) and horizontal tab (HTAB, ASCII value 9) characters\"; RFC 2047 §1: \"This memo specifies a protocol for the representation of non-ASCII text in message headers\" - a message whose header is US-ASCII gets an MDN whose header is US-ASCII, the subject in encoded words, and reads as it was")]
     [Property("Finding", "K-13")]
     public async Task The_MDN_header_is_US_ASCII_for_a_subject_in_encoded_words(String Subject)
@@ -676,7 +674,6 @@ public sealed class DispositionNotificationTests : HermodServerTestBase
 
 
     [Test(Description = "RFC 5322 §3.3: zone = (FWS ( \"+\" / \"-\" ) 4DIGIT) / obs-zone; §4: \"Though these syntactic forms MUST NOT be generated according to the grammar in section 3, they MUST be accepted and parsed by a conformant receiver\" - §4.3 has \"GMT\" among the obs-zone")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "K-14")]
     public async Task The_MDN_is_dated_with_a_numeric_zone()
     {
@@ -922,7 +919,6 @@ public sealed class DispositionNotificationApiTests
 
 
     [TestCaseSource(nameof(SubjectsWithAFieldOfTheirOwn))]
-    [Category(TestCategories.KnownIssue)]
     [Description("RFC 5322 §2.2: \"A field body MUST NOT include CR and LF except when used in \"folding\" and \"unfolding\"\"; RFC 2047 §5: an encoded word \"may replace a 'text' token\" of a Subject - a CR LF in its text makes no field of the receipt, a Bcc that would send it to a third party least of all")]
     public void CreateReadReceipt_takes_no_header_field_from_the_subject(String Subject, String Field)
     {
@@ -938,7 +934,6 @@ public sealed class DispositionNotificationApiTests
 
 
     [Test(Description = "RFC 5322 §2.2: a field body of \"printable US-ASCII characters\"; RFC 2047 §1: \"This memo specifies a protocol for the representation of non-ASCII text in message headers\" - the receipt for a subject in encoded words has a header in US-ASCII, and the subject reads as it was")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "K-13")]
     public void CreateReadReceipt_writes_a_header_in_US_ASCII_for_a_subject_in_encoded_words()
     {
@@ -964,7 +959,6 @@ public sealed class DispositionNotificationApiTests
 
 
     [Test(Description = "RFC 5322 §3.3: zone = (FWS ( \"+\" / \"-\" ) 4DIGIT) / obs-zone; §4: \"Though these syntactic forms MUST NOT be generated according to the grammar in section 3, they MUST be accepted and parsed by a conformant receiver\" - §4.3 has \"GMT\" among the obs-zone")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "K-14")]
     public void CreateReadReceipt_dates_the_receipt_with_a_numeric_zone()
     {
