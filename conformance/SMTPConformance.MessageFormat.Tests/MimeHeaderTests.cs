@@ -319,4 +319,102 @@ public sealed class MimeHeaderTests
 
     #endregion
 
+
+    #region Writing back what EMail.Parse read
+
+    /// <summary>
+    /// The header section of what <see cref="EMail.ToText"/> writes, as lines.
+    /// </summary>
+    private static IReadOnlyList<String> WrittenHeader(EMail Mail)
+        => [ .. Mail.ToText().TakeWhile(line => line.Length > 0) ];
+
+    /// <summary>
+    /// The names of the fields of a header section, in order: a line that begins with white
+    /// space continues the field before it (RFC 5322 §2.2.3).
+    /// </summary>
+    private static IReadOnlyList<String> FieldNames(IEnumerable<String> HeaderLines)
+        => [ .. HeaderLines.Where(line => line.Length > 0 && line[0] is not (' ' or '\t')).
+                            Select(line => line[..line.IndexOf(':')].Trim()) ];
+
+    /// <summary>
+    /// A field folded onto short lines: the name, then the pieces, each on a line of its own.
+    /// </summary>
+    private static String Folded(String Name, IEnumerable<String> Pieces)
+        => Name + ": " + String.Join("\r\n ", Pieces);
+
+    public static IEnumerable<TestCaseData> FoldedFields()
+    {
+
+        static TestCaseData Case(String Field, String What)
+            => new TestCaseData(Field).SetName($"A folded field read by EMail.Parse is written back on lines of at most 998 characters: {What}")
+                                      .SetProperty("Finding", "E-32");
+
+        yield return Case(Folded("References", Enumerable.Range(1, 40).Select(i => $"<reference-number-{i}@mail.example.net>")),                            "References");
+        yield return Case(Folded("Subject",    Enumerable.Range(1, 30).Select(i => "=?utf-8?Q?Gr=C3=BC=C3=9Fe_aus_K=C3=B6ln_und_Br=C3=BCssel?=")),             "a Subject in encoded words");
+        yield return Case(Folded("To",         Enumerable.Range(1, 40).Select(i => $"recipient-number-{i}@mail.example.net,")).TrimEnd(','),                 "To");
+
+    }
+
+
+    [TestCaseSource(nameof(FoldedFields))]
+    [Category(TestCategories.KnownIssue)]
+    [Description("RFC 5322 §2.1.1: \"Each line of characters MUST be no more than 998 characters, and SHOULD be no more than 78 characters, excluding the CRLF\"; §2.2.3: \"Unfolding is accomplished by simply removing any CRLF that is immediately followed by WSP\" - a field read on short lines is not written back as one line longer than a line may be; RFC 5321 §4.5.3.1.6: \"The maximum total length of a text line including the <CRLF> is 1000 octets\"")]
+    public void A_folded_field_is_written_back_on_lines_of_at_most_998_characters(String Field)
+    {
+
+        var written = WrittenHeader(OldMessage("From: someone@example.org\r\n" + Field));
+
+        Assert.That(written.Max(line => line.Length), Is.LessThanOrEqualTo(998), String.Join("\n", written.Select(line => $"{line.Length,5}: {line[..Math.Min(line.Length, 60)]}")));
+
+    }
+
+
+    [TestCase("Subject: Saying Hello")]
+    [TestCase("Subject: This\r\n is a\r\n\ttest")]
+    [Test(Description = "A field read by EMail.Parse is written back with what it says - a guard for E-32")]
+    [Property("Finding", "E-32")]
+    public void A_field_read_by_EMail_Parse_is_written_back_with_what_it_says(String Field)
+    {
+
+        var unfolded = String.Join("", WrittenHeader(OldMessage("From: someone@example.org\r\n" + Field)).
+                                            SkipWhile(line => !line.StartsWith("Subject:", StringComparison.Ordinal)).
+                                            TakeWhile((line, index) => index == 0 || line[0] is ' ' or '\t'));
+
+        Assert.That(unfolded, Is.EqualTo(Field.Replace("\r\n", "")));
+
+    }
+
+
+    [TestCase("Received: from b.example by c.example; Fri, 20 Nov 2026 09:00:02 +0100\r\nReceived: from a.example by b.example; Fri, 20 Nov 2026 09:00:01 +0100\r\nFrom: someone@example.org\r\nSubject: Termin",
+              TestName = "EMail.Parse and ToText keep every field in its order: two Received fields")]
+    [TestCase("From: someone@example.org\r\nComments: first\r\nComments: second\r\nKeywords: one\r\nKeywords: two\r\nSubject: Termin",
+              TestName = "EMail.Parse and ToText keep every field in its order: two Comments and two Keywords")]
+    [TestCase("From: someone@example.org\r\nX-Tag: first\r\nX-Tag: second\r\nSubject: Termin",
+              TestName = "EMail.Parse and ToText keep every field in its order: an optional field twice")]
+    [TestCase("From: someone@example.org\r\nTo: anna@example.test\r\nSubject: Termin\r\nDate: Fri, 20 Nov 2026 09:00:00 +0100\r\nMessage-ID: <termin@example.org>",
+              TestName = "EMail.Parse and ToText keep every field in its order: five fields of one each")]
+    [Category(TestCategories.KnownIssue)]
+    [Description("RFC 5322 §3.6: trace, comments, keywords and optional-field 0 to \"unlimited\"; \"header fields SHOULD NOT be reordered when a message is transported or transformed\", \"the trace header fields and resent header fields MUST NOT be reordered\"; RFC 5321 §4.4: \"An Internet mail program MUST NOT change or delete a Received: line that was previously added to the message header section\" - what EMail.Parse read, ToText writes back: every field, in its order")]
+    [Property("Finding", "E-33")]
+    public void EMail_Parse_and_ToText_keep_every_field_in_its_order(String Header)
+    {
+
+        Assert.That(FieldNames(WrittenHeader(OldMessage(Header))), Is.EqualTo(FieldNames(Header.Split("\r\n"))));
+
+    }
+
+
+    [Test(Description = "Every field EMail.Parse read is in what ToText writes, whatever the order - a guard for E-33")]
+    [Property("Finding", "E-33")]
+    public void Every_field_of_one_each_is_written_back()
+    {
+
+        const String header = "From: someone@example.org\r\nTo: anna@example.test\r\nSubject: Termin\r\nDate: Fri, 20 Nov 2026 09:00:00 +0100\r\nMessage-ID: <termin@example.org>";
+
+        Assert.That(FieldNames(WrittenHeader(OldMessage(header))), Is.EquivalentTo(FieldNames(header.Split("\r\n"))));
+
+    }
+
+    #endregion
+
 }

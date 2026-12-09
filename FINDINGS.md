@@ -233,7 +233,11 @@ fifty-ninth (S-70) asks what the server puts into the TCP-info of its Received l
 reverse DNS gives the client's address (RFC 5321 §4.4, RFC 2181 §11); its line numbers refer to
 `b0f713bb`, under `libs/Hermod/Hermod/`. The sixtieth (K-12 to K-14) asks what a read receipt
 takes from the subject of the message, and how it is dated (RFC 5322 §2.2, §3.3, §4, RFC 2047,
-RFC 8098 §2.1); its line numbers refer to `1b645306`, under `libs/Hermod/Hermod/SMTP/`.
+RFC 8098 §2.1); its line numbers refer to `1b645306`, under `libs/Hermod/Hermod/SMTP/`. The
+sixty-first (E-32, E-33, K-15) asks what `EMail.ToText` writes back of a message `EMail.Parse`
+read - its folded fields, its fields of one name, their order - and of the request a read
+receipt is addressed to (RFC 5322 §2.1.1, §2.2.3, §3.6, RFC 5321 §4.4, §4.5.3.1.6, RFC 8098 §3);
+its line numbers refer to `af1012b0`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -241,7 +245,11 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [E-32](#e-32) | low | message format | A field `EMail.Parse` read folded onto short lines was written back by `ToText` as one line - a References, a Subject in encoded words, a To of 1500 characters | 3 |
+| [E-33](#e-33) | low | message format | `EMail.Parse` and `ToText` kept one field of each name, in an order of their own: a second Received, Comments, Keywords or optional field was lost | 4 |
+| [K-15](#k-15) | low | MDN | A Disposition-Notification-To folded onto short lines became one To: line of about 1500 characters in the read receipt - also in the MDNs the server sends on its own | 2 |
 
 ### Closed
 
@@ -5912,6 +5920,39 @@ local-part, "<", ">" and "," in a quoted display-name, an escaped quote before a
 Fixed: the angle-addr of a mailbox is the one whose "<" and ">" lie outside the quoted-strings
 of the display-name and the local-part, and outside a domain-literal.
 
+### E-32
+**Open.** **A field `EMail.Parse` read folded onto short lines was written back by `ToText` as
+one line** (`EMail/EMail.cs:238`, `Unfold`: each field kept unfolded, its CRLFs removed - as
+RFC 5322 §2.2.3 has it for reading; `:721` to `:725`, `ToText`: `kvp.Key + ": " + kvp.Value`, a
+field on one line, folded nowhere). RFC 5322 §2.1.1: "Each line of characters MUST be no more
+than 998 characters, and SHOULD be no more than 78 characters, excluding the CRLF"; RFC 5321
+§4.5.3.1.6: "The maximum total length of a text line including the <CRLF> is 1000 octets
+(not counting the leading dot duplicated for transparency)". A References of 40 message ids, on
+lines of 50 characters, came back as a line of 1562; a Subject of 30 encoded words as one of
+1778; a To of 40 addresses as one of 1513. What `MailSender` and `SMTPSubmissionClient` send
+of an `EMail` is its `ToText` - a message read and sent on has lines a relay cuts, wraps or
+refuses; the read receipt of K-15 is one. Tests:
+`A_folded_field_is_written_back_on_lines_of_at_most_998_characters` - References, a Subject in
+encoded words, To; guard: `A_field_read_by_EMail_Parse_is_written_back_with_what_it_says` - on
+one line and folded.
+
+### E-33
+**Open.** **`EMail.Parse` and `ToText` kept one field of each name, in an order of their own**
+(`EMail/EMail.cs:85`: the fields in a `ConcurrentDictionary<String, String>`; `:126`,
+`headers.TryAdd(...)`: a second field of a name is dropped; `:721`, `ToText`: the fields in
+the order of the dictionary). RFC 5322 §3.6: trace, comments, keywords and optional-field may
+occur from 0 to "unlimited" times; "header fields SHOULD NOT be reordered when a message is
+transported or transformed", and "the trace header fields and resent header fields MUST NOT be
+reordered". RFC 5321 §4.4: "An Internet mail program MUST NOT change or delete a Received: line
+that was previously added to the message header section." Of two Received fields one came
+back; of two Comments and two Keywords one each, Keywords first; of two `X-Tag` one; and
+From, To, Subject, Date, Message-ID came back as Message-ID, From, Subject, To, Date. K-10
+gave the read receipt the header section as it was written; what `ToText` writes - and
+`MailSender` sends - of a message read with `EMail.Parse` is still this. Tests:
+`EMail_Parse_and_ToText_keep_every_field_in_its_order` - two Received fields, two Comments and
+two Keywords, an optional field twice, five fields of one each; guard:
+`Every_field_of_one_each_is_written_back` - all five, whatever the order.
+
 ## Reports that arrive
 
 The reading side of the reports: what Hermod does with the reports other systems send it.
@@ -6348,6 +6389,20 @@ section 3, they MUST be accepted and parsed by a conformant receiver". The DSNs 
 `CreateReadReceipt_dates_the_receipt_with_a_numeric_zone`.
 
 Fixed: the receipt is dated with `MimeEncoding.Date`, a numeric zone.
+
+### K-15
+**Open.** **A Disposition-Notification-To folded onto short lines became one To: line of the
+read receipt** (`EMail/EMail.cs:647`: `$"To: {notifyTo}"`, the field as `EMail.Parse` kept it,
+unfolded - see E-32; `MailStorage/MdnGeneratingMailStorage.cs:206`: the receipt the server
+sends on its own is this one). RFC 8098 §3: "The MDN MUST be addressed (in both the message
+header field and the transport envelope) to the address(es) from the Disposition-Notification-To
+header field from the original message for which the MDN is being generated"; RFC 5322 §2.1.1:
+"Each line of characters MUST be no more than 998 characters". A request whose display name is
+folded onto 30 lines of 50 characters, its address the reverse-path's, was answered by the
+server with an MDN whose To: line has 1499 characters; `CreateReadReceipt` wrote one of 1495.
+The relay sends it on as it is - to a next hop that RFC 5321 §4.5.3.1.6 lets refuse a line of
+more than 1000 octets. Tests: `A_folded_request_makes_no_line_of_more_than_998_characters_in_the_MDN`,
+`CreateReadReceipt_writes_no_line_of_more_than_998_characters_for_a_folded_request`.
 
 ## PGP/MIME and the Public Suffix List
 

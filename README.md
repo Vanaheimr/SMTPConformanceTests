@@ -13,7 +13,14 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-09, Hermod `af1012b0`):** 1701 tests, **all pass**. A sixtieth round asked what a read receipt takes from the subject of the message, and
+**State (2026-12-09, Hermod `af1012b0`):** 1713 tests, 1704 pass, 9 fail on 3 open
+findings. A sixty-first round asked what `EMail.ToText` writes back of a message `EMail.Parse`
+read, and what a read receipt makes of a folded request - 12 tests, 3 findings: a field read on
+short lines came back as one line of up to 1778 characters ([E-32](FINDINGS.md#e-32)); of
+several fields of one name - two Received, two Comments - one came back, and the fields in an
+order of their own ([E-33](FINDINGS.md#e-33)); a Disposition-Notification-To folded onto short
+lines became a To: line of 1499 characters in the MDN the server sends ([K-15](FINDINGS.md#k-15)).
+A sixtieth round asked what a read receipt takes from the subject of the message, and
 how it is dated - 12 tests, 3 findings: the subject went into the header of the receipt as it was
 decoded, and an encoded word with CR LF made a header field of its own - a Bcc, a
 Disposition-Notification-To - also in the MDNs the server sends on its own
@@ -708,7 +715,8 @@ vectors, and the four Linux tools.
 | RFC 3207 §4.2, RFC 5321 §4.1.1.1, §4.1.4: no mail transaction after the EHLO inside TLS was refused | 5 | 0 | ~~C-30~~ fixed |
 | RFC 5321 §4.4, RFC 2181 §11: no reverse name that is no Domain in the TCP-info of the Received line | 7 | 0 | ~~S-70~~ fixed |
 | RFC 5322 §2.2, §3.3, §4, RFC 2047, RFC 8098 §2.1: what a read receipt takes from the subject, and its date | 12 | 0 | ~~K-12~~, ~~K-13~~, ~~K-14~~ fixed |
-| **Total** | **1701** | **0** | |
+| RFC 5322 §2.1.1, §2.2.3, §3.6, RFC 5321 §4.4, RFC 8098 §3: what `EMail.ToText` writes back of what `EMail.Parse` read, and the To: of a read receipt | 12 | 9 | E-32, E-33, K-15 |
+| **Total** | **1713** | **9** | |
 
 ## External test partners
 

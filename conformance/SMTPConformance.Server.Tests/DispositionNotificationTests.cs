@@ -686,6 +686,34 @@ public sealed class DispositionNotificationTests : HermodServerTestBase
 
     }
 
+
+    /// <summary>
+    /// A display name folded onto 30 lines of 50 characters: a field of short lines, 1500
+    /// characters when unfolded.
+    /// </summary>
+    internal static readonly String LongDisplayName = "\"" + String.Join("\r\n ", Enumerable.Repeat("Sender Sender Sender Sender Sender Sender Sender", 30)) + "\"";
+
+
+    [Test(Description = "RFC 8098 §3: \"The MDN MUST be addressed (in both the message header field and the transport envelope) to the address(es) from the Disposition-Notification-To header field\"; RFC 5322 §2.1.1: \"Each line of characters MUST be no more than 998 characters\"; RFC 5321 §4.5.3.1.6: \"The maximum total length of a text line including the <CRLF> is 1000 octets\" - a Disposition-Notification-To folded onto short lines makes no To: line longer than a line may be")]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "K-15")]
+    public async Task A_folded_request_makes_no_line_of_more_than_998_characters_in_the_MDN()
+    {
+
+        var marker  = Marker();
+
+        await Deliver(Sender, Message(marker, DispositionNotificationTo: LongDisplayName + "\r\n <" + Sender + ">"));
+
+        var content = Mdn(marker).MessageContent;
+        var lines   = content.Split("\r\n");
+
+        Assert.Multiple(() => {
+            Assert.That(lines.Max(line => line.Length),                                                               Is.LessThanOrEqualTo(998), String.Join("\n", lines.Where(line => line.Length > 998).Select(line => $"{line.Length}: {line[..60]}")));
+            Assert.That(MailboxAddress.ParseList(ReportMail.Headers(content).GetValueOrDefault("To")).Select(m => m.Address), Is.EqualTo(new[] { Sender }));
+        });
+
+    }
+
     #endregion
 
 }
@@ -965,6 +993,19 @@ public sealed class DispositionNotificationApiTests
 
         Assert.That(ReportMail.Headers(CreateReadReceipt(Raw("bernd@example.net"))).GetValueOrDefault("Date") ?? "(no Date field)",
                     Does.Match(DispositionNotificationTests.DateTimeField.ToString()));
+
+    }
+
+
+    [Test(Description = "RFC 5322 §2.1.1: \"Each line of characters MUST be no more than 998 characters\" - a Disposition-Notification-To folded onto short lines makes no To: line of the receipt longer than a line may be")]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "K-15")]
+    public void CreateReadReceipt_writes_no_line_of_more_than_998_characters_for_a_folded_request()
+    {
+
+        var lines = CreateReadReceipt(Raw(DispositionNotificationTests.LongDisplayName + "\r\n <bernd@example.net>")).Split("\r\n");
+
+        Assert.That(lines.Max(line => line.Length), Is.LessThanOrEqualTo(998), String.Join("\n", lines.Where(line => line.Length > 998).Select(line => $"{line.Length}: {line[..60]}")));
 
     }
 
