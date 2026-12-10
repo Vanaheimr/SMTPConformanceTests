@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `f235deeb`**
-(Styx `6dc4bb30`), which closes every finding of all sixty-two rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `b191bcae`**
+(Styx `6dc4bb30`), which closes every finding of all sixty-three rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -251,11 +251,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [E-34](#e-34) | low | message format | Under the Turkish or the Azerbaijani culture `EMail.Parse` read no Message-ID - not even of "Message-ID:" as RFC 5322 writes it - and a field asked for by name, such as `importance` or `X-PRIORITY`, was not found in another case | 5 |
-| [E-35](#e-35) | low | message format | `SimpleEMailAddress` took two local-parts that differ in case alone for one mailbox, and under the Turkish culture two domains that differ in case alone for two; equal addresses had different hash codes | 5 |
-| [K-16](#k-16) | low | MDN | Under the Turkish or the Azerbaijani culture a request written `DISPOSITION-NOTIFICATION-TO:` had no read receipt, and the receipt for a `message-id:` field had no Original-Message-ID - also in the MDNs the server sends on its own | 4 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -587,6 +583,8 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [E-31](#e-31) | low | message format | An address whose quoted local-part holds a "<" or a ">" was not read: `"a<b"@victim.example` was no address at all | 6 | [Vanaheimr/Hermod#392](https://github.com/Vanaheimr/Hermod/pull/392) |
 | [E-32](#e-32) | low | message format | A field `EMail.Parse` read folded onto short lines was written back by `ToText` as one line - a References, a Subject in encoded words, a To of 1500 characters | 3 | [Vanaheimr/Hermod#465](https://github.com/Vanaheimr/Hermod/pull/465) |
 | [E-33](#e-33) | low | message format | `EMail.Parse` and `ToText` kept one field of each name, in an order of their own: a second Received, Comments, Keywords or optional field was lost | 4 | [Vanaheimr/Hermod#465](https://github.com/Vanaheimr/Hermod/pull/465) |
+| [E-34](#e-34) | low | message format | Under the Turkish or the Azerbaijani culture `EMail.Parse` read no Message-ID - not even of "Message-ID:" as RFC 5322 writes it - and a field asked for by name, such as `importance` or `X-PRIORITY`, was not found in another case | 5 | [Vanaheimr/Hermod#470](https://github.com/Vanaheimr/Hermod/pull/470) |
+| [E-35](#e-35) | low | message format | `SimpleEMailAddress` took two local-parts that differ in case alone for one mailbox, and under the Turkish culture two domains that differ in case alone for two; equal addresses had different hash codes | 5 | [Vanaheimr/Hermod#470](https://github.com/Vanaheimr/Hermod/pull/470) |
 | [I-5](#i-5) | low | DMARC reader | A date_range outside years 1 to 9999 threw `ArgumentOutOfRangeException` | 2 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
 | [I-6](#i-6) | low | DSN | A next hop's status code with leading zeros went into the DSN as it was | 3 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
 | [I-7](#i-7) | low | TLS-RPT ingest | The preamble of the multipart was read as a report part | 1 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
@@ -600,11 +598,12 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [K-13](#k-13) | medium | MDN | A subject in encoded words went into the header of the read receipt as 8-bit text - "Read receipt: Grüße" - where the message had a header in US-ASCII | 3 | [Vanaheimr/Hermod#462](https://github.com/Vanaheimr/Hermod/pull/462) |
 | [K-14](#k-14) | low | MDN | The read receipt was dated with the obsolete zone "GMT" | 2 | [Vanaheimr/Hermod#462](https://github.com/Vanaheimr/Hermod/pull/462) |
 | [K-15](#k-15) | low | MDN | A Disposition-Notification-To folded onto short lines became one To: line of about 1500 characters in the read receipt - also in the MDNs the server sends on its own | 2 | [Vanaheimr/Hermod#465](https://github.com/Vanaheimr/Hermod/pull/465) |
+| [K-16](#k-16) | low | MDN | Under the Turkish or the Azerbaijani culture a request written `DISPOSITION-NOTIFICATION-TO:` had no read receipt, and the receipt for a `message-id:` field had no Original-Message-ID - also in the MDNs the server sends on its own | 4 | [Vanaheimr/Hermod#470](https://github.com/Vanaheimr/Hermod/pull/470) |
 | [G-4](#g-4) | low | PGP/MIME | A broken signature part threw out of `VerifyPgpSignature` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 823 tests for these are part of the merge gate now; the observations the first
+The 837 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -6024,7 +6023,7 @@ of it - and `ToText` writes a parsed header section line for line, without the l
 field where it is not to be written.
 
 ### E-34
-**Open.** **Under the Turkish or the Azerbaijani culture `EMail.Parse` read no Message-ID, and
+**Closed** in [Vanaheimr/Hermod#470](https://github.com/Vanaheimr/Hermod/pull/470) (`b191bcae`). **Under the Turkish or the Azerbaijani culture `EMail.Parse` read no Message-ID, and
 a field asked for by name was not found in another case** (`EMail/EMail.cs:132`:
 `switch (kvp.Key.ToLower())`, the lower case of the current culture; `:143`: `case
 "message-id"`; `:348`, `GetEMailHeader`: `StringComparison.CurrentCultureIgnoreCase`). Under
@@ -6040,8 +6039,12 @@ Message-ID under az-Latn-AZ; `A_field_is_found_by_its_name_in_any_case_under_eve
 importance, X-PRIORITY under tr-TR; guard:
 `Fields_are_read_by_their_names_in_any_case_under_other_cultures` - de-DE, en-US, invariant.
 
+Fixed: field names are lowered with `ToLowerInvariant()` and compared `OrdinalIgnoreCase`, in
+`EMail` and `AbstractEMail` and in the "content" filters of `EMailBodypart`, under every
+culture.
+
 ### E-35
-**Open.** **`SimpleEMailAddress` took two local-parts that differ in case alone for one
+**Closed** in [Vanaheimr/Hermod#470](https://github.com/Vanaheimr/Hermod/pull/470) (`b191bcae`). **`SimpleEMailAddress` took two local-parts that differ in case alone for one
 mailbox, and under the Turkish culture two domains that differ in case alone for two**
 (`EMail/Helpers/SimpleEMailAddress.cs:379`, `Equals`: `Value?.ToLower().Equals(...)`, the whole
 address in the lower case of the current culture, and with it `==` at `:242`; `:348`,
@@ -6058,6 +6061,9 @@ hash codes, so a `HashSet` held both, though `Equals` took them for one. Tests:
 `Domains_differing_in_case_are_one_mailbox_under_every_culture` - tr-TR, az-Latn-AZ;
 `One_mailbox_has_one_hash_code`; guard:
 `One_mailbox_is_equal_to_itself_and_to_its_domain_in_another_case` - de-DE, en-US, invariant.
+
+Fixed: `Equals` and `==` compare the local-part ordinally and the domain `OrdinalIgnoreCase`;
+`GetHashCode` hashes the same two, and `CompareTo` is 0 exactly when `Equals` is true.
 
 ## Reports that arrive
 
@@ -6514,7 +6520,7 @@ Fixed: the To: of the receipt is written on the lines the request was folded ont
 NUL left inside a line is a space.
 
 ### K-16
-**Open.** **Under the Turkish or the Azerbaijani culture a request in capitals had no read
+**Closed** in [Vanaheimr/Hermod#470](https://github.com/Vanaheimr/Hermod/pull/470) (`b191bcae`). **Under the Turkish or the Azerbaijani culture a request in capitals had no read
 receipt, and a receipt named no Message-ID written in lower case** (`EMail/EMail.cs:582`:
 `GetEMailHeader("Disposition-Notification-To")`; `:699`: `GetEMailHeader("Message-ID")` - the
 comparison of E-34; `MailStorage/MdnGeneratingMailStorage.cs:195`: the receipt the server sends
@@ -6529,6 +6535,8 @@ az-Latn-AZ "DISPOSITION-NOTIFICATION-TO: alice@example.com" was no request -
 `The_receipt_names_the_Message_ID_written_in_lower_case_under_every_culture` - tr-TR,
 az-Latn-AZ each; guard: `A_receipt_reads_its_fields_in_any_case_under_other_cultures` - de-DE,
 en-US, invariant.
+
+Fixed with E-34: `GetEMailHeader` compares the names `OrdinalIgnoreCase`.
 
 ## PGP/MIME and the Public Suffix List
 

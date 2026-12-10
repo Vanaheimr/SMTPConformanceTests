@@ -32,7 +32,6 @@ public sealed class SimpleEMailAddressEqualityTests
 
     [TestCase("Smith@example.com", "smith@example.com")]
     [TestCase("ALICE@example.com", "alice@example.com")]
-    [Category(TestCategories.KnownIssue)]
     [Description("RFC 5321 §2.4: \"The local-part of a mailbox MUST BE treated as case sensitive. Therefore, SMTP implementations MUST take care to preserve the case of mailbox local-parts. In particular, for some hosts, the user \"smith\" is different from the user \"Smith\"\" - two addresses whose local-parts differ in case alone are two mailboxes: not ==, not Equals, and CompareTo is not 0")]
     [Property("Finding", "E-35")]
     public void Local_parts_differing_in_case_are_two_mailboxes(String A, String B)
@@ -52,7 +51,6 @@ public sealed class SimpleEMailAddressEqualityTests
 
     [TestCase("tr-TR")]
     [TestCase("az-Latn-AZ")]
-    [Category(TestCategories.KnownIssue)]
     [Description("RFC 5321 §2.4: \"Mailbox domains follow normal DNS rules and are hence not case sensitive\" - bob@MAIL.EXAMPLE and bob@mail.example are one mailbox under the Turkish and the Azerbaijani culture, where the lower case of \"I\" is \"ı\", as under any other")]
     [Property("Finding", "E-35")]
     public void Domains_differing_in_case_are_one_mailbox_under_every_culture(String Culture)
@@ -71,7 +69,6 @@ public sealed class SimpleEMailAddressEqualityTests
 
 
     [Test(Description = "RFC 5321 §2.4: \"Mailbox domains follow normal DNS rules and are hence not case sensitive\" - one mailbox has one hash code, whatever the case of its domain: a HashSet holds bob@MAIL.EXAMPLE and bob@mail.example once")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "E-35")]
     public void One_mailbox_has_one_hash_code()
     {

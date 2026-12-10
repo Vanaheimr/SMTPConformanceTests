@@ -73,7 +73,6 @@ public sealed class EMailCultureTests
     }
 
     [TestCaseSource(nameof(MessageIds))]
-    [Category(TestCategories.KnownIssue)]
     [Description("RFC 5322 §3.6.4: message-id = \"Message-ID:\" msg-id CRLF; RFC 5234 §2.3: \"ABNF strings are case insensitive and the character set for these strings is US-ASCII\" - a Message-ID field, in the spelling of the RFC or in capitals, is read under the Turkish and the Azerbaijani culture as under any other")]
     public void EMail_Parse_reads_the_Message_ID_under_every_culture(String Culture, String Name)
     {
@@ -98,7 +97,6 @@ public sealed class EMailCultureTests
     }
 
     [TestCaseSource(nameof(ImportanceFields))]
-    [Category(TestCategories.KnownIssue)]
     [Description("RFC 5322 §3.6.8: field-name = 1*ftext; RFC 5234 §2.3: \"ABNF strings are case insensitive\" - a field asked for by its name is found in any case under the Turkish culture as under any other")]
     public void A_field_is_found_by_its_name_in_any_case_under_every_culture(String Culture, String Field)
     {
@@ -132,7 +130,6 @@ public sealed class EMailCultureTests
 
     [TestCase("tr-TR")]
     [TestCase("az-Latn-AZ")]
-    [Category(TestCategories.KnownIssue)]
     [Description("RFC 8098 §2.1: \"A request for the receiving user agent to issue message disposition notifications is made by placing a Disposition-Notification-To header field into the message\"; RFC 5234 §2.3: \"ABNF strings are case insensitive\" - a request written in capitals is a request, and is answered, under the Turkish and the Azerbaijani culture as under any other")]
     [Property("Finding", "K-16")]
     public void A_request_written_in_capitals_is_answered_under_every_culture(String Culture)
@@ -153,7 +150,6 @@ public sealed class EMailCultureTests
 
     [TestCase("tr-TR")]
     [TestCase("az-Latn-AZ")]
-    [Category(TestCategories.KnownIssue)]
     [Description("RFC 8098 §3.2.5: the Original-Message-ID field \"MUST be present if and only if the original message contained a Message-ID header field\"; RFC 5234 §2.3: \"ABNF strings are case insensitive\" - a message-id field in lower case is the Message-ID of the message, and the receipt names it, under the Turkish and the Azerbaijani culture as under any other")]
     [Property("Finding", "K-16")]
     public void The_receipt_names_the_Message_ID_written_in_lower_case_under_every_culture(String Culture)
