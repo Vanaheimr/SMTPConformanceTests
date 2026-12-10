@@ -244,6 +244,11 @@ P-7, A-13) asks how the DKIM verifier, the signer and the ARC validator canonica
 (E-34, E-35, K-16) asks what `EMail` reads of the fields of a message, and what a read receipt
 takes from it, under the Turkish and the Azerbaijani culture, and when two addresses are one
 mailbox (RFC 5234 §2.3, RFC 5322 §3.6.4, §3.6.8, RFC 8098 §2.1, §3.2.5, RFC 5321 §2.4); its line numbers refer to `f235deeb`, under `libs/Hermod/Hermod/SMTP/`.
+The sixty-fourth (D-19, E-36, E-37) asks where the close delimiter of a DSN goes after a
+returned message whose last line is a control character, when two List-Id fields name one
+list, and how the relational operators order two addresses (RFC 2046 §5.1.1, RFC 3461 §6.2,
+RFC 2919 §6, RFC 5321 §2.4); its line numbers refer to `b191bcae`, under
+`libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -251,7 +256,11 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [D-19](#d-19) | low | reports | The close delimiter of a DSN came right after a returned message whose last line was one control character or a character of no weight in a collation, with no CRLF after it - not at the beginning of a line | 5 |
+| [E-36](#e-36) | low | message format | `ListId` took two List-Id fields whose identifiers differ in case alone, or whose names outside the angle brackets differ, for two lists | 5 |
+| [E-37](#e-37) | low | message format | The operators `<`, `<=`, `>` and `>=` of `SimpleEMailAddress` compared under the current culture: a mailbox was greater than itself with its domain in capitals, and the operators ordered two mailboxes otherwise than `CompareTo` | 5 |
 
 ### Closed
 
@@ -3245,6 +3254,23 @@ Fixed: a message the queue stored here gets a delivered DSN
 (`BounceHandler.SendDeliveredNotificationAsync`), with no Remote-MTA and no Diagnostic-Code, as a
 message delivered over SMTP does; one handed to a next hop without DSN still gets a relayed one.
 
+### D-19
+**Open.** **The close delimiter of a DSN came right after a returned message whose last line
+was one control character, with no CRLF after it** (`DsnGenerator.cs:266`: `if (wholeMessage &&
+!message.EndsWith("\r\n")) Line();` - `String.EndsWith(String)`, a comparison under the current
+culture, whose collation gives a control character, a ZERO WIDTH SPACE or a SOFT HYPHEN no
+weight; `:246`: the header of a message with no empty line is judged by the same comparison).
+RFC 2046 §5.1.1: "The boundary delimiter MUST occur at the beginning of a line, i.e., following
+a CRLF, and the initial CRLF is considered to be attached to the boundary delimiter line rather
+than part of the preceding part." RFC 3461 §6.2: "The third component of the multipart/report
+consists of the original message or some portion thereof." A message whose last line of text
+has no CRLF gets one before the close delimiter. A last line of a DOS end-of-file (1A), an ESC,
+a DEL, a U+200B or a U+00AD did not: "Report attached.\r\n\x1A--=_dsn_…--" - the close
+delimiter is no line of its own, and the report has none. Tests:
+`The_close_delimiter_of_a_DSN_follows_a_CRLF_after_a_last_line_of_a_control_character` - 1A,
+ESC, DEL, U+200B, U+00AD; guard: `The_close_delimiter_of_a_DSN_is_on_a_line_of_its_own` - text
+without a CRLF, a message ending in one, 1A on a line that ends in one.
+
 ---
 
 ## MTA-STS
@@ -6064,6 +6090,37 @@ hash codes, so a `HashSet` held both, though `Equals` took them for one. Tests:
 
 Fixed: `Equals` and `==` compare the local-part ordinally and the domain `OrdinalIgnoreCase`;
 `GetHashCode` hashes the same two, and `CompareTo` is 0 exactly when `Equals` is true.
+
+### E-36
+**Open.** **`ListId` took two List-Id fields whose identifiers differ in case alone, or whose
+names differ, for two lists** (`EMail/Helpers/ListId.cs:327`, `Equals`: `String.Equals(Value,
+ListId.Value, StringComparison.Ordinal)` - `Value` is the name and the identifier, "Name <id>";
+and with it `==` at `:174`; `:298`, `CompareTo`: `Value.CompareTo(...)`, under the current
+culture; `:346`, `GetHashCode`: `Value.GetHashCode()`). RFC 2919 §6: "There is only one
+operation defined for list identifiers, that of case insensitive equality (See Section 3.4.7.,
+CASE INDEPENDENCE [RFC822])"; "The comparison operation MUST ignore any part of the List-Id
+header outside of the angle brackets". `<dev.lists.example.org>` and
+`<Dev.Lists.EXAMPLE.org>` were not `==`, not `Equals`, `CompareTo` not 0, two hash codes and two
+entries of a `HashSet` - under the invariant culture, en-US and tr-TR; so were "Hermod
+developers <dev.lists.example.org>" and "<dev.lists.example.org>", and the same identifier
+under another name. Tests: `List_identifiers_differing_in_case_are_one_list` - invariant,
+en-US, tr-TR; `The_name_outside_the_angle_brackets_is_not_compared` - with no name, with another
+name; guard: `One_list_is_one_list_and_two_are_two` - invariant, de-DE, tr-TR.
+
+### E-37
+**Open.** **The operators `<`, `<=`, `>` and `>=` of `SimpleEMailAddress` compared under the
+current culture** (`EMail/Helpers/SimpleEMailAddress.cs:272`, `:287`, `:302`, `:317`:
+`Value.CompareTo(...)`, `String.CompareTo` - a comparison of the culture, not the `CompareTo`
+of the address; E-35 made `==`, `Equals`, `CompareTo` and `GetHashCode` agree, and left these).
+RFC 5321 §2.4: "The local-part of a mailbox MUST BE treated as case sensitive", "Mailbox
+domains follow normal DNS rules and are hence not case sensitive." `bob@MAIL.EXAMPLE` and
+`bob@mail.example` are one mailbox, `==` and `CompareTo` 0 - and `>` was true, `<=` false,
+under the invariant culture, en-US and de-DE. `Smith@example.com` is less than
+`smith@example.com` by `CompareTo`, and was greater by `>`; `bo\u00ADb@example.com` and
+`bob@example.com` are two mailboxes, and were both `<=` and `>=` each other, a SOFT HYPHEN
+having no weight. Tests: `One_mailbox_is_neither_less_nor_greater_than_itself` - invariant,
+en-US, de-DE; `Two_mailboxes_are_ordered_by_the_operators_as_by_CompareTo` - Smith/smith,
+a SOFT HYPHEN; guard: `The_operators_order_mailboxes_of_other_names` - invariant, en-US, tr-TR.
 
 ## Reports that arrive
 

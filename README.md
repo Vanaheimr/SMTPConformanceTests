@@ -13,7 +13,17 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-10, Hermod `b191bcae`):** 1754 tests, **all pass**. A sixty-third round asked what `EMail` reads of the fields of a message under the
+**State (2026-12-10, Hermod `b191bcae`):** 1778 tests, 1763 pass, 15 fail on 3 open
+findings. A sixty-fourth round asked where the close delimiter of a DSN goes after a returned
+message whose last line is a control character, when two List-Id fields name one list, and how
+`<` and `>` order two addresses - 24 tests, 3 findings: the close delimiter came right after a
+last line of a DOS end-of-file, an ESC, a DEL, a U+200B or a U+00AD, not at the beginning of a
+line ([D-19](FINDINGS.md#d-19)); `ListId` took `<dev.lists.example.org>` and
+`<Dev.Lists.EXAMPLE.org>`, or one identifier under two names, for two lists
+([E-36](FINDINGS.md#e-36)); `bob@MAIL.EXAMPLE` was greater than `bob@mail.example`, one
+mailbox, and `<` ordered `Smith@` and `smith@` otherwise than `CompareTo`
+([E-37](FINDINGS.md#e-37)).
+A sixty-third round asked what `EMail` reads of the fields of a message under the
 Turkish and the Azerbaijani culture, where the lower case of "I" is "ı", and when two addresses
 are one mailbox - 23 tests, 3 findings:
 `EMail.Parse` read no Message-ID, not even of "Message-ID:" as RFC 5322 writes it, and a field
@@ -733,7 +743,8 @@ vectors, and the four Linux tools.
 | RFC 5322 §2.1.1, §2.2.3, §3.6, RFC 5321 §4.4, RFC 8098 §3: what `EMail.ToText` writes back of what `EMail.Parse` read, and the To: of a read receipt | 12 | 0 | ~~E-32~~, ~~E-33~~, ~~K-15~~ fixed |
 | RFC 6376 §3.4.3, RFC 8617 §4.1.2, RFC 5322 §3.5: the "simple" body canonicalization of a last line that is a control character - the verifier, the signer, the ARC validator | 18 | 0 | ~~V-43~~, ~~P-7~~, ~~A-13~~ fixed |
 | RFC 5234 §2.3, RFC 5322 §3.6.4, §3.6.8, RFC 8098 §2.1, §3.2.5, RFC 5321 §2.4: the names of the fields `EMail` reads, and a read receipt takes, under the Turkish and the Azerbaijani culture; when two addresses are one mailbox | 23 | 0 | ~~E-34~~, ~~E-35~~, ~~K-16~~ fixed |
-| **Total** | **1754** | **0** | |
+| RFC 2046 §5.1.1, RFC 3461 §6.2, RFC 2919 §6, RFC 5321 §2.4: the close delimiter of a DSN after a last line of a control character; when two List-Id fields name one list; how `<` and `>` order two addresses | 24 | 15 | D-19, E-36, E-37 |
+| **Total** | **1778** | **15** | |
 
 ## External test partners
 
