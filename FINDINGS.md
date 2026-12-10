@@ -237,7 +237,10 @@ RFC 8098 §2.1); its line numbers refer to `1b645306`, under `libs/Hermod/Hermod
 sixty-first (E-32, E-33, K-15) asks what `EMail.ToText` writes back of a message `EMail.Parse`
 read - its folded fields, its fields of one name, their order - and of the request a read
 receipt is addressed to (RFC 5322 §2.1.1, §2.2.3, §3.6, RFC 5321 §4.4, §4.5.3.1.6, RFC 8098 §3);
-its line numbers refer to `af1012b0`, under `libs/Hermod/Hermod/SMTP/`.
+its line numbers refer to `af1012b0`, under `libs/Hermod/Hermod/SMTP/`. The sixty-second (V-43,
+P-7, A-13) asks how the DKIM verifier, the signer and the ARC validator canonicalize a body
+"simple" whose last line is a control character (RFC 6376 §3.4.3, RFC 8617 §4.1.2, RFC 5322
+§3.5); its line numbers refer to `bbb000ca`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -245,7 +248,11 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [V-43](#v-43) | low | DKIM | The verifier canonicalized a body "simple" whose last line is a control character - a DOS end-of-file, an ESC, a DEL - as no line: a valid signature failed on its body hash | 4 |
+| [P-7](#p-7) | low | DKIM signing | The signer hashed a body "simple" whose last line is a control character as no line: its signature failed with every other verifier | 4 |
+| [A-13](#a-13) | low | ARC | An AMS that hashes the body "simple" over a last line of a control character failed: the chain of a valid seal was "fail" | 4 |
 
 ### Closed
 
@@ -4389,6 +4396,26 @@ quarantines.
 Fixed: a pct= of one to three digits, at most 100, is the percentage; any other is 100, and
 p=reject rejects the failing message.
 
+### V-43
+**Open.** **The verifier canonicalized a body "simple" whose last line is a control character
+as no line** (`DNSVerifications/DkimCanonicalization.cs:176`: `while (result.EndsWith("\r\n\r\n"))`;
+`:179`: `if (!result.EndsWith("\r\n"))` - `String.EndsWith(String)` without a
+`StringComparison`, a comparison under the current culture, which leaves out what has no weight
+in its collation: the control characters among them); `DNSVerifications/DNSVerifier.cs:1361`: the body of every
+signature that names "simple" for it. RFC 6376 §3.4.3: "The "simple" body canonicalization
+algorithm ignores all empty lines at the end of the message body. An empty line is a line of
+zero length after removal of the line terminator." "It makes no other changes to the message
+body." RFC 5322 §3.5: `text = %d1-9 / %d11 / %d12 / %d14-127` - a control character is text of
+the body. The body `Report attached.<CRLF><1A><CRLF>` - a DOS end-of-file, as a text file made
+on DOS ends - came out as `Report attached.<CRLF><CR><CRLF>`: the line gone, a bare CR left; with
+two empty lines after it, as `Report attached.<CRLF><1A>`, without its CRLF. A valid signature
+c=relaxed/simple over such a body failed: "Body hash mismatch". Measured with ICU on Windows under
+de-DE and on Debian under en_US.UTF-8.
+Tests: `A_simple_body_whose_last_line_is_a_control_character_verifies` - 1A, 1B, 7F, 1A with
+two empty lines after it; guards: `A_simple_body_with_a_control_character_in_a_line_verifies`
+- at the end of a line of other text, inside a line with empty lines after it;
+`Empty_lines_added_to_a_simple_body_are_ignored_a_line_of_a_control_character_is_not`.
+
 ## ARC
 
 RFC 8617 as `ArcValidator` checks the chain of every unauthenticated message and the
@@ -4599,6 +4626,17 @@ public, for an application that forwards. Test:
 
 Fixed: an AAR without results ends in "none" - `i=1; forwarder.example; none`; with results it
 is as it was, and the chain validates as before.
+
+### A-13
+**Open.** **An AMS that hashes the body "simple" over a last line of a control character
+failed** (`Arc/ArcValidator.cs:148`: the body of the AMS canonicalized by
+`DkimCanonicalization.CanonicalizeBody` - see V-43). RFC 8617 §4.1.2: "The AMS header field
+has the same syntax and semantics as the DKIM-Signature field"; RFC 6376 §3.4.3, as in V-43.
+A chain sealed c=relaxed/simple or c=simple/simple over a body whose last line is a DOS
+end-of-file or a DEL was "fail" at the server, also with empty lines after it. Test:
+`An_AMS_hashing_the_body_simple_over_a_last_line_of_a_control_character_passes` - relaxed/simple
+with 1A, 7F, 1A and two empty lines, simple/simple with 1A; guard:
+`A_line_of_a_control_character_added_to_a_body_sealed_simple_fails`.
 
 ## DMARC reports
 
@@ -5376,6 +5414,19 @@ guards: `The_default_configuration_signs_From`,
 
 Fixed: the signer puts From first in h= when the configuration does not name it; a
 configuration that names it keeps its order, and a message without From has its absence signed.
+
+### P-7
+**Open.** **The signer hashed a body "simple" whose last line is a control character as no
+line** (`DNSVerifications/DkimSigner.cs:128`: the body canonicalized by
+`DkimCanonicalization.CanonicalizeBody` - see V-43). RFC 6376 §3.4.3, as in V-43. A signer
+configured with c=relaxed/simple or c=simple/simple wrote the bh= of
+`Report attached.<CRLF><CR><CRLF>` for the body `Report attached.<CRLF><1A><CRLF>`: the
+signature fails with the suite's own verifier, as with every other one that reads the body as
+it is - and the message fails DMARC on it. Test:
+`A_signer_hashing_the_body_simple_keeps_a_last_line_of_a_control_character` - relaxed/simple
+with 1A, 1B, 1A and two empty lines, simple/simple with 1A; guard:
+`A_signer_signs_a_control_character_at_the_end_so_that_it_verifies` - relaxed/relaxed with a
+last line of 1A, relaxed/simple with 1A at the end of a line of other text.
 
 ## MIME and the message format
 

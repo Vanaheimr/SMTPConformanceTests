@@ -13,7 +13,14 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-10, Hermod `bbb000ca`):** 1713 tests, **all pass**. A sixty-first round asked what `EMail.ToText` writes back of a message `EMail.Parse`
+**State (2026-12-10, Hermod `bbb000ca`):** 1731 tests, 1719 pass, 12 fail on 3 open
+findings. A sixty-second round asked how DKIM canonicalizes a body "simple" whose last line is a
+control character - 18 tests, 3 findings: a DOS end-of-file, an ESC or a DEL on the last line was
+no line to the comparison that looked for the empty lines at the end, so a valid signature over
+such a body failed at the verifier ([V-43](FINDINGS.md#v-43)), the signer wrote a body hash no
+other verifier comes to ([P-7](FINDINGS.md#p-7)), and an ARC chain sealed so failed
+([A-13](FINDINGS.md#a-13)).
+A sixty-first round asked what `EMail.ToText` writes back of a message `EMail.Parse`
 read, and what a read receipt makes of a folded request - 12 tests, 3 findings: a field read on
 short lines came back as one line of up to 1778 characters ([E-32](FINDINGS.md#e-32)); of
 several fields of one name - two Received, two Comments - one came back, and the fields in an
@@ -716,7 +723,8 @@ vectors, and the four Linux tools.
 | RFC 5321 §4.4, RFC 2181 §11: no reverse name that is no Domain in the TCP-info of the Received line | 7 | 0 | ~~S-70~~ fixed |
 | RFC 5322 §2.2, §3.3, §4, RFC 2047, RFC 8098 §2.1: what a read receipt takes from the subject, and its date | 12 | 0 | ~~K-12~~, ~~K-13~~, ~~K-14~~ fixed |
 | RFC 5322 §2.1.1, §2.2.3, §3.6, RFC 5321 §4.4, RFC 8098 §3: what `EMail.ToText` writes back of what `EMail.Parse` read, and the To: of a read receipt | 12 | 0 | ~~E-32~~, ~~E-33~~, ~~K-15~~ fixed |
-| **Total** | **1713** | **0** | |
+| RFC 6376 §3.4.3, RFC 8617 §4.1.2, RFC 5322 §3.5: the "simple" body canonicalization of a last line that is a control character - the verifier, the signer, the ARC validator | 18 | 12 | V-43, P-7, A-13 |
+| **Total** | **1731** | **12** | |
 
 ## External test partners
 

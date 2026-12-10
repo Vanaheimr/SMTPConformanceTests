@@ -260,6 +260,45 @@ public sealed class ArcValidationTests : HermodServerTestBase
 
     #endregion
 
+    #region A-13: a last line of a control character is a line
+
+    private static String WithLastLine(String Marker, String Lines)
+        => Message(Marker).Replace("Hello through a list.\r\n", "Hello through a list.\r\n" + Lines);
+
+    private static IEnumerable<TestCaseData> LastLinesOfAControlCharacter()
+    {
+
+        static TestCaseData Case(String What, String Canonicalization, String Lines)
+            => new TestCaseData(Canonicalization, Lines).SetName($"An AMS with c={Canonicalization} over a body whose last line is {What} passes")
+                                                        .SetProperty("Finding", "A-13");
+
+        yield return Case("a DOS end-of-file, 1A",                  "relaxed/simple", "\x1A\r\n");
+        yield return Case("a DEL, 7F",                              "relaxed/simple", "\x7F\r\n");
+        yield return Case("a DOS end-of-file and two empty lines",  "relaxed/simple", "\x1A\r\n\r\n\r\n");
+        yield return Case("a DOS end-of-file, 1A",                  "simple/simple",  "\x1A\r\n");
+
+    }
+
+    [TestCaseSource(nameof(LastLinesOfAControlCharacter))]
+    [Category(TestCategories.KnownIssue)]
+    [Description("RFC 8617 §4.1.2: \"The AMS header field has the same syntax and semantics as the DKIM-Signature field\"; RFC 6376 §3.4.3: \"The \"simple\" body canonicalization algorithm ignores all empty lines at the end of the message body. An empty line is a line of zero length after removal of the line terminator\"; RFC 5322 §3.5: text = %d1-9 / %d11 / %d12 / %d14-127 - an AMS that hashes the body simple over a last line of a control character passes")]
+    public async Task An_AMS_hashing_the_body_simple_over_a_last_line_of_a_control_character_passes(String Canonicalization, String Lines)
+    {
+        var marker = Marker();
+        await AssertArc(Sealed(WithLastLine(marker, Lines), new TestArcSealOptions { AmsCanonicalization = Canonicalization }), marker, "pass");
+    }
+
+    [Test(Description = "RFC 8617 §5.2 step 4; RFC 6376 §3.4.3: \"converts \"*CRLF\" at the end of the body to a single \"CRLF\"\" - a line of a control character added to the end of a body sealed simple makes the chain fail; it is no empty line (a guard for A-13)")]
+    [Property("Finding", "A-13")]
+    public async Task A_line_of_a_control_character_added_to_a_body_sealed_simple_fails()
+    {
+        var marker  = Marker();
+        var sealed_ = Sealed(Message(marker), new TestArcSealOptions { AmsCanonicalization = "relaxed/simple" });
+        await AssertArc(sealed_ + "\x1A\r\n", marker, "fail");
+    }
+
+    #endregion
+
     #region A-8: the key of an ARC signature
 
     /// <summary>

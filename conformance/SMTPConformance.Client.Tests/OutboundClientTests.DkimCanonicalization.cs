@@ -210,6 +210,58 @@ public sealed partial class OutboundClientTests
 
     #endregion
 
+    #region P-7: a last line of a control character is a line
+
+    private static IEnumerable<TestCaseData> LastLinesOfAControlCharacter()
+    {
+
+        static TestCaseData Case(String What, String Canonicalization, params String[] Body)
+            => new TestCaseData(Canonicalization, Body).SetName($"A signer configured with c={Canonicalization} signs a body whose last line is {What} so that it verifies")
+                                                       .SetProperty("Finding", "P-7");
+
+        yield return Case("a DOS end-of-file, 1A",                  "relaxed/simple", "Report attached.", "\x1A");
+        yield return Case("an ESC, 1B",                             "relaxed/simple", "Report attached.", "\x1B");
+        yield return Case("a DOS end-of-file and two empty lines",  "relaxed/simple", "Report attached.", "\x1A", "", "");
+        yield return Case("a DOS end-of-file, 1A",                  "simple/simple",  "Report attached.", "\x1A");
+
+    }
+
+    [TestCaseSource(nameof(LastLinesOfAControlCharacter))]
+    [Category(TestCategories.KnownIssue)]
+    [Description("RFC 6376 §3.4.3: \"The \"simple\" body canonicalization algorithm ignores all empty lines at the end of the message body. An empty line is a line of zero length after removal of the line terminator\", \"It makes no other changes to the message body\"; RFC 5322 §3.5: text = %d1-9 / %d11 / %d12 / %d14-127 - a signer that hashes the body simple writes the bh= of a body whose last line is a control character so that the signature verifies with the suite's own verifier")]
+    public async Task A_signer_hashing_the_body_simple_keeps_a_last_line_of_a_control_character(String Canonicalization, String[] Body)
+    {
+
+        var rsa = RsaKey("hermod.test");
+        var key = rsa with { Config = rsa.Config with { Canonicalization = Canonicalization } };
+
+        var (results, message) = await SendSignedWith(key, Letter("news@hermod.test", Body));
+
+        Assert.That(results.Select(r => r.Valid), Is.EqualTo(new[] { true }), String.Join("; ", results.Select(r => r.Detail)) + "\n" + message);
+
+    }
+
+
+    [TestCase("relaxed/relaxed", TestName = "A signer configured with c=relaxed/relaxed signs a body whose last line is a control character so that it verifies")]
+    [TestCase("relaxed/simple",  TestName = "A signer configured with c=relaxed/simple signs a body whose last line ends in a control character so that it verifies")]
+    [Description("RFC 6376 §3.4.3, §3.4.4: a last line of a control character hashed relaxed, and a control character at the end of a last line of other text hashed simple - the signature verifies (a guard for P-7)")]
+    [Property("Finding", "P-7")]
+    public async Task A_signer_signs_a_control_character_at_the_end_so_that_it_verifies(String Canonicalization)
+    {
+
+        var rsa = RsaKey("hermod.test");
+        var key = rsa with { Config = rsa.Config with { Canonicalization = Canonicalization } };
+
+        String[] body = Canonicalization == "relaxed/relaxed" ? [ "Report attached.", "\x1A" ] : [ "Report attached.\x1A" ];
+
+        var (results, message) = await SendSignedWith(key, Letter("news@hermod.test", body));
+
+        Assert.That(results.Select(r => r.Valid), Is.EqualTo(new[] { true }), String.Join("; ", results.Select(r => r.Detail)) + "\n" + message);
+
+    }
+
+    #endregion
+
     #endregion
 
 }
