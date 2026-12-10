@@ -227,7 +227,6 @@ public sealed partial class OutboundClientTests
     }
 
     [TestCaseSource(nameof(LastLinesOfAControlCharacter))]
-    [Category(TestCategories.KnownIssue)]
     [Description("RFC 6376 §3.4.3: \"The \"simple\" body canonicalization algorithm ignores all empty lines at the end of the message body. An empty line is a line of zero length after removal of the line terminator\", \"It makes no other changes to the message body\"; RFC 5322 §3.5: text = %d1-9 / %d11 / %d12 / %d14-127 - a signer that hashes the body simple writes the bh= of a body whose last line is a control character so that the signature verifies with the suite's own verifier")]
     public async Task A_signer_hashing_the_body_simple_keeps_a_last_line_of_a_control_character(String Canonicalization, String[] Body)
     {

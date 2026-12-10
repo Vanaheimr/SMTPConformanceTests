@@ -73,7 +73,6 @@ public sealed class DkimSimpleBodyTests
     #region V-43: a last line of a control character is a line
 
     [TestCaseSource(nameof(LastLines))]
-    [Category(TestCategories.KnownIssue)]
     [Description("RFC 6376 §3.4.3: \"The \"simple\" body canonicalization algorithm ignores all empty lines at the end of the message body. An empty line is a line of zero length after removal of the line terminator\", \"It makes no other changes to the message body\"; RFC 5322 §3.5: text = %d1-9 / %d11 / %d12 / %d14-127 - a last line of a control character is no empty line, and a valid signature c=relaxed/simple over it verifies")]
     public async Task A_simple_body_whose_last_line_is_a_control_character_verifies(String Body)
     {

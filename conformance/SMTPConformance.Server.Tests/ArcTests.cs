@@ -280,7 +280,6 @@ public sealed class ArcValidationTests : HermodServerTestBase
     }
 
     [TestCaseSource(nameof(LastLinesOfAControlCharacter))]
-    [Category(TestCategories.KnownIssue)]
     [Description("RFC 8617 §4.1.2: \"The AMS header field has the same syntax and semantics as the DKIM-Signature field\"; RFC 6376 §3.4.3: \"The \"simple\" body canonicalization algorithm ignores all empty lines at the end of the message body. An empty line is a line of zero length after removal of the line terminator\"; RFC 5322 §3.5: text = %d1-9 / %d11 / %d12 / %d14-127 - an AMS that hashes the body simple over a last line of a control character passes")]
     public async Task An_AMS_hashing_the_body_simple_over_a_last_line_of_a_control_character_passes(String Canonicalization, String Lines)
     {

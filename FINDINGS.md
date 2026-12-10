@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `bbb000ca`**
-(Styx `6dc4bb30`), which closes every finding of all sixty-one rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `f235deeb`**
+(Styx `6dc4bb30`), which closes every finding of all sixty-two rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -248,11 +248,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [V-43](#v-43) | low | DKIM | The verifier canonicalized a body "simple" whose last line is a control character - a DOS end-of-file, an ESC, a DEL - as no line: a valid signature failed on its body hash | 4 |
-| [P-7](#p-7) | low | DKIM signing | The signer hashed a body "simple" whose last line is a control character as no line: its signature failed with every other verifier | 4 |
-| [A-13](#a-13) | low | ARC | An AMS that hashes the body "simple" over a last line of a control character failed: the chain of a valid seal was "fail" | 4 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -444,6 +440,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [P-4](#p-4) | medium | DKIM signing | The signer and the ARC sealer took the same octets and characters for white space: a relayed message in Polish, Russian or French was signed so that it failed at every verifier | 8 | [Vanaheimr/Hermod#346](https://github.com/Vanaheimr/Hermod/pull/346) |
 | [P-5](#p-5) | low | DKIM signing | A signer configured with c=relaxed hashed the body relaxed: the signature it wrote failed at every verifier | 1 | [Vanaheimr/Hermod#346](https://github.com/Vanaheimr/Hermod/pull/346) |
 | [P-6](#p-6) | low | DKIM signing | The signer signed From only when the configuration named it: without it, a signature every verifier ignores | 2 | [Vanaheimr/Hermod#352](https://github.com/Vanaheimr/Hermod/pull/352) |
+| [P-7](#p-7) | low | DKIM signing | The signer hashed a body "simple" whose last line is a control character as no line: its signature failed with every other verifier | 4 | [Vanaheimr/Hermod#467](https://github.com/Vanaheimr/Hermod/pull/467) |
 | [R-1](#r-1) | medium | DMARC reports | The aggregate XML lacked sp, fo, envelope_from and the SPF scope, which Appendix C requires | 4 | [Vanaheimr/Hermod#261](https://github.com/Vanaheimr/Hermod/pull/261) |
 | [R-2](#r-2) | medium | DMARC reports | The size limit of a report URI (`!10m`) was cut off and ignored | 1 | [Vanaheimr/Hermod#261](https://github.com/Vanaheimr/Hermod/pull/261) |
 | [R-3](#r-3) | low | DMARC reports | The Report-ID of the subject was no msg-id | 1 | [Vanaheimr/Hermod#261](https://github.com/Vanaheimr/Hermod/pull/261) |
@@ -496,6 +493,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [A-10](#a-10) | low | ARC | An ARC set whose d= or s= is in U-labels failed: its key was looked up under the UTF-8 octets read as Latin-1, not under the A-labels | 2 | [Vanaheimr/Hermod#402](https://github.com/Vanaheimr/Hermod/pull/402) |
 | [A-11](#a-11) | low | ARC | The values of the tags of an AMS and an AS were not checked as DKIM's: a t= of letters, an x= not after t=, an l= of letters or longer than the body, a q= of no known method passed | 10 | [Vanaheimr/Hermod#402](https://github.com/Vanaheimr/Hermod/pull/402) |
 | [A-12](#a-12) | low | ARC | The sealer wrote the AAR of a hop that authenticated nothing as `i=1; forwarder.example` - neither a result nor "none" after the authserv-id | 2 | [Vanaheimr/Hermod#441](https://github.com/Vanaheimr/Hermod/pull/441) |
+| [A-13](#a-13) | low | ARC | An AMS that hashes the body "simple" over a last line of a control character failed: the chain of a valid seal was "fail" | 4 | [Vanaheimr/Hermod#467](https://github.com/Vanaheimr/Hermod/pull/467) |
 | [V-3](#v-3) | medium | DKIM, ARC | rsa-sha1 signatures verified | 2 | [Vanaheimr/Hermod#260](https://github.com/Vanaheimr/Hermod/pull/260) |
 | [V-4](#v-4) | medium | DKIM, ARC | A signature whose b= tag came first never verified | 2 | [Vanaheimr/Hermod#260](https://github.com/Vanaheimr/Hermod/pull/260) |
 | [V-5](#v-5) | medium | SPF | A DNS error - SERVFAIL, a timeout - was taken for no record or no match: `none`, or `fail` under `-all`, never `temperror` | 6 | [Vanaheimr/Hermod#277](https://github.com/Vanaheimr/Hermod/pull/277) |
@@ -536,6 +534,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [V-40](#v-40) | low | SPF | The HELO identity was checked only for a null reverse-path, never beside the reverse-path's | 1 | [Vanaheimr/Hermod#388](https://github.com/Vanaheimr/Hermod/pull/388) |
 | [V-41](#v-41) | medium | DMARC | An author the parser could not read was not checked by DMARC: a message from `"ceo<x"@` a domain with p=reject was delivered, and beside a second author DMARC passed on that one | 2 | [Vanaheimr/Hermod#392](https://github.com/Vanaheimr/Hermod/pull/392) |
 | [V-42](#v-42) | low | DMARC | A pct= with a sign was read as a number: pct=-1 or pct=+0 sampled every failing message out of p=reject, and quarantined it | 3 | [Vanaheimr/Hermod#421](https://github.com/Vanaheimr/Hermod/pull/421) |
+| [V-43](#v-43) | low | DKIM | The verifier canonicalized a body "simple" whose last line is a control character - a DOS end-of-file, an ESC, a DEL - as no line: a valid signature failed on its body hash | 4 | [Vanaheimr/Hermod#467](https://github.com/Vanaheimr/Hermod/pull/467) |
 | [E-1](#e-1) | **high** | message format | A comment after the address named the mailbox: `From: mallory@evil.example (<ceo@company.example>)` read as ceo@company.example, and was DKIM-signed for company.example | 7 | [Vanaheimr/Hermod#269](https://github.com/Vanaheimr/Hermod/pull/269) |
 | [I-1](#i-1) | **high** | TLS-RPT ingest | A gzip bomb was inflated whole, in memory and onto disk, before the reply to DATA | 1 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
 | [I-2](#i-2) | **high** | DMARC reader | Deeply nested XML overflowed the stack and ended the process | 1 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
@@ -598,7 +597,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 811 tests for these are part of the merge gate now; the observations the first
+The 823 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -4397,7 +4396,7 @@ Fixed: a pct= of one to three digits, at most 100, is the percentage; any other 
 p=reject rejects the failing message.
 
 ### V-43
-**Open.** **The verifier canonicalized a body "simple" whose last line is a control character
+**Closed** in [Vanaheimr/Hermod#467](https://github.com/Vanaheimr/Hermod/pull/467) (`f235deeb`). **The verifier canonicalized a body "simple" whose last line is a control character
 as no line** (`DNSVerifications/DkimCanonicalization.cs:176`: `while (result.EndsWith("\r\n\r\n"))`;
 `:179`: `if (!result.EndsWith("\r\n"))` - `String.EndsWith(String)` without a
 `StringComparison`, a comparison under the current culture, which leaves out what has no weight
@@ -4415,6 +4414,9 @@ Tests: `A_simple_body_whose_last_line_is_a_control_character_verifies` - 1A, 1B,
 two empty lines after it; guards: `A_simple_body_with_a_control_character_in_a_line_verifies`
 - at the end of a line of other text, inside a line with empty lines after it;
 `Empty_lines_added_to_a_simple_body_are_ignored_a_line_of_a_control_character_is_not`.
+
+Fixed: both comparisons are ordinal; a last line of a control character is a line, under every
+culture.
 
 ## ARC
 
@@ -4628,7 +4630,7 @@ Fixed: an AAR without results ends in "none" - `i=1; forwarder.example; none`; w
 is as it was, and the chain validates as before.
 
 ### A-13
-**Open.** **An AMS that hashes the body "simple" over a last line of a control character
+**Closed** in [Vanaheimr/Hermod#467](https://github.com/Vanaheimr/Hermod/pull/467) (`f235deeb`). **An AMS that hashes the body "simple" over a last line of a control character
 failed** (`Arc/ArcValidator.cs:148`: the body of the AMS canonicalized by
 `DkimCanonicalization.CanonicalizeBody` - see V-43). RFC 8617 §4.1.2: "The AMS header field
 has the same syntax and semantics as the DKIM-Signature field"; RFC 6376 §3.4.3, as in V-43.
@@ -4637,6 +4639,8 @@ end-of-file or a DEL was "fail" at the server, also with empty lines after it. T
 `An_AMS_hashing_the_body_simple_over_a_last_line_of_a_control_character_passes` - relaxed/simple
 with 1A, 7F, 1A and two empty lines, simple/simple with 1A; guard:
 `A_line_of_a_control_character_added_to_a_body_sealed_simple_fails`.
+
+Fixed with V-43: the AMS hashes the body as it is.
 
 ## DMARC reports
 
@@ -5416,7 +5420,7 @@ Fixed: the signer puts From first in h= when the configuration does not name it;
 configuration that names it keeps its order, and a message without From has its absence signed.
 
 ### P-7
-**Open.** **The signer hashed a body "simple" whose last line is a control character as no
+**Closed** in [Vanaheimr/Hermod#467](https://github.com/Vanaheimr/Hermod/pull/467) (`f235deeb`). **The signer hashed a body "simple" whose last line is a control character as no
 line** (`DNSVerifications/DkimSigner.cs:128`: the body canonicalized by
 `DkimCanonicalization.CanonicalizeBody` - see V-43). RFC 6376 §3.4.3, as in V-43. A signer
 configured with c=relaxed/simple or c=simple/simple wrote the bh= of
@@ -5427,6 +5431,8 @@ it is - and the message fails DMARC on it. Test:
 with 1A, 1B, 1A and two empty lines, simple/simple with 1A; guard:
 `A_signer_signs_a_control_character_at_the_end_so_that_it_verifies` - relaxed/relaxed with a
 last line of 1A, relaxed/simple with 1A at the end of a line of other text.
+
+Fixed with V-43: the signer hashes the body as it is.
 
 ## MIME and the message format
 
