@@ -240,7 +240,10 @@ receipt is addressed to (RFC 5322 §2.1.1, §2.2.3, §3.6, RFC 5321 §4.4, §4.5
 its line numbers refer to `af1012b0`, under `libs/Hermod/Hermod/SMTP/`. The sixty-second (V-43,
 P-7, A-13) asks how the DKIM verifier, the signer and the ARC validator canonicalize a body
 "simple" whose last line is a control character (RFC 6376 §3.4.3, RFC 8617 §4.1.2, RFC 5322
-§3.5); its line numbers refer to `bbb000ca`, under `libs/Hermod/Hermod/SMTP/`.
+§3.5); its line numbers refer to `bbb000ca`, under `libs/Hermod/Hermod/SMTP/`. The sixty-third
+(E-34, K-16) asks what `EMail` reads of the fields of a message, and what a read receipt takes
+from it, under the Turkish and the Azerbaijani culture (RFC 5234 §2.3, RFC 5322 §3.6.4, §3.6.8,
+RFC 8098 §2.1, §3.2.5); its line numbers refer to `f235deeb`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -248,7 +251,10 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [E-34](#e-34) | low | message format | Under the Turkish or the Azerbaijani culture `EMail.Parse` read no Message-ID - not even of "Message-ID:" as RFC 5322 writes it - and a field asked for by name, such as `importance` or `X-PRIORITY`, was not found in another case | 5 |
+| [K-16](#k-16) | low | MDN | Under the Turkish or the Azerbaijani culture a request written `DISPOSITION-NOTIFICATION-TO:` had no read receipt, and the receipt for a `message-id:` field had no Original-Message-ID - also in the MDNs the server sends on its own | 4 |
 
 ### Closed
 
@@ -6016,6 +6022,23 @@ Fixed: the fields are a list, every one in its order - a field asked for by name
 of it - and `ToText` writes a parsed header section line for line, without the lines of a Bcc
 field where it is not to be written.
 
+### E-34
+**Open.** **Under the Turkish or the Azerbaijani culture `EMail.Parse` read no Message-ID, and
+a field asked for by name was not found in another case** (`EMail/EMail.cs:132`:
+`switch (kvp.Key.ToLower())`, the lower case of the current culture; `:143`: `case
+"message-id"`; `:348`, `GetEMailHeader`: `StringComparison.CurrentCultureIgnoreCase`). Under
+tr-TR and az-Latn-AZ the lower case of "I" is "ı", the dotless i, and "i" and "I" are no pair
+of cases: "Message-ID" in lower case is "message-ıd", no case of the switch. RFC 5322 §3.6.4:
+`message-id = "Message-ID:" msg-id CRLF`; §3.6.8: `field-name = 1*ftext`; RFC 5234 §2.3: "ABNF
+strings are case insensitive and the character set for these strings is US-ASCII". A message
+with "Message-ID: <orig-1@example.com>" - the spelling of the RFC - or "MESSAGE-ID:" had no
+`MessageId`; one with "importance: high" or "X-PRIORITY: 1" was of normal importance. Under
+de-DE, en-US and the invariant culture every one is read. Tests:
+`EMail_Parse_reads_the_Message_ID_under_every_culture` - Message-ID and MESSAGE-ID under tr-TR,
+Message-ID under az-Latn-AZ; `A_field_is_found_by_its_name_in_any_case_under_every_culture` -
+importance, X-PRIORITY under tr-TR; guard:
+`Fields_are_read_by_their_names_in_any_case_under_other_cultures` - de-DE, en-US, invariant.
+
 ## Reports that arrive
 
 The reading side of the reports: what Hermod does with the reports other systems send it.
@@ -6469,6 +6492,23 @@ more than 1000 octets. Tests: `A_folded_request_makes_no_line_of_more_than_998_c
 
 Fixed: the To: of the receipt is written on the lines the request was folded onto; a CR, LF or
 NUL left inside a line is a space.
+
+### K-16
+**Open.** **Under the Turkish or the Azerbaijani culture a request in capitals had no read
+receipt, and a receipt named no Message-ID written in lower case** (`EMail/EMail.cs:582`:
+`GetEMailHeader("Disposition-Notification-To")`; `:699`: `GetEMailHeader("Message-ID")` - the
+comparison of E-34; `MailStorage/MdnGeneratingMailStorage.cs:195`: the receipt the server sends
+on its own is this one). RFC 8098 §2.1: "A request for the receiving user agent to issue message
+disposition notifications is made by placing a Disposition-Notification-To header field into the
+message"; §3.2.5: the Original-Message-ID field "MUST be present if and only if the original
+message contained a Message-ID header field"; RFC 5234 §2.3, as in E-34. Under tr-TR and
+az-Latn-AZ "DISPOSITION-NOTIFICATION-TO: alice@example.com" was no request -
+`IsReadReceiptRequested` false, `CreateReadReceipt` null - and the receipt for a message with
+"message-id: <orig-3@example.com>" had no Original-Message-ID. Tests:
+`A_request_written_in_capitals_is_answered_under_every_culture`,
+`The_receipt_names_the_Message_ID_written_in_lower_case_under_every_culture` - tr-TR,
+az-Latn-AZ each; guard: `A_receipt_reads_its_fields_in_any_case_under_other_cultures` - de-DE,
+en-US, invariant.
 
 ## PGP/MIME and the Public Suffix List
 

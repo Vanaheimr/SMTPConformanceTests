@@ -13,7 +13,14 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-10, Hermod `f235deeb`):** 1731 tests, **all pass**. A sixty-second round asked how DKIM canonicalizes a body "simple" whose last line is a
+**State (2026-12-10, Hermod `f235deeb`):** 1746 tests, 1737 pass, 9 fail on 2 open
+findings. A sixty-third round asked what `EMail` reads of the fields of a message under the
+Turkish and the Azerbaijani culture, where the lower case of "I" is "ı" - 15 tests, 2 findings:
+`EMail.Parse` read no Message-ID, not even of "Message-ID:" as RFC 5322 writes it, and a field
+asked for by name was not found in another case ([E-34](FINDINGS.md#e-34)); a request
+`DISPOSITION-NOTIFICATION-TO:` had no read receipt, and a receipt named no Message-ID written in
+lower case ([K-16](FINDINGS.md#k-16)).
+A sixty-second round asked how DKIM canonicalizes a body "simple" whose last line is a
 control character - 18 tests, 3 findings: a DOS end-of-file, an ESC or a DEL on the last line was
 no line to the comparison that looked for the empty lines at the end, so a valid signature over
 such a body failed at the verifier ([V-43](FINDINGS.md#v-43)), the signer wrote a body hash no
@@ -723,7 +730,8 @@ vectors, and the four Linux tools.
 | RFC 5322 §2.2, §3.3, §4, RFC 2047, RFC 8098 §2.1: what a read receipt takes from the subject, and its date | 12 | 0 | ~~K-12~~, ~~K-13~~, ~~K-14~~ fixed |
 | RFC 5322 §2.1.1, §2.2.3, §3.6, RFC 5321 §4.4, RFC 8098 §3: what `EMail.ToText` writes back of what `EMail.Parse` read, and the To: of a read receipt | 12 | 0 | ~~E-32~~, ~~E-33~~, ~~K-15~~ fixed |
 | RFC 6376 §3.4.3, RFC 8617 §4.1.2, RFC 5322 §3.5: the "simple" body canonicalization of a last line that is a control character - the verifier, the signer, the ARC validator | 18 | 0 | ~~V-43~~, ~~P-7~~, ~~A-13~~ fixed |
-| **Total** | **1731** | **0** | |
+| RFC 5234 §2.3, RFC 5322 §3.6.4, §3.6.8, RFC 8098 §2.1, §3.2.5: the names of the fields `EMail` reads, and a read receipt takes, under the Turkish and the Azerbaijani culture | 15 | 9 | E-34, K-16 |
+| **Total** | **1746** | **9** | |
 
 ## External test partners
 
