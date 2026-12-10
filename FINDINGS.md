@@ -248,7 +248,10 @@ The sixty-fourth (D-19, E-36, E-37) asks where the close delimiter of a DSN goes
 returned message whose last line is a control character, when two List-Id fields name one
 list, and how the relational operators order two addresses (RFC 2046 §5.1.1, RFC 3461 §6.2,
 RFC 2919 §6, RFC 5321 §2.4); its line numbers refer to `b191bcae`, under
-`libs/Hermod/Hermod/SMTP/`.
+`libs/Hermod/Hermod/SMTP/`. The sixty-fifth (Q-5, Q-6) asks how the server reads and writes,
+and the clients write, a lowered MT-PRIORITY under a culture whose minus sign is not the ASCII
+hyphen-minus (RFC 6710 §4.1, §7, RFC 5321 §4.1.2, RFC 5322 §2.2); its line numbers refer to
+`aff1427b`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -256,7 +259,10 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [Q-5](#q-5) | low | MT-PRIORITY | A server running under he-IL, fa-IR or ar-SA took MT-PRIORITY=-3 for 0, and one under sv-SE wrote `PRIORITY −3`, with U+2212, into the Received field | 4 |
+| [Q-6](#q-6) | medium | MT-PRIORITY | The clients wrote a lowered priority with the minus sign of the current culture: `MT-PRIORITY=−3` under sv-SE, with a mark of direction before it under he-IL, fa-IR and ar-SA - no esmtp-value, and refused by a server that checks the grammar | 4 |
 
 ### Closed
 
@@ -5275,6 +5281,39 @@ RFC 6710 §4.1: an MTA SHOULD record the priority in the Received field,
 Fixed: when MAIL carried MT-PRIORITY, Received has `PRIORITY n` after the for-clause,
 where RFC 5321 §4.4 places additional clauses; n is the priority the message is relayed
 with.
+
+### Q-5
+**Open.** **A server running under a culture whose minus sign is not the ASCII hyphen-minus
+did not read, or did not write, a lowered priority** (`MtPriority.cs:59`, `Parse`:
+`SByte.TryParse(value, out var p)`, the number styles and the sign of the current culture,
+called at `SMTPSession.cs:858`; `SMTPSession.cs:1981`: `$"\r\n\tPRIORITY {priority}"`, the
+priority formatted under the current culture). RFC 6710 §4.1: "If the sending SMTP client
+specified the MT-PRIORITY parameter to the MAIL FROM command, then the value of this parameter
+is the message priority", and "The server MAY, however, allow an untrusted source to lower its
+own message's priorities"; §7: `Pri = CFWS "PRIORITY" FWS priority-value`, `priority-value =
+(["-"] NZDIGIT) / "0"`; RFC 5322 §2.2: "A field body may be composed of printable US-ASCII
+characters". Under he-IL, fa-IR and ar-SA the negative sign is U+200E or U+061C before the
+minus, and `TryParse("-3")` fails: MT-PRIORITY=-3 was taken without an error, and the message
+carried priority 0 - "PRIORITY 0" in its Received field. Under sv-SE (U+2212) the priority was
+read as -3, and written "PRIORITY −3" with U+2212 - no priority-value, and no US-ASCII.
+Tests: `A_lowered_priority_is_read_and_written_under_every_culture` - sv-SE, he-IL, fa-IR,
+ar-SA; guard: `A_lowered_priority_is_read_and_written` - invariant, de-DE, en-US.
+
+### Q-6
+**Open.** **The clients wrote a lowered priority with the minus sign of the current culture**
+(`MtPriority.cs:81`, `AppendMailFromParam`: `$"{mailFromCommand} MT-PRIORITY={priority}"`, the
+priority formatted under the current culture; called by `SMTPOutboundClient.cs:1004` and
+`SMTPSubmissionClient/SMTPSubmissionClient.cs:1498`). RFC 6710 §7: `priority-value = (["-"]
+NZDIGIT) / "0"`; RFC 5321 §4.1.2: `esmtp-value = 1*(%d33-60 / %d62-126)`, "any CHAR excluding
+"=", SP, and control characters"; RFC 6710 §4.1: "If any of the associated <esmtp-value>s (as
+defined in Section 4.1.2 of [RFC5321]) are not syntactically valid, [...] the server MUST
+return an error". A message of priority -3 went out as `MT-PRIORITY=−3` (U+2212) under sv-SE,
+`MT-PRIORITY=\u200E-3` under he-IL, `MT-PRIORITY=\u200E−3` under fa-IR and
+`MT-PRIORITY=\u061C-3` under ar-SA: non-ASCII in the MAIL command, which a server that checks
+the grammar - Hermod's own (`ESMTPParameters.cs:146`) - refuses, and the message with it.
+Tests: `A_lowered_priority_is_written_in_ASCII_under_every_culture` - sv-SE, he-IL, fa-IR,
+ar-SA; guard: `A_priority_is_written_as_the_grammar_has_it` - -3 under the invariant culture
+and de-DE, 3 under he-IL.
 
 ### L-1
 **Closed** in [Vanaheimr/Hermod#264](https://github.com/Vanaheimr/Hermod/pull/264) (`25b05a7c`).

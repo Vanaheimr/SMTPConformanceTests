@@ -13,7 +13,15 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-10, Hermod `aff1427b`):** 1778 tests, **all pass**. A sixty-fourth round asked where the close delimiter of a DSN goes after a returned
+**State (2026-12-10, Hermod `aff1427b`):** 1792 tests, 1784 pass, 8 fail on 2 open
+findings. A sixty-fifth round asked how the server reads and writes, and the clients write, a
+lowered MT-PRIORITY under a culture whose minus sign is not the ASCII hyphen-minus - 14 tests,
+2 findings: a server under he-IL, fa-IR or ar-SA took MT-PRIORITY=-3 for 0, and one under sv-SE
+wrote `PRIORITY −3` with U+2212 into the Received field ([Q-5](FINDINGS.md#q-5)); the clients
+wrote `MT-PRIORITY=−3` under sv-SE, and a mark of direction before the minus under he-IL, fa-IR
+and ar-SA - non-ASCII in MAIL, which a server that checks the grammar refuses
+([Q-6](FINDINGS.md#q-6)).
+A sixty-fourth round asked where the close delimiter of a DSN goes after a returned
 message whose last line is a control character, when two List-Id fields name one list, and how
 `<` and `>` order two addresses - 24 tests, 3 findings: the close delimiter came right after a
 last line of a DOS end-of-file, an ESC, a DEL, a U+200B or a U+00AD, not at the beginning of a
@@ -743,7 +751,8 @@ vectors, and the four Linux tools.
 | RFC 6376 §3.4.3, RFC 8617 §4.1.2, RFC 5322 §3.5: the "simple" body canonicalization of a last line that is a control character - the verifier, the signer, the ARC validator | 18 | 0 | ~~V-43~~, ~~P-7~~, ~~A-13~~ fixed |
 | RFC 5234 §2.3, RFC 5322 §3.6.4, §3.6.8, RFC 8098 §2.1, §3.2.5, RFC 5321 §2.4: the names of the fields `EMail` reads, and a read receipt takes, under the Turkish and the Azerbaijani culture; when two addresses are one mailbox | 23 | 0 | ~~E-34~~, ~~E-35~~, ~~K-16~~ fixed |
 | RFC 2046 §5.1.1, RFC 3461 §6.2, RFC 2919 §6, RFC 5321 §2.4: the close delimiter of a DSN after a last line of a control character; when two List-Id fields name one list; how `<` and `>` order two addresses | 24 | 0 | ~~D-19~~, ~~E-36~~, ~~E-37~~ fixed |
-| **Total** | **1778** | **0** | |
+| RFC 6710 §4.1, §7, RFC 5321 §4.1.2, RFC 5322 §2.2: a lowered MT-PRIORITY read and written by the server, and written by the clients, under a culture whose minus sign is not the ASCII hyphen-minus | 14 | 8 | Q-5, Q-6 |
+| **Total** | **1792** | **8** | |
 
 ## External test partners
 
