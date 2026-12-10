@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `af1012b0`**
-(Styx `6dc4bb30`), which closes every finding of all sixty rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `bbb000ca`**
+(Styx `6dc4bb30`), which closes every finding of all sixty-one rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -245,11 +245,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [E-32](#e-32) | low | message format | A field `EMail.Parse` read folded onto short lines was written back by `ToText` as one line - a References, a Subject in encoded words, a To of 1500 characters | 3 |
-| [E-33](#e-33) | low | message format | `EMail.Parse` and `ToText` kept one field of each name, in an order of their own: a second Received, Comments, Keywords or optional field was lost | 4 |
-| [K-15](#k-15) | low | MDN | A Disposition-Notification-To folded onto short lines became one To: line of about 1500 characters in the read receipt - also in the MDNs the server sends on its own | 2 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -576,6 +572,8 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [E-29](#e-29) | low | MIME | An attached message with a line over 998 octets or a NUL was written 7bit or 8bit, not binary | 3 | [Vanaheimr/Hermod#326](https://github.com/Vanaheimr/Hermod/pull/326) |
 | [E-30](#e-30) | low | message format | `MimeMessageBuilder.Recipients` named one of two recipients whose local-parts differed in case alone | 1 | [Vanaheimr/Hermod#377](https://github.com/Vanaheimr/Hermod/pull/377) |
 | [E-31](#e-31) | low | message format | An address whose quoted local-part holds a "<" or a ">" was not read: `"a<b"@victim.example` was no address at all | 6 | [Vanaheimr/Hermod#392](https://github.com/Vanaheimr/Hermod/pull/392) |
+| [E-32](#e-32) | low | message format | A field `EMail.Parse` read folded onto short lines was written back by `ToText` as one line - a References, a Subject in encoded words, a To of 1500 characters | 3 | [Vanaheimr/Hermod#465](https://github.com/Vanaheimr/Hermod/pull/465) |
+| [E-33](#e-33) | low | message format | `EMail.Parse` and `ToText` kept one field of each name, in an order of their own: a second Received, Comments, Keywords or optional field was lost | 4 | [Vanaheimr/Hermod#465](https://github.com/Vanaheimr/Hermod/pull/465) |
 | [I-5](#i-5) | low | DMARC reader | A date_range outside years 1 to 9999 threw `ArgumentOutOfRangeException` | 2 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
 | [I-6](#i-6) | low | DSN | A next hop's status code with leading zeros went into the DSN as it was | 3 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
 | [I-7](#i-7) | low | TLS-RPT ingest | The preamble of the multipart was read as a report part | 1 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
@@ -588,11 +586,12 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [K-12](#k-12) | **high** | MDN | The subject of the message went into the header of the read receipt as it was decoded: an encoded word with CR LF made a header field of its own - a Bcc, a Disposition-Notification-To, whatever the sender wrote - also in the MDNs the server sends on its own | 5 | [Vanaheimr/Hermod#462](https://github.com/Vanaheimr/Hermod/pull/462) |
 | [K-13](#k-13) | medium | MDN | A subject in encoded words went into the header of the read receipt as 8-bit text - "Read receipt: Grüße" - where the message had a header in US-ASCII | 3 | [Vanaheimr/Hermod#462](https://github.com/Vanaheimr/Hermod/pull/462) |
 | [K-14](#k-14) | low | MDN | The read receipt was dated with the obsolete zone "GMT" | 2 | [Vanaheimr/Hermod#462](https://github.com/Vanaheimr/Hermod/pull/462) |
+| [K-15](#k-15) | low | MDN | A Disposition-Notification-To folded onto short lines became one To: line of about 1500 characters in the read receipt - also in the MDNs the server sends on its own | 2 | [Vanaheimr/Hermod#465](https://github.com/Vanaheimr/Hermod/pull/465) |
 | [G-4](#g-4) | low | PGP/MIME | A broken signature part threw out of `VerifyPgpSignature` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 802 tests for these are part of the merge gate now; the observations the first
+The 811 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -5921,7 +5920,7 @@ Fixed: the angle-addr of a mailbox is the one whose "<" and ">" lie outside the 
 of the display-name and the local-part, and outside a domain-literal.
 
 ### E-32
-**Open.** **A field `EMail.Parse` read folded onto short lines was written back by `ToText` as
+**Closed** in [Vanaheimr/Hermod#465](https://github.com/Vanaheimr/Hermod/pull/465) (`bbb000ca`). **A field `EMail.Parse` read folded onto short lines was written back by `ToText` as
 one line** (`EMail/EMail.cs:238`, `Unfold`: each field kept unfolded, its CRLFs removed - as
 RFC 5322 §2.2.3 has it for reading; `:721` to `:725`, `ToText`: `kvp.Key + ": " + kvp.Value`, a
 field on one line, folded nowhere). RFC 5322 §2.1.1: "Each line of characters MUST be no more
@@ -5936,8 +5935,11 @@ refuses; the read receipt of K-15 is one. Tests:
 encoded words, To; guard: `A_field_read_by_EMail_Parse_is_written_back_with_what_it_says` - on
 one line and folded.
 
+Fixed: `ToText` writes the header section of a parsed e-mail as it was written, on the lines
+each field was folded onto; a built e-mail is written from its fields as before.
+
 ### E-33
-**Open.** **`EMail.Parse` and `ToText` kept one field of each name, in an order of their own**
+**Closed** in [Vanaheimr/Hermod#465](https://github.com/Vanaheimr/Hermod/pull/465) (`bbb000ca`). **`EMail.Parse` and `ToText` kept one field of each name, in an order of their own**
 (`EMail/EMail.cs:85`: the fields in a `ConcurrentDictionary<String, String>`; `:126`,
 `headers.TryAdd(...)`: a second field of a name is dropped; `:721`, `ToText`: the fields in
 the order of the dictionary). RFC 5322 §3.6: trace, comments, keywords and optional-field may
@@ -5952,6 +5954,10 @@ gave the read receipt the header section as it was written; what `ToText` writes
 `EMail_Parse_and_ToText_keep_every_field_in_its_order` - two Received fields, two Comments and
 two Keywords, an optional field twice, five fields of one each; guard:
 `Every_field_of_one_each_is_written_back` - all five, whatever the order.
+
+Fixed: the fields are a list, every one in its order - a field asked for by name is the first
+of it - and `ToText` writes a parsed header section line for line, without the lines of a Bcc
+field where it is not to be written.
 
 ## Reports that arrive
 
@@ -6391,7 +6397,7 @@ section 3, they MUST be accepted and parsed by a conformant receiver". The DSNs 
 Fixed: the receipt is dated with `MimeEncoding.Date`, a numeric zone.
 
 ### K-15
-**Open.** **A Disposition-Notification-To folded onto short lines became one To: line of the
+**Closed** in [Vanaheimr/Hermod#465](https://github.com/Vanaheimr/Hermod/pull/465) (`bbb000ca`). **A Disposition-Notification-To folded onto short lines became one To: line of the
 read receipt** (`EMail/EMail.cs:647`: `$"To: {notifyTo}"`, the field as `EMail.Parse` kept it,
 unfolded - see E-32; `MailStorage/MdnGeneratingMailStorage.cs:206`: the receipt the server
 sends on its own is this one). RFC 8098 §3: "The MDN MUST be addressed (in both the message
@@ -6403,6 +6409,9 @@ server with an MDN whose To: line has 1499 characters; `CreateReadReceipt` wrote
 The relay sends it on as it is - to a next hop that RFC 5321 §4.5.3.1.6 lets refuse a line of
 more than 1000 octets. Tests: `A_folded_request_makes_no_line_of_more_than_998_characters_in_the_MDN`,
 `CreateReadReceipt_writes_no_line_of_more_than_998_characters_for_a_folded_request`.
+
+Fixed: the To: of the receipt is written on the lines the request was folded onto; a CR, LF or
+NUL left inside a line is a space.
 
 ## PGP/MIME and the Public Suffix List
 

@@ -357,7 +357,6 @@ public sealed class MimeHeaderTests
 
 
     [TestCaseSource(nameof(FoldedFields))]
-    [Category(TestCategories.KnownIssue)]
     [Description("RFC 5322 §2.1.1: \"Each line of characters MUST be no more than 998 characters, and SHOULD be no more than 78 characters, excluding the CRLF\"; §2.2.3: \"Unfolding is accomplished by simply removing any CRLF that is immediately followed by WSP\" - a field read on short lines is not written back as one line longer than a line may be; RFC 5321 §4.5.3.1.6: \"The maximum total length of a text line including the <CRLF> is 1000 octets\"")]
     public void A_folded_field_is_written_back_on_lines_of_at_most_998_characters(String Field)
     {
@@ -393,7 +392,6 @@ public sealed class MimeHeaderTests
               TestName = "EMail.Parse and ToText keep every field in its order: an optional field twice")]
     [TestCase("From: someone@example.org\r\nTo: anna@example.test\r\nSubject: Termin\r\nDate: Fri, 20 Nov 2026 09:00:00 +0100\r\nMessage-ID: <termin@example.org>",
               TestName = "EMail.Parse and ToText keep every field in its order: five fields of one each")]
-    [Category(TestCategories.KnownIssue)]
     [Description("RFC 5322 §3.6: trace, comments, keywords and optional-field 0 to \"unlimited\"; \"header fields SHOULD NOT be reordered when a message is transported or transformed\", \"the trace header fields and resent header fields MUST NOT be reordered\"; RFC 5321 §4.4: \"An Internet mail program MUST NOT change or delete a Received: line that was previously added to the message header section\" - what EMail.Parse read, ToText writes back: every field, in its order")]
     [Property("Finding", "E-33")]
     public void EMail_Parse_and_ToText_keep_every_field_in_its_order(String Header)
