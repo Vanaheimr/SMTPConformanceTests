@@ -63,7 +63,6 @@ public sealed class ListIdEqualityTests
     }
 
     [TestCaseSource(nameof(IdsInAnotherCase))]
-    [Category(TestCategories.KnownIssue)]
     [Description("RFC 2919 §6: \"There is only one operation defined for list identifiers, that of case insensitive equality\" - two List-Id fields whose identifiers differ in case alone are one list: ==, Equals, CompareTo 0, one hash code, under every culture")]
     public void List_identifiers_differing_in_case_are_one_list(String Culture, String A, String B)
     {
@@ -83,7 +82,6 @@ public sealed class ListIdEqualityTests
     }
 
     [TestCaseSource(nameof(IdsWithOtherNames))]
-    [Category(TestCategories.KnownIssue)]
     [Description("RFC 2919 §6: \"The comparison operation MUST ignore any part of the List-Id header outside of the angle brackets, the MUA MAY choose to inform the user if the descriptive name of a mailing list changes\" - two List-Id fields with one identifier and another name, or none, are one list")]
     public void The_name_outside_the_angle_brackets_is_not_compared(String A, String B)
     {

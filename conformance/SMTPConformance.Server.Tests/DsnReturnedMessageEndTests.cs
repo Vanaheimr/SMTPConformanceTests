@@ -71,7 +71,6 @@ public sealed class DsnReturnedMessageEndTests
     }
 
     [TestCaseSource(nameof(LastLinesWithoutCrLf))]
-    [Category(TestCategories.KnownIssue)]
     [Description("RFC 2046 §5.1.1: \"The boundary delimiter MUST occur at the beginning of a line, i.e., following a CRLF\"; RFC 3461 §6.2: the failed message returned as the third part - a last line of one control character, or of a character of no weight in a collation, with no CRLF after it, gets a CRLF before the close delimiter, as a last line of text does")]
     public void The_close_delimiter_of_a_DSN_follows_a_CRLF_after_a_last_line_of_a_control_character(String Body)
     {

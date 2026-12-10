@@ -136,7 +136,6 @@ public sealed class SimpleEMailAddressEqualityTests
     }
 
     [TestCaseSource(nameof(OneMailboxInTwoCases))]
-    [Category(TestCategories.KnownIssue)]
     [Description("RFC 5321 §2.4: \"Mailbox domains follow normal DNS rules and are hence not case sensitive\" - bob@MAIL.EXAMPLE and bob@mail.example are one mailbox (==, CompareTo 0), so neither is less or greater than the other: < and > are false, <= and >= true")]
     public void One_mailbox_is_neither_less_nor_greater_than_itself(String Culture)
     {
@@ -167,7 +166,6 @@ public sealed class SimpleEMailAddressEqualityTests
     }
 
     [TestCaseSource(nameof(TwoMailboxes))]
-    [Category(TestCategories.KnownIssue)]
     [Description("RFC 5321 §2.4: \"The local-part of a mailbox MUST BE treated as case sensitive\" - two mailboxes (not ==, CompareTo not 0) are one less and one greater than the other, and <, <=, > and >= say which as CompareTo does; neither is both at most and at least the other")]
     public void Two_mailboxes_are_ordered_by_the_operators_as_by_CompareTo(String A, String B)
     {
