@@ -28,7 +28,7 @@ public sealed class EMailCultureTests
     /// <summary>
     /// What the action returns, run under the given culture - the current one restored after.
     /// </summary>
-    private static T Under<T>(String Culture, Func<T> Action)
+    internal static T Under<T>(String Culture, Func<T> Action)
     {
 
         var current = CultureInfo.CurrentCulture;

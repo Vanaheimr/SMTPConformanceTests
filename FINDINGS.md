@@ -241,9 +241,9 @@ its line numbers refer to `af1012b0`, under `libs/Hermod/Hermod/SMTP/`. The sixt
 P-7, A-13) asks how the DKIM verifier, the signer and the ARC validator canonicalize a body
 "simple" whose last line is a control character (RFC 6376 §3.4.3, RFC 8617 §4.1.2, RFC 5322
 §3.5); its line numbers refer to `bbb000ca`, under `libs/Hermod/Hermod/SMTP/`. The sixty-third
-(E-34, K-16) asks what `EMail` reads of the fields of a message, and what a read receipt takes
-from it, under the Turkish and the Azerbaijani culture (RFC 5234 §2.3, RFC 5322 §3.6.4, §3.6.8,
-RFC 8098 §2.1, §3.2.5); its line numbers refer to `f235deeb`, under `libs/Hermod/Hermod/SMTP/`.
+(E-34, E-35, K-16) asks what `EMail` reads of the fields of a message, and what a read receipt
+takes from it, under the Turkish and the Azerbaijani culture, and when two addresses are one
+mailbox (RFC 5234 §2.3, RFC 5322 §3.6.4, §3.6.8, RFC 8098 §2.1, §3.2.5, RFC 5321 §2.4); its line numbers refer to `f235deeb`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -254,6 +254,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | ID | Severity | Area | Summary | Tests |
 |---|---|---|---|---|
 | [E-34](#e-34) | low | message format | Under the Turkish or the Azerbaijani culture `EMail.Parse` read no Message-ID - not even of "Message-ID:" as RFC 5322 writes it - and a field asked for by name, such as `importance` or `X-PRIORITY`, was not found in another case | 5 |
+| [E-35](#e-35) | low | message format | `SimpleEMailAddress` took two local-parts that differ in case alone for one mailbox, and under the Turkish culture two domains that differ in case alone for two; equal addresses had different hash codes | 5 |
 | [K-16](#k-16) | low | MDN | Under the Turkish or the Azerbaijani culture a request written `DISPOSITION-NOTIFICATION-TO:` had no read receipt, and the receipt for a `message-id:` field had no Original-Message-ID - also in the MDNs the server sends on its own | 4 |
 
 ### Closed
@@ -6038,6 +6039,25 @@ de-DE, en-US and the invariant culture every one is read. Tests:
 Message-ID under az-Latn-AZ; `A_field_is_found_by_its_name_in_any_case_under_every_culture` -
 importance, X-PRIORITY under tr-TR; guard:
 `Fields_are_read_by_their_names_in_any_case_under_other_cultures` - de-DE, en-US, invariant.
+
+### E-35
+**Open.** **`SimpleEMailAddress` took two local-parts that differ in case alone for one
+mailbox, and under the Turkish culture two domains that differ in case alone for two**
+(`EMail/Helpers/SimpleEMailAddress.cs:379`, `Equals`: `Value?.ToLower().Equals(...)`, the whole
+address in the lower case of the current culture, and with it `==` at `:242`; `:348`,
+`CompareTo`: `StringComparison.OrdinalIgnoreCase`, the whole address; `:392`, `GetHashCode`:
+`Value.GetHashCode()`, the address as written). RFC 5321 §2.4: "The local-part of a mailbox
+MUST BE treated as case sensitive. Therefore, SMTP implementations MUST take care to preserve
+the case of mailbox local-parts. In particular, for some hosts, the user "smith" is different
+from the user "Smith"." "Mailbox domains follow normal DNS rules and are hence not case
+sensitive." `Smith@example.com` and `smith@example.com` were `==`, `Equals` and `CompareTo` 0;
+under tr-TR and az-Latn-AZ `bob@MAIL.EXAMPLE` and `bob@mail.example` were not `==` - "MAIL" in
+lower case is "maıl" - while `CompareTo` said 0; and under every culture the two had different
+hash codes, so a `HashSet` held both, though `Equals` took them for one. Tests:
+`Local_parts_differing_in_case_are_two_mailboxes` - Smith, ALICE;
+`Domains_differing_in_case_are_one_mailbox_under_every_culture` - tr-TR, az-Latn-AZ;
+`One_mailbox_has_one_hash_code`; guard:
+`One_mailbox_is_equal_to_itself_and_to_its_domain_in_another_case` - de-DE, en-US, invariant.
 
 ## Reports that arrive
 
