@@ -539,7 +539,6 @@ public sealed class ArcValidationTests : HermodServerTestBase
 
     [TestCase("+1",  TestName = "An ARC set whose instance is written +1 fails")]
     [TestCase("+01", TestName = "An ARC set whose instance is written +01 fails")]
-    [Category(TestCategories.KnownIssue)]
     [Description("RFC 8617 §3.9: position = 1*2DIGIT, instance = [CFWS] %s\"i\" [CFWS] \"=\" [CFWS] position; §5.2 step 3: \"Each ARC Set MUST contain exactly one each of the three ARC header fields (AAR, AMS, and AS)\", \"If any of these conditions are not met, the Chain Validation Status is \"fail\"\" - three ARC header fields whose i= is no position are no ARC set of instance 1, though signed as written")]
     [Property("Finding", "A-14")]
     public async Task An_ARC_set_whose_instance_is_no_position_fails(String Instance)

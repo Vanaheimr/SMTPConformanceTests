@@ -154,7 +154,6 @@ public sealed partial class SubmissionClientTests
     }
 
     [TestCaseSource(nameof(IterationCountsOutsideTheGrammar))]
-    [Category(TestCategories.KnownIssue)]
     [Description("RFC 5802 §7: server-first-message = [reserved-mext \",\"] nonce \",\" salt \",\" iteration-count [\",\" extensions], iteration-count = \"i=\" posit-number, posit-number = %x31-39 *DIGIT, \"A positive number\"; RFC 4954 §4: \"A client response consists of a line containing a [BASE64] encoded string. If the client wishes to cancel the authentication exchange, it issues a line with a single \"*\"\" - a server-first-message whose i= is no posit-number is none: the client answers it with no proof computed from it but with \"*\", and no message goes to that server")]
     public async Task A_server_first_message_with_an_iteration_count_outside_the_grammar_does_not_authenticate(String IterationCount)
     {

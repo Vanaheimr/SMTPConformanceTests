@@ -13,14 +13,13 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-11, Hermod `090dfc69`):** 1811 tests, 1800 pass, 11 fail on 3 open
-findings. A sixty-sixth round asked how the numbers of three grammars are read when they carry a
+**State (2026-12-11, Hermod `3f5d8fd9`):** 1811 tests, **all pass**. A sixty-sixth round asked how the numbers of three grammars are read when they carry a
 sign, a space or a leading zero - 19 tests, 3 findings: the SCRAM-SHA-256 client took
 `i=+4096`, `i= 4096` and `i=04096` for 4096 and signed in, and answered `i=0` and `i=-1` with
 QUIT, not "*" ([C-31](FINDINGS.md#c-31)); `filename*00="evil.exe"` took the place of
 `filename*0="report.pdf"`, and `title*01` and `title*+1` were joined to `title*0`
 ([E-38](FINDINGS.md#e-38)); an ARC set whose i= was written `+1` passed as the set of
-instance 1 ([A-14](FINDINGS.md#a-14)).
+instance 1 ([A-14](FINDINGS.md#a-14)). Fixed in [#476](https://github.com/Vanaheimr/Hermod/pull/476).
 A sixty-fifth round asked how the server reads and writes, and the clients write, a
 lowered MT-PRIORITY under a culture whose minus sign is not the ASCII hyphen-minus - 14 tests,
 2 findings: a server under he-IL, fa-IR or ar-SA took MT-PRIORITY=-3 for 0, and one under sv-SE
@@ -759,8 +758,8 @@ vectors, and the four Linux tools.
 | RFC 5234 §2.3, RFC 5322 §3.6.4, §3.6.8, RFC 8098 §2.1, §3.2.5, RFC 5321 §2.4: the names of the fields `EMail` reads, and a read receipt takes, under the Turkish and the Azerbaijani culture; when two addresses are one mailbox | 23 | 0 | ~~E-34~~, ~~E-35~~, ~~K-16~~ fixed |
 | RFC 2046 §5.1.1, RFC 3461 §6.2, RFC 2919 §6, RFC 5321 §2.4: the close delimiter of a DSN after a last line of a control character; when two List-Id fields name one list; how `<` and `>` order two addresses | 24 | 0 | ~~D-19~~, ~~E-36~~, ~~E-37~~ fixed |
 | RFC 6710 §4.1, §7, RFC 5321 §4.1.2, RFC 5322 §2.2: a lowered MT-PRIORITY read and written by the server, and written by the clients, under a culture whose minus sign is not the ASCII hyphen-minus | 14 | 0 | ~~Q-5~~, ~~Q-6~~ fixed |
-| RFC 5802 §7, RFC 4954 §4, RFC 2231 §3, RFC 8617 §3.9, §5.2: the iteration count of SCRAM, the section numbers of RFC 2231 continuations and the instance of an ARC set with a sign, a space or a leading zero | 19 | 11 | C-31, E-38, A-14 |
-| **Total** | **1811** | **11** | |
+| RFC 5802 §7, RFC 4954 §4, RFC 2231 §3, RFC 8617 §3.9, §5.2: the iteration count of SCRAM, the section numbers of RFC 2231 continuations and the instance of an ARC set with a sign, a space or a leading zero | 19 | 0 | ~~C-31~~, ~~E-38~~, ~~A-14~~ fixed |
+| **Total** | **1811** | **0** | |
 
 ## External test partners
 

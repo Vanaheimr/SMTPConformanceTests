@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `090dfc69`**
-(Styx `6dc4bb30`), which closes every finding of all sixty-five rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `3f5d8fd9`**
+(Styx `6dc4bb30`), which closes every finding of all sixty-six rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -263,11 +263,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [C-31](#c-31) | low | client | The SCRAM-SHA-256 client took i=+4096, i= 4096 and i=04096 for 4096 and signed in; to i=0 and i=-1 it answered with QUIT, not "*" | 5 |
-| [E-38](#e-38) | medium | message format | RFC 2231 section numbers with a leading zero or a sign were read as sections: `filename*00="evil.exe"` took the place of `filename*0="report.pdf"`, `title*01` and `title*+1` were joined to `title*0` | 4 |
-| [A-14](#a-14) | low | ARC | An ARC set whose i= was written `+1` or `+01` - no position - passed as the set of instance 1 | 2 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -412,6 +408,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [C-28](#c-28) | low | client | A SCRAM server-first-message with m= was taken: the client signed in and sent the message, where RFC 5802 §5.1 has m= "MUST cause authentication failure" | 2 | [Vanaheimr/Hermod#441](https://github.com/Vanaheimr/Hermod/pull/441) |
 | [C-29](#c-29) | medium | client | An envelope address with CR LF went into MAIL and RCPT as it was: `you@scripted.test\r\nRCPT TO:<postmaster` named the server a second recipient; a bare CR, a bare LF, an HT went on the wire too | 6 | [Vanaheimr/Hermod#448](https://github.com/Vanaheimr/Hermod/pull/448) |
 | [C-30](#c-30) | medium | client | An EHLO the server refused inside TLS - 554, 421, 451, 550 - was taken for one: the client went on with MAIL, RCPT and DATA, and the message was delivered in a session the server had not opened | 4 | [Vanaheimr/Hermod#452](https://github.com/Vanaheimr/Hermod/pull/452) |
+| [C-31](#c-31) | low | client | The SCRAM-SHA-256 client took i=+4096, i= 4096 and i=04096 for 4096 and signed in; to i=0 and i=-1 it answered with QUIT, not "*" | 5 | [Vanaheimr/Hermod#476](https://github.com/Vanaheimr/Hermod/pull/476) |
 | [D-1](#d-1) | **high** | reports | Bounces had CR CR LF line ends | 1 | [Vanaheimr/Hermod#134](https://github.com/Vanaheimr/Hermod/pull/134) |
 | [D-4](#d-4) | **high** | reports | A message that mentions "multipart/report" or quotes a bounce failed without a bounce | 3 | [Vanaheimr/Hermod#134](https://github.com/Vanaheimr/Hermod/pull/134) |
 | [D-2](#d-2) | medium | reports | Every bounce had the same Message-ID, `System.Func`1[System.Guid]`, and an invalid boundary | 1 | [Vanaheimr/Hermod#134](https://github.com/Vanaheimr/Hermod/pull/134) |
@@ -516,6 +513,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [A-11](#a-11) | low | ARC | The values of the tags of an AMS and an AS were not checked as DKIM's: a t= of letters, an x= not after t=, an l= of letters or longer than the body, a q= of no known method passed | 10 | [Vanaheimr/Hermod#402](https://github.com/Vanaheimr/Hermod/pull/402) |
 | [A-12](#a-12) | low | ARC | The sealer wrote the AAR of a hop that authenticated nothing as `i=1; forwarder.example` - neither a result nor "none" after the authserv-id | 2 | [Vanaheimr/Hermod#441](https://github.com/Vanaheimr/Hermod/pull/441) |
 | [A-13](#a-13) | low | ARC | An AMS that hashes the body "simple" over a last line of a control character failed: the chain of a valid seal was "fail" | 4 | [Vanaheimr/Hermod#467](https://github.com/Vanaheimr/Hermod/pull/467) |
+| [A-14](#a-14) | low | ARC | An ARC set whose i= was written `+1` or `+01` - no position - passed as the set of instance 1 | 2 | [Vanaheimr/Hermod#476](https://github.com/Vanaheimr/Hermod/pull/476) |
 | [V-3](#v-3) | medium | DKIM, ARC | rsa-sha1 signatures verified | 2 | [Vanaheimr/Hermod#260](https://github.com/Vanaheimr/Hermod/pull/260) |
 | [V-4](#v-4) | medium | DKIM, ARC | A signature whose b= tag came first never verified | 2 | [Vanaheimr/Hermod#260](https://github.com/Vanaheimr/Hermod/pull/260) |
 | [V-5](#v-5) | medium | SPF | A DNS error - SERVFAIL, a timeout - was taken for no record or no match: `none`, or `fail` under `-all`, never `temperror` | 6 | [Vanaheimr/Hermod#277](https://github.com/Vanaheimr/Hermod/pull/277) |
@@ -606,6 +604,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [E-35](#e-35) | low | message format | `SimpleEMailAddress` took two local-parts that differ in case alone for one mailbox, and under the Turkish culture two domains that differ in case alone for two; equal addresses had different hash codes | 5 | [Vanaheimr/Hermod#470](https://github.com/Vanaheimr/Hermod/pull/470) |
 | [E-36](#e-36) | low | message format | `ListId` took two List-Id fields whose identifiers differ in case alone, or whose names outside the angle brackets differ, for two lists | 5 | [Vanaheimr/Hermod#473](https://github.com/Vanaheimr/Hermod/pull/473) |
 | [E-37](#e-37) | low | message format | The operators `<`, `<=`, `>` and `>=` of `SimpleEMailAddress` compared under the current culture: a mailbox was greater than itself with its domain in capitals, and the operators ordered two mailboxes otherwise than `CompareTo` | 5 | [Vanaheimr/Hermod#473](https://github.com/Vanaheimr/Hermod/pull/473) |
+| [E-38](#e-38) | medium | message format | RFC 2231 section numbers with a leading zero or a sign were read as sections: `filename*00="evil.exe"` took the place of `filename*0="report.pdf"`, `title*01` and `title*+1` were joined to `title*0` | 4 | [Vanaheimr/Hermod#476](https://github.com/Vanaheimr/Hermod/pull/476) |
 | [I-5](#i-5) | low | DMARC reader | A date_range outside years 1 to 9999 threw `ArgumentOutOfRangeException` | 2 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
 | [I-6](#i-6) | low | DSN | A next hop's status code with leading zeros went into the DSN as it was | 3 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
 | [I-7](#i-7) | low | TLS-RPT ingest | The preamble of the multipart was read as a report part | 1 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
@@ -624,7 +623,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 860 tests for these are part of the merge gate now; the observations the first
+The 879 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -2351,7 +2350,7 @@ to HELO, and the transaction follows an accepted HELO; to any other refusal, or 
 starts no mail transaction - inside TLS as before it.
 
 ### C-31
-**Open.** **The SCRAM-SHA-256 client took an iteration count outside the grammar**
+**Closed** in [Vanaheimr/Hermod#476](https://github.com/Vanaheimr/Hermod/pull/476) (`3f5d8fd9`). **The SCRAM-SHA-256 client took an iteration count outside the grammar**
 (`SMTPSubmissionClient/SMTPSubmissionClient.cs:696`: `Int32.TryParse(iterStr, out var
 iterations)`, `NumberStyles.Integer` - a sign, white space before and after, leading zeros;
 `:703`: `ScramSha256Client.SaltedPassword(Password, salt, iterations)`, PBKDF2, which throws for
@@ -2365,6 +2364,10 @@ in answer to its challenge was `QUIT` - neither base64 nor "*". Tests:
 `A_server_first_message_with_an_iteration_count_outside_the_grammar_does_not_authenticate` -
 `+4096`, ` 4096`, `04096`, `0`, `-1`; guard:
 `A_server_first_message_with_a_positive_iteration_count_authenticates` - 4096, 10000, 4097.
+
+Fixed: i= must be a posit-number an `Int32` holds, and s= base64 of the SASL alphabet; a
+server-first-message with anything else is answered with "*", as one with m= or a nonce not
+of the client was.
 
 ---
 
@@ -4705,7 +4708,7 @@ with 1A, 7F, 1A and two empty lines, simple/simple with 1A; guard:
 Fixed with V-43: the AMS hashes the body as it is.
 
 ### A-14
-**Open.** **An ARC set whose i= was written `+1` or `+01` passed as the set of instance 1**
+**Closed** in [Vanaheimr/Hermod#476](https://github.com/Vanaheimr/Hermod/pull/476) (`3f5d8fd9`). **An ARC set whose i= was written `+1` or `+01` passed as the set of instance 1**
 (`Arc/ArcChain.cs:184`, `InstanceOf`: `Int32.TryParse(s, out var i)`, `NumberStyles.Integer`,
 which takes a sign; `:202`: the sets are grouped by it). RFC 8617 §3.9: `position = 1*2DIGIT`,
 `instance = [CFWS] %s"i" [CFWS] "=" [CFWS] position`; §5.2 step 3: "Each ARC Set MUST contain
@@ -4714,6 +4717,10 @@ conditions are not met, the Chain Validation Status is "fail"". An AAR, an AMS a
 `i=+1`, signed as written, made no ARC set of instance 1 - and `arc=pass`. Tests:
 `An_ARC_set_whose_instance_is_no_position_fails` - `+1`, `+01`; guard:
 `An_ARC_set_whose_instance_is_a_position_passes` - `01`, `1`.
+
+Fixed: an instance is digits alone - `+1` and `-1` are none, and the chain fails; one or two
+digits are their value, more an instance beyond 50 (`Int32.MaxValue`), whose chain fails at
+once and is sealed no more, as `i=2147483647` was before.
 
 ## DMARC reports
 
@@ -6209,7 +6216,7 @@ a SOFT HYPHEN; guard: `The_operators_order_mailboxes_of_other_names` - invariant
 Fixed: `<`, `<=`, `>` and `>=` go through `CompareTo`.
 
 ### E-38
-**Open.** **RFC 2231 section numbers with a leading zero or a sign were read as sections**
+**Closed** in [Vanaheimr/Hermod#476](https://github.com/Vanaheimr/Hermod/pull/476) (`3f5d8fd9`). **RFC 2231 section numbers with a leading zero or a sign were read as sections**
 (`EMail/Mime/MimeContentType.cs:96`: `Int32.TryParse(index, out var number)`,
 `NumberStyles.Integer`; `:100`: `parts[number] = (value, encoded)` - a later section of the same
 number takes the place of an earlier one). RFC 2231 §3: "The asterisk character ("*") followed by
@@ -6223,6 +6230,9 @@ are allowed"; `initial-section := "*0"`, `other-sections := "*" ("1" / "2" / ...
 `A_section_number_outside_the_grammar_names_no_section` - `*01`, `*+1`, `*00`, `*-0`; guard:
 `Sections_numbered_as_the_grammar_has_them_are_joined` - `*0` and `*1`, `*0` to `*10`, `*1`
 before `*0`.
+
+Fixed: a section number is "0", or a digit 1 to 9 and more digits; a name with anything else
+after its asterisk names no section.
 
 ## Reports that arrive
 

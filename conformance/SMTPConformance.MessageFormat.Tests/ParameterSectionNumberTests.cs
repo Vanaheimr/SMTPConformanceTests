@@ -37,7 +37,6 @@ public sealed class ParameterSectionNumberTests
     }
 
     [TestCaseSource(nameof(SectionNumbersOutsideTheGrammar))]
-    [Category(TestCategories.KnownIssue)]
     [Description("RFC 2231 §3: \"The asterisk character (\"*\") followed by a decimal count is employed to indicate that multiple parameters are being used to encapsulate a single parameter value. The count starts at 0 and increments by 1 for each subsequent section of the parameter value. Decimal values are used and neither leading zeroes nor gaps in the sequence are allowed\"; initial-section := \"*0\", other-sections := \"*\" (\"1\" / ... / \"9\") *DIGIT - a name with *01, *00, *+1 or *-0 is no section of the value, and does not add to it or take the place of *0")]
     public void A_section_number_outside_the_grammar_names_no_section(String Value, String Name, String Expected)
     {
