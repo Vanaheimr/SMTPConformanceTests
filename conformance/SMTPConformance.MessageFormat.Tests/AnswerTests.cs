@@ -167,4 +167,76 @@ public sealed class AnswerTests
 
     #endregion
 
+    #region E-41: whom an answer goes to - local-parts that differ in case
+
+    private static MimeMessage Original(String Header)
+        => MimeMessage.Parse(Encoding.UTF8.GetBytes($"{Header}Subject: A question\r\n\r\nText.\r\n"));
+
+    private static String[] Addresses(IEnumerable<MailboxAddress> Mailboxes)
+        => [.. Mailboxes.Select(mailbox => mailbox.Address)];
+
+
+    public static IEnumerable<TestCaseData> AnswersToMailboxesThatDifferInCase()
+    {
+
+        yield return new TestCaseData("From: carol@example.org\r\nTo: Smith@example.org, smith@example.org\r\n",
+                                      ReplyKind.All, new[] { "me@example.net" },
+                                      new[] { "carol@example.org", "Smith@example.org", "smith@example.org" }, Array.Empty<String>()).
+                         SetName("A reply to all goes to both of two recipients in To whose local-parts differ in case alone").
+                         SetProperty("Finding", "E-41").SetCategory(TestCategories.KnownIssue);
+
+        yield return new TestCaseData("From: carol@example.org\r\nTo: me@example.net\r\nCc: Smith@example.org, smith@example.org\r\n",
+                                      ReplyKind.All, new[] { "me@example.net" },
+                                      new[] { "carol@example.org" }, new[] { "Smith@example.org", "smith@example.org" }).
+                         SetName("A reply to all goes to both of two recipients in Cc whose local-parts differ in case alone").
+                         SetProperty("Finding", "E-41").SetCategory(TestCategories.KnownIssue);
+
+        yield return new TestCaseData("From: Alice@example.org\r\nTo: bob@example.org\r\n",
+                                      ReplyKind.Sender, new[] { "alice@example.org" },
+                                      new[] { "Alice@example.org" }, Array.Empty<String>()).
+                         SetName("A reply to a message from Alice@example.org goes to Alice@example.org, for one whose own address is alice@example.org").
+                         SetProperty("Finding", "E-41").SetCategory(TestCategories.KnownIssue);
+
+        yield return new TestCaseData("From: carol@example.org\r\nTo: Alice@example.org, bob@example.org\r\n",
+                                      ReplyKind.All, new[] { "alice@example.org" },
+                                      new[] { "carol@example.org", "Alice@example.org", "bob@example.org" }, Array.Empty<String>()).
+                         SetName("A reply to all goes to Alice@example.org too, for one whose own address is alice@example.org").
+                         SetProperty("Finding", "E-41").SetCategory(TestCategories.KnownIssue);
+
+        yield return new TestCaseData("From: carol@example.org\r\nTo: smith@EXAMPLE.org, smith@example.org\r\n",
+                                      ReplyKind.All, new[] { "me@example.net" },
+                                      new[] { "carol@example.org", "smith@EXAMPLE.org" }, Array.Empty<String>()).
+                         SetName("A reply to all goes once to a recipient named twice with its domain in another case (a guard for E-41)").
+                         SetProperty("Finding", "E-41");
+
+        yield return new TestCaseData("From: carol@example.org\r\nTo: me@example.net, bob@example.org\r\n",
+                                      ReplyKind.All, new[] { "me@EXAMPLE.net" },
+                                      new[] { "carol@example.org", "bob@example.org" }, Array.Empty<String>()).
+                         SetName("A reply to all leaves out one's own address with its domain in another case (a guard for E-41)").
+                         SetProperty("Finding", "E-41");
+
+        yield return new TestCaseData("From: me@EXAMPLE.net\r\nTo: bob@example.org\r\n",
+                                      ReplyKind.Sender, new[] { "me@example.net" },
+                                      new[] { "bob@example.org" }, Array.Empty<String>()).
+                         SetName("A reply to one's own message, its domain in another case, goes where the message went (a guard for E-41)").
+                         SetProperty("Finding", "E-41");
+
+    }
+
+    [TestCaseSource(nameof(AnswersToMailboxesThatDifferInCase))]
+    [Description("RFC 5321 §2.4: \"the local-part of a mailbox MUST BE treated as case sensitive\" - Smith@ and smith@ are two mailboxes, and Alice@ is not alice@; RFC 5322 §3.6.3: \"In the absence of the \"Reply-To:\" field, replies SHOULD by default be sent to the mailbox(es) specified in the \"From:\" field\" - and a reply to all goes to everybody in To and Cc but oneself. Domains are compared without case (RFC 5321 §2.4)")]
+    public void An_answer_goes_to_each_mailbox_whose_local_part_differs_in_case(String Header, ReplyKind Kind, String[] Own, String[] To, String[] Cc)
+    {
+
+        var addressing = MailReplies.Addressing(Original(Header), Kind, Own);
+
+        Assert.Multiple(() => {
+            Assert.That(Addresses(addressing.To), Is.EqualTo(To), "To");
+            Assert.That(Addresses(addressing.Cc), Is.EqualTo(Cc), "Cc");
+        });
+
+    }
+
+    #endregion
+
 }

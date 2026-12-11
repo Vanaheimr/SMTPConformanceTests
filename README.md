@@ -13,7 +13,12 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-11, Hermod `1e670eda`):** 1847 tests, **all pass**. A seventieth round
+**State (2026-12-11, Hermod `1e670eda`):** 1854 tests, 1850 pass, 4 fail. A seventy-first round
+asked whom an answer goes to when the mailboxes of the message differ in the case of their
+local-parts alone - 7 tests, 1 finding: `MailReplies.Addressing` sent a reply to all to one of
+`Smith@` and `smith@`, and took a message from `Alice@example.org` for its own when its own
+address was `alice@example.org` ([E-41](FINDINGS.md#e-41)).
+A seventieth round
 asked whether the MAIL command with which a message is relayed carries its priority - 6 tests,
 1 finding: a message of priority 0 went to a next hop that announced MT-PRIORITY without the
 parameter, whether it was sent with `MT-PRIORITY=0`, lowered to 0 by the server, or sent
@@ -783,7 +788,8 @@ vectors, and the four Linux tools.
 | RFC 5322 §2.2, §3.6.4, RFC 2045 §7, RFC 3461 §9.2: a Content-ID with a line feed at its end; a reply text with a zero width space or a soft hyphen among the digits of its code | 11 | 0 | ~~E-40~~, ~~D-20~~ fixed |
 | RFC 6710 §4.6: the priority of the reports on a message that came with MT-PRIORITY - bounces, "delayed", "relayed" and "delivered" DSNs | 8 | 0 | ~~Q-7~~ fixed |
 | RFC 6710 §4.1, §4.2, §4.3, §5: the MT-PRIORITY on the MAIL command with which a message is relayed - of priority 0, lowered to 0, without one, and to a next hop without the extension | 6 | 0 | ~~Q-8~~ fixed |
-| **Total** | **1847** | **0** | |
+| RFC 5321 §2.4, RFC 5322 §3.6.3: whom an answer goes to - mailboxes whose local-parts differ in case alone, one's own address among them, domains in another case | 7 | 4 | E-41 |
+| **Total** | **1854** | **4** | |
 
 ## External test partners
 

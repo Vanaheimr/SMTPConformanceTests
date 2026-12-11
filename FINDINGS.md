@@ -269,7 +269,9 @@ sixty-ninth (Q-7) asks with which priority the reports on a message go out - bou
 §4.6); its line numbers refer to `71eff405`, under `libs/Hermod/Hermod/SMTP/`. The seventieth
 (Q-8) asks whether the MAIL command with which a message is relayed carries its priority when
 that priority is 0 (RFC 6710 §4.1, §4.2, §5); its line numbers refer to `007e5c8d`, under
-`libs/Hermod/Hermod/SMTP/`.
+`libs/Hermod/Hermod/SMTP/`. The seventy-first (E-41) asks whom an answer goes to when the
+mailboxes of the message differ in the case of their local-parts alone (RFC 5321 §2.4, RFC 5322
+§3.6.3); its line numbers refer to `1e670eda`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -277,7 +279,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [E-41](#e-41) | low | message format | `MailReplies.Addressing` compared mailboxes without the case of their local-parts: a reply to all went to one of `Smith@` and `smith@`, and a message from `Alice@example.org` was taken for one's own by `alice@example.org` - the reply went to whom it was sent to, not to Alice | 4 |
 
 ### Closed
 
@@ -6353,6 +6357,21 @@ msg-id`; RFC 5322 §3.6.4: `msg-id = [CFWS] "<" id-left "@" id-right ">" [CFWS]`
 
 Fixed: the check runs from `\A` to `\z`; such a Content-ID is refused with an
 ArgumentException, as one with a CR is.
+
+### E-41
+**Open.** **Whom an answer goes to was found with the local-parts of the mailboxes compared
+without case** (`EMail/Mime/MailReplies.cs:300` and `:301`: one's own addresses and the From of
+the message as `ToLowerInvariant()`; `:333`: the recipients told apart the same way). RFC 5321
+§2.4: "the local-part of a mailbox MUST BE treated as case sensitive"; RFC 5322 §3.6.3: "In the
+absence of the "Reply-To:" field, replies SHOULD by default be sent to the mailbox(es) specified
+in the "From:" field". A reply to all to a message to `Smith@example.org` and `smith@example.org`
+went to the first of them only, in To as in Cc. For one whose own address is `alice@example.org`,
+a message from `Alice@example.org` was one's own: the reply went to `bob@example.org`, to whom it
+was sent, not to its author; and a reply to all left `Alice@example.org` out as one's own.
+Tests: `An_answer_goes_to_each_mailbox_whose_local_part_differs_in_case` (AnswerTests) - four
+cases; guards: the same test - a recipient named twice with its domain in another case gets the
+reply once, one's own address with its domain in another case is left out, and one's own
+message so written is answered where it went.
 
 ## Reports that arrive
 
