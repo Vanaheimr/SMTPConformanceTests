@@ -36,7 +36,6 @@ public sealed class DateDigitTests
     }
 
     [TestCaseSource(nameof(DatesWithOtherDigits))]
-    [Category(TestCategories.KnownIssue)]
     [Description("RFC 5322 §3.3: time-of-day = hour \":\" minute [ \":\" second ], hour = 2DIGIT / obs-hour, obs-hour = [CFWS] 2DIGIT [CFWS], zone = (FWS ( \"+\" / \"-\" ) 4DIGIT) / obs-zone; RFC 5234 Appendix B.1: DIGIT = %x30-39 - a Date written with the digits of another script is no date-time: MimeDate.TryParse answers false, as a TryParse does, and MimeMessage and EMail read the message with no date, as they read one whose Date is no date")]
     public void A_date_with_digits_other_than_ASCII_is_no_date_and_the_message_is_read(String Date)
     {

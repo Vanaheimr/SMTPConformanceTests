@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `3f5d8fd9`**
-(Styx `6dc4bb30`), which closes every finding of all sixty-six rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `396eb4ae`**
+(Styx `6dc4bb30`), which closes every finding of all sixty-seven rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -267,10 +267,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [E-39](#e-39) | medium | message format | `MimeDate.TryParse` threw on a Date whose time or zone was written in digits of another script, and with it `MimeMessage.Parse` and `EMail.Parse` - the message could not be read at all | 5 |
-| [I-8](#i-8) | low | DSN | A next hop's status code with a digit of another script went into the DSN as it was | 4 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -612,9 +609,11 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [E-36](#e-36) | low | message format | `ListId` took two List-Id fields whose identifiers differ in case alone, or whose names outside the angle brackets differ, for two lists | 5 | [Vanaheimr/Hermod#473](https://github.com/Vanaheimr/Hermod/pull/473) |
 | [E-37](#e-37) | low | message format | The operators `<`, `<=`, `>` and `>=` of `SimpleEMailAddress` compared under the current culture: a mailbox was greater than itself with its domain in capitals, and the operators ordered two mailboxes otherwise than `CompareTo` | 5 | [Vanaheimr/Hermod#473](https://github.com/Vanaheimr/Hermod/pull/473) |
 | [E-38](#e-38) | medium | message format | RFC 2231 section numbers with a leading zero or a sign were read as sections: `filename*00="evil.exe"` took the place of `filename*0="report.pdf"`, `title*01` and `title*+1` were joined to `title*0` | 4 | [Vanaheimr/Hermod#476](https://github.com/Vanaheimr/Hermod/pull/476) |
+| [E-39](#e-39) | medium | message format | `MimeDate.TryParse` threw on a Date whose time or zone was written in digits of another script, and with it `MimeMessage.Parse` and `EMail.Parse` - the message could not be read at all | 5 | [Vanaheimr/Hermod#478](https://github.com/Vanaheimr/Hermod/pull/478) |
 | [I-5](#i-5) | low | DMARC reader | A date_range outside years 1 to 9999 threw `ArgumentOutOfRangeException` | 2 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
 | [I-6](#i-6) | low | DSN | A next hop's status code with leading zeros went into the DSN as it was | 3 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
 | [I-7](#i-7) | low | TLS-RPT ingest | The preamble of the multipart was read as a report part | 1 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
+| [I-8](#i-8) | low | DSN | A next hop's status code with a digit of another script went into the DSN as it was | 4 | [Vanaheimr/Hermod#478](https://github.com/Vanaheimr/Hermod/pull/478) |
 | [K-6](#k-6) | low | MDN | `Build` addressed the receipt to the first of several requesters only | 1 | [Vanaheimr/Hermod#272](https://github.com/Vanaheimr/Hermod/pull/272) |
 | [K-7](#k-7) | low | MDN | `GoesElsewhere` compared the local-part without case and saw nothing to confirm without a Return-Path, with a null one, or with several requesters | 4 | [Vanaheimr/Hermod#272](https://github.com/Vanaheimr/Hermod/pull/272) |
 | [K-8](#k-8) | low | MDN | `CreateReadReceipt` defaulted to automatic-action/MDN-sent-automatically | 1 | [Vanaheimr/Hermod#272](https://github.com/Vanaheimr/Hermod/pull/272) |
@@ -630,7 +629,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 879 tests for these are part of the merge gate now; the observations the first
+The 888 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -6242,7 +6241,7 @@ Fixed: a section number is "0", or a digit 1 to 9 and more digits; a name with a
 after its asterisk names no section.
 
 ### E-39
-**Open.** **A Date in digits of another script made `MimeDate.TryParse` throw, and with it the
+**Closed** in [Vanaheimr/Hermod#478](https://github.com/Vanaheimr/Hermod/pull/478) (`396eb4ae`). **A Date in digits of another script made `MimeDate.TryParse` throw, and with it the
 readers of the whole message** (`EMail/Mime/MimeDate.cs:46`: `Time = new (@"^(\d{1,2}):(\d{2})(?::(\d{2}))?$")`,
 `:47`: `Offset = new (@"^([+-])(\d{2}):?(\d{2})$")`, without `RegexOptions.ECMAScript`, so `\d`
 is every decimal digit of Unicode; `:94` to `:96` and `:104`: `Int32.Parse` of what matched,
@@ -6259,6 +6258,9 @@ and sends no MDN. RFC 5322 §3.3: `time-of-day = hour ":" minute [ ":" second ]`
 date-time: TryParse should answer false, and the message be read with no date, as one whose Date
 is no date is. Tests: `A_date_with_digits_other_than_ASCII_is_no_date_and_the_message_is_read`
 - five cases; guard: `A_date_in_ASCII_digits_is_read` - two cases.
+
+Fixed: a Date with a digit of another script outside its comments is no date-time - TryParse
+answers false, and the message is read with no date; the regexes match `[0-9]`.
 
 ## Reports that arrive
 
@@ -6418,7 +6420,7 @@ Fixed: the multipart is split line by line at delimiter lines; the preamble is s
 and reading stops at the close delimiter.
 
 ### I-8
-**Open.** **A next hop's status code with a digit of another script went into the DSN as it
+**Closed** in [Vanaheimr/Hermod#478](https://github.com/Vanaheimr/Hermod/pull/478) (`396eb4ae`). **A next hop's status code with a digit of another script went into the DSN as it
 was** (`DsnGenerator.cs:387`: `^(?:\d{3}[ -])?([245]\.(?:0|[1-9]\d{0,2})\.(?:0|[1-9]\d{0,2}))(?:\s|$)`,
 without `RegexOptions.ECMAScript`; `:351` to `:354`: `StatusOf` returns what matched). The fix of
 I-6 made the first digit of a sub-code ASCII, but the digits after it are still `\d`: `StatusOf(550,
@@ -6428,6 +6430,9 @@ I-6 made the first digit of a sub-code ASCII, but the digits after it are still 
 Appendix B.1: `DIGIT = %x30-39`. Such a reply has no status code, so the DSN should carry the
 class of the reply, as it does for `5.01.1`. Tests:
 `A_status_code_in_digits_other_than_ASCII_does_not_go_into_a_DSN`, four cases.
+
+Fixed: the regex matches `[0-9]`; a code with another digit is none, and the DSN carries
+X.0.0 of the reply's class.
 
 ## Message disposition notifications
 
