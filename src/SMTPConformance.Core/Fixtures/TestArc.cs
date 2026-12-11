@@ -17,6 +17,12 @@ public sealed record TestArcSealOptions
     public Int32?    Instance        { get; init; }
 
     /// <summary>
+    /// The instance as it is written in the i= tag of all three header fields - "+1" or "01",
+    /// say; by default its number. The fields are signed as written.
+    /// </summary>
+    public String?   InstanceText    { get; init; }
+
+    /// <summary>
     /// The cv= value as written - by default "none" for instance 1 and "pass" above it. Written
     /// as it is: "fail; cv=pass" writes the tag twice.
     /// </summary>
@@ -96,8 +102,10 @@ public static partial class TestArc
         var sha1       = o.Algorithm == "rsa-sha1";
         var t          = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
+        var written    = o.InstanceText ?? instance.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
         // §4.1.1: the AAR is the authres-payload of this hop, with its instance.
-        var aar        = $" i={instance}; {o.AuthServId}; {o.AuthResults}";
+        var aar        = $" i={written}; {o.AuthServId}; {o.AuthResults}";
 
         // §4.1.2: the AMS is a DKIM signature without v=, over no ARC header field.
         var canon      = (o.AmsCanonicalization ?? "simple/simple").Split('/');
@@ -105,7 +113,7 @@ public static partial class TestArc
         var relaxedBdy = canon.Length > 1 && canon[1] == "relaxed";
         var bh         = Convert.ToBase64String(TestDkimKey.Hash(Encoding.UTF8.GetBytes(relaxedBdy ? TestDkimKey.RelaxedBody(body) : TestDkimKey.SimpleBody(body)), sha1));
         var amsTags    = (o.AmsTags ?? (tags => tags))(
-                             $"i={instance}; a={o.Algorithm}; " + (o.AmsCanonicalization is null ? "" : $"c={o.AmsCanonicalization}; ") +
+                             $"i={written}; a={o.Algorithm}; " + (o.AmsCanonicalization is null ? "" : $"c={o.AmsCanonicalization}; ") +
                              $"d={Key.Domain}; s={Key.Selector}; t={t}; h={String.Join(":", o.SignedHeaders)}; bh={bh}");
         var amsEmpty   = Place(amsTags, "", o.SignatureFirst);
         var amsInput   = TestDkimKey.SelectedHeaders(fields, o.SignedHeaders, relaxedHdr) +
@@ -115,7 +123,7 @@ public static partial class TestArc
         // §4.1.3: the AS signs the ARC sets 1..i in increasing order, each as AAR, AMS, AS,
         // the AS being made with b= empty and without its final CRLF.
         var asTags     = (o.SealTags ?? (tags => tags))(
-                             $"i={instance}; a={o.Algorithm}; cv={cv}; d={Key.Domain}; s={Key.Selector}; t={t}" +
+                             $"i={written}; a={o.Algorithm}; cv={cv}; d={Key.Domain}; s={Key.Selector}; t={t}" +
                              (o.ExtraSealTags is not null ? "; " + o.ExtraSealTags : ""));
         var asInput    = new StringBuilder();
 

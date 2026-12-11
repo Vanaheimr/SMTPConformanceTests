@@ -251,7 +251,11 @@ RFC 2919 §6, RFC 5321 §2.4); its line numbers refer to `b191bcae`, under
 `libs/Hermod/Hermod/SMTP/`. The sixty-fifth (Q-5, Q-6) asks how the server reads and writes,
 and the clients write, a lowered MT-PRIORITY under a culture whose minus sign is not the ASCII
 hyphen-minus (RFC 6710 §4.1, §7, RFC 5321 §4.1.2, RFC 5322 §2.2); its line numbers refer to
-`aff1427b`, under `libs/Hermod/Hermod/SMTP/`.
+`aff1427b`, under `libs/Hermod/Hermod/SMTP/`. The sixty-sixth (C-31, E-38, A-14) asks how the
+numbers of three grammars are read - the iteration count of SCRAM, the section numbers of RFC 2231
+continuations and the instance of an ARC set - when they carry a sign, a space or a leading zero
+(RFC 5802 §7, RFC 4954 §4, RFC 2231 §3, RFC 8617 §3.9, §5.2); its line numbers refer to
+`090dfc69`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -259,7 +263,11 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [C-31](#c-31) | low | client | The SCRAM-SHA-256 client took i=+4096, i= 4096 and i=04096 for 4096 and signed in; to i=0 and i=-1 it answered with QUIT, not "*" | 5 |
+| [E-38](#e-38) | medium | message format | RFC 2231 section numbers with a leading zero or a sign were read as sections: `filename*00="evil.exe"` took the place of `filename*0="report.pdf"`, `title*01` and `title*+1` were joined to `title*0` | 4 |
+| [A-14](#a-14) | low | ARC | An ARC set whose i= was written `+1` or `+01` - no position - passed as the set of instance 1 | 2 |
 
 ### Closed
 
@@ -2341,6 +2349,22 @@ accepted before it, a MAIL is fine); guard: `The_message_goes_after_an_accepted_
 Fixed: both EHLOs go through the same check. To 500, 501, 502, 504 and 550 the client falls back
 to HELO, and the transaction follows an accepted HELO; to any other refusal, or a refused HELO, it
 starts no mail transaction - inside TLS as before it.
+
+### C-31
+**Open.** **The SCRAM-SHA-256 client took an iteration count outside the grammar**
+(`SMTPSubmissionClient/SMTPSubmissionClient.cs:696`: `Int32.TryParse(iterStr, out var
+iterations)`, `NumberStyles.Integer` - a sign, white space before and after, leading zeros;
+`:703`: `ScramSha256Client.SaltedPassword(Password, salt, iterations)`, PBKDF2, which throws for
+a count below 1). RFC 5802 §7: `iteration-count = "i=" posit-number`, `posit-number = %x31-39
+*DIGIT`, "A positive number". RFC 4954 §4: "A client response consists of a line containing a
+[BASE64] encoded string. If the client wishes to cancel the authentication exchange, it issues a
+line with a single "*"." A server-first-message with `i=+4096`, `i= 4096` or `i=04096` was taken
+for 4096: the client answered with its proof, signed in and sent the message. To `i=0` and
+`i=-1` the derivation threw, the send ended in `ExceptionOccurred`, and the line the server got
+in answer to its challenge was `QUIT` - neither base64 nor "*". Tests:
+`A_server_first_message_with_an_iteration_count_outside_the_grammar_does_not_authenticate` -
+`+4096`, ` 4096`, `04096`, `0`, `-1`; guard:
+`A_server_first_message_with_a_positive_iteration_count_authenticates` - 4096, 10000, 4097.
 
 ---
 
@@ -4680,6 +4704,17 @@ with 1A, 7F, 1A and two empty lines, simple/simple with 1A; guard:
 
 Fixed with V-43: the AMS hashes the body as it is.
 
+### A-14
+**Open.** **An ARC set whose i= was written `+1` or `+01` passed as the set of instance 1**
+(`Arc/ArcChain.cs:184`, `InstanceOf`: `Int32.TryParse(s, out var i)`, `NumberStyles.Integer`,
+which takes a sign; `:202`: the sets are grouped by it). RFC 8617 §3.9: `position = 1*2DIGIT`,
+`instance = [CFWS] %s"i" [CFWS] "=" [CFWS] position`; §5.2 step 3: "Each ARC Set MUST contain
+exactly one each of the three ARC header fields (AAR, AMS, and AS)", and "If any of these
+conditions are not met, the Chain Validation Status is "fail"". An AAR, an AMS and an AS with
+`i=+1`, signed as written, made no ARC set of instance 1 - and `arc=pass`. Tests:
+`An_ARC_set_whose_instance_is_no_position_fails` - `+1`, `+01`; guard:
+`An_ARC_set_whose_instance_is_a_position_passes` - `01`, `1`.
+
 ## DMARC reports
 
 RFC 7489 §7 as `DmarcReportService` writes the aggregate report and the failure report
@@ -6172,6 +6207,22 @@ en-US, de-DE; `Two_mailboxes_are_ordered_by_the_operators_as_by_CompareTo` - Smi
 a SOFT HYPHEN; guard: `The_operators_order_mailboxes_of_other_names` - invariant, en-US, tr-TR.
 
 Fixed: `<`, `<=`, `>` and `>=` go through `CompareTo`.
+
+### E-38
+**Open.** **RFC 2231 section numbers with a leading zero or a sign were read as sections**
+(`EMail/Mime/MimeContentType.cs:96`: `Int32.TryParse(index, out var number)`,
+`NumberStyles.Integer`; `:100`: `parts[number] = (value, encoded)` - a later section of the same
+number takes the place of an earlier one). RFC 2231 §3: "The asterisk character ("*") followed by
+a decimal count is employed to indicate that multiple parameters are being used to encapsulate a
+single parameter value. The count starts at 0 and increments by 1 for each subsequent section of
+the parameter value. Decimal values are used and neither leading zeroes nor gaps in the sequence
+are allowed"; `initial-section := "*0"`, `other-sections := "*" ("1" / "2" / ... / "9") *DIGIT`.
+`filename*0="report.pdf"; filename*00="evil.exe"` - and the same with `*-0` - gave the file name
+"evil.exe", where a reader of the grammar has "report.pdf"; `title*0="a"; title*01="b"` and
+`title*0="a"; title*+1="b"` gave "ab", not "a". Tests:
+`A_section_number_outside_the_grammar_names_no_section` - `*01`, `*+1`, `*00`, `*-0`; guard:
+`Sections_numbered_as_the_grammar_has_them_are_joined` - `*0` and `*1`, `*0` to `*10`, `*1`
+before `*0`.
 
 ## Reports that arrive
 

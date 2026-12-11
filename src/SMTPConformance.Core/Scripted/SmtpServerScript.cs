@@ -146,6 +146,13 @@ public sealed class SmtpServerScript
     /// </summary>
     public String?                  ScramServerFirstSuffix { get; init; }
 
+    /// <summary>
+    /// The value of the i= attribute of the server-first-message, as it is written: RFC 5802 §7
+    /// has iteration-count = "i=" posit-number, posit-number = %x31-39 *DIGIT. The proof is
+    /// checked with the count its digits name - 4096 for "+4096", " 4096" or "04096" as well.
+    /// </summary>
+    public String                   ScramIterationCount { get; init; } = "4096";
+
     public String                   MailReply          { get; init; } = "250 2.1.0 Ok";
 
     /// <summary>
@@ -442,7 +449,7 @@ public sealed class SmtpServerScript
 
         var salt         = RandomNumberGenerator.GetBytes(16);
         var serverFirst  = (ScramServerFirstPrefix is null ? "" : ScramServerFirstPrefix + ",") +
-                           $"r={clientNonce}{Convert.ToBase64String(RandomNumberGenerator.GetBytes(18))},s={Convert.ToBase64String(salt)},i=4096" +
+                           $"r={clientNonce}{Convert.ToBase64String(RandomNumberGenerator.GetBytes(18))},s={Convert.ToBase64String(salt)},i={ScramIterationCount}" +
                            (ScramServerFirstSuffix is null ? "" : "," + ScramServerFirstSuffix);
 
         await s.ReplyAsync("334 " + B64(serverFirst));
@@ -453,11 +460,21 @@ public sealed class SmtpServerScript
 
         Record(finalLine.Utf8, s.IsTls);
 
+        // RFC 4954 §4: "If the client wishes to cancel an authentication exchange, it issues a
+        // line with a single "*"."
+        if (finalLine.Utf8 == "*")
+        {
+            await s.ReplyAsync("501 5.7.0 Authentication cancelled");
+            return;
+        }
+
         var clientFinal  = Unb64(finalLine.Utf8);
         var proofAt      = clientFinal.LastIndexOf(",p=", StringComparison.Ordinal);
         var authMessage  = $"{bare},{serverFirst},{clientFinal[..proofAt]}";
 
-        var salted       = Rfc2898DeriveBytes.Pbkdf2(Encoding.UTF8.GetBytes(ScramPassword), salt, 4096, HashAlgorithmName.SHA256, 32);
+        var digits       = new String(ScramIterationCount.Where(Char.IsAsciiDigit).ToArray());
+        var iterations   = Int32.TryParse(digits, out var count) && count > 0 ? count : 4096;
+        var salted       = Rfc2898DeriveBytes.Pbkdf2(Encoding.UTF8.GetBytes(ScramPassword), salt, iterations, HashAlgorithmName.SHA256, 32);
         var clientKey    = HMACSHA256.HashData(salted, "Client Key"u8);
         var signature    = HMACSHA256.HashData(SHA256.HashData(clientKey), Encoding.UTF8.GetBytes(authMessage));
         var expected     = clientKey.Zip(signature, (a, b) => (Byte) (a ^ b)).ToArray();

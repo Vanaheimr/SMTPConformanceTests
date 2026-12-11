@@ -22,7 +22,8 @@ public sealed partial class SubmissionClientTests
                                                                                                            String       ServerPassword  = "secret",
                                                                                                            String       ClientPassword  = "secret",
                                                                                                            String?      Prefix          = null,
-                                                                                                           String?      Suffix          = null)
+                                                                                                           String?      Suffix          = null,
+                                                                                                           String       IterationCount  = "4096")
     {
 
         var script = new SmtpServerScript {
@@ -31,7 +32,8 @@ public sealed partial class SubmissionClientTests
                          ScramPassword   = ServerPassword,
                          ScramEnding     = Ending,
                          ScramServerFirstPrefix  = Prefix,
-                         ScramServerFirstSuffix  = Suffix
+                         ScramServerFirstSuffix  = Suffix,
+                         ScramIterationCount     = IterationCount
                      };
 
         await using var server = ScriptedSmtpServer.Start(script);
@@ -123,6 +125,60 @@ public sealed partial class SubmissionClientTests
     {
 
         var (result, sentMail, explanation) = await SendWithScram(ScramEnding.ServerFinalAsChallenge, Suffix: "x=ignored");
+
+        Assert.Multiple(() => {
+            Assert.That(result,    Is.EqualTo(MailSentStatus.ok), explanation);
+            Assert.That(sentMail,  Is.True,                       explanation);
+        });
+
+    }
+
+    #endregion
+
+
+    #region The iteration count of SCRAM-SHA-256 (C-31)
+
+    public static IEnumerable<TestCaseData> IterationCountsOutsideTheGrammar()
+    {
+
+        static TestCaseData Case(String IterationCount, String What)
+            => new TestCaseData(IterationCount).SetName($"A server-first-message with i={IterationCount} does not authenticate: {What}")
+                                               .SetProperty("Finding", "C-31");
+
+        yield return Case("+4096",  "a plus sign");
+        yield return Case(" 4096",  "a space");
+        yield return Case("04096",  "a leading zero");
+        yield return Case("0",      "zero");
+        yield return Case("-1",     "a negative count");
+
+    }
+
+    [TestCaseSource(nameof(IterationCountsOutsideTheGrammar))]
+    [Category(TestCategories.KnownIssue)]
+    [Description("RFC 5802 §7: server-first-message = [reserved-mext \",\"] nonce \",\" salt \",\" iteration-count [\",\" extensions], iteration-count = \"i=\" posit-number, posit-number = %x31-39 *DIGIT, \"A positive number\"; RFC 4954 §4: \"A client response consists of a line containing a [BASE64] encoded string. If the client wishes to cancel the authentication exchange, it issues a line with a single \"*\"\" - a server-first-message whose i= is no posit-number is none: the client answers it with no proof computed from it but with \"*\", and no message goes to that server")]
+    public async Task A_server_first_message_with_an_iteration_count_outside_the_grammar_does_not_authenticate(String IterationCount)
+    {
+
+        var (result, sentMail, explanation) = await SendWithScram(ScramEnding.ServerFinalAsChallenge, IterationCount: IterationCount);
+
+        Assert.Multiple(() => {
+            Assert.That(sentMail,  Is.False,                          "i= is no posit-number" + explanation);
+            Assert.That(explanation, Does.Contain("C: *<CRLF>"),      "the exchange is cancelled with \"*\", not left to the next command" + explanation);
+            Assert.That(result,    Is.Not.EqualTo(MailSentStatus.ok), explanation);
+        });
+
+    }
+
+
+    [TestCase("4096",   TestName = "A server-first-message with i=4096 authenticates (a guard for C-31)")]
+    [TestCase("10000",  TestName = "A server-first-message with i=10000 authenticates (a guard for C-31)")]
+    [TestCase("4097",   TestName = "A server-first-message with i=4097 authenticates (a guard for C-31)")]
+    [Description("RFC 5802 §7: iteration-count = \"i=\" posit-number - the client computes its proof with the count the server names")]
+    [Property("Finding", "C-31")]
+    public async Task A_server_first_message_with_a_positive_iteration_count_authenticates(String IterationCount)
+    {
+
+        var (result, sentMail, explanation) = await SendWithScram(ScramEnding.ServerFinalAsChallenge, IterationCount: IterationCount);
 
         Assert.Multiple(() => {
             Assert.That(result,    Is.EqualTo(MailSentStatus.ok), explanation);
