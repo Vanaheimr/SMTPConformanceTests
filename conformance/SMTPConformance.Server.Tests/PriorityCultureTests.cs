@@ -88,7 +88,6 @@ public sealed class PriorityCultureTests
     }
 
     [TestCaseSource(nameof(CulturesOfAnotherMinusSign))]
-    [Category(TestCategories.KnownIssue)]
     [Description("RFC 6710 §4.1: \"If the sending SMTP client specified the MT-PRIORITY parameter to the MAIL FROM command, then the value of this parameter is the message priority\"; \"The server MAY, however, allow an untrusted source to lower its own message's priorities\"; §7: Pri = CFWS \"PRIORITY\" FWS priority-value, priority-value = ([\"-\"] NZDIGIT) / \"0\" - a server running under a culture whose minus sign is not the ASCII hyphen-minus takes MT-PRIORITY=-3 for -3 and writes PRIORITY -3, in ASCII, into the Received field")]
     public async Task A_lowered_priority_is_read_and_written_under_every_culture(String Culture)
     {

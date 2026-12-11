@@ -75,7 +75,6 @@ public sealed partial class SubmissionClientTests
     }
 
     [TestCaseSource(nameof(CulturesOfAnotherMinusSign))]
-    [Category(TestCategories.KnownIssue)]
     [Description("RFC 6710 §7: priority-value = ([\"-\"] NZDIGIT) / \"0\"; RFC 5321 §4.1.2: esmtp-value = 1*(%d33-60 / %d62-126), \"any CHAR excluding \"=\", SP, and control characters\" - a priority of -3 goes on MAIL as \"MT-PRIORITY=-3\", in ASCII, whatever the minus sign of the culture the client runs in")]
     public async Task A_lowered_priority_is_written_in_ASCII_under_every_culture(String Culture)
     {

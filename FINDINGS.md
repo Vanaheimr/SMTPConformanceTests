@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `aff1427b`**
-(Styx `6dc4bb30`), which closes every finding of all sixty-four rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `090dfc69`**
+(Styx `6dc4bb30`), which closes every finding of all sixty-five rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -259,10 +259,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [Q-5](#q-5) | low | MT-PRIORITY | A server running under he-IL, fa-IR or ar-SA took MT-PRIORITY=-3 for 0, and one under sv-SE wrote `PRIORITY −3`, with U+2212, into the Received field | 4 |
-| [Q-6](#q-6) | medium | MT-PRIORITY | The clients wrote a lowered priority with the minus sign of the current culture: `MT-PRIORITY=−3` under sv-SE, with a mark of direction before it under he-IL, fa-IR and ar-SA - no esmtp-value, and refused by a server that checks the grammar | 4 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -492,6 +489,8 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [Q-2](#q-2) | low | MT-PRIORITY | MT-PRIORITY twice was taken | 1 | [Vanaheimr/Hermod#263](https://github.com/Vanaheimr/Hermod/pull/263) |
 | [Q-3](#q-3) | medium | MT-PRIORITY | A client nobody vouched for raised its own priority | 1 | [Vanaheimr/Hermod#263](https://github.com/Vanaheimr/Hermod/pull/263) |
 | [Q-4](#q-4) | low | MT-PRIORITY | No PRIORITY clause in Received | 1 | [Vanaheimr/Hermod#263](https://github.com/Vanaheimr/Hermod/pull/263) |
+| [Q-5](#q-5) | low | MT-PRIORITY | A server running under he-IL, fa-IR or ar-SA took MT-PRIORITY=-3 for 0, and one under sv-SE wrote `PRIORITY −3`, with U+2212, into the Received field | 4 | [Vanaheimr/Hermod#475](https://github.com/Vanaheimr/Hermod/pull/475) |
+| [Q-6](#q-6) | medium | MT-PRIORITY | The clients wrote a lowered priority with the minus sign of the current culture: `MT-PRIORITY=−3` under sv-SE, with a mark of direction before it under he-IL, fa-IR and ar-SA - no esmtp-value, and refused by a server that checks the grammar | 4 | [Vanaheimr/Hermod#475](https://github.com/Vanaheimr/Hermod/pull/475) |
 | [L-1](#l-1) | medium | limits | 100 recipients per session, not per message: the second message ran short | 1 | [Vanaheimr/Hermod#264](https://github.com/Vanaheimr/Hermod/pull/264) |
 | [L-2](#l-2) | low | limits | The 421/554 of a connection refused at accept ended in a bare LF on Linux | 1 | [Vanaheimr/Hermod#264](https://github.com/Vanaheimr/Hermod/pull/264) |
 | [L-3](#l-3) | low | limits | After a 554 greeting the connection was closed, not held for QUIT | 1 | [Vanaheimr/Hermod#264](https://github.com/Vanaheimr/Hermod/pull/264) |
@@ -617,7 +616,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 852 tests for these are part of the merge gate now; the observations the first
+The 860 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -5283,7 +5282,7 @@ where RFC 5321 §4.4 places additional clauses; n is the priority the message is
 with.
 
 ### Q-5
-**Open.** **A server running under a culture whose minus sign is not the ASCII hyphen-minus
+**Closed** in [Vanaheimr/Hermod#475](https://github.com/Vanaheimr/Hermod/pull/475) (`090dfc69`). **A server running under a culture whose minus sign is not the ASCII hyphen-minus
 did not read, or did not write, a lowered priority** (`MtPriority.cs:59`, `Parse`:
 `SByte.TryParse(value, out var p)`, the number styles and the sign of the current culture,
 called at `SMTPSession.cs:858`; `SMTPSession.cs:1981`: `$"\r\n\tPRIORITY {priority}"`, the
@@ -5299,8 +5298,12 @@ read as -3, and written "PRIORITY −3" with U+2212 - no priority-value, and no 
 Tests: `A_lowered_priority_is_read_and_written_under_every_culture` - sv-SE, he-IL, fa-IR,
 ar-SA; guard: `A_lowered_priority_is_read_and_written` - invariant, de-DE, en-US.
 
+Fixed: `MtPriority.Parse` reads under the invariant culture, a leading sign and nothing else;
+the Received field and the X.3.6 reply write the priority with the new `MtPriority.Format`,
+under the invariant culture.
+
 ### Q-6
-**Open.** **The clients wrote a lowered priority with the minus sign of the current culture**
+**Closed** in [Vanaheimr/Hermod#475](https://github.com/Vanaheimr/Hermod/pull/475) (`090dfc69`). **The clients wrote a lowered priority with the minus sign of the current culture**
 (`MtPriority.cs:81`, `AppendMailFromParam`: `$"{mailFromCommand} MT-PRIORITY={priority}"`, the
 priority formatted under the current culture; called by `SMTPOutboundClient.cs:1004` and
 `SMTPSubmissionClient/SMTPSubmissionClient.cs:1498`). RFC 6710 §7: `priority-value = (["-"]
@@ -5314,6 +5317,9 @@ the grammar - Hermod's own (`ESMTPParameters.cs:146`) - refuses, and the message
 Tests: `A_lowered_priority_is_written_in_ASCII_under_every_culture` - sv-SE, he-IL, fa-IR,
 ar-SA; guard: `A_priority_is_written_as_the_grammar_has_it` - -3 under the invariant culture
 and de-DE, 3 under he-IL.
+
+Fixed: `AppendMailFromParam` writes the priority with `MtPriority.Format`, under the invariant
+culture - `MT-PRIORITY=-3` with the ASCII hyphen-minus, for both clients.
 
 ### L-1
 **Closed** in [Vanaheimr/Hermod#264](https://github.com/Vanaheimr/Hermod/pull/264) (`25b05a7c`).
