@@ -266,7 +266,10 @@ passes over a zero width space or a soft hyphen (RFC 5322 §2.2, §3.6.4, RFC 20
 §9.2); its line numbers refer to `396eb4ae`, under `libs/Hermod/Hermod/SMTP/`. The
 sixty-ninth (Q-7) asks with which priority the reports on a message go out - bounces,
 "delayed", "relayed" and "delivered" DSNs - when the message came with MT-PRIORITY (RFC 6710
-§4.6); its line numbers refer to `71eff405`, under `libs/Hermod/Hermod/SMTP/`.
+§4.6); its line numbers refer to `71eff405`, under `libs/Hermod/Hermod/SMTP/`. The seventieth
+(Q-8) asks whether the MAIL command with which a message is relayed carries its priority when
+that priority is 0 (RFC 6710 §4.1, §4.2, §5); its line numbers refer to `007e5c8d`, under
+`libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -274,7 +277,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [Q-8](#q-8) | low | MT-PRIORITY | A message of priority 0 was relayed without MT-PRIORITY to a next hop that announced the extension - one sent with `MT-PRIORITY=0`, one whose `MT-PRIORITY=5` the server lowered to 0, one without the parameter | 3 |
 
 ### Closed
 
@@ -5418,6 +5423,24 @@ message without MT-PRIORITY has priority 0;
 Fixed: `EnqueueReportAsync` queues a bounce, a "delayed" and a "relayed" DSN with the
 priority of the message; `SendLocalDeliveryNotificationAsync` takes a priority, and the session
 hands it the one it determined for the message - 0 for a message without MT-PRIORITY.
+
+### Q-8
+**Open.** **A message of priority 0 was relayed without MT-PRIORITY to a next hop that supports the
+extension** (`MtPriority.cs:97`, `AppendMailFromParam`: `remoteSupportsMtPriority && priority !=
+Default`, so priority 0 adds no parameter; `SMTPOutboundClient.cs:1004` builds the MAIL command
+with it). RFC 6710 §4.2: "An MT-PRIORITY parameter with the value determined by the procedure
+from Section 4.1 MUST appear in the MAIL FROM command issued when the message is relayed to an
+MTA/MDA (Mail Delivery Agent) that also supports the MT-PRIORITY extension"; §4.1: "By default,
+each message has priority 0"; §5: "the SMTP server MUST communicate the priority value as
+determined in Section 4.1". A message sent with `MT-PRIORITY=0`, one whose `MT-PRIORITY=5` from a
+client that did not sign in the server lowered to 0 (and answered `2.3.6 0`), and one sent
+without the parameter went to a next hop that announced MT-PRIORITY as `MAIL FROM:<app@client.example>`
+alone. The next hop then determines the priority by its own policy (§4.1, rule 5) - which may
+raise what this server lowered.
+Tests: `The_MAIL_command_of_a_relayed_message_carries_its_priority` (OutboundClientTests) - three
+cases; guards: the same test - a message at -3 and one at 4, as a client that signed in may ask
+for, go with `MT-PRIORITY=-3` and `MT-PRIORITY=4`;
+`A_message_is_relayed_without_MT_PRIORITY_to_a_next_hop_that_does_not_announce_it` (§4.3).
 
 ### L-1
 **Closed** in [Vanaheimr/Hermod#264](https://github.com/Vanaheimr/Hermod/pull/264) (`25b05a7c`).

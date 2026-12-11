@@ -13,7 +13,12 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-11, Hermod `007e5c8d`):** 1841 tests, **all pass**. A sixty-ninth round
+**State (2026-12-11, Hermod `007e5c8d`):** 1847 tests, 1844 pass, 3 fail. A seventieth round
+asked whether the MAIL command with which a message is relayed carries its priority - 6 tests,
+1 finding: a message of priority 0 went to a next hop that announced MT-PRIORITY without the
+parameter, whether it was sent with `MT-PRIORITY=0`, lowered to 0 by the server, or sent
+without one ([Q-8](FINDINGS.md#q-8)).
+A sixty-ninth round
 asked with which priority the reports on a message go out when the message came with
 MT-PRIORITY - 8 tests, 1 finding: bounces, "delayed", "relayed" and "delivered" DSNs were
 queued with priority 0, whatever priority the message had ([Q-7](FINDINGS.md#q-7)). Fixed in [#483](https://github.com/Vanaheimr/Hermod/pull/483).
@@ -777,7 +782,8 @@ vectors, and the four Linux tools.
 | RFC 5322 §3.3, §4.3, RFC 3463 §2, RFC 3464 §2.1, §2.3.4, RFC 5234 Appendix B.1: a date and a next hop's status code in digits of another script | 11 | 0 | ~~E-39~~, ~~I-8~~ fixed |
 | RFC 5322 §2.2, §3.6.4, RFC 2045 §7, RFC 3461 §9.2: a Content-ID with a line feed at its end; a reply text with a zero width space or a soft hyphen among the digits of its code | 11 | 0 | ~~E-40~~, ~~D-20~~ fixed |
 | RFC 6710 §4.6: the priority of the reports on a message that came with MT-PRIORITY - bounces, "delayed", "relayed" and "delivered" DSNs | 8 | 0 | ~~Q-7~~ fixed |
-| **Total** | **1841** | **0** | |
+| RFC 6710 §4.1, §4.2, §4.3, §5: the MT-PRIORITY on the MAIL command with which a message is relayed - of priority 0, lowered to 0, without one, and to a next hop without the extension | 6 | 3 | Q-8 |
+| **Total** | **1847** | **3** | |
 
 ## External test partners
 
