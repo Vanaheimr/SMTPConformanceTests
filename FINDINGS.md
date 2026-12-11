@@ -255,7 +255,11 @@ hyphen-minus (RFC 6710 §4.1, §7, RFC 5321 §4.1.2, RFC 5322 §2.2); its line n
 numbers of three grammars are read - the iteration count of SCRAM, the section numbers of RFC 2231
 continuations and the instance of an ARC set - when they carry a sign, a space or a leading zero
 (RFC 5802 §7, RFC 4954 §4, RFC 2231 §3, RFC 8617 §3.9, §5.2); its line numbers refer to
-`090dfc69`, under `libs/Hermod/Hermod/SMTP/`.
+`090dfc69`, under `libs/Hermod/Hermod/SMTP/`. The sixty-seventh (E-39, I-8) asks how the digits
+of a date and of a next hop's status code are read when they are digits of another script -
+Arabic-Indic, Devanagari, fullwidth - which `\d` of .NET matches and `Int32.Parse` refuses
+(RFC 5322 §3.3, §4.3, RFC 3463 §2, RFC 3464 §2.1, §2.3.4, RFC 5234 Appendix B.1); its line
+numbers refer to `3f5d8fd9`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -263,7 +267,10 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [E-39](#e-39) | medium | message format | `MimeDate.TryParse` threw on a Date whose time or zone was written in digits of another script, and with it `MimeMessage.Parse` and `EMail.Parse` - the message could not be read at all | 5 |
+| [I-8](#i-8) | low | DSN | A next hop's status code with a digit of another script went into the DSN as it was | 4 |
 
 ### Closed
 
@@ -6234,6 +6241,25 @@ before `*0`.
 Fixed: a section number is "0", or a digit 1 to 9 and more digits; a name with anything else
 after its asterisk names no section.
 
+### E-39
+**Open.** **A Date in digits of another script made `MimeDate.TryParse` throw, and with it the
+readers of the whole message** (`EMail/Mime/MimeDate.cs:46`: `Time = new (@"^(\d{1,2}):(\d{2})(?::(\d{2}))?$")`,
+`:47`: `Offset = new (@"^([+-])(\d{2}):?(\d{2})$")`, without `RegexOptions.ECMAScript`, so `\d`
+is every decimal digit of Unicode; `:94` to `:96` and `:104`: `Int32.Parse` of what matched,
+which takes the ASCII digits alone). `Thu, 10 Dec 2026 ١٠:٣٠:٠٠ +0000` - the time in
+Arabic-Indic digits, and the same in Extended Arabic-Indic, Devanagari and fullwidth digits, or
+the zone `+٠١٠٠` - throws a FormatException out of a method named TryParse.
+`MimeMessage.Parse` (`EMail/Mime/MimeMessage.cs:432`) and `EMail.Parse` (`EMail/EMail.cs:144`,
+`:179`) call it for the Date field and throw too: a message a stranger writes cannot be read at
+all. Hermod's server meets it when it answers a read receipt request
+(`MailStorage/MdnGeneratingMailStorage.cs:159`: `EMail.Parse`; the exception is caught at `:95`),
+and sends no MDN. RFC 5322 §3.3: `time-of-day = hour ":" minute [ ":" second ]`, `hour =
+2DIGIT / obs-hour`, `zone = (FWS ( "+" / "-" ) 4DIGIT) / obs-zone`; §4.3: `obs-hour = [CFWS]
+2DIGIT [CFWS]`; RFC 5234 Appendix B.1: `DIGIT = %x30-39`. A Date in other digits is no
+date-time: TryParse should answer false, and the message be read with no date, as one whose Date
+is no date is. Tests: `A_date_with_digits_other_than_ASCII_is_no_date_and_the_message_is_read`
+- five cases; guard: `A_date_in_ASCII_digits_is_read` - two cases.
+
 ## Reports that arrive
 
 The reading side of the reports: what Hermod does with the reports other systems send it.
@@ -6390,6 +6416,18 @@ what is logged and kept is not the report that was sent. Test:
 
 Fixed: the multipart is split line by line at delimiter lines; the preamble is skipped,
 and reading stops at the close delimiter.
+
+### I-8
+**Open.** **A next hop's status code with a digit of another script went into the DSN as it
+was** (`DsnGenerator.cs:387`: `^(?:\d{3}[ -])?([245]\.(?:0|[1-9]\d{0,2})\.(?:0|[1-9]\d{0,2}))(?:\s|$)`,
+without `RegexOptions.ECMAScript`; `:351` to `:354`: `StatusOf` returns what matched). The fix of
+I-6 made the first digit of a sub-code ASCII, but the digits after it are still `\d`: `StatusOf(550,
+"550 5.1١.1 ...")` returns `5.1١.1`, and `5.1.1٠`, `5.7.2१` and `4.2２.1` alike. RFC 3463 §2:
+`subject = 1*3digit`, `detail = 1*3digit`; RFC 3464 §2.3.4: `status-code = DIGIT "." 1*3DIGIT
+"." 1*3DIGIT`, and §2.1: "7bit" encoding "MUST be used" for a message/delivery-status; RFC 5234
+Appendix B.1: `DIGIT = %x30-39`. Such a reply has no status code, so the DSN should carry the
+class of the reply, as it does for `5.01.1`. Tests:
+`A_status_code_in_digits_other_than_ASCII_does_not_go_into_a_DSN`, four cases.
 
 ## Message disposition notifications
 

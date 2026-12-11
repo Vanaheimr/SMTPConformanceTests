@@ -13,7 +13,13 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-11, Hermod `3f5d8fd9`):** 1811 tests, **all pass**. A sixty-sixth round asked how the numbers of three grammars are read when they carry a
+**State (2026-12-11, Hermod `3f5d8fd9`):** 1822 tests, 1813 pass, 9 fail on 2 open
+findings. A sixty-seventh round asked how the digits of a date and of a next hop's status
+code are read when they are digits of another script - 11 tests, 2 findings: a Date with its
+time or zone in Arabic-Indic, Devanagari or fullwidth digits made `MimeDate.TryParse` throw, and
+with it `MimeMessage.Parse` and `EMail.Parse` ([E-39](FINDINGS.md#e-39)); `5.1١.1` from a
+next hop went into the Status field of a DSN as it was ([I-8](FINDINGS.md#i-8)).
+A sixty-sixth round asked how the numbers of three grammars are read when they carry a
 sign, a space or a leading zero - 19 tests, 3 findings: the SCRAM-SHA-256 client took
 `i=+4096`, `i= 4096` and `i=04096` for 4096 and signed in, and answered `i=0` and `i=-1` with
 QUIT, not "*" ([C-31](FINDINGS.md#c-31)); `filename*00="evil.exe"` took the place of
@@ -759,7 +765,8 @@ vectors, and the four Linux tools.
 | RFC 2046 §5.1.1, RFC 3461 §6.2, RFC 2919 §6, RFC 5321 §2.4: the close delimiter of a DSN after a last line of a control character; when two List-Id fields name one list; how `<` and `>` order two addresses | 24 | 0 | ~~D-19~~, ~~E-36~~, ~~E-37~~ fixed |
 | RFC 6710 §4.1, §7, RFC 5321 §4.1.2, RFC 5322 §2.2: a lowered MT-PRIORITY read and written by the server, and written by the clients, under a culture whose minus sign is not the ASCII hyphen-minus | 14 | 0 | ~~Q-5~~, ~~Q-6~~ fixed |
 | RFC 5802 §7, RFC 4954 §4, RFC 2231 §3, RFC 8617 §3.9, §5.2: the iteration count of SCRAM, the section numbers of RFC 2231 continuations and the instance of an ARC set with a sign, a space or a leading zero | 19 | 0 | ~~C-31~~, ~~E-38~~, ~~A-14~~ fixed |
-| **Total** | **1811** | **0** | |
+| RFC 5322 §3.3, §4.3, RFC 3463 §2, RFC 3464 §2.1, §2.3.4, RFC 5234 Appendix B.1: a date and a next hop's status code in digits of another script | 11 | 9 | E-39, I-8 |
+| **Total** | **1822** | **9** | |
 
 ## External test partners
 

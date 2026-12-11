@@ -207,6 +207,21 @@ public sealed class IncomingDsnTests : HermodServerTestBase
 
     private const String StatusCode = @"^[245]\.(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})$";
 
+
+    [TestCase(550, "550 5.1\u0661.1 Arabic-Indic digit in the subject",   TestName = "A subject with an Arabic-Indic digit is not taken as it is")]
+    [TestCase(550, "550 5.1.1\u0660 Arabic-Indic digit in the detail",    TestName = "A detail with an Arabic-Indic digit is not taken as it is")]
+    [TestCase(550, "550 5.7.2\u0967 Devanagari digit in the detail",      TestName = "A detail with a Devanagari digit is not taken as it is")]
+    [TestCase(450, "450 4.2\uFF12.1 fullwidth digit in the subject",      TestName = "A subject with a fullwidth digit is not taken as it is")]
+    [Category(TestCategories.KnownIssue)]
+    [Description("RFC 3463 §2: subject = 1*3digit, detail = 1*3digit; RFC 3464 §2.3.4: status-code = DIGIT \".\" 1*3DIGIT \".\" 1*3DIGIT, and §2.1: \"7bit\" encoding \"MUST be used\" for a message/delivery-status; RFC 5234 Appendix B.1: DIGIT = %x30-39, the digits of ASCII - what a next hop sent in the digits of another script is no status code, and does not go into the Status field of Hermod's DSN as it is")]
+    [Property("Finding", "I-8")]
+    public void A_status_code_in_digits_other_than_ASCII_does_not_go_into_a_DSN(Int32 Code, String Text)
+    {
+
+        Assert.That(DsnGenerator.StatusOf(Code, Text, Permanent: Code >= 500), Does.Match(StatusCode));
+
+    }
+
     #endregion
 
     #region Reading the DSN Hermod writes
