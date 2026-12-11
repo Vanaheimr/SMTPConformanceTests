@@ -37,16 +37,16 @@ public sealed partial class OutboundClientTests
     {
 
         yield return new TestCaseData("bounce",  "MAIL FROM:<app@client.example> MT-PRIORITY=-3", "RCPT TO:<gone@outbound.test>",                          null,         -3).
-                         SetName("A bounce has the priority of the message: MT-PRIORITY=-3").SetProperty("Finding", "Q-7").SetCategory(TestCategories.KnownIssue);
+                         SetName("A bounce has the priority of the message: MT-PRIORITY=-3").SetProperty("Finding", "Q-7");
 
         yield return new TestCaseData("delayed", "MAIL FROM:<app@client.example> MT-PRIORITY=-5", "RCPT TO:<later@outbound.test> NOTIFY=DELAY,FAILURE", null,         -5).
-                         SetName("A delayed DSN has the priority of the message: MT-PRIORITY=-5").SetProperty("Finding", "Q-7").SetCategory(TestCategories.KnownIssue);
+                         SetName("A delayed DSN has the priority of the message: MT-PRIORITY=-5").SetProperty("Finding", "Q-7");
 
         yield return new TestCaseData("relayed", "MAIL FROM:<app@client.example> MT-PRIORITY=-2", "RCPT TO:<asked@outbound.test> NOTIFY=SUCCESS",       null,         -2).
-                         SetName("A relayed DSN has the priority of the message: MT-PRIORITY=-2").SetProperty("Finding", "Q-7").SetCategory(TestCategories.KnownIssue);
+                         SetName("A relayed DSN has the priority of the message: MT-PRIORITY=-2").SetProperty("Finding", "Q-7");
 
         yield return new TestCaseData("bounce",  "MAIL FROM:<app@client.example>",                "RCPT TO:<gone@outbound.test>",                          (SByte?) 4,   4).
-                         SetName("A bounce has the priority of the message: 4, as a client that signed in may ask for").SetProperty("Finding", "Q-7").SetCategory(TestCategories.KnownIssue);
+                         SetName("A bounce has the priority of the message: 4, as a client that signed in may ask for").SetProperty("Finding", "Q-7");
 
         yield return new TestCaseData("bounce",  "MAIL FROM:<app@client.example>",                "RCPT TO:<gone@outbound.test>",                          null,         0).
                          SetName("A bounce on a message without MT-PRIORITY has priority 0 (a guard for Q-7)").SetProperty("Finding", "Q-7");

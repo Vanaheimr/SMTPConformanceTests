@@ -186,7 +186,6 @@ public sealed class PriorityTests : HermodServerTestBase
     [TestCase(-3)]
     [TestCase(-9)]
     [Test(Description = "RFC 6710 §4.6: \"An MTA that needs to generate a delivery report (whether for successful delivery or delayed/failed delivery) for a message it is processing SHOULD use the priority value of the message as the priority of the generated delivery report\" - the \"delivered\" DSN of a message stored here is queued with the priority the server determined for it")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "Q-7")]
     public async Task The_delivered_DSN_has_the_priority_of_the_message(Int32 Priority)
     {

@@ -13,10 +13,10 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-11, Hermod `71eff405`):** 1841 tests, 1835 pass, 6 fail. A sixty-ninth round
+**State (2026-12-11, Hermod `007e5c8d`):** 1841 tests, **all pass**. A sixty-ninth round
 asked with which priority the reports on a message go out when the message came with
 MT-PRIORITY - 8 tests, 1 finding: bounces, "delayed", "relayed" and "delivered" DSNs were
-queued with priority 0, whatever priority the message had ([Q-7](FINDINGS.md#q-7)).
+queued with priority 0, whatever priority the message had ([Q-7](FINDINGS.md#q-7)). Fixed in [#483](https://github.com/Vanaheimr/Hermod/pull/483).
 A sixty-eighth round asked how two checks of .NET read what they are given - `$`,
 which a regex matches before a final line feed too, and `String.StartsWith` with a string,
 which compares by the culture - 11 tests, 2 findings: `MimeAttachment` took
@@ -776,8 +776,8 @@ vectors, and the four Linux tools.
 | RFC 5802 §7, RFC 4954 §4, RFC 2231 §3, RFC 8617 §3.9, §5.2: the iteration count of SCRAM, the section numbers of RFC 2231 continuations and the instance of an ARC set with a sign, a space or a leading zero | 19 | 0 | ~~C-31~~, ~~E-38~~, ~~A-14~~ fixed |
 | RFC 5322 §3.3, §4.3, RFC 3463 §2, RFC 3464 §2.1, §2.3.4, RFC 5234 Appendix B.1: a date and a next hop's status code in digits of another script | 11 | 0 | ~~E-39~~, ~~I-8~~ fixed |
 | RFC 5322 §2.2, §3.6.4, RFC 2045 §7, RFC 3461 §9.2: a Content-ID with a line feed at its end; a reply text with a zero width space or a soft hyphen among the digits of its code | 11 | 0 | ~~E-40~~, ~~D-20~~ fixed |
-| RFC 6710 §4.6: the priority of the reports on a message that came with MT-PRIORITY - bounces, "delayed", "relayed" and "delivered" DSNs | 8 | 6 | Q-7 |
-| **Total** | **1841** | **6** | |
+| RFC 6710 §4.6: the priority of the reports on a message that came with MT-PRIORITY - bounces, "delayed", "relayed" and "delivered" DSNs | 8 | 0 | ~~Q-7~~ fixed |
+| **Total** | **1841** | **0** | |
 
 ## External test partners
 
