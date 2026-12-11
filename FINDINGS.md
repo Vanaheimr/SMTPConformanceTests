@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `007e5c8d`**
-(Styx `6dc4bb30`), which closes every finding of all sixty-nine rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `1e670eda`**
+(Styx `6dc4bb30`), which closes every finding of all seventy rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -277,9 +277,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [Q-8](#q-8) | low | MT-PRIORITY | A message of priority 0 was relayed without MT-PRIORITY to a next hop that announced the extension - one sent with `MT-PRIORITY=0`, one whose `MT-PRIORITY=5` the server lowered to 0, one without the parameter | 3 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -514,6 +512,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [Q-5](#q-5) | low | MT-PRIORITY | A server running under he-IL, fa-IR or ar-SA took MT-PRIORITY=-3 for 0, and one under sv-SE wrote `PRIORITY −3`, with U+2212, into the Received field | 4 | [Vanaheimr/Hermod#475](https://github.com/Vanaheimr/Hermod/pull/475) |
 | [Q-6](#q-6) | medium | MT-PRIORITY | The clients wrote a lowered priority with the minus sign of the current culture: `MT-PRIORITY=−3` under sv-SE, with a mark of direction before it under he-IL, fa-IR and ar-SA - no esmtp-value, and refused by a server that checks the grammar | 4 | [Vanaheimr/Hermod#475](https://github.com/Vanaheimr/Hermod/pull/475) |
 | [Q-7](#q-7) | low | MT-PRIORITY | The reports on a message - bounces, "delayed", "relayed" and "delivered" DSNs - were queued with priority 0, whatever priority the message had | 6 | [Vanaheimr/Hermod#483](https://github.com/Vanaheimr/Hermod/pull/483) |
+| [Q-8](#q-8) | low | MT-PRIORITY | A message of priority 0 was relayed without MT-PRIORITY to a next hop that announced the extension - one sent with `MT-PRIORITY=0`, one whose `MT-PRIORITY=5` the server lowered to 0, one without the parameter | 3 | [Vanaheimr/Hermod#485](https://github.com/Vanaheimr/Hermod/pull/485) |
 | [L-1](#l-1) | medium | limits | 100 recipients per session, not per message: the second message ran short | 1 | [Vanaheimr/Hermod#264](https://github.com/Vanaheimr/Hermod/pull/264) |
 | [L-2](#l-2) | low | limits | The 421/554 of a connection refused at accept ended in a bare LF on Linux | 1 | [Vanaheimr/Hermod#264](https://github.com/Vanaheimr/Hermod/pull/264) |
 | [L-3](#l-3) | low | limits | After a 554 greeting the connection was closed, not held for QUIT | 1 | [Vanaheimr/Hermod#264](https://github.com/Vanaheimr/Hermod/pull/264) |
@@ -644,7 +643,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 901 tests for these are part of the merge gate now; the observations the first
+The 904 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -5425,7 +5424,7 @@ priority of the message; `SendLocalDeliveryNotificationAsync` takes a priority, 
 hands it the one it determined for the message - 0 for a message without MT-PRIORITY.
 
 ### Q-8
-**Open.** **A message of priority 0 was relayed without MT-PRIORITY to a next hop that supports the
+**Closed** in [Vanaheimr/Hermod#485](https://github.com/Vanaheimr/Hermod/pull/485) (`1e670eda`). **A message of priority 0 was relayed without MT-PRIORITY to a next hop that supports the
 extension** (`MtPriority.cs:97`, `AppendMailFromParam`: `remoteSupportsMtPriority && priority !=
 Default`, so priority 0 adds no parameter; `SMTPOutboundClient.cs:1004` builds the MAIL command
 with it). RFC 6710 §4.2: "An MT-PRIORITY parameter with the value determined by the procedure
@@ -5441,6 +5440,9 @@ Tests: `The_MAIL_command_of_a_relayed_message_carries_its_priority` (OutboundCli
 cases; guards: the same test - a message at -3 and one at 4, as a client that signed in may ask
 for, go with `MT-PRIORITY=-3` and `MT-PRIORITY=4`;
 `A_message_is_relayed_without_MT_PRIORITY_to_a_next_hop_that_does_not_announce_it` (§4.3).
+
+Fixed: the relay hands `AppendMailFromParam` `relayed: true`, and the priority goes to a next hop
+that supports MT-PRIORITY whatever it is, 0 included; the submission client still leaves out 0.
 
 ### L-1
 **Closed** in [Vanaheimr/Hermod#264](https://github.com/Vanaheimr/Hermod/pull/264) (`25b05a7c`).

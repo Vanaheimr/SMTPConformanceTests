@@ -44,13 +44,13 @@ public sealed partial class OutboundClientTests
     {
 
         yield return new TestCaseData("MAIL FROM:<app@client.example> MT-PRIORITY=0",  null,       "0").
-                         SetName("A message sent with MT-PRIORITY=0 is relayed with MT-PRIORITY=0").SetProperty("Finding", "Q-8").SetCategory(TestCategories.KnownIssue);
+                         SetName("A message sent with MT-PRIORITY=0 is relayed with MT-PRIORITY=0").SetProperty("Finding", "Q-8");
 
         yield return new TestCaseData("MAIL FROM:<app@client.example> MT-PRIORITY=5",  null,       "0").
-                         SetName("A message whose MT-PRIORITY=5 the server lowered to 0 is relayed with MT-PRIORITY=0").SetProperty("Finding", "Q-8").SetCategory(TestCategories.KnownIssue);
+                         SetName("A message whose MT-PRIORITY=5 the server lowered to 0 is relayed with MT-PRIORITY=0").SetProperty("Finding", "Q-8");
 
         yield return new TestCaseData("MAIL FROM:<app@client.example>",                null,       "0").
-                         SetName("A message sent without MT-PRIORITY, of priority 0 by default, is relayed with MT-PRIORITY=0").SetProperty("Finding", "Q-8").SetCategory(TestCategories.KnownIssue);
+                         SetName("A message sent without MT-PRIORITY, of priority 0 by default, is relayed with MT-PRIORITY=0").SetProperty("Finding", "Q-8");
 
         yield return new TestCaseData("MAIL FROM:<app@client.example> MT-PRIORITY=-3", null,       "-3").
                          SetName("A message sent with MT-PRIORITY=-3 is relayed with MT-PRIORITY=-3 (a guard for Q-8)").SetProperty("Finding", "Q-8");
