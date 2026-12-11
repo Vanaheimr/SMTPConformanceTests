@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `396eb4ae`**
-(Styx `6dc4bb30`), which closes every finding of all sixty-seven rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `71eff405`**
+(Styx `6dc4bb30`), which closes every finding of all sixty-eight rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -271,10 +271,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [E-40](#e-40) | low | message format | A Content-ID that ended in a line feed passed for a msg-id, and `MimeAttachment` wrote the line feed into the header: `Content-ID: <logo@example.org` LF `>` | 3 |
-| [D-20](#d-20) | low | reports | `DsnGenerator.Reply` took a text that began with `5`, a zero width space and `50` for one that began with the reply code 550, and transcribed it without the code | 4 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -439,6 +436,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [D-17](#d-17) | low | reports | The Remote-MTA of a next hop known by its address was no domain-literal: "dns; 127.0.0.1" | 2 | [Vanaheimr/Hermod#334](https://github.com/Vanaheimr/Hermod/pull/334) |
 | [D-18](#d-18) | low | reports | The DSN of a message the queue stored here said "relayed", not "delivered", with a Remote-MTA "dns; local mail store" and a Diagnostic-Code of an SMTP reply nobody gave | 2 | [Vanaheimr/Hermod#413](https://github.com/Vanaheimr/Hermod/pull/413) |
 | [D-19](#d-19) | low | reports | The close delimiter of a DSN came right after a returned message whose last line was one control character or a character of no weight in a collation, with no CRLF after it - not at the beginning of a line | 5 | [Vanaheimr/Hermod#473](https://github.com/Vanaheimr/Hermod/pull/473) |
+| [D-20](#d-20) | low | reports | `DsnGenerator.Reply` took a text that began with `5`, a zero width space and `50` for one that began with the reply code 550, and transcribed it without the code | 4 | [Vanaheimr/Hermod#480](https://github.com/Vanaheimr/Hermod/pull/480) |
 | [M-1](#m-1) | **high** | MTA-STS | `*.example.com` matched `example.com` and `foo.bar.example.com` | 7 | [Vanaheimr/Hermod#135](https://github.com/Vanaheimr/Hermod/pull/135) |
 | [M-2](#m-2) | medium | MTA-STS | Any TXT record containing "v=STSv1" announced a policy | 7 | [Vanaheimr/Hermod#135](https://github.com/Vanaheimr/Hermod/pull/135) |
 | [M-3](#m-3) | medium | MTA-STS | A policy needed only a mode; enforce without mx allowed every MX | 8 | [Vanaheimr/Hermod#135](https://github.com/Vanaheimr/Hermod/pull/135) |
@@ -617,6 +615,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [E-37](#e-37) | low | message format | The operators `<`, `<=`, `>` and `>=` of `SimpleEMailAddress` compared under the current culture: a mailbox was greater than itself with its domain in capitals, and the operators ordered two mailboxes otherwise than `CompareTo` | 5 | [Vanaheimr/Hermod#473](https://github.com/Vanaheimr/Hermod/pull/473) |
 | [E-38](#e-38) | medium | message format | RFC 2231 section numbers with a leading zero or a sign were read as sections: `filename*00="evil.exe"` took the place of `filename*0="report.pdf"`, `title*01` and `title*+1` were joined to `title*0` | 4 | [Vanaheimr/Hermod#476](https://github.com/Vanaheimr/Hermod/pull/476) |
 | [E-39](#e-39) | medium | message format | `MimeDate.TryParse` threw on a Date whose time or zone was written in digits of another script, and with it `MimeMessage.Parse` and `EMail.Parse` - the message could not be read at all | 5 | [Vanaheimr/Hermod#478](https://github.com/Vanaheimr/Hermod/pull/478) |
+| [E-40](#e-40) | low | message format | A Content-ID that ended in a line feed passed for a msg-id, and `MimeAttachment` wrote the line feed into the header: `Content-ID: <logo@example.org` LF `>` | 3 | [Vanaheimr/Hermod#480](https://github.com/Vanaheimr/Hermod/pull/480) |
 | [I-5](#i-5) | low | DMARC reader | A date_range outside years 1 to 9999 threw `ArgumentOutOfRangeException` | 2 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
 | [I-6](#i-6) | low | DSN | A next hop's status code with leading zeros went into the DSN as it was | 3 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
 | [I-7](#i-7) | low | TLS-RPT ingest | The preamble of the multipart was read as a report part | 1 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
@@ -636,7 +635,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 888 tests for these are part of the merge gate now; the observations the first
+The 895 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -3318,7 +3317,7 @@ without a CRLF, a message ending in one, 1A on a line that ends in one.
 Fixed: both places ask ordinally whether the message, or its header, ends in CR LF.
 
 ### D-20
-**Open.** **A text that began with the digits of the reply code and a character a culture passes
+**Closed** in [Vanaheimr/Hermod#480](https://github.com/Vanaheimr/Hermod/pull/480) (`71eff405`). **A text that began with the digits of the reply code and a character a culture passes
 over was taken for one that began with the code** (`DsnGenerator.cs:378`: `text.StartsWith(code +
 " ") || text.StartsWith(code + "-")`, `String.StartsWith(String)`, which compares by the current
 culture; a zero width space, a zero width joiner and a soft hyphen weigh nothing there).
@@ -3330,6 +3329,9 @@ an application's own text without. RFC 3461 §9.2: "An SMTP diagnostic-code is o
 3*DIGIT "-" *text ) 3*DIGIT SPACE *text". Tests:
 `A_text_that_does_not_begin_with_the_reply_code_gets_it` - four cases; guards:
 `The_reply_a_DSN_transcribes_begins_with_its_code` - three cases.
+
+Fixed: `Reply` compares ordinally; a text with such a character among the digits gets the
+reply code in front.
 
 ---
 
@@ -6284,7 +6286,7 @@ Fixed: a Date with a digit of another script outside its comments is no date-tim
 answers false, and the message is read with no date; the regexes match `[0-9]`.
 
 ### E-40
-**Open.** **A Content-ID that ended in a line feed passed for a msg-id, and went into the header
+**Closed** in [Vanaheimr/Hermod#480](https://github.com/Vanaheimr/Hermod/pull/480) (`71eff405`). **A Content-ID that ended in a line feed passed for a msg-id, and went into the header
 with it** (`EMail/Mime/MimeEntity.cs:258`: `MsgIdText`, `^...$` - and `$` matches before a final
 line feed too; `:245`: `CheckContentId(ContentId.Trim().Trim('<', '>'))`, so the line feed before
 the closing angle bracket is the last character left; `:285`: `Content-ID: <{ContentId}>`).
@@ -6296,6 +6298,9 @@ and LF except when used in "folding" and "unfolding""; RFC 2045 §7: `id := "Con
 msg-id`; RFC 5322 §3.6.4: `msg-id = [CFWS] "<" id-left "@" id-right ">" [CFWS]`. Tests:
 `A_Content_ID_with_a_line_feed_puts_no_line_feed_into_the_header` - three cases; guard:
 `A_Content_ID_with_white_space_around_it_is_written_without`.
+
+Fixed: the check runs from `\A` to `\z`; such a Content-ID is refused with an
+ArgumentException, as one with a CR is.
 
 ## Reports that arrive
 

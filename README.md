@@ -13,13 +13,12 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-11, Hermod `396eb4ae`):** 1833 tests, 1826 pass, 7 fail on 2 open
-findings. A sixty-eighth round asked how two checks of .NET read what they are given - `$`,
+**State (2026-12-11, Hermod `71eff405`):** 1833 tests, **all pass**. A sixty-eighth round asked how two checks of .NET read what they are given - `$`,
 which a regex matches before a final line feed too, and `String.StartsWith` with a string,
 which compares by the culture - 11 tests, 2 findings: `MimeAttachment` took
 `<logo@example.org\n>` for a Content-ID and wrote the line feed into the header
 ([E-40](FINDINGS.md#e-40)); `DsnGenerator.Reply` took `5\u200B50 No such user` for a reply
-that begins with 550 and transcribed it without its code ([D-20](FINDINGS.md#d-20)).
+that begins with 550 and transcribed it without its code ([D-20](FINDINGS.md#d-20)). Fixed in [#480](https://github.com/Vanaheimr/Hermod/pull/480).
 A sixty-seventh round asked how the digits of a date and of a next hop's status
 code are read when they are digits of another script - 11 tests, 2 findings: a Date with its
 time or zone in Arabic-Indic, Devanagari or fullwidth digits made `MimeDate.TryParse` throw, and
@@ -772,8 +771,8 @@ vectors, and the four Linux tools.
 | RFC 6710 §4.1, §7, RFC 5321 §4.1.2, RFC 5322 §2.2: a lowered MT-PRIORITY read and written by the server, and written by the clients, under a culture whose minus sign is not the ASCII hyphen-minus | 14 | 0 | ~~Q-5~~, ~~Q-6~~ fixed |
 | RFC 5802 §7, RFC 4954 §4, RFC 2231 §3, RFC 8617 §3.9, §5.2: the iteration count of SCRAM, the section numbers of RFC 2231 continuations and the instance of an ARC set with a sign, a space or a leading zero | 19 | 0 | ~~C-31~~, ~~E-38~~, ~~A-14~~ fixed |
 | RFC 5322 §3.3, §4.3, RFC 3463 §2, RFC 3464 §2.1, §2.3.4, RFC 5234 Appendix B.1: a date and a next hop's status code in digits of another script | 11 | 0 | ~~E-39~~, ~~I-8~~ fixed |
-| RFC 5322 §2.2, §3.6.4, RFC 2045 §7, RFC 3461 §9.2: a Content-ID with a line feed at its end; a reply text with a zero width space or a soft hyphen among the digits of its code | 11 | 7 | E-40, D-20 |
-| **Total** | **1833** | **7** | |
+| RFC 5322 §2.2, §3.6.4, RFC 2045 §7, RFC 3461 §9.2: a Content-ID with a line feed at its end; a reply text with a zero width space or a soft hyphen among the digits of its code | 11 | 0 | ~~E-40~~, ~~D-20~~ fixed |
+| **Total** | **1833** | **0** | |
 
 ## External test partners
 

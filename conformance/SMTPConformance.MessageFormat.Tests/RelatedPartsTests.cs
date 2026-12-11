@@ -294,7 +294,6 @@ public sealed class RelatedPartsTests
     }
 
     [TestCaseSource(nameof(ContentIdsWithALineFeed))]
-    [Category(TestCategories.KnownIssue)]
     [Description("RFC 5322 §2.2: \"A field body MUST NOT include CR and LF except when used in \"folding\" and \"unfolding\"\"; RFC 2045 §7: id := \"Content-ID\" \":\" msg-id; RFC 5322 §3.6.4: msg-id = [CFWS] \"<\" id-left \"@\" id-right \">\" [CFWS] - a Content-ID whose id-right ends in a line feed is no msg-id: it is refused, as one with a space or a CR in it is, and no bare LF goes into the header of the part")]
     public void A_Content_ID_with_a_line_feed_puts_no_line_feed_into_the_header(String ContentId)
     {
