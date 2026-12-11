@@ -263,7 +263,10 @@ numbers refer to `3f5d8fd9`, under `libs/Hermod/Hermod/SMTP/`. The sixty-eighth 
 asks how two checks of .NET read what they are given: `$`, which a regex matches before a
 final line feed too, and `String.StartsWith` with a string, which compares by the culture and
 passes over a zero width space or a soft hyphen (RFC 5322 §2.2, §3.6.4, RFC 2045 §7, RFC 3461
-§9.2); its line numbers refer to `396eb4ae`, under `libs/Hermod/Hermod/SMTP/`.
+§9.2); its line numbers refer to `396eb4ae`, under `libs/Hermod/Hermod/SMTP/`. The
+sixty-ninth (Q-7) asks with which priority the reports on a message go out - bounces,
+"delayed", "relayed" and "delivered" DSNs - when the message came with MT-PRIORITY (RFC 6710
+§4.6); its line numbers refer to `71eff405`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -271,7 +274,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [Q-7](#q-7) | low | MT-PRIORITY | The reports on a message - bounces, "delayed", "relayed" and "delivered" DSNs - were queued with priority 0, whatever priority the message had | 6 |
 
 ### Closed
 
@@ -5391,6 +5396,25 @@ and de-DE, 3 under he-IL.
 
 Fixed: `AppendMailFromParam` writes the priority with `MtPriority.Format`, under the invariant
 culture - `MT-PRIORITY=-3` with the ASCII hyphen-minus, for both clients.
+
+### Q-7
+**Open.** **The reports on a message were queued with priority 0, whatever priority the message
+had** (`BounceHandler.cs:273` and `:289`, `EnqueueReportAsync`: the `QueuedMail` of a report
+gets no `Priority`, so `QueuedMail.cs:66` makes it 0; `SMTPSession.cs:1702` hands
+`SendLocalDeliveryNotificationAsync` no priority either). RFC 6710 §4.6: "An MTA that needs to
+generate a delivery report (whether for successful delivery or delayed/failed delivery) for a
+message it is processing SHOULD use the priority value of the message as the priority of the
+generated delivery report. In particular, this requirement applies to MTAs that also implement
+[RFC3461]." A message relayed with `MT-PRIORITY=-3` got its bounce, its "delayed" and its
+"relayed" DSN at 0; one stored here with `MT-PRIORITY=-9` and `NOTIFY=SUCCESS` got its
+"delivered" DSN at 0; a message queued at 4 got its bounce at 0. The queue orders by priority
+(`FileMailQueue.cs:266`), and the report goes to the next hop without MT-PRIORITY - ahead of
+mail that waits at a lower priority, behind mail of the priority its message had.
+Tests: `A_report_has_the_priority_of_the_message` (OutboundClientTests) - a bounce at -3 and at
+4, a "delayed" DSN at -5, a "relayed" DSN at -2; `The_delivered_DSN_has_the_priority_of_the_message`
+(PriorityTests) - -3 and -9; guards: `A_report_has_the_priority_of_the_message` - a bounce on a
+message without MT-PRIORITY has priority 0;
+`The_delivered_DSN_of_a_message_without_a_priority_has_priority_0`.
 
 ### L-1
 **Closed** in [Vanaheimr/Hermod#264](https://github.com/Vanaheimr/Hermod/pull/264) (`25b05a7c`).

@@ -2,6 +2,8 @@ using System.Text.RegularExpressions;
 
 using NUnit.Framework;
 
+using org.GraphDefined.Vanaheimr.Hermod.SMTP;
+
 using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
@@ -144,6 +146,76 @@ public sealed class PriorityTests : HermodServerTestBase
         Assert.That(Regex.IsMatch(received, @"\sPRIORITY\s+-3(\s|;|$)"), Is.True, "Received:" + received);
 
     }
+
+
+    #region Q-7: the priority of a report on a message delivered here
+
+    /// <summary>
+    /// A message from sender@client.example to a local mailbox, NOTIFY=SUCCESS, with the given
+    /// MAIL parameters: the "delivered" DSN the server queued for its sender.
+    /// </summary>
+    private async Task<(QueuedMail? Report, RawSmtpClient Client)> DeliveredDsnAsync(String MailParameters)
+    {
+
+        var marker = Marker();
+        var client = await Server.ConnectAndEhloAsync("mx.client.example");
+
+        await client.CommandAsync("MAIL FROM:<sender@client.example>" + MailParameters);
+        await client.CommandAsync("RCPT TO:<alice@hermod.test> NOTIFY=SUCCESS");
+        var (_, final) = await client.DataAsync($"Subject: {marker}\r\n\r\nno hurry\r\n");
+
+        Assume.That(final?.Code, Is.EqualTo(250), Explain(client));
+        Assume.That(await Server.Storage.WaitForMarkerAsync(marker), Is.Not.Null, "stored here" + Explain(client));
+
+        QueuedMail? report = null;
+
+        for (var i = 0; i < 40 && report is null; i++)
+        {
+            report = Server.Queue.Queued.FirstOrDefault(mail => mail.EnvelopeFrom.Length == 0 &&
+                                                                mail.EnvelopeTo.Contains("sender@client.example", StringComparer.OrdinalIgnoreCase) &&
+                                                                mail.MessageContent.Contains(marker, StringComparison.Ordinal));
+            if (report is null)
+                await Task.Delay(50);
+        }
+
+        return (report, client);
+
+    }
+
+
+    [TestCase(-3)]
+    [TestCase(-9)]
+    [Test(Description = "RFC 6710 §4.6: \"An MTA that needs to generate a delivery report (whether for successful delivery or delayed/failed delivery) for a message it is processing SHOULD use the priority value of the message as the priority of the generated delivery report\" - the \"delivered\" DSN of a message stored here is queued with the priority the server determined for it")]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "Q-7")]
+    public async Task The_delivered_DSN_has_the_priority_of_the_message(Int32 Priority)
+    {
+
+        var (report, client)     = await DeliveredDsnAsync($" MT-PRIORITY={Priority}");
+        await using var _client  = client;
+
+        Assume.That(report, Is.Not.Null, "a delivered DSN for NOTIFY=SUCCESS" + Explain(client));
+
+        Assert.That((Int32) report!.Priority, Is.EqualTo(Priority), Explain(client));
+
+    }
+
+
+    [Test(Description = "RFC 6710 §4.6: a message without MT-PRIORITY has priority 0, and so has its \"delivered\" DSN - a guard for Q-7")]
+    [Property("Finding", "Q-7")]
+    public async Task The_delivered_DSN_of_a_message_without_a_priority_has_priority_0()
+    {
+
+        var (report, client)     = await DeliveredDsnAsync("");
+        await using var _client  = client;
+
+        Assume.That(report, Is.Not.Null, "a delivered DSN for NOTIFY=SUCCESS" + Explain(client));
+
+        Assert.That((Int32) report!.Priority, Is.Zero, Explain(client));
+
+    }
+
+    #endregion
 
 }
 
