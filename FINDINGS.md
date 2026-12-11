@@ -259,7 +259,11 @@ continuations and the instance of an ARC set - when they carry a sign, a space o
 of a date and of a next hop's status code are read when they are digits of another script -
 Arabic-Indic, Devanagari, fullwidth - which `\d` of .NET matches and `Int32.Parse` refuses
 (RFC 5322 §3.3, §4.3, RFC 3463 §2, RFC 3464 §2.1, §2.3.4, RFC 5234 Appendix B.1); its line
-numbers refer to `3f5d8fd9`, under `libs/Hermod/Hermod/SMTP/`.
+numbers refer to `3f5d8fd9`, under `libs/Hermod/Hermod/SMTP/`. The sixty-eighth (E-40, D-20)
+asks how two checks of .NET read what they are given: `$`, which a regex matches before a
+final line feed too, and `String.StartsWith` with a string, which compares by the culture and
+passes over a zero width space or a soft hyphen (RFC 5322 §2.2, §3.6.4, RFC 2045 §7, RFC 3461
+§9.2); its line numbers refer to `396eb4ae`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -267,7 +271,10 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [E-40](#e-40) | low | message format | A Content-ID that ended in a line feed passed for a msg-id, and `MimeAttachment` wrote the line feed into the header: `Content-ID: <logo@example.org` LF `>` | 3 |
+| [D-20](#d-20) | low | reports | `DsnGenerator.Reply` took a text that began with `5`, a zero width space and `50` for one that began with the reply code 550, and transcribed it without the code | 4 |
 
 ### Closed
 
@@ -3310,6 +3317,20 @@ without a CRLF, a message ending in one, 1A on a line that ends in one.
 
 Fixed: both places ask ordinally whether the message, or its header, ends in CR LF.
 
+### D-20
+**Open.** **A text that began with the digits of the reply code and a character a culture passes
+over was taken for one that began with the code** (`DsnGenerator.cs:378`: `text.StartsWith(code +
+" ") || text.StartsWith(code + "-")`, `String.StartsWith(String)`, which compares by the current
+culture; a zero width space, a zero width joiner and a soft hyphen weigh nothing there).
+`DsnGenerator.Reply(550, "5\u200B50 No such user")` returns the text as it is - no reply code in
+front - where it returns `550 No such user` for `No such user`; `5\u00AD50 ...`, `\u200B550 ...`
+and `55\u200D0-...` alike. `BounceHandler` writes what it returns into the Diagnostic-Code of a
+DSN (`BounceHandler.cs:94`, `:324`); the replies of a next hop reach it with their code in front,
+an application's own text without. RFC 3461 §9.2: "An SMTP diagnostic-code is of the form *(
+3*DIGIT "-" *text ) 3*DIGIT SPACE *text". Tests:
+`A_text_that_does_not_begin_with_the_reply_code_gets_it` - four cases; guards:
+`The_reply_a_DSN_transcribes_begins_with_its_code` - three cases.
+
 ---
 
 ## MTA-STS
@@ -6261,6 +6282,20 @@ is no date is. Tests: `A_date_with_digits_other_than_ASCII_is_no_date_and_the_me
 
 Fixed: a Date with a digit of another script outside its comments is no date-time - TryParse
 answers false, and the message is read with no date; the regexes match `[0-9]`.
+
+### E-40
+**Open.** **A Content-ID that ended in a line feed passed for a msg-id, and went into the header
+with it** (`EMail/Mime/MimeEntity.cs:258`: `MsgIdText`, `^...$` - and `$` matches before a final
+line feed too; `:245`: `CheckContentId(ContentId.Trim().Trim('<', '>'))`, so the line feed before
+the closing angle bracket is the last character left; `:285`: `Content-ID: <{ContentId}>`).
+`new MimeAttachment(..., ContentId: "<logo@example.org\n>")` writes `Content-ID:
+<logo@example.org`, a bare LF and `>` into the header of the part; `<logo@[192.0.2.1]\n>` and
+`logo@example.org\n>` alike. A space or a CR in the same place is refused with an
+ArgumentException (E-20); a line feed is not. RFC 5322 §2.2: "A field body MUST NOT include CR
+and LF except when used in "folding" and "unfolding""; RFC 2045 §7: `id := "Content-ID" ":"
+msg-id`; RFC 5322 §3.6.4: `msg-id = [CFWS] "<" id-left "@" id-right ">" [CFWS]`. Tests:
+`A_Content_ID_with_a_line_feed_puts_no_line_feed_into_the_header` - three cases; guard:
+`A_Content_ID_with_white_space_around_it_is_written_without`.
 
 ## Reports that arrive
 

@@ -223,6 +223,37 @@ public sealed class IncomingDsnTests : HermodServerTestBase
 
     #endregion
 
+    #region D-20: the reply a DSN transcribes
+
+    [TestCase("5\u200B50 No such user",  TestName = "A text that begins with 5, a zero width space and 50 gets its reply code")]
+    [TestCase("5\u00AD50 No such user",  TestName = "A text that begins with 5, a soft hyphen and 50 gets its reply code")]
+    [TestCase("\u200B550 No such user",  TestName = "A text that begins with a zero width space and 550 gets its reply code")]
+    [TestCase("55\u200D0-No such user",  TestName = "A text that begins with 55, a zero width joiner, 0 and a hyphen gets its reply code")]
+    [Category(TestCategories.KnownIssue)]
+    [Description("RFC 3461 §9.2, the \"smtp\" diagnostic-type: \"An SMTP diagnostic-code is of the form *( 3*DIGIT \"-\" *text ) 3*DIGIT SPACE *text\" - DsnGenerator.Reply puts the reply code in front of a text that does not begin with it; a text that begins with the digits of the code and a character between them that a culture's comparison passes over does not begin with it")]
+    [Property("Finding", "D-20")]
+    public void A_text_that_does_not_begin_with_the_reply_code_gets_it(String Text)
+    {
+
+        Assert.That(DsnGenerator.Reply(550, Text), Is.EqualTo("550 " + Text));
+
+    }
+
+
+    [TestCase("550 5.1.1 No such user",          "550 5.1.1 No such user",           TestName = "A reply that begins with its code is transcribed as it is (a guard for D-20)")]
+    [TestCase("550-first line 550 last line",   "550-first line 550 last line",    TestName = "A reply of two lines is transcribed as it is (a guard for D-20)")]
+    [TestCase("No such user",                    "550 No such user",                 TestName = "A text without its code gets it (a guard for D-20)")]
+    [Description("RFC 3461 §9.2: the diagnostic-code of an SMTP reply is *( 3*DIGIT \"-\" *text ) 3*DIGIT SPACE *text, \"an exact transcription of the reply\"")]
+    [Property("Finding", "D-20")]
+    public void The_reply_a_DSN_transcribes_begins_with_its_code(String Text, String Reply)
+    {
+
+        Assert.That(DsnGenerator.Reply(550, Text), Is.EqualTo(Reply));
+
+    }
+
+    #endregion
+
     #region Reading the DSN Hermod writes
 
     /// <summary>

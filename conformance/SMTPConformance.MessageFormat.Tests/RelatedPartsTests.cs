@@ -278,4 +278,59 @@ public sealed class RelatedPartsTests
 
     #endregion
 
+    #region E-40: a Content-ID with a line feed at its end
+
+    private static IEnumerable<TestCaseData> ContentIdsWithALineFeed()
+    {
+
+        TestCaseData Case(String Name, String ContentId)
+            => new TestCaseData(ContentId).SetName($"A Content-ID with a line feed in it puts no line feed into the header: {Name}")
+                                          .SetProperty("Finding", "E-40");
+
+        yield return Case("before the closing angle bracket",                 "<logo@example.org\n>");
+        yield return Case("an address literal, before the closing bracket",   "<logo@[192.0.2.1]\n>");
+        yield return Case("without the opening angle bracket",                "logo@example.org\n>");
+
+    }
+
+    [TestCaseSource(nameof(ContentIdsWithALineFeed))]
+    [Category(TestCategories.KnownIssue)]
+    [Description("RFC 5322 §2.2: \"A field body MUST NOT include CR and LF except when used in \"folding\" and \"unfolding\"\"; RFC 2045 §7: id := \"Content-ID\" \":\" msg-id; RFC 5322 §3.6.4: msg-id = [CFWS] \"<\" id-left \"@\" id-right \">\" [CFWS] - a Content-ID whose id-right ends in a line feed is no msg-id: it is refused, as one with a space or a CR in it is, and no bare LF goes into the header of the part")]
+    public void A_Content_ID_with_a_line_feed_puts_no_line_feed_into_the_header(String ContentId)
+    {
+
+        String octets;
+
+        try
+        {
+            octets = Encoding.UTF8.GetString(new MimeAttachment(new Byte[] { 0x89, 0x50, 0x4E, 0x47 }, "image/png", "logo.png", Inline: true, ContentId: ContentId).ToBytes());
+        }
+        catch (ArgumentException)
+        {
+            return;
+        }
+
+        var header = octets[..octets.IndexOf("\r\n\r\n", StringComparison.Ordinal)];
+
+        Assert.Multiple(() => {
+            Assert.That(Regex.IsMatch(header, "(?<!\r)\n"),                                                   Is.False, "a bare LF in the header");
+            Assert.That(header.Split("\r\n").Single(line => line.StartsWith("Content-ID:", StringComparison.OrdinalIgnoreCase))["Content-ID:".Length..].Trim(' '),
+                        Does.Match(@"\A<[^\r\n]+>\z"),                                                          "the Content-ID, a msg-id on one line");
+        });
+
+    }
+
+    [Test(Description = "RFC 2045 §7: a Content-ID given with its angle brackets and white space around it is written as the msg-id it is (a guard for E-40)")]
+    [Property("Finding", "E-40")]
+    public void A_Content_ID_with_white_space_around_it_is_written_without()
+    {
+
+        var header = HeaderOf(new MimeAttachment(new Byte[] { 0x89, 0x50, 0x4E, 0x47 }, "image/png", "logo.png", Inline: true, ContentId: " <logo@example.org> "));
+
+        Assert.That(header, Has.Member("Content-ID: <logo@example.org>"));
+
+    }
+
+    #endregion
+
 }
