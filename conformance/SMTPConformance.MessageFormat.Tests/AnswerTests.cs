@@ -183,25 +183,25 @@ public sealed class AnswerTests
                                       ReplyKind.All, new[] { "me@example.net" },
                                       new[] { "carol@example.org", "Smith@example.org", "smith@example.org" }, Array.Empty<String>()).
                          SetName("A reply to all goes to both of two recipients in To whose local-parts differ in case alone").
-                         SetProperty("Finding", "E-41").SetCategory(TestCategories.KnownIssue);
+                         SetProperty("Finding", "E-41");
 
         yield return new TestCaseData("From: carol@example.org\r\nTo: me@example.net\r\nCc: Smith@example.org, smith@example.org\r\n",
                                       ReplyKind.All, new[] { "me@example.net" },
                                       new[] { "carol@example.org" }, new[] { "Smith@example.org", "smith@example.org" }).
                          SetName("A reply to all goes to both of two recipients in Cc whose local-parts differ in case alone").
-                         SetProperty("Finding", "E-41").SetCategory(TestCategories.KnownIssue);
+                         SetProperty("Finding", "E-41");
 
         yield return new TestCaseData("From: Alice@example.org\r\nTo: bob@example.org\r\n",
                                       ReplyKind.Sender, new[] { "alice@example.org" },
                                       new[] { "Alice@example.org" }, Array.Empty<String>()).
                          SetName("A reply to a message from Alice@example.org goes to Alice@example.org, for one whose own address is alice@example.org").
-                         SetProperty("Finding", "E-41").SetCategory(TestCategories.KnownIssue);
+                         SetProperty("Finding", "E-41");
 
         yield return new TestCaseData("From: carol@example.org\r\nTo: Alice@example.org, bob@example.org\r\n",
                                       ReplyKind.All, new[] { "alice@example.org" },
                                       new[] { "carol@example.org", "Alice@example.org", "bob@example.org" }, Array.Empty<String>()).
                          SetName("A reply to all goes to Alice@example.org too, for one whose own address is alice@example.org").
-                         SetProperty("Finding", "E-41").SetCategory(TestCategories.KnownIssue);
+                         SetProperty("Finding", "E-41");
 
         yield return new TestCaseData("From: carol@example.org\r\nTo: smith@EXAMPLE.org, smith@example.org\r\n",
                                       ReplyKind.All, new[] { "me@example.net" },

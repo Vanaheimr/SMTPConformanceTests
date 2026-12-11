@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `1e670eda`**
-(Styx `6dc4bb30`), which closes every finding of all seventy rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `056d0994`**
+(Styx `6dc4bb30`), which closes every finding of all seventy-one rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -279,9 +279,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [E-41](#e-41) | low | message format | `MailReplies.Addressing` compared mailboxes without the case of their local-parts: a reply to all went to one of `Smith@` and `smith@`, and a message from `Alice@example.org` was taken for one's own by `alice@example.org` - the reply went to whom it was sent to, not to Alice | 4 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -628,6 +626,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [E-38](#e-38) | medium | message format | RFC 2231 section numbers with a leading zero or a sign were read as sections: `filename*00="evil.exe"` took the place of `filename*0="report.pdf"`, `title*01` and `title*+1` were joined to `title*0` | 4 | [Vanaheimr/Hermod#476](https://github.com/Vanaheimr/Hermod/pull/476) |
 | [E-39](#e-39) | medium | message format | `MimeDate.TryParse` threw on a Date whose time or zone was written in digits of another script, and with it `MimeMessage.Parse` and `EMail.Parse` - the message could not be read at all | 5 | [Vanaheimr/Hermod#478](https://github.com/Vanaheimr/Hermod/pull/478) |
 | [E-40](#e-40) | low | message format | A Content-ID that ended in a line feed passed for a msg-id, and `MimeAttachment` wrote the line feed into the header: `Content-ID: <logo@example.org` LF `>` | 3 | [Vanaheimr/Hermod#480](https://github.com/Vanaheimr/Hermod/pull/480) |
+| [E-41](#e-41) | low | message format | `MailReplies.Addressing` compared mailboxes without the case of their local-parts: a reply to all went to one of `Smith@` and `smith@`, and a message from `Alice@example.org` was taken for one's own by `alice@example.org` - the reply went to whom it was sent to, not to Alice | 4 | [Vanaheimr/Hermod#487](https://github.com/Vanaheimr/Hermod/pull/487) |
 | [I-5](#i-5) | low | DMARC reader | A date_range outside years 1 to 9999 threw `ArgumentOutOfRangeException` | 2 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
 | [I-6](#i-6) | low | DSN | A next hop's status code with leading zeros went into the DSN as it was | 3 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
 | [I-7](#i-7) | low | TLS-RPT ingest | The preamble of the multipart was read as a report part | 1 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
@@ -647,7 +646,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 904 tests for these are part of the merge gate now; the observations the first
+The 908 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -6359,7 +6358,7 @@ Fixed: the check runs from `\A` to `\z`; such a Content-ID is refused with an
 ArgumentException, as one with a CR is.
 
 ### E-41
-**Open.** **Whom an answer goes to was found with the local-parts of the mailboxes compared
+**Closed** in [Vanaheimr/Hermod#487](https://github.com/Vanaheimr/Hermod/pull/487) (`056d0994`). **Whom an answer goes to was found with the local-parts of the mailboxes compared
 without case** (`EMail/Mime/MailReplies.cs:300` and `:301`: one's own addresses and the From of
 the message as `ToLowerInvariant()`; `:333`: the recipients told apart the same way). RFC 5321
 §2.4: "the local-part of a mailbox MUST BE treated as case sensitive"; RFC 5322 §3.6.3: "In the
@@ -6372,6 +6371,9 @@ Tests: `An_answer_goes_to_each_mailbox_whose_local_part_differs_in_case` (Answer
 cases; guards: the same test - a recipient named twice with its domain in another case gets the
 reply once, one's own address with its domain in another case is left out, and one's own
 message so written is answered where it went.
+
+Fixed: `Addressing` compares mailboxes by the local-part as it is and the domain in lower case,
+as `SimpleEMailAddress` does: both get a reply to all, and the reply to Alice goes to Alice.
 
 ## Reports that arrive
 
