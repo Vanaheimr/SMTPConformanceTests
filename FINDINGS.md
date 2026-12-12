@@ -279,7 +279,10 @@ macros of SPF are when the local-part in quotes holds an "@" (RFC 7208 §4.1, §
 §4.1.2); its line numbers refer to `3b0b23eb`, under `libs/Hermod/Hermod/SMTP/`. The
 seventy-fourth (K-17) asks whether the server sends its MDN to each recipient when one of them
 has a local-part in quotes that holds an "@" (RFC 8098 §3, RFC 5321 §4.1.2, RFC 5322 §3.6.4);
-its line numbers refer to `e61a6b46`, under `libs/Hermod/Hermod/SMTP/`.
+its line numbers refer to `e61a6b46`, under `libs/Hermod/Hermod/SMTP/`. The seventy-fifth (E-43)
+asks how the description of a List-Id reads when its phrase has several words, some of them in
+quotes (RFC 2919 §3, RFC 5322 §3.2.5); its line numbers refer to `ea492af4`, under
+`libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -287,7 +290,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [E-43](#e-43) | low | message format | The description of a List-Id kept the quotes of its words when it had more than one: `Sales "EU"` was `Sales "EU"`, `"Sales" "EU"` was `Sales" "EU` | 4 |
 
 ### Closed
 
@@ -6426,6 +6431,22 @@ part of the name, and the name with a quoted backslash-quote keeps its parenthes
 Fixed: `DisplayName` drops the comments first, with `StripComments`, which knows where a
 quoted-string begins and ends, and takes the quotes away afterwards: `"Smith (Sales)"` is
 Smith (Sales), and a comment after the name, quoted or not, is still no part of it.
+
+### E-43
+**Open.** **The description of a List-Id kept the quotes of its words when it had more than
+one** (`EMail/Helpers/ListId.cs:141`: the quotes are taken away only when the whole description
+begins and ends with one - `name[1..^1]` - and then from its two ends, whatever lies between).
+RFC 2919 §3: `list-id-header = "List-ID:" [phrase] "<" list-id ">" CRLF`, and "any MUA that
+intends to make use of the description should be prepared to properly parse and decode any
+encoded strings or other legal phrase components". RFC 5322 §3.2.5: `phrase = 1*word /
+obs-phrase`, `word = atom / quoted-string` - a phrase of several words, any of them in quotes,
+whose quotes are no part of what it says. `ListId.Parse` and `MimeMessage.ListId` read
+`Sales "EU" <sales.eu.example.org>` as the description `Sales "EU"`, `"Sales" EU` as `"Sales" EU`,
+and `"Sales" "EU"` as `Sales" "EU` - where `MailboxAddress` reads the same phrase as a display
+name `Sales EU`. Tests: `The_description_of_a_list_is_its_phrase_as_a_person_reads_it`
+(MimeHeaderTests) - four cases, each read by `ListId.Parse` and by `MimeMessage`; guards: the
+same test - the two examples of RFC 2919 §3 with a description, a quoted-pair in one quoted
+string, and parentheses in one.
 
 ## Reports that arrive
 

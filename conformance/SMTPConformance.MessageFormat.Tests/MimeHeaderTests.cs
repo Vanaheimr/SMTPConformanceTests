@@ -286,6 +286,53 @@ public sealed class MimeHeaderTests
 
     #endregion
 
+    #region E-43: the description of a List-Id, a phrase of several words
+
+    public static IEnumerable<TestCaseData> ListDescriptions()
+    {
+
+        TestCaseData Case(String Header, String Expected, String What, Boolean Known)
+        {
+
+            var data = new TestCaseData(Header, Expected).
+                           SetName($"The description of a list is its phrase as a person reads it: {What}").
+                           SetProperty("Finding", "E-43");
+
+            return Known ? data.SetCategory(TestCategories.KnownIssue) : data;
+
+        }
+
+        // RFC 5322 §3.2.5: phrase = 1*word / obs-phrase, word = atom / quoted-string - a word in
+        // quotes among words without.
+        yield return Case("Sales \"EU\" <sales.eu.example.org>",           "Sales EU",            "Sales \"EU\" is Sales EU",                     Known: true);
+        yield return Case("\"Sales\" EU <sales.eu.example.org>",           "Sales EU",            "\"Sales\" EU is Sales EU",                     Known: true);
+        yield return Case("\"Sales\" \"EU\" <sales.eu.example.org>",       "Sales EU",            "\"Sales\" \"EU\" is Sales EU",                 Known: true);
+        yield return Case("\"Sales, EU\" \"(Team)\" <sales.eu.example.org>", "Sales, EU (Team)",   "\"Sales, EU\" \"(Team)\" is Sales, EU (Team)", Known: true);
+
+        // RFC 2919 §3's own examples, and one quoted string: as before.
+        yield return Case("List Header Mailing List <list-header.nisto.com>",                                          "List Header Mailing List",   "RFC 2919 §3: List Header Mailing List (a guard for E-43)",           Known: false);
+        yield return Case("\"Lena's Personal Joke List\" <lenas-jokes.da39efc25c530ad145d41b86f7420c3b.021999.localhost>", "Lena's Personal Joke List", "RFC 2919 §3: \"Lena's Personal Joke List\" (a guard for E-43)",   Known: false);
+        yield return Case("\"Sales \\\"EU\\\"\" <sales.eu.example.org>",   "Sales \"EU\"",        "\"Sales \\\"EU\\\"\" is Sales \"EU\" (a guard for E-43)",   Known: false);
+        yield return Case("\"Sales (EU)\" <sales.eu.example.org>",          "Sales (EU)",          "\"Sales (EU)\" is Sales (EU) (a guard for E-43)",  Known: false);
+
+    }
+
+    [TestCaseSource(nameof(ListDescriptions))]
+    [Description("RFC 2919 §3: list-id-header = \"List-ID:\" [phrase] \"<\" list-id \">\" CRLF; \"any MUA that intends to make use of the description should be prepared to properly parse and decode any encoded strings or other legal phrase components\". RFC 5322 §3.2.5: phrase = 1*word / obs-phrase, word = atom / quoted-string - the quotes of each word are no part of the description. Read by ListId.Parse and by MimeMessage")]
+    public void The_description_of_a_list_is_its_phrase_as_a_person_reads_it(String Header, String Expected)
+    {
+
+        var message = Message($"From: a@example.org\r\nTo: me@example.net\r\nList-Id: {Header}\r\nSubject: Hi");
+
+        Assert.Multiple(() => {
+            Assert.That(ListId.Parse(Header)?.Name, Is.EqualTo(Expected), "ListId.Parse");
+            Assert.That(message.ListId?.Name,       Is.EqualTo(Expected), "MimeMessage.ListId");
+        });
+
+    }
+
+    #endregion
+
     #region Message identifiers and threads
 
     [TestCase("<1234@local.machine.example>",                     "1234@local.machine.example",      TestName = "RFC 5322 A.1.1 msg-id")]

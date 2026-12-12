@@ -13,7 +13,10 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-12, Hermod `ea492af4`):** 1874 tests, **all pass**. A seventy-fourth round
+**State (2026-12-12, Hermod `ea492af4`):** 1882 tests, 1878 pass, 4 fail. A seventy-fifth round
+asked how the description of a List-Id reads when its phrase has several words, some of them in
+quotes - 8 tests, 1 finding: `"Sales" "EU"` was `Sales" "EU` ([E-43](FINDINGS.md#e-43)).
+A seventy-fourth round
 asked whether the server sends its MDN to each recipient when one of them has a local-part in
 quotes that holds an "@" - 6 tests, 1 finding: `"a@b"@hermod.test` got no MDN, and every
 recipient after it none either ([K-17](FINDINGS.md#k-17)). Fixed in [#496](https://github.com/Vanaheimr/Hermod/pull/496).
@@ -806,7 +809,8 @@ vectors, and the four Linux tools.
 | RFC 5322 §3.2.2, §3.2.4, §3.4: parentheses inside a display name in quotes - read by `MimeMessage`, by `EMail.Parse` and into the To of a reply; comments outside the quotes | 7 | 0 | ~~E-42~~ fixed |
 | RFC 7208 §4.1, §7.2, RFC 5321 §4.1.2: the "l" and "o" macros of a sender whose local-part in quotes holds an "@" - `exists`, `a`, reversed; senders without one | 7 | 0 | ~~V-44~~ fixed |
 | RFC 8098 §3, RFC 5321 §4.1.2, RFC 5322 §3.6.4: the MDNs the server sends when a recipient's local-part in quotes holds an "@" - before another recipient, after one, alone; the Message-ID of each; requesters in quotes | 6 | 0 | ~~K-17~~ fixed |
-| **Total** | **1874** | **0** | |
+| RFC 2919 §3, RFC 5322 §3.2.5: the description of a List-Id, a phrase of several words - a word in quotes among words without, two in quotes; RFC 2919's examples, a quoted-pair, parentheses in quotes | 8 | 4 | E-43 |
+| **Total** | **1882** | **4** | |
 
 ## External test partners
 
