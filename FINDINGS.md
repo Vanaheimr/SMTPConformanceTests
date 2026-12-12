@@ -276,7 +276,10 @@ seventy-second (E-42) asks what is left of a display name in quotes that holds p
 (RFC 5322 §3.2.2, §3.2.4, §3.4); its line numbers refer to `056d0994`, under
 `libs/Hermod/Hermod/SMTP/`. The seventy-third (V-44) asks of which sender the "l" and "o"
 macros of SPF are when the local-part in quotes holds an "@" (RFC 7208 §4.1, §7.2, RFC 5321
-§4.1.2); its line numbers refer to `3b0b23eb`, under `libs/Hermod/Hermod/SMTP/`.
+§4.1.2); its line numbers refer to `3b0b23eb`, under `libs/Hermod/Hermod/SMTP/`. The
+seventy-fourth (K-17) asks whether the server sends its MDN to each recipient when one of them
+has a local-part in quotes that holds an "@" (RFC 8098 §3, RFC 5321 §4.1.2, RFC 5322 §3.6.4);
+its line numbers refer to `e61a6b46`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -284,7 +287,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [K-17](#k-17) | low | MDN | A recipient whose local-part in quotes holds an "@" - `"a@b"@hermod.test` - got no MDN from the server, and every recipient after it none either | 3 |
 
 ### Closed
 
@@ -6910,6 +6915,26 @@ az-Latn-AZ each; guard: `A_receipt_reads_its_fields_in_any_case_under_other_cult
 en-US, invariant.
 
 Fixed with E-34: `GetEMailHeader` compares the names `OrdinalIgnoreCase`.
+
+### K-17
+**Open.** **A recipient whose local-part in quotes holds an "@" got no MDN, and every recipient
+after it none either** (`MailStorage/MdnGeneratingMailStorage.cs:194`: each recipient goes
+through `SimpleEMailAddress.Parse`, whose pattern, `EMail/Helpers/SimpleEMailAddress.cs:65`,
+`^<?([^@]+)@([^@\>]+)>?$`, takes no second "@", and `:139` throws for it; `MdnGeneratingMailStorage.cs:95`
+catches it for the whole loop, so the recipients not yet reached get no MDN; and
+`EMail/EMail.cs:639`, the domain of the receipt's Message-ID and Reporting-UA, is what follows
+the *first* "@" of the reporter). RFC 8098 §3: "Multiple MDNs may be generated as a result of
+one message submission, one per recipient". RFC 5321 §4.1.2: `Local-part = Dot-string /
+Quoted-string`, `qtextSMTP = %d32-33 / %d35-91 / %d93-126` - `"a@b"@hermod.test` is a mailbox,
+which the server takes and delivers to. With `EnableAutoMdn` and a message to
+`"a@b"@hermod.test` and `bob@hermod.test` that asks for a read receipt, in this order, no MDN
+was queued at all - "Automatic MDN generation failed: Invalid text representation of an e-mail
+address" - and in the other order Bob's alone. A receipt for such a reporter would have had the
+Message-ID `<mdn.…@b"@hermod.test>`, no msg-id (RFC 5322 §3.6.4: `msg-id = [CFWS] "<" id-left
+"@" id-right ">" [CFWS]`). Tests: `Each_recipient_gets_its_MDN_a_quoted_local_part_with_an_at_too`
+(DispositionNotificationTests) - three cases, each MDN also checked for a Message-ID of the
+grammar; guards: the same test - a requester `"x@y"@client.example`, a recipient and a
+requester in quotes without an "@".
 
 ## PGP/MIME and the Public Suffix List
 

@@ -263,6 +263,68 @@ public sealed class DispositionNotificationTests : HermodServerTestBase
 
     #endregion
 
+    #region K-17: mailboxes whose quoted local-part holds an "@"
+
+    /// <summary>
+    /// RFC 5322 §3.6.4: msg-id = [CFWS] "<" id-left "@" id-right ">" [CFWS], id-left =
+    /// dot-atom-text, id-right = dot-atom-text / no-fold-literal - one "@", no quote.
+    /// </summary>
+    private const String MsgId = @"^<[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*>$";
+
+    public static IEnumerable<TestCaseData> QuotedLocalPartsWithAnAt()
+    {
+
+        TestCaseData Case(String Name, String Requester, String[] RcptTo, String[] FinalRecipients, Boolean Known)
+        {
+
+            var data = new TestCaseData(Requester, RcptTo, FinalRecipients).
+                           SetName($"Each recipient gets its MDN, a quoted local-part with an \"@\" too: {Name}").
+                           SetProperty("Finding", "K-17");
+
+            return Known ? data.SetCategory(TestCategories.KnownIssue) : data;
+
+        }
+
+        // RFC 5321 §4.1.2: Local-part = Dot-string / Quoted-string, qtextSMTP = %d32-33 /
+        // %d35-91 / %d93-126 - an "@" among it.
+        yield return Case("\"a@b\"@hermod.test, then bob@hermod.test",       Sender,                        [ "<\"a@b\"@hermod.test>", "<bob@hermod.test>" ],   [ "\"a@b\"@hermod.test", "bob@hermod.test" ],  Known: true);
+        yield return Case("bob@hermod.test, then \"a@b\"@hermod.test",       Sender,                        [ "<bob@hermod.test>", "<\"a@b\"@hermod.test>" ],   [ "bob@hermod.test", "\"a@b\"@hermod.test" ],  Known: true);
+        yield return Case("\"a@b\"@hermod.test alone",                       Sender,                        [ "<\"a@b\"@hermod.test>" ],                        [ "\"a@b\"@hermod.test" ],                     Known: true);
+
+        yield return Case("a requester \"x@y\"@client.example (a guard for K-17)",         "\"x@y\"@client.example", [ "<alice@hermod.test>" ],                      [ "alice@hermod.test" ],                       Known: false);
+        yield return Case("\"a b\"@hermod.test, then bob@hermod.test (a guard for K-17)",  Sender,              [ "<\"a b\"@hermod.test>", "<bob@hermod.test>" ],   [ "\"a b\"@hermod.test", "bob@hermod.test" ],  Known: false);
+        yield return Case("a requester \"x y\"@client.example (a guard for K-17)",         "\"x y\"@client.example", [ "<alice@hermod.test>" ],                      [ "alice@hermod.test" ],                       Known: false);
+
+    }
+
+
+    [TestCaseSource(nameof(QuotedLocalPartsWithAnAt))]
+    [Description("RFC 8098 §3: \"Multiple MDNs may be generated as a result of one message submission, one per recipient\"; \"The MDN MUST be addressed (in both the message header field and the transport envelope) to the address(es) from the Disposition-Notification-To header field\". RFC 5322 §3.6.4: msg-id = [CFWS] \"<\" id-left \"@\" id-right \">\" [CFWS]. RFC 5321 §4.1.2: Local-part = Dot-string / Quoted-string, qtextSMTP = %d32-33 / %d35-91 / %d93-126 - \"a@b\"@hermod.test is a mailbox, and the requester \"x@y\"@client.example one, which its reverse-path vouches for (§2.1)")]
+    public async Task Each_recipient_gets_its_MDN_a_quoted_local_part_with_an_at_too(String Requester, String[] RcptTo, String[] FinalRecipients)
+    {
+
+        var marker = Marker();
+
+        await Deliver(Requester, Message(marker, DispositionNotificationTo: Requester), RcptTo);
+
+        var mdns = Mdns(marker);
+
+        Assert.Multiple(() => {
+            Assert.That(mdns.Select(mdn => Field(mdn.MessageContent, "Final-Recipient")),
+                        Is.EquivalentTo(FinalRecipients.Select(recipient => "rfc822; " + recipient)).Using<String>((a, b) => Regex.Replace(a ?? "", @"\s", "").Equals(Regex.Replace(b, @"\s", ""), StringComparison.OrdinalIgnoreCase)),
+                        $"\n--- server log ---\n{Server.Log}");
+            Assert.That(mdns.Select(mdn => String.Join(",", mdn.EnvelopeTo)),
+                        Has.All.EqualTo(Requester),
+                        "the MDNs go to the requester");
+            Assert.That(mdns.Select(mdn => ReportMail.Headers(mdn.MessageContent).GetValueOrDefault("Message-ID")),
+                        Has.All.Match(MsgId),
+                        "the Message-ID of each MDN is a msg-id");
+        });
+
+    }
+
+    #endregion
+
 
     #region The format
 
