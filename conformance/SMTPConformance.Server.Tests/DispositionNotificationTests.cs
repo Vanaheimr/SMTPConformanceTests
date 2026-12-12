@@ -274,26 +274,20 @@ public sealed class DispositionNotificationTests : HermodServerTestBase
     public static IEnumerable<TestCaseData> QuotedLocalPartsWithAnAt()
     {
 
-        TestCaseData Case(String Name, String Requester, String[] RcptTo, String[] FinalRecipients, Boolean Known)
-        {
-
-            var data = new TestCaseData(Requester, RcptTo, FinalRecipients).
-                           SetName($"Each recipient gets its MDN, a quoted local-part with an \"@\" too: {Name}").
-                           SetProperty("Finding", "K-17");
-
-            return Known ? data.SetCategory(TestCategories.KnownIssue) : data;
-
-        }
+        TestCaseData Case(String Name, String Requester, String[] RcptTo, String[] FinalRecipients)
+            => new TestCaseData(Requester, RcptTo, FinalRecipients).
+                   SetName($"Each recipient gets its MDN, a quoted local-part with an \"@\" too: {Name}").
+                   SetProperty("Finding", "K-17");
 
         // RFC 5321 §4.1.2: Local-part = Dot-string / Quoted-string, qtextSMTP = %d32-33 /
         // %d35-91 / %d93-126 - an "@" among it.
-        yield return Case("\"a@b\"@hermod.test, then bob@hermod.test",       Sender,                        [ "<\"a@b\"@hermod.test>", "<bob@hermod.test>" ],   [ "\"a@b\"@hermod.test", "bob@hermod.test" ],  Known: true);
-        yield return Case("bob@hermod.test, then \"a@b\"@hermod.test",       Sender,                        [ "<bob@hermod.test>", "<\"a@b\"@hermod.test>" ],   [ "bob@hermod.test", "\"a@b\"@hermod.test" ],  Known: true);
-        yield return Case("\"a@b\"@hermod.test alone",                       Sender,                        [ "<\"a@b\"@hermod.test>" ],                        [ "\"a@b\"@hermod.test" ],                     Known: true);
+        yield return Case("\"a@b\"@hermod.test, then bob@hermod.test",       Sender,                        [ "<\"a@b\"@hermod.test>", "<bob@hermod.test>" ],   [ "\"a@b\"@hermod.test", "bob@hermod.test" ]);
+        yield return Case("bob@hermod.test, then \"a@b\"@hermod.test",       Sender,                        [ "<bob@hermod.test>", "<\"a@b\"@hermod.test>" ],   [ "bob@hermod.test", "\"a@b\"@hermod.test" ]);
+        yield return Case("\"a@b\"@hermod.test alone",                       Sender,                        [ "<\"a@b\"@hermod.test>" ],                        [ "\"a@b\"@hermod.test" ]);
 
-        yield return Case("a requester \"x@y\"@client.example (a guard for K-17)",         "\"x@y\"@client.example", [ "<alice@hermod.test>" ],                      [ "alice@hermod.test" ],                       Known: false);
-        yield return Case("\"a b\"@hermod.test, then bob@hermod.test (a guard for K-17)",  Sender,              [ "<\"a b\"@hermod.test>", "<bob@hermod.test>" ],   [ "\"a b\"@hermod.test", "bob@hermod.test" ],  Known: false);
-        yield return Case("a requester \"x y\"@client.example (a guard for K-17)",         "\"x y\"@client.example", [ "<alice@hermod.test>" ],                      [ "alice@hermod.test" ],                       Known: false);
+        yield return Case("a requester \"x@y\"@client.example (a guard for K-17)",         "\"x@y\"@client.example", [ "<alice@hermod.test>" ],                      [ "alice@hermod.test" ]);
+        yield return Case("\"a b\"@hermod.test, then bob@hermod.test (a guard for K-17)",  Sender,              [ "<\"a b\"@hermod.test>", "<bob@hermod.test>" ],   [ "\"a b\"@hermod.test", "bob@hermod.test" ]);
+        yield return Case("a requester \"x y\"@client.example (a guard for K-17)",         "\"x y\"@client.example", [ "<alice@hermod.test>" ],                      [ "alice@hermod.test" ]);
 
     }
 

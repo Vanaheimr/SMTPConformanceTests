@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `e61a6b46`**
-(Styx `6dc4bb30`), which closes every finding of all seventy-three rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `ea492af4`**
+(Styx `6dc4bb30`), which closes every finding of all seventy-four rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -287,9 +287,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [K-17](#k-17) | low | MDN | A recipient whose local-part in quotes holds an "@" - `"a@b"@hermod.test` - got no MDN from the server, and every recipient after it none either | 3 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -654,11 +652,12 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [K-14](#k-14) | low | MDN | The read receipt was dated with the obsolete zone "GMT" | 2 | [Vanaheimr/Hermod#462](https://github.com/Vanaheimr/Hermod/pull/462) |
 | [K-15](#k-15) | low | MDN | A Disposition-Notification-To folded onto short lines became one To: line of about 1500 characters in the read receipt - also in the MDNs the server sends on its own | 2 | [Vanaheimr/Hermod#465](https://github.com/Vanaheimr/Hermod/pull/465) |
 | [K-16](#k-16) | low | MDN | Under the Turkish or the Azerbaijani culture a request written `DISPOSITION-NOTIFICATION-TO:` had no read receipt, and the receipt for a `message-id:` field had no Original-Message-ID - also in the MDNs the server sends on its own | 4 | [Vanaheimr/Hermod#470](https://github.com/Vanaheimr/Hermod/pull/470) |
+| [K-17](#k-17) | low | MDN | A recipient whose local-part in quotes holds an "@" - `"a@b"@hermod.test` - got no MDN from the server, and every recipient after it none either | 3 | [Vanaheimr/Hermod#496](https://github.com/Vanaheimr/Hermod/pull/496) |
 | [G-4](#g-4) | low | PGP/MIME | A broken signature part threw out of `VerifyPgpSignature` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 916 tests for these are part of the merge gate now; the observations the first
+The 922 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -6917,7 +6916,7 @@ en-US, invariant.
 Fixed with E-34: `GetEMailHeader` compares the names `OrdinalIgnoreCase`.
 
 ### K-17
-**Open.** **A recipient whose local-part in quotes holds an "@" got no MDN, and every recipient
+**Closed** in [Vanaheimr/Hermod#496](https://github.com/Vanaheimr/Hermod/pull/496) (`ea492af4`). **A recipient whose local-part in quotes holds an "@" got no MDN, and every recipient
 after it none either** (`MailStorage/MdnGeneratingMailStorage.cs:194`: each recipient goes
 through `SimpleEMailAddress.Parse`, whose pattern, `EMail/Helpers/SimpleEMailAddress.cs:65`,
 `^<?([^@]+)@([^@\>]+)>?$`, takes no second "@", and `:139` throws for it; `MdnGeneratingMailStorage.cs:95`
@@ -6935,6 +6934,12 @@ Message-ID `<mdn.…@b"@hermod.test>`, no msg-id (RFC 5322 §3.6.4: `msg-id = [C
 (DispositionNotificationTests) - three cases, each MDN also checked for a Message-ID of the
 grammar; guards: the same test - a requester `"x@y"@client.example`, a recipient and a
 requester in quotes without an "@".
+
+Fixed: `SimpleEMailAddress.TryParse` ends a local-part in quotes at the "@" after its closing
+quote, as `SmtpPath.LocalPartOf` and `SmtpPath.DomainOf` read it; `MdnGeneratingMailStorage`
+skips a recipient that is no address - with a line in the log - and goes on with the next; and
+`CreateReadReceipt` takes the domain of the Message-ID and the Reporting-UA from the parsed
+address: the MDN of `"a@b"@hermod.test` has a Message-ID `<mdn.…@hermod.test>`.
 
 ## PGP/MIME and the Public Suffix List
 

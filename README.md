@@ -13,10 +13,10 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-12, Hermod `e61a6b46`):** 1874 tests, 1871 pass, 3 fail. A seventy-fourth round
+**State (2026-12-12, Hermod `ea492af4`):** 1874 tests, **all pass**. A seventy-fourth round
 asked whether the server sends its MDN to each recipient when one of them has a local-part in
 quotes that holds an "@" - 6 tests, 1 finding: `"a@b"@hermod.test` got no MDN, and every
-recipient after it none either ([K-17](FINDINGS.md#k-17)).
+recipient after it none either ([K-17](FINDINGS.md#k-17)). Fixed in [#496](https://github.com/Vanaheimr/Hermod/pull/496).
 A seventy-third round
 asked of which sender the "l" and "o" macros of SPF are when the local-part in quotes holds an
 "@" - 7 tests, 1 finding: Hermod split the sender at its first "@", so for
@@ -805,8 +805,8 @@ vectors, and the four Linux tools.
 | RFC 5321 §2.4, RFC 5322 §3.6.3: whom an answer goes to - mailboxes whose local-parts differ in case alone, one's own address among them, domains in another case | 7 | 0 | ~~E-41~~ fixed |
 | RFC 5322 §3.2.2, §3.2.4, §3.4: parentheses inside a display name in quotes - read by `MimeMessage`, by `EMail.Parse` and into the To of a reply; comments outside the quotes | 7 | 0 | ~~E-42~~ fixed |
 | RFC 7208 §4.1, §7.2, RFC 5321 §4.1.2: the "l" and "o" macros of a sender whose local-part in quotes holds an "@" - `exists`, `a`, reversed; senders without one | 7 | 0 | ~~V-44~~ fixed |
-| RFC 8098 §3, RFC 5321 §4.1.2, RFC 5322 §3.6.4: the MDNs the server sends when a recipient's local-part in quotes holds an "@" - before another recipient, after one, alone; the Message-ID of each; requesters in quotes | 6 | 3 | K-17 |
-| **Total** | **1874** | **3** | |
+| RFC 8098 §3, RFC 5321 §4.1.2, RFC 5322 §3.6.4: the MDNs the server sends when a recipient's local-part in quotes holds an "@" - before another recipient, after one, alone; the Message-ID of each; requesters in quotes | 6 | 0 | ~~K-17~~ fixed |
+| **Total** | **1874** | **0** | |
 
 ## External test partners
 
