@@ -271,7 +271,10 @@ sixty-ninth (Q-7) asks with which priority the reports on a message go out - bou
 that priority is 0 (RFC 6710 §4.1, §4.2, §5); its line numbers refer to `007e5c8d`, under
 `libs/Hermod/Hermod/SMTP/`. The seventy-first (E-41) asks whom an answer goes to when the
 mailboxes of the message differ in the case of their local-parts alone (RFC 5321 §2.4, RFC 5322
-§3.6.3); its line numbers refer to `1e670eda`, under `libs/Hermod/Hermod/SMTP/`.
+§3.6.3); its line numbers refer to `1e670eda`, under `libs/Hermod/Hermod/SMTP/`. The
+seventy-second (E-42) asks what is left of a display name in quotes that holds parentheses
+(RFC 5322 §3.2.2, §3.2.4, §3.4); its line numbers refer to `056d0994`, under
+`libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -279,7 +282,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [E-42](#e-42) | low | message format | A display name in quotes lost what it held in parentheses, as if it were a comment: `"Smith (Sales)" <smith@example.org>` was named Smith, `"(none)"` named nobody - in `MimeMessage`, in `EMail.Parse` and in the To of a reply | 4 |
 
 ### Closed
 
@@ -6374,6 +6379,22 @@ message so written is answered where it went.
 
 Fixed: `Addressing` compares mailboxes by the local-part as it is and the domain in lower case,
 as `SimpleEMailAddress` does: both get a reply to all, and the reply to Alice goes to Alice.
+
+### E-42
+**Open.** **A display name in quotes lost what it held in parentheses** (`EMail/Mime/MailboxAddress.cs:177`
+to `:183`: `DisplayName` takes the quotes and their backslashes away first; `:189`: then
+`MailAddressParser.StripComments` drops whatever stands in parentheses - by then nothing tells
+the parentheses of a comment from those that were inside the quotes). RFC 5322 §3.2.2: "Strings
+of characters enclosed in parentheses are considered comments so long as they do not appear
+within a "quoted-string""; §3.2.4: `qtext = %d33 / %d35-91 / %d93-126`, "(" and ")" among it;
+§3.4: `display-name = phrase`, `word = atom / quoted-string`. `"Smith (Sales)"
+<smith@example.org>` was named "Smith", `"Smith, John (Jr.)"` "Smith, John", and `"(none)"`
+nobody at all - in `MimeMessage.From`, in `EMail.Parse` (whose mailboxes are `MailboxAddress`'s)
+and in the To of a reply that `MailReplies.Addressing` builds from them. Only where a quoted
+backslash-quote happened to come before the parentheses (`"5\" (screen)"`) did the name keep
+them. Tests: `A_display_name_keeps_the_parentheses_its_quotes_hold` (MimeHeaderTests) - four
+cases; guards: the same test - a comment after an unquoted name, and after a quoted one, is no
+part of the name, and the name with a quoted backslash-quote keeps its parentheses.
 
 ## Reports that arrive
 

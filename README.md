@@ -13,7 +13,12 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-12, Hermod `056d0994`):** 1854 tests, **all pass**. A seventy-first round
+**State (2026-12-12, Hermod `056d0994`):** 1861 tests, 1857 pass, 4 fail. A seventy-second round
+asked what is left of a display name in quotes that holds parentheses - 7 tests, 1 finding:
+`MailboxAddress` took them for a comment, so `"Smith (Sales)" <smith@example.org>` was named
+Smith and `"(none)"` nobody, in `MimeMessage`, in `EMail.Parse` and in the To of a reply
+([E-42](FINDINGS.md#e-42)).
+A seventy-first round
 asked whom an answer goes to when the mailboxes of the message differ in the case of their
 local-parts alone - 7 tests, 1 finding: `MailReplies.Addressing` sent a reply to all to one of
 `Smith@` and `smith@`, and took a message from `Alice@example.org` for its own when its own
@@ -789,7 +794,8 @@ vectors, and the four Linux tools.
 | RFC 6710 §4.6: the priority of the reports on a message that came with MT-PRIORITY - bounces, "delayed", "relayed" and "delivered" DSNs | 8 | 0 | ~~Q-7~~ fixed |
 | RFC 6710 §4.1, §4.2, §4.3, §5: the MT-PRIORITY on the MAIL command with which a message is relayed - of priority 0, lowered to 0, without one, and to a next hop without the extension | 6 | 0 | ~~Q-8~~ fixed |
 | RFC 5321 §2.4, RFC 5322 §3.6.3: whom an answer goes to - mailboxes whose local-parts differ in case alone, one's own address among them, domains in another case | 7 | 0 | ~~E-41~~ fixed |
-| **Total** | **1854** | **0** | |
+| RFC 5322 §3.2.2, §3.2.4, §3.4: parentheses inside a display name in quotes - read by `MimeMessage`, by `EMail.Parse` and into the To of a reply; comments outside the quotes | 7 | 4 | E-42 |
+| **Total** | **1861** | **4** | |
 
 ## External test partners
 

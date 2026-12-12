@@ -249,6 +249,46 @@ public sealed class MimeHeaderTests
 
     #endregion
 
+    #region E-42: parentheses inside a quoted display name
+
+    public static IEnumerable<TestCaseData> QuotedNamesWithParentheses()
+    {
+
+        TestCaseData Case(String header, String expected, String what)
+            => new TestCaseData(header, expected).SetName($"A display name keeps what its quotes hold: {what}").
+                   SetProperty("Finding", "E-42");
+
+        TestCaseData Known(String header, String expected, String what)
+            => Case(header, expected, what).SetCategory(TestCategories.KnownIssue);
+
+        yield return Known("\"Smith (Sales)\" <smith@example.org>",              "Smith (Sales)",       "\"Smith (Sales)\" is Smith (Sales)");
+        yield return Known("\"(none)\" <smith@example.org>",                     "(none)",              "\"(none)\" is (none)");
+        yield return Known("\"Smith, John (Jr.)\" <smith@example.org>",          "Smith, John (Jr.)",   "\"Smith, John (Jr.)\" is Smith, John (Jr.)");
+        yield return Known("\"Smith (Sales)\" (a comment) <smith@example.org>",  "Smith (Sales)",       "\"Smith (Sales)\" (a comment) is Smith (Sales)");
+
+        yield return Case ("Smith (Sales) <smith@example.org>",                  "Smith",               "Smith (Sales) without quotes is Smith (a guard for E-42)");
+        yield return Case ("\"Smith\" (Sales) <smith@example.org>",              "Smith",               "\"Smith\" (Sales) is Smith (a guard for E-42)");
+        yield return Case ("\"5\\\" (screen)\" <smith@example.org>",            "5\" (screen)",        "\"5\\\" (screen)\" is 5\" (screen) (a guard for E-42)");
+
+    }
+
+    [TestCaseSource(nameof(QuotedNamesWithParentheses))]
+    [Description("RFC 5322 §3.2.2: \"Strings of characters enclosed in parentheses are considered comments so long as they do not appear within a \"quoted-string\"\"; §3.2.4: qtext = %d33 / %d35-91 / %d93-126, \"(\" and \")\" among it; §3.4: display-name = phrase, word = atom / quoted-string. Read by MimeMessage, by the older EMail.Parse, and passed on to whom a reply goes")]
+    public void A_display_name_keeps_the_parentheses_its_quotes_hold(String Mailbox, String Name)
+    {
+
+        var message = Message($"From: {Mailbox}\r\nTo: me@example.net\r\nSubject: Hi");
+
+        Assert.Multiple(() => {
+            Assert.That(message.From.Select(from => from.Name),                                                       Is.EqualTo(new[] { Name }), "MimeMessage.From");
+            Assert.That(OldMessage($"From: {Mailbox}\r\nSubject: Hi").From.OwnerName,                                 Is.EqualTo(Name),           "EMail.From");
+            Assert.That(MailReplies.Addressing(message, ReplyKind.Sender, [ "me@example.net" ]).To.Select(to => to.Name), Is.EqualTo(new[] { Name }), "the To of a reply");
+        });
+
+    }
+
+    #endregion
+
     #region Message identifiers and threads
 
     [TestCase("<1234@local.machine.example>",                     "1234@local.machine.example",      TestName = "RFC 5322 A.1.1 msg-id")]
