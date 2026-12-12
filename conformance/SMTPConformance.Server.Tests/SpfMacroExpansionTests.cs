@@ -257,27 +257,21 @@ public sealed class SpfMacroExpansionTests
     private static IEnumerable<TestCaseData> SendersWithAnAtInTheirQuotedLocalPart()
     {
 
-        TestCaseData Case(String Name, String MailFrom, String Record, (String Name, String Address) Published, Boolean Known)
-        {
-
-            var data = new TestCaseData(MailFrom, Record, Published.Name, Published.Address).
-                           SetName($"The macros of a sender are of its last \"@\": {Name}").
-                           SetProperty("Finding", "V-44");
-
-            return Known ? data.SetCategory(TestCategories.KnownIssue) : data;
-
-        }
+        TestCaseData Case(String Name, String MailFrom, String Record, (String Name, String Address) Published)
+            => new TestCaseData(MailFrom, Record, Published.Name, Published.Address).
+                   SetName($"The macros of a sender are of its last \"@\": {Name}").
+                   SetProperty("Finding", "V-44");
 
         // RFC 5321 §4.1.2: Local-part = Dot-string / Quoted-string, and qtextSMTP = %d32-33 /
         // %d35-91 / %d93-126 - an "@" among it: "a@b" is a local-part.
-        yield return Case("%{o} of \"a@b\"@email.macro.test",          "\"a@b\"@email.macro.test",            "v=spf1 exists:%{o}.o.macro.test -all",   ("email.macro.test.o.macro.test",  "127.0.0.2"),  Known: true);
-        yield return Case("%{or} of \"a@b\"@email.macro.test",         "\"a@b\"@email.macro.test",            "v=spf1 exists:%{or}.o.macro.test -all",  ("test.macro.email.o.macro.test",  "127.0.0.2"),  Known: true);
-        yield return Case("a:%{o} of \"a@b\"@email.macro.test",        "\"a@b\"@email.macro.test",            "v=spf1 a:%{o} -all",                     ("email.macro.test",               ClientAddress), Known: true);
-        yield return Case("%{o} of \"x@mx.example.org\"@email.macro.test", "\"x@mx.example.org\"@email.macro.test", "v=spf1 exists:%{o}.o.macro.test -all",   ("email.macro.test.o.macro.test",  "127.0.0.2"),  Known: true);
+        yield return Case("%{o} of \"a@b\"@email.macro.test",          "\"a@b\"@email.macro.test",            "v=spf1 exists:%{o}.o.macro.test -all",   ("email.macro.test.o.macro.test",  "127.0.0.2"));
+        yield return Case("%{or} of \"a@b\"@email.macro.test",         "\"a@b\"@email.macro.test",            "v=spf1 exists:%{or}.o.macro.test -all",  ("test.macro.email.o.macro.test",  "127.0.0.2"));
+        yield return Case("a:%{o} of \"a@b\"@email.macro.test",        "\"a@b\"@email.macro.test",            "v=spf1 a:%{o} -all",                     ("email.macro.test",               ClientAddress));
+        yield return Case("%{o} of \"x@mx.example.org\"@email.macro.test", "\"x@mx.example.org\"@email.macro.test", "v=spf1 exists:%{o}.o.macro.test -all",   ("email.macro.test.o.macro.test",  "127.0.0.2"));
 
-        yield return Case("%{o} of strong-bad@email.macro.test (a guard for V-44)",  "strong-bad@email.macro.test",  "v=spf1 exists:%{o}.o.macro.test -all",   ("email.macro.test.o.macro.test",  "127.0.0.2"),  Known: false);
-        yield return Case("%{o} of \"a b\"@email.macro.test (a guard for V-44)",     "\"a b\"@email.macro.test",      "v=spf1 exists:%{o}.o.macro.test -all",   ("email.macro.test.o.macro.test",  "127.0.0.2"),  Known: false);
-        yield return Case("%{l} of strong-bad@email.macro.test (a guard for V-44)",  "strong-bad@email.macro.test",  "v=spf1 exists:%{l}.l.macro.test -all",   ("strong-bad.l.macro.test",        "127.0.0.2"),  Known: false);
+        yield return Case("%{o} of strong-bad@email.macro.test (a guard for V-44)",  "strong-bad@email.macro.test",  "v=spf1 exists:%{o}.o.macro.test -all",   ("email.macro.test.o.macro.test",  "127.0.0.2"));
+        yield return Case("%{o} of \"a b\"@email.macro.test (a guard for V-44)",     "\"a b\"@email.macro.test",      "v=spf1 exists:%{o}.o.macro.test -all",   ("email.macro.test.o.macro.test",  "127.0.0.2"));
+        yield return Case("%{l} of strong-bad@email.macro.test (a guard for V-44)",  "strong-bad@email.macro.test",  "v=spf1 exists:%{l}.l.macro.test -all",   ("strong-bad.l.macro.test",        "127.0.0.2"));
 
     }
 

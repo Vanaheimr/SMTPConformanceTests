@@ -13,11 +13,11 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-12, Hermod `3b0b23eb`):** 1868 tests, 1864 pass, 4 fail. A seventy-third round
+**State (2026-12-12, Hermod `e61a6b46`):** 1868 tests, **all pass**. A seventy-third round
 asked of which sender the "l" and "o" macros of SPF are when the local-part in quotes holds an
 "@" - 7 tests, 1 finding: Hermod split the sender at its first "@", so for
 `"a@b"@email.macro.test` `%{o}` was `b"@email.macro.test`, and a record that names the
-sender's domain by it failed mail it lets through ([V-44](FINDINGS.md#v-44)).
+sender's domain by it failed mail it lets through ([V-44](FINDINGS.md#v-44)). Fixed in [#493](https://github.com/Vanaheimr/Hermod/pull/493).
 A seventy-second round
 asked what is left of a display name in quotes that holds parentheses - 7 tests, 1 finding:
 `MailboxAddress` took them for a comment, so `"Smith (Sales)" <smith@example.org>` was named
@@ -800,8 +800,8 @@ vectors, and the four Linux tools.
 | RFC 6710 §4.1, §4.2, §4.3, §5: the MT-PRIORITY on the MAIL command with which a message is relayed - of priority 0, lowered to 0, without one, and to a next hop without the extension | 6 | 0 | ~~Q-8~~ fixed |
 | RFC 5321 §2.4, RFC 5322 §3.6.3: whom an answer goes to - mailboxes whose local-parts differ in case alone, one's own address among them, domains in another case | 7 | 0 | ~~E-41~~ fixed |
 | RFC 5322 §3.2.2, §3.2.4, §3.4: parentheses inside a display name in quotes - read by `MimeMessage`, by `EMail.Parse` and into the To of a reply; comments outside the quotes | 7 | 0 | ~~E-42~~ fixed |
-| RFC 7208 §4.1, §7.2, RFC 5321 §4.1.2: the "l" and "o" macros of a sender whose local-part in quotes holds an "@" - `exists`, `a`, reversed; senders without one | 7 | 4 | V-44 |
-| **Total** | **1868** | **4** | |
+| RFC 7208 §4.1, §7.2, RFC 5321 §4.1.2: the "l" and "o" macros of a sender whose local-part in quotes holds an "@" - `exists`, `a`, reversed; senders without one | 7 | 0 | ~~V-44~~ fixed |
+| **Total** | **1868** | **0** | |
 
 ## External test partners
 

@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `3b0b23eb`**
-(Styx `6dc4bb30`), which closes every finding of all seventy-two rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `e61a6b46`**
+(Styx `6dc4bb30`), which closes every finding of all seventy-three rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -284,9 +284,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [V-44](#v-44) | low | SPF | The "l" and "o" macros split the sender at its first "@": for `"a@b"@email.example` `%{o}` was `b"@email.example`, and a record that names the sender's domain by it failed mail it lets through | 4 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -581,6 +579,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [V-41](#v-41) | medium | DMARC | An author the parser could not read was not checked by DMARC: a message from `"ceo<x"@` a domain with p=reject was delivered, and beside a second author DMARC passed on that one | 2 | [Vanaheimr/Hermod#392](https://github.com/Vanaheimr/Hermod/pull/392) |
 | [V-42](#v-42) | low | DMARC | A pct= with a sign was read as a number: pct=-1 or pct=+0 sampled every failing message out of p=reject, and quarantined it | 3 | [Vanaheimr/Hermod#421](https://github.com/Vanaheimr/Hermod/pull/421) |
 | [V-43](#v-43) | low | DKIM | The verifier canonicalized a body "simple" whose last line is a control character - a DOS end-of-file, an ESC, a DEL - as no line: a valid signature failed on its body hash | 4 | [Vanaheimr/Hermod#467](https://github.com/Vanaheimr/Hermod/pull/467) |
+| [V-44](#v-44) | low | SPF | The "l" and "o" macros split the sender at its first "@": for `"a@b"@email.example` `%{o}` was `b"@email.example`, and a record that names the sender's domain by it failed mail it lets through | 4 | [Vanaheimr/Hermod#493](https://github.com/Vanaheimr/Hermod/pull/493) |
 | [E-1](#e-1) | **high** | message format | A comment after the address named the mailbox: `From: mallory@evil.example (<ceo@company.example>)` read as ceo@company.example, and was DKIM-signed for company.example | 7 | [Vanaheimr/Hermod#269](https://github.com/Vanaheimr/Hermod/pull/269) |
 | [I-1](#i-1) | **high** | TLS-RPT ingest | A gzip bomb was inflated whole, in memory and onto disk, before the reply to DATA | 1 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
 | [I-2](#i-2) | **high** | DMARC reader | Deeply nested XML overflowed the stack and ended the process | 1 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
@@ -654,7 +653,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 912 tests for these are part of the merge gate now; the observations the first
+The 916 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -4532,7 +4531,7 @@ Fixed: both comparisons are ordinal; a last line of a control character is a lin
 culture.
 
 ### V-44
-**Open.** **The "l" and "o" macros of SPF split the sender at its first "@"**
+**Closed** in [Vanaheimr/Hermod#493](https://github.com/Vanaheimr/Hermod/pull/493) (`e61a6b46`). **The "l" and "o" macros of SPF split the sender at its first "@"**
 (`DNSVerifications/DNSVerifier.cs:260` to `:262`: `mailFrom.IndexOf('@')`, the local-part before
 it, the domain after it - while `:234` takes the domain it converts to A-labels after the
 *last* one). RFC 7208 §7.2: "l = local-part of <sender>", "o =
@@ -4547,6 +4546,10 @@ record lets send. Tests: `The_macros_of_a_sender_are_of_its_last_at` (SpfMacroEx
 four cases, the sender passed to `DNSVerifier.VerifyAsync` as the server passes its MAIL FROM;
 guards: the same test - `%{o}` of a sender without quotes and of one in quotes without an "@",
 and `%{l}` of a sender without quotes.
+
+Fixed: the macros take the local-part as `SmtpPath.LocalPartOf` reads it - a quoted local-part
+ends at its closing quote - and the domain after the "@" that follows it, as
+`SmtpPath.DomainOf` has it: `%{o}` of `"a@b"@email.macro.test` is `email.macro.test`.
 
 ## ARC
 
