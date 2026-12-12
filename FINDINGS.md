@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `ea492af4`**
-(Styx `6dc4bb30`), which closes every finding of all seventy-four rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `b708945f`**
+(Styx `6dc4bb30`), which closes every finding of all seventy-five rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -290,9 +290,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [E-43](#e-43) | low | message format | The description of a List-Id kept the quotes of its words when it had more than one: `Sales "EU"` was `Sales "EU"`, `"Sales" "EU"` was `Sales" "EU` | 4 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -642,6 +640,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [E-40](#e-40) | low | message format | A Content-ID that ended in a line feed passed for a msg-id, and `MimeAttachment` wrote the line feed into the header: `Content-ID: <logo@example.org` LF `>` | 3 | [Vanaheimr/Hermod#480](https://github.com/Vanaheimr/Hermod/pull/480) |
 | [E-41](#e-41) | low | message format | `MailReplies.Addressing` compared mailboxes without the case of their local-parts: a reply to all went to one of `Smith@` and `smith@`, and a message from `Alice@example.org` was taken for one's own by `alice@example.org` - the reply went to whom it was sent to, not to Alice | 4 | [Vanaheimr/Hermod#487](https://github.com/Vanaheimr/Hermod/pull/487) |
 | [E-42](#e-42) | low | message format | A display name in quotes lost what it held in parentheses, as if it were a comment: `"Smith (Sales)" <smith@example.org>` was named Smith, `"(none)"` named nobody - in `MimeMessage`, in `EMail.Parse` and in the To of a reply | 4 | [Vanaheimr/Hermod#491](https://github.com/Vanaheimr/Hermod/pull/491) |
+| [E-43](#e-43) | low | message format | The description of a List-Id kept the quotes of its words when it had more than one: `Sales "EU"` was `Sales "EU"`, `"Sales" "EU"` was `Sales" "EU` | 4 | [Vanaheimr/Hermod#497](https://github.com/Vanaheimr/Hermod/pull/497) |
 | [I-5](#i-5) | low | DMARC reader | A date_range outside years 1 to 9999 threw `ArgumentOutOfRangeException` | 2 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
 | [I-6](#i-6) | low | DSN | A next hop's status code with leading zeros went into the DSN as it was | 3 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
 | [I-7](#i-7) | low | TLS-RPT ingest | The preamble of the multipart was read as a report part | 1 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
@@ -662,7 +661,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 922 tests for these are part of the merge gate now; the observations the first
+The 930 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -6433,7 +6432,7 @@ quoted-string begins and ends, and takes the quotes away afterwards: `"Smith (Sa
 Smith (Sales), and a comment after the name, quoted or not, is still no part of it.
 
 ### E-43
-**Open.** **The description of a List-Id kept the quotes of its words when it had more than
+**Closed** in [Vanaheimr/Hermod#497](https://github.com/Vanaheimr/Hermod/pull/497) (`b708945f`). **The description of a List-Id kept the quotes of its words when it had more than
 one** (`EMail/Helpers/ListId.cs:141`: the quotes are taken away only when the whole description
 begins and ends with one - `name[1..^1]` - and then from its two ends, whatever lies between).
 RFC 2919 §3: `list-id-header = "List-ID:" [phrase] "<" list-id ">" CRLF`, and "any MUA that
@@ -6447,6 +6446,12 @@ name `Sales EU`. Tests: `The_description_of_a_list_is_its_phrase_as_a_person_rea
 (MimeHeaderTests) - four cases, each read by `ListId.Parse` and by `MimeMessage`; guards: the
 same test - the two examples of RFC 2919 §3 with a description, a quoted-pair in one quoted
 string, and parentheses in one.
+
+Fixed: `ListId.TryParse` takes away the quotes of every word of the description, as
+`MailboxAddress` does for a display name - the loop is one method now,
+`MailboxAddress.Unquote` - and decodes the encoded words after that, so that a quote one of
+them stands for stays. `"Sales" "EU"`, `Sales "EU"` and `"Sales" EU` are `Sales EU`;
+parentheses outside quotes stay, since RFC 2919 §3 allows no comments around its tokens.
 
 ## Reports that arrive
 

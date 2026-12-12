@@ -291,29 +291,23 @@ public sealed class MimeHeaderTests
     public static IEnumerable<TestCaseData> ListDescriptions()
     {
 
-        TestCaseData Case(String Header, String Expected, String What, Boolean Known)
-        {
-
-            var data = new TestCaseData(Header, Expected).
-                           SetName($"The description of a list is its phrase as a person reads it: {What}").
-                           SetProperty("Finding", "E-43");
-
-            return Known ? data.SetCategory(TestCategories.KnownIssue) : data;
-
-        }
+        TestCaseData Case(String Header, String Expected, String What)
+            => new TestCaseData(Header, Expected).
+                   SetName($"The description of a list is its phrase as a person reads it: {What}").
+                   SetProperty("Finding", "E-43");
 
         // RFC 5322 §3.2.5: phrase = 1*word / obs-phrase, word = atom / quoted-string - a word in
         // quotes among words without.
-        yield return Case("Sales \"EU\" <sales.eu.example.org>",           "Sales EU",            "Sales \"EU\" is Sales EU",                     Known: true);
-        yield return Case("\"Sales\" EU <sales.eu.example.org>",           "Sales EU",            "\"Sales\" EU is Sales EU",                     Known: true);
-        yield return Case("\"Sales\" \"EU\" <sales.eu.example.org>",       "Sales EU",            "\"Sales\" \"EU\" is Sales EU",                 Known: true);
-        yield return Case("\"Sales, EU\" \"(Team)\" <sales.eu.example.org>", "Sales, EU (Team)",   "\"Sales, EU\" \"(Team)\" is Sales, EU (Team)", Known: true);
+        yield return Case("Sales \"EU\" <sales.eu.example.org>",           "Sales EU",            "Sales \"EU\" is Sales EU");
+        yield return Case("\"Sales\" EU <sales.eu.example.org>",           "Sales EU",            "\"Sales\" EU is Sales EU");
+        yield return Case("\"Sales\" \"EU\" <sales.eu.example.org>",       "Sales EU",            "\"Sales\" \"EU\" is Sales EU");
+        yield return Case("\"Sales, EU\" \"(Team)\" <sales.eu.example.org>", "Sales, EU (Team)",   "\"Sales, EU\" \"(Team)\" is Sales, EU (Team)");
 
         // RFC 2919 §3's own examples, and one quoted string: as before.
-        yield return Case("List Header Mailing List <list-header.nisto.com>",                                          "List Header Mailing List",   "RFC 2919 §3: List Header Mailing List (a guard for E-43)",           Known: false);
-        yield return Case("\"Lena's Personal Joke List\" <lenas-jokes.da39efc25c530ad145d41b86f7420c3b.021999.localhost>", "Lena's Personal Joke List", "RFC 2919 §3: \"Lena's Personal Joke List\" (a guard for E-43)",   Known: false);
-        yield return Case("\"Sales \\\"EU\\\"\" <sales.eu.example.org>",   "Sales \"EU\"",        "\"Sales \\\"EU\\\"\" is Sales \"EU\" (a guard for E-43)",   Known: false);
-        yield return Case("\"Sales (EU)\" <sales.eu.example.org>",          "Sales (EU)",          "\"Sales (EU)\" is Sales (EU) (a guard for E-43)",  Known: false);
+        yield return Case("List Header Mailing List <list-header.nisto.com>",                                          "List Header Mailing List",   "RFC 2919 §3: List Header Mailing List (a guard for E-43)");
+        yield return Case("\"Lena's Personal Joke List\" <lenas-jokes.da39efc25c530ad145d41b86f7420c3b.021999.localhost>", "Lena's Personal Joke List", "RFC 2919 §3: \"Lena's Personal Joke List\" (a guard for E-43)");
+        yield return Case("\"Sales \\\"EU\\\"\" <sales.eu.example.org>",   "Sales \"EU\"",        "\"Sales \\\"EU\\\"\" is Sales \"EU\" (a guard for E-43)");
+        yield return Case("\"Sales (EU)\" <sales.eu.example.org>",          "Sales (EU)",          "\"Sales (EU)\" is Sales (EU) (a guard for E-43)");
 
     }
 
