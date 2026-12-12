@@ -235,4 +235,64 @@ public sealed class SpfMacroExpansionTests
 
     #endregion
 
+    #region V-44: the sender of the "l" and "o" macros
+
+    /// <summary>
+    /// check_host() for a message whose MAIL FROM is the given sender at email.macro.test, as
+    /// the server asks for it - and the DNS queries it made.
+    /// </summary>
+    private static async Task<(SPFResult Result, String Queries)> CheckMailFrom(StubDnsClient Dns, String MailFrom)
+    {
+
+        var result = await new DNSVerifier(Dns, new CapturingLogger()).
+                               VerifyAsync(Domain, System.Net.IPAddress.Parse(ClientAddress), MailFrom, "[" + ClientAddress + "]",
+                                           EMailMessage.Parse("From: <someone@email.macro.test>\r\nSubject: Hi\r\n\r\nBody.\r\n"),
+                                           checkDkim: false, checkDmarc: false);
+
+        return (result.Spf, "queries: " + String.Join(", ", Dns.Queries.Select(query => $"{query.Name}/{query.Type}")));
+
+    }
+
+
+    private static IEnumerable<TestCaseData> SendersWithAnAtInTheirQuotedLocalPart()
+    {
+
+        TestCaseData Case(String Name, String MailFrom, String Record, (String Name, String Address) Published, Boolean Known)
+        {
+
+            var data = new TestCaseData(MailFrom, Record, Published.Name, Published.Address).
+                           SetName($"The macros of a sender are of its last \"@\": {Name}").
+                           SetProperty("Finding", "V-44");
+
+            return Known ? data.SetCategory(TestCategories.KnownIssue) : data;
+
+        }
+
+        // RFC 5321 §4.1.2: Local-part = Dot-string / Quoted-string, and qtextSMTP = %d32-33 /
+        // %d35-91 / %d93-126 - an "@" among it: "a@b" is a local-part.
+        yield return Case("%{o} of \"a@b\"@email.macro.test",          "\"a@b\"@email.macro.test",            "v=spf1 exists:%{o}.o.macro.test -all",   ("email.macro.test.o.macro.test",  "127.0.0.2"),  Known: true);
+        yield return Case("%{or} of \"a@b\"@email.macro.test",         "\"a@b\"@email.macro.test",            "v=spf1 exists:%{or}.o.macro.test -all",  ("test.macro.email.o.macro.test",  "127.0.0.2"),  Known: true);
+        yield return Case("a:%{o} of \"a@b\"@email.macro.test",        "\"a@b\"@email.macro.test",            "v=spf1 a:%{o} -all",                     ("email.macro.test",               ClientAddress), Known: true);
+        yield return Case("%{o} of \"x@mx.example.org\"@email.macro.test", "\"x@mx.example.org\"@email.macro.test", "v=spf1 exists:%{o}.o.macro.test -all",   ("email.macro.test.o.macro.test",  "127.0.0.2"),  Known: true);
+
+        yield return Case("%{o} of strong-bad@email.macro.test (a guard for V-44)",  "strong-bad@email.macro.test",  "v=spf1 exists:%{o}.o.macro.test -all",   ("email.macro.test.o.macro.test",  "127.0.0.2"),  Known: false);
+        yield return Case("%{o} of \"a b\"@email.macro.test (a guard for V-44)",     "\"a b\"@email.macro.test",      "v=spf1 exists:%{o}.o.macro.test -all",   ("email.macro.test.o.macro.test",  "127.0.0.2"),  Known: false);
+        yield return Case("%{l} of strong-bad@email.macro.test (a guard for V-44)",  "strong-bad@email.macro.test",  "v=spf1 exists:%{l}.l.macro.test -all",   ("strong-bad.l.macro.test",        "127.0.0.2"),  Known: false);
+
+    }
+
+
+    [TestCaseSource(nameof(SendersWithAnAtInTheirQuotedLocalPart))]
+    [Description("RFC 7208 §7.2: \"l = local-part of <sender>\", \"o = domain of <sender>\"; §4.1: \"<sender> - the \"MAIL FROM\" or \"HELO\" identity\"; RFC 5321 §4.1.2: Mailbox = Local-part \"@\" ( Domain / address-literal ), Local-part = Dot-string / Quoted-string, qtextSMTP = %d32-33 / %d35-91 / %d93-126 - an \"@\" in quotes belongs to the local-part, and the domain is what follows the last one")]
+    public async Task The_macros_of_a_sender_are_of_its_last_at(String MailFrom, String Record, String Name, String Address)
+    {
+
+        var (result, queries) = await CheckMailFrom(Publish(Record, (Name, Address)), MailFrom);
+
+        Assert.That(result, Is.EqualTo(SPFResult.Pass), queries);
+
+    }
+
+    #endregion
+
 }

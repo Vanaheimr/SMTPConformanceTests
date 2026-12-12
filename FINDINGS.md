@@ -274,7 +274,9 @@ mailboxes of the message differ in the case of their local-parts alone (RFC 5321
 §3.6.3); its line numbers refer to `1e670eda`, under `libs/Hermod/Hermod/SMTP/`. The
 seventy-second (E-42) asks what is left of a display name in quotes that holds parentheses
 (RFC 5322 §3.2.2, §3.2.4, §3.4); its line numbers refer to `056d0994`, under
-`libs/Hermod/Hermod/SMTP/`.
+`libs/Hermod/Hermod/SMTP/`. The seventy-third (V-44) asks of which sender the "l" and "o"
+macros of SPF are when the local-part in quotes holds an "@" (RFC 7208 §4.1, §7.2, RFC 5321
+§4.1.2); its line numbers refer to `3b0b23eb`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -282,7 +284,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [V-44](#v-44) | low | SPF | The "l" and "o" macros split the sender at its first "@": for `"a@b"@email.example` `%{o}` was `b"@email.example`, and a record that names the sender's domain by it failed mail it lets through | 4 |
 
 ### Closed
 
@@ -4526,6 +4530,23 @@ two empty lines after it; guards: `A_simple_body_with_a_control_character_in_a_l
 
 Fixed: both comparisons are ordinal; a last line of a control character is a line, under every
 culture.
+
+### V-44
+**Open.** **The "l" and "o" macros of SPF split the sender at its first "@"**
+(`DNSVerifications/DNSVerifier.cs:260` to `:262`: `mailFrom.IndexOf('@')`, the local-part before
+it, the domain after it - while `:234` takes the domain it converts to A-labels after the
+*last* one). RFC 7208 §7.2: "l = local-part of <sender>", "o =
+domain of <sender>"; §4.1: "<sender> - the "MAIL FROM" or "HELO" identity". RFC 5321 §4.1.2:
+`Mailbox = Local-part "@" ( Domain / address-literal )`, `Local-part = Dot-string /
+Quoted-string`, `qtextSMTP = %d32-33 / %d35-91 / %d93-126` - an "@" in quotes is part of the
+local-part, and the domain is what follows the last one. For the sender `"a@b"@email.macro.test`
+`%{o}` expanded to `b"@email.macro.test` and `%{l}` to `"a`: `exists:%{o}.o.macro.test` looked up
+`b"@email.macro.test.o.macro.test`, `a:%{o}` the address of `b"@email.macro.test`, `%{or}`
+`test.macro.b"@email` - none of them the names the record means, and so "fail" for a client the
+record lets send. Tests: `The_macros_of_a_sender_are_of_its_last_at` (SpfMacroExpansionTests) -
+four cases, the sender passed to `DNSVerifier.VerifyAsync` as the server passes its MAIL FROM;
+guards: the same test - `%{o}` of a sender without quotes and of one in quotes without an "@",
+and `%{l}` of a sender without quotes.
 
 ## ARC
 
