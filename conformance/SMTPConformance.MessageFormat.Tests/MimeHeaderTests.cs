@@ -258,13 +258,10 @@ public sealed class MimeHeaderTests
             => new TestCaseData(header, expected).SetName($"A display name keeps what its quotes hold: {what}").
                    SetProperty("Finding", "E-42");
 
-        TestCaseData Known(String header, String expected, String what)
-            => Case(header, expected, what).SetCategory(TestCategories.KnownIssue);
-
-        yield return Known("\"Smith (Sales)\" <smith@example.org>",              "Smith (Sales)",       "\"Smith (Sales)\" is Smith (Sales)");
-        yield return Known("\"(none)\" <smith@example.org>",                     "(none)",              "\"(none)\" is (none)");
-        yield return Known("\"Smith, John (Jr.)\" <smith@example.org>",          "Smith, John (Jr.)",   "\"Smith, John (Jr.)\" is Smith, John (Jr.)");
-        yield return Known("\"Smith (Sales)\" (a comment) <smith@example.org>",  "Smith (Sales)",       "\"Smith (Sales)\" (a comment) is Smith (Sales)");
+        yield return Case ("\"Smith (Sales)\" <smith@example.org>",              "Smith (Sales)",       "\"Smith (Sales)\" is Smith (Sales)");
+        yield return Case ("\"(none)\" <smith@example.org>",                     "(none)",              "\"(none)\" is (none)");
+        yield return Case ("\"Smith, John (Jr.)\" <smith@example.org>",          "Smith, John (Jr.)",   "\"Smith, John (Jr.)\" is Smith, John (Jr.)");
+        yield return Case ("\"Smith (Sales)\" (a comment) <smith@example.org>",  "Smith (Sales)",       "\"Smith (Sales)\" (a comment) is Smith (Sales)");
 
         yield return Case ("Smith (Sales) <smith@example.org>",                  "Smith",               "Smith (Sales) without quotes is Smith (a guard for E-42)");
         yield return Case ("\"Smith\" (Sales) <smith@example.org>",              "Smith",               "\"Smith\" (Sales) is Smith (a guard for E-42)");

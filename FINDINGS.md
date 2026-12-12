@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `056d0994`**
-(Styx `6dc4bb30`), which closes every finding of all seventy-one rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `3b0b23eb`**
+(Styx `6dc4bb30`), which closes every finding of all seventy-two rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -282,9 +282,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [E-42](#e-42) | low | message format | A display name in quotes lost what it held in parentheses, as if it were a comment: `"Smith (Sales)" <smith@example.org>` was named Smith, `"(none)"` named nobody - in `MimeMessage`, in `EMail.Parse` and in the To of a reply | 4 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -632,6 +630,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [E-39](#e-39) | medium | message format | `MimeDate.TryParse` threw on a Date whose time or zone was written in digits of another script, and with it `MimeMessage.Parse` and `EMail.Parse` - the message could not be read at all | 5 | [Vanaheimr/Hermod#478](https://github.com/Vanaheimr/Hermod/pull/478) |
 | [E-40](#e-40) | low | message format | A Content-ID that ended in a line feed passed for a msg-id, and `MimeAttachment` wrote the line feed into the header: `Content-ID: <logo@example.org` LF `>` | 3 | [Vanaheimr/Hermod#480](https://github.com/Vanaheimr/Hermod/pull/480) |
 | [E-41](#e-41) | low | message format | `MailReplies.Addressing` compared mailboxes without the case of their local-parts: a reply to all went to one of `Smith@` and `smith@`, and a message from `Alice@example.org` was taken for one's own by `alice@example.org` - the reply went to whom it was sent to, not to Alice | 4 | [Vanaheimr/Hermod#487](https://github.com/Vanaheimr/Hermod/pull/487) |
+| [E-42](#e-42) | low | message format | A display name in quotes lost what it held in parentheses, as if it were a comment: `"Smith (Sales)" <smith@example.org>` was named Smith, `"(none)"` named nobody - in `MimeMessage`, in `EMail.Parse` and in the To of a reply | 4 | [Vanaheimr/Hermod#491](https://github.com/Vanaheimr/Hermod/pull/491) |
 | [I-5](#i-5) | low | DMARC reader | A date_range outside years 1 to 9999 threw `ArgumentOutOfRangeException` | 2 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
 | [I-6](#i-6) | low | DSN | A next hop's status code with leading zeros went into the DSN as it was | 3 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
 | [I-7](#i-7) | low | TLS-RPT ingest | The preamble of the multipart was read as a report part | 1 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
@@ -651,7 +650,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 908 tests for these are part of the merge gate now; the observations the first
+The 912 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -6381,7 +6380,7 @@ Fixed: `Addressing` compares mailboxes by the local-part as it is and the domain
 as `SimpleEMailAddress` does: both get a reply to all, and the reply to Alice goes to Alice.
 
 ### E-42
-**Open.** **A display name in quotes lost what it held in parentheses** (`EMail/Mime/MailboxAddress.cs:177`
+**Closed** in [Vanaheimr/Hermod#491](https://github.com/Vanaheimr/Hermod/pull/491) (`3b0b23eb`). **A display name in quotes lost what it held in parentheses** (`EMail/Mime/MailboxAddress.cs:177`
 to `:183`: `DisplayName` takes the quotes and their backslashes away first; `:189`: then
 `MailAddressParser.StripComments` drops whatever stands in parentheses - by then nothing tells
 the parentheses of a comment from those that were inside the quotes). RFC 5322 §3.2.2: "Strings
@@ -6395,6 +6394,10 @@ backslash-quote happened to come before the parentheses (`"5\" (screen)"`) did t
 them. Tests: `A_display_name_keeps_the_parentheses_its_quotes_hold` (MimeHeaderTests) - four
 cases; guards: the same test - a comment after an unquoted name, and after a quoted one, is no
 part of the name, and the name with a quoted backslash-quote keeps its parentheses.
+
+Fixed: `DisplayName` drops the comments first, with `StripComments`, which knows where a
+quoted-string begins and ends, and takes the quotes away afterwards: `"Smith (Sales)"` is
+Smith (Sales), and a comment after the name, quoted or not, is still no part of it.
 
 ## Reports that arrive
 
