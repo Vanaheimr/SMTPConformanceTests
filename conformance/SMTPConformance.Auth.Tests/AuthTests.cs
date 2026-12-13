@@ -405,7 +405,6 @@ public sealed class AuthTests : HermodServerTestBase
 
 
     [Test(Description = "RFC 6409 §4.3: \"The MSA MUST, by default, issue an error response to the MAIL command if the session has not been authenticated using [SMTP-AUTH]\" - \"Reply code 530 [SMTP-AUTH] is used for this purpose\"; RFC 4954 §6: 530 5.7.0 \"SHOULD be returned by any command other than AUTH, EHLO, HELO, NOOP, RSET, or QUIT when server policy requires authentication\"")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "S-76")]
     public async Task An_unauthenticated_MAIL_on_the_submission_port_is_530()
     {

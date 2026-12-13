@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `5f65b962`**
-(Styx `6dc4bb30`), which closes every finding of all seventy-nine rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `ef5943a7`**
+(Styx `6dc4bb30`), which closes every finding of all eighty rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -303,9 +303,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [S-76](#s-76) | low | server | The submission port took the MAIL of a client that had not authenticated, and its RCPTs, and refused only DATA - where RFC 6409 §4.3 has the MSA refuse MAIL with 530 | 1 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -395,6 +393,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [S-73](#s-73) | low | server | A PLAIN message with a third NUL signed in: the password was what came before it, and whatever followed was dropped | 3 | [Vanaheimr/Hermod#500](https://github.com/Vanaheimr/Hermod/pull/500) |
 | [S-74](#s-74) | low | server | AUTH LOGIN was answered with an empty challenge, `334 `, where the mechanism has the server ask for the user name: "User Name", or the "Username:" some clients wait for | 1 | [Vanaheimr/Hermod#501](https://github.com/Vanaheimr/Hermod/pull/501) |
 | [S-75](#s-75) | low | server | An empty response to the empty challenge of PLAIN or SCRAM-SHA-256 was answered with another empty challenge, as often as it came - and the client's next command was read as a response | 2 | [Vanaheimr/Hermod#502](https://github.com/Vanaheimr/Hermod/pull/502) |
+| [S-76](#s-76) | low | server | The submission port took the MAIL of a client that had not authenticated, and its RCPTs, and refused only DATA - where RFC 6409 §4.3 has the MSA refuse MAIL with 530 | 1 | [Vanaheimr/Hermod#503](https://github.com/Vanaheimr/Hermod/pull/503) |
 | [C-10](#c-10) | low | client | PIPELINING and CHUNKING were never used | 2 | [Vanaheimr/Hermod#127](https://github.com/Vanaheimr/Hermod/pull/127) |
 | [O-1](#o-1) | **high** | outbound | Every reply but EHLO's was read as one line: a multi-line reply shifted all that followed | 5 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
 | [O-2](#o-2) | **high** | outbound | A recipient the next hop refused disappeared: no bounce, no retry | 2 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
@@ -681,7 +680,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 963 tests for these are part of the merge gate now; the observations the first
+The 965 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -2031,7 +2030,7 @@ and a malformed one: PLAIN finds no three parts in it, SCRAM-SHA-256 no GS2 head
 answer 535 5.7.8 - the exchange is over, and the next line is a command again.
 
 ### S-76
-**Open.** **The submission port took the MAIL of a client that had not authenticated**
+**Closed** in [Vanaheimr/Hermod#503](https://github.com/Vanaheimr/Hermod/pull/503) (`ef5943a7`). **The submission port took the MAIL of a client that had not authenticated**
 (`SMTPSession.cs:730`: MAIL asks nothing about authentication, `:1068` to `:1071`: a RCPT is
 taken, "auth check deferred", and `:1110`, `:1258`: DATA and BDAT are refused with 530). RFC 6409
 §4.3: "The MSA MUST, by default, issue an error response to the MAIL command if the session has
@@ -2049,6 +2048,10 @@ which recipients the server has. No message was taken. Tests:
 `An_authenticated_MAIL_on_the_submission_port_is_250`, and `Unauthenticated_submission_is_530` -
 no message is taken, whether the 530 answers MAIL or DATA. (RFC 6409 §6.4 lets an MSA take mail
 to the postmaster with "a reduced degree of authentication" - a MAY Hermod does not use.)
+
+Fixed: with `RequireAuthOnSubmission`, MAIL on the submission port is refused with 530 5.7.0
+until the client has authenticated; RCPT and DATA after it are out of sequence (503). The
+deferred check at RCPT is gone, and DATA and BDAT keep theirs behind the one at MAIL.
 
 ---
 
