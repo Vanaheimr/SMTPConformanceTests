@@ -287,7 +287,10 @@ that mixes right-to-left characters with others (RFC 4013 §2.4, RFC 3454 §6, R
 its line numbers refer to `b708945f`, under `libs/Hermod/Hermod/SMTP/`. The seventy-seventh
 (S-72, S-73) asks what the server makes of the identity a client names: a SCRAM user name sent
 unprepared (RFC 5802 §5.1), and a PLAIN message with more NULs than the two that part it (RFC
-4616 §2); its line numbers refer to `f459b89a`, under `libs/Hermod/Hermod/SMTP/`.
+4616 §2); its line numbers refer to `f459b89a`, under `libs/Hermod/Hermod/SMTP/`. The
+seventy-eighth (S-74) asks what the server says first when a client chooses LOGIN, a mechanism
+in which the server begins (draft-murchison-sasl-login §2.2, RFC 4954 §4, RFC 4422 §3); its line
+numbers refer to `dc7e5a31`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -295,7 +298,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-74](#s-74) | low | server | AUTH LOGIN was answered with an empty challenge, `334 `, where the mechanism has the server ask for the user name: "User Name", or the "Username:" some clients wait for | 1 |
 
 ### Closed
 
@@ -1970,6 +1975,27 @@ them the password.
 
 Fixed: a PLAIN message is exactly three parts; one with a third NUL, whatever follows it, is
 refused with 535 like one with too few.
+
+### S-74
+**Open.** **AUTH LOGIN was answered with an empty challenge** (`SmtpAuthManager.cs:89`: every
+mechanism starts with the challenge "", `SMTPSession.cs:548`: which goes out as `334 `; and
+`LoginAuthHandler.cs:52`: the "Username:" prompt is sent only for a response that is empty - one
+the handler never gets before the first line of the client). draft-murchison-sasl-login §2.2:
+"The server issues the string "User Name" in challenge, and receives a client response", and
+"There is at least one widely deployed client which requires that the challenge strings
+transmitted by the server be "Username:" and "Password:" respectively". RFC 4954 §4: "A server
+challenge is sent as a 334 reply with the text part containing the [BASE64] encoded string
+supplied by the SASL mechanism". An empty challenge is for the other kind of mechanism - RFC
+4422 §3: "Where the mechanism specifies that the first data sent in the exchange is from the
+client to the server and this field is unavailable or unused, the client request is followed by
+an empty challenge", as with PLAIN, SCRAM-SHA-256 and EXTERNAL. LOGIN is not one of them: the
+server asks first. Hermod sent `334 ` with nothing after it, and asked for the password with
+"Password:" after the user name had come - a client that waits for "Username:" before it sends
+the name waits on. Tests: `AUTH_LOGIN_asks_for_the_user_name` (AuthTests). Guards:
+`AUTH_LOGIN_asks_for_the_password` - "Password:" comes as it should. (A LOGIN initial response,
+`AUTH LOGIN` and the user name on one line, is taken as the name; RFC 4954 §4 has a server
+reject an initial response "with a SASL mechanism in which the client does not begin the
+authentication exchange" with 501, but deployed servers take it for LOGIN - no test.)
 
 ---
 

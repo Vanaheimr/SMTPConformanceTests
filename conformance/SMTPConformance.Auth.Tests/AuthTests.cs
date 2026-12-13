@@ -175,6 +175,56 @@ public sealed class AuthTests : HermodServerTestBase
 
     #endregion
 
+    #region S-74: the challenges of LOGIN
+
+    /// <summary>
+    /// The challenges draft-murchison-sasl-login §2.2 has the server issue: "User Name" - the
+    /// draft's example has it with a NUL at the end - or, as it lets the server send instead,
+    /// "Username:"; then "Password", or "Password:".
+    /// </summary>
+    private static readonly String[] UserNameChallenges = [ "User Name", "User Name\0", "Username:" ];
+    private static readonly String[] PasswordChallenges = [ "Password",  "Password\0",  "Password:" ];
+
+
+    [Test(Description = "draft-murchison-sasl-login §2.2: \"The server issues the string \"User Name\" in challenge\" - or \"Username:\", which \"at least one widely deployed client\" requires; RFC 4954 §4: the 334 carries \"the [BASE64] encoded string supplied by the SASL mechanism\"")]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "S-74")]
+    public async Task AUTH_LOGIN_asks_for_the_user_name()
+    {
+
+        var (client, _) = await SubmissionOverTls();
+        await using var __ = client;
+
+        var userPrompt = await client.CommandAsync("AUTH LOGIN");
+
+        Assert.Multiple(() => {
+            Assert.That(userPrompt.Code,           Is.EqualTo(334),                Explain(client));
+            Assert.That(TryUnb64(userPrompt.Text), Is.AnyOf(UserNameChallenges), Explain(client));
+        });
+
+    }
+
+
+    [Test(Description = "draft-murchison-sasl-login §2.2: \"The server then issues the string \"Password\" in challenge\" - or \"Password:\"")]
+    [Property("Finding", "S-74")]
+    public async Task AUTH_LOGIN_asks_for_the_password()
+    {
+
+        var (client, _) = await SubmissionOverTls();
+        await using var __ = client;
+
+        await client.CommandAsync("AUTH LOGIN");
+        var passwordPrompt = await client.CommandAsync(B64(User));
+
+        Assert.Multiple(() => {
+            Assert.That(passwordPrompt.Code,           Is.EqualTo(334),                Explain(client));
+            Assert.That(TryUnb64(passwordPrompt.Text), Is.AnyOf(PasswordChallenges), Explain(client));
+        });
+
+    }
+
+    #endregion
+
     #region Protocol errors
 
     [Test(Description = "RFC 4954 §4: an unsupported mechanism is answered with 504")]
