@@ -295,7 +295,10 @@ what the server answers when a client sends an empty response to the empty chall
 mechanism in which the client begins (RFC 4422 §3, RFC 4616 §2, RFC 5802 §7); its line numbers
 refer to `61a999b3`, under `libs/Hermod/Hermod/SMTP/`. The eightieth (S-76) asks which command
 of a client that has not authenticated the submission port refuses (RFC 6409 §4.3, RFC 4954
-§6); its line numbers refer to `5f65b962`, under `libs/Hermod/Hermod/SMTP/`.
+§6); its line numbers refer to `5f65b962`, under `libs/Hermod/Hermod/SMTP/`. The eighty-first
+(S-77) asks what a response with a bare CR or LF, or with an octet that is no UTF-8, does to the
+AUTH exchange (RFC 4954 §4, RFC 5321 §2.3.8); its line numbers refer to `ef5943a7`, under
+`libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -303,7 +306,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-77](#s-77) | low | server | A response in the AUTH exchange with a bare CR or LF, or with an octet that is no UTF-8, got 500 - and the exchange went on, with the client's next command read as its response; RFC 4954 §4 has a response that cannot be decoded refused with 501, which ends the AUTH command | 3 |
 
 ### Closed
 
@@ -2052,6 +2057,23 @@ to the postmaster with "a reduced degree of authentication" - a MAY Hermod does 
 Fixed: with `RequireAuthOnSubmission`, MAIL on the submission port is refused with 530 5.7.0
 until the client has authenticated; RCPT and DATA after it are out of sequence (503). The
 deferred check at RCPT is gone, and DATA and BDAT keep theirs behind the one at MAIL.
+
+### S-77
+**Open.** **A response the line reader refuses left the AUTH exchange open**
+(`SMTPSession.cs:181` to `:191`: a line with a bare CR or LF, `:197` to `:207`: a line that is
+no UTF-8 - both answered with 500 and `continue`, before `:218` hands a line of the exchange to
+the SASL mechanism, and without ending the exchange). RFC 4954 §4: "If the server cannot
+[BASE64] decode any client response, it MUST reject the AUTH command with a 501 reply (and an
+enhanced status code of 5.5.2)"; a bare CR or LF is no line ending (RFC 5321 §2.3.8: "Conforming
+implementations MUST NOT recognize or generate any other character or character sequence as a
+line terminator"), so it, like an octet such as FF, is a character of the response, and none of
+them is in the base64 alphabet. Hermod answered such a response with 500 5.5.2 - a final reply to
+the AUTH command for the client - and stayed in the exchange: the next line, `NOOP` in the test,
+was taken for the client's response, decoded as base64, and answered 535. A line too long in the
+exchange (`:153`, S-39) and a cancelled exchange already end it. Tests:
+`A_response_the_line_reader_refuses_ends_the_exchange` (SaslExchangeTests; a bare LF, a bare CR,
+an octet that is no UTF-8). Guard: `An_AUTH_command_with_a_bare_LF_begins_no_exchange` - outside
+an exchange, such a line stays a refused command line.
 
 ---
 

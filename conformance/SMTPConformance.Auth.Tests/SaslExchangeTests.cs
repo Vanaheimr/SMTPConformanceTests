@@ -13,7 +13,8 @@ namespace SMTPConformance.Auth.Tests;
 
 /// <summary>
 /// RFC 4954 §4 in its details: how long a SASL response may be, what base64 it is written in,
-/// and what a line too long does to the exchange; RFC 4616 §2: the lengths of PLAIN.
+/// and what a line too long, or one with a bare CR or LF, does to the exchange; RFC 4616 §2: the
+/// lengths of PLAIN.
 /// </summary>
 [TestFixture]
 public sealed class SaslExchangeTests : HermodServerTestBase
@@ -241,6 +242,70 @@ public sealed class SaslExchangeTests : HermodServerTestBase
         Assert.Multiple(() => {
             Assert.That(reply.IsPermanentNegative,  Is.True,             Explain(client));
             Assert.That(noop.Code,                  Is.EqualTo(250),     Explain(client));
+        });
+
+    }
+
+    #endregion
+
+
+    #region S-77: a response the line reader refuses ends the exchange
+
+    public static IEnumerable<TestCaseData> RefusedLines()
+    {
+
+        var response = B64($"\0alice\0{AlicesPassword}");
+
+        TestCaseData Case(String Name, String Response)
+            => new TestCaseData(Response).SetName($"A response with {Name} ends the exchange")
+                                         .SetProperty("Finding", "S-77")
+                                         .SetCategory(TestCategories.KnownIssue);
+
+        yield return Case("a bare LF",                   response.Insert(8, "\n"));
+        yield return Case("a bare CR",                   response.Insert(8, "\r"));
+        yield return Case("an octet that is no UTF-8",   response.Insert(8, "\u00FF"));
+
+    }
+
+
+    [TestCaseSource(nameof(RefusedLines))]
+    [Description("RFC 4954 §4: \"If the server cannot [BASE64] decode any client response, it MUST reject the AUTH command with a 501 reply (and an enhanced status code of 5.5.2)\" - a response with a bare CR or LF (RFC 5321 §2.3.8: no line ending) or with an octet outside the base64 alphabet is no base64 either. The AUTH command is over, and what follows is a command: NOOP is 250")]
+    public async Task A_response_the_line_reader_refuses_ends_the_exchange(String Response)
+    {
+
+        await using var client = await SubmissionOverTls();
+
+        var challenge = await client.CommandAsync("AUTH PLAIN");
+        Assume.That(challenge.Code, Is.EqualTo(334), Explain(client));
+
+        // Written as octets: Latin-1 maps U+00FF to the single octet FF.
+        await client.WriteRawAsync(Response + "\r\n");
+        var reply = await client.ReadReplyAsync();
+        var noop  = await client.CommandAsync("NOOP");
+
+        Assert.Multiple(() => {
+            Assert.That(reply.Code,          Is.EqualTo(501),     Explain(client));
+            Assert.That(reply.EnhancedCode,  Is.EqualTo("5.5.2"), Explain(client));
+            Assert.That(noop.Code,           Is.EqualTo(250),     "NOOP is a command, not a SASL response" + Explain(client));
+        });
+
+    }
+
+
+    [Test(Description = "RFC 5321 §2.3.8: an AUTH command with a bare LF in its initial response is refused as a command line, and no exchange begins: NOOP is 250. A guard for S-77")]
+    [Property("Finding", "S-77")]
+    public async Task An_AUTH_command_with_a_bare_LF_begins_no_exchange()
+    {
+
+        await using var client = await SubmissionOverTls();
+
+        await client.WriteRawAsync("AUTH PLAIN " + B64($"\0alice\0{AlicesPassword}").Insert(8, "\n") + "\r\n");
+        var reply = await client.ReadReplyAsync();
+        var noop  = await client.CommandAsync("NOOP");
+
+        Assert.Multiple(() => {
+            Assert.That(reply.IsPermanentNegative,  Is.True,          Explain(client));
+            Assert.That(noop.Code,                  Is.EqualTo(250),  Explain(client));
         });
 
     }

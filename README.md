@@ -13,7 +13,11 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-13, Hermod `ef5943a7`):** 1917 tests, **all pass**. An eightieth round
+**State (2026-12-14, Hermod `ef5943a7`):** 1921 tests, 1918 pass, 3 fail. An eighty-first round
+asked what a response with a bare CR or LF, or with an octet that is no UTF-8, does to the AUTH
+exchange - 4 tests, 1 finding: it got 500 and the exchange went on, the next command read as the
+response, where RFC 4954 §4 has it refused with 501 ([S-77](FINDINGS.md#s-77)).
+An eightieth round
 asked which command of a client that has not authenticated the submission port refuses - 2
 tests, 1 finding: it took MAIL and the RCPTs and refused only DATA, where RFC 6409 §4.3 has MAIL
 refused with 530 ([S-76](FINDINGS.md#s-76)). Fixed in [#503](https://github.com/Vanaheimr/Hermod/pull/503).
@@ -837,7 +841,8 @@ vectors, and the four Linux tools.
 | draft-murchison-sasl-login §2.2, RFC 4954 §4, RFC 4422 §3: the challenges of LOGIN - the user name asked for first, then the password | 2 | 0 | ~~S-74~~ fixed |
 | RFC 4422 §3, RFC 4616 §2, RFC 5802 §7: an empty response to the empty challenge of PLAIN and SCRAM-SHA-256; an empty initial response | 4 | 0 | ~~S-75~~ fixed |
 | RFC 6409 §4.3, RFC 4954 §6: the MAIL of a client that has not authenticated on the submission port; of one that has | 2 | 0 | ~~S-76~~ fixed |
-| **Total** | **1917** | **0** | |
+| RFC 4954 §4, RFC 5321 §2.3.8: a response in the AUTH exchange with a bare CR, a bare LF, an octet that is no UTF-8; an AUTH command with a bare LF | 4 | 3 | S-77 |
+| **Total** | **1921** | **3** | |
 
 ## External test partners
 
