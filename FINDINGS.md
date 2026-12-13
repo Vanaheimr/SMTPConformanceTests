@@ -282,7 +282,9 @@ has a local-part in quotes that holds an "@" (RFC 8098 §3, RFC 5321 §4.1.2, RF
 its line numbers refer to `e61a6b46`, under `libs/Hermod/Hermod/SMTP/`. The seventy-fifth (E-43)
 asks how the description of a List-Id reads when its phrase has several words, some of them in
 quotes (RFC 2919 §3, RFC 5322 §3.2.5); its line numbers refer to `ea492af4`, under
-`libs/Hermod/Hermod/SMTP/`.
+`libs/Hermod/Hermod/SMTP/`. The seventy-sixth (S-71) asks what SASLprep makes of a password
+that mixes right-to-left characters with others (RFC 4013 §2.4, RFC 3454 §6, RFC 5802 §2.2);
+its line numbers refer to `b708945f`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -290,7 +292,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-71](#s-71) | low | server | SASLprep took an LCat character for a letter: a Hebrew or Arabic password with a Devanagari or Thai digit passed the bidirectional check, one with a MODIFIER LETTER PRIME failed it - and with SCRAM was then hashed unprepared | 6 |
 
 ### Closed
 
@@ -1891,6 +1895,31 @@ parenthesis, an underscore, a bare LF; guard: `The_Received_line_names_the_clien
 Fixed: the server takes the reverse name into the Received line only if it is a Domain - labels
 of letters, digits and hyphens, checked to the end of the name, a final line feed too - and writes
 "unknown" otherwise, as it does when there is no PTR record.
+
+### S-71
+**Open.** **SASLprep took an LCat character for a letter** (`SaslPrep.cs:95`: an LCat character
+is one of the general categories of letters and spacing marks that is not in table D.1, and
+`:157`: a string with a RandALCat character is refused when it has one). RFC 4013 §2.4: "This
+profile specifies checking bidirectional strings as described in [StringPrep, Section 6]"; RFC
+3454 §6: "an "LCat character" is a character that has Unicode bidirectional category "L"", and
+"If a string contains any RandALCat character, the string MUST NOT contain any LCat character";
+table D.2 "lists all the characters that belong to Unicode bidirectonal category "L"", "derived
+from [Unicode3.2]". Category "L" is not the letters: it has the digits, the punctuation and the
+signs of the scripts written left to right - DEVANAGARI DIGIT ZERO, THAI DIGIT ONE, ARMENIAN FULL
+STOP - and not every letter: MODIFIER LETTER PRIME and CARON are "ON". So `SaslPrep.Prepare`
+passed alef, DEVANAGARI DIGIT ZERO, alef, which SASLprep refuses, and refused alef, MODIFIER
+LETTER PRIME, alef, which SASLprep leaves as it is. SCRAM's Normalize(password) (RFC 5802 §2.2)
+then hashed such a password as it was, not prepared: alef, prime, SOFT HYPHEN, alef was hashed
+with its soft hyphen, and a client that proves it knows the prepared alef, prime, alef - the
+soft hyphen mapped to nothing (RFC 4013 §2.1) - was refused with 535. The server's
+`ScramCredentialGenerator` and `FileUserStore` and the submission client's `ScramSha256Client`
+all go through it. The expected values were checked against Python's `stringprep` module, made
+of the tables of RFC 3454. Tests: `SASLprep_reads_LCat_as_the_bidirectional_category_L`
+(SaslPrepTests) - five cases; `A_Hebrew_password_with_a_modifier_letter_prime_is_prepared_as_SASLprep_has_it`
+(ScramTests). Guards: the same test - aleph 1 beh of RFC 3454 §6, a Latin letter among Hebrew,
+two Hebrew letters; the seven examples of RFC 4013 §3
+(`SASLprep_does_with_the_examples_of_RFC_4013_what_RFC_4013_says`); and
+`A_Hebrew_password_with_a_digit_is_prepared_as_SASLprep_has_it` (ScramTests).
 
 ---
 

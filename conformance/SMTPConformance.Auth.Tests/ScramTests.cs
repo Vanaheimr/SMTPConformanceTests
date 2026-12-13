@@ -25,6 +25,16 @@ public sealed class ScramTests : HermodServerTestBase
     // combining diaeresis. SASLprep (RFC 4013 §2.2, NFKC) makes it the "Ä" of U+00C4.
     private const String Decomposed      = "Äpfelbaum";
 
+    // Hebrew with a MODIFIER LETTER PRIME and a SOFT HYPHEN: SASLprep maps the soft hyphen to
+    // nothing (RFC 4013 §2.1), and the prime - bidirectional category "ON" in Unicode 3.2, no
+    // LCat character - lets the string pass the bidirectional check (RFC 3454 §6).
+    private const String HebrewPrime     = "\u05D0\u02B9\u00AD\u05D0";
+    private const String HebrewPrimeSasl = "\u05D0\u02B9\u05D0";
+
+    // Hebrew with a digit and a SOFT HYPHEN: "1" is "EN", no LCat character either.
+    private const String HebrewDigit     = "\u05D0\u00AD1\u05D0";
+    private const String HebrewDigitSasl = "\u05D01\u05D0";
+
     protected override HermodSmtpServerFixtureOptions Options
 
         => new() {
@@ -33,7 +43,9 @@ public sealed class ScramTests : HermodServerTestBase
                               new("bob",   Password),
                               new("a=b",   Password),
                               new("a,b",   Password),
-                              new("bjoern", Decomposed) ]
+                              new("bjoern", Decomposed),
+                              new("dalet",  HebrewPrime),
+                              new("aleph",  HebrewDigit) ]
            };
 
 
@@ -236,6 +248,38 @@ public sealed class ScramTests : HermodServerTestBase
         await using var client = await SubmissionOverTls();
 
         var exchange = await Exchange(client, new ScramSha256("alice", Password) { NormalizePassword = true });
+
+        Assert.That(Authenticated(exchange), Is.True, Explain(client));
+
+    }
+
+    #endregion
+
+    #region S-71: SASLprep's bidirectional check
+
+    [Test(Description = "RFC 5802 §2.2: SaltedPassword := Hi(Normalize(password), salt, i), Normalize(str) is SASLprep; RFC 4013 §2.4 and RFC 3454 §6: \"an \"LCat character\" is a character that has Unicode bidirectional category \"L\"\" - MODIFIER LETTER PRIME is \"ON\", so a Hebrew password with it and a SOFT HYPHEN is prepared, the soft hyphen gone, and a client that proves it knows the prepared password is authenticated")]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "S-71")]
+    public async Task A_Hebrew_password_with_a_modifier_letter_prime_is_prepared_as_SASLprep_has_it()
+    {
+
+        await using var client = await SubmissionOverTls();
+
+        var exchange = await Exchange(client, new ScramSha256("dalet", HebrewPrimeSasl));
+
+        Assert.That(Authenticated(exchange), Is.True, Explain(client));
+
+    }
+
+
+    [Test(Description = "RFC 5802 §2.2, RFC 3454 §6: a Hebrew password with a digit (\"EN\") and a SOFT HYPHEN is prepared, the soft hyphen gone - a guard for S-71")]
+    [Property("Finding", "S-71")]
+    public async Task A_Hebrew_password_with_a_digit_is_prepared_as_SASLprep_has_it()
+    {
+
+        await using var client = await SubmissionOverTls();
+
+        var exchange = await Exchange(client, new ScramSha256("aleph", HebrewDigitSasl));
 
         Assert.That(Authenticated(exchange), Is.True, Explain(client));
 
