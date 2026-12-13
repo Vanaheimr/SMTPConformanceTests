@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `dc7e5a31`**
-(Styx `6dc4bb30`), which closes every finding of all seventy-seven rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `61a999b3`**
+(Styx `6dc4bb30`), which closes every finding of all seventy-eight rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -298,9 +298,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [S-74](#s-74) | low | server | AUTH LOGIN was answered with an empty challenge, `334 `, where the mechanism has the server ask for the user name: "User Name", or the "Username:" some clients wait for | 1 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -388,6 +386,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [S-71](#s-71) | low | server | SASLprep took an LCat character for a letter: a Hebrew or Arabic password with a Devanagari or Thai digit passed the bidirectional check, one with a MODIFIER LETTER PRIME failed it - and with SCRAM was then hashed unprepared | 6 | [Vanaheimr/Hermod#498](https://github.com/Vanaheimr/Hermod/pull/498) |
 | [S-72](#s-72) | low | server | The SCRAM user name was looked up as the client sent it, not prepared with SASLprep: a client that sent `ju` and a combining diaeresis `rgen`, or RFC 4013's `I` SOFT HYPHEN `X`, was refused for the account `jürgen` or `IX` with the right password | 3 | [Vanaheimr/Hermod#500](https://github.com/Vanaheimr/Hermod/pull/500) |
 | [S-73](#s-73) | low | server | A PLAIN message with a third NUL signed in: the password was what came before it, and whatever followed was dropped | 3 | [Vanaheimr/Hermod#500](https://github.com/Vanaheimr/Hermod/pull/500) |
+| [S-74](#s-74) | low | server | AUTH LOGIN was answered with an empty challenge, `334 `, where the mechanism has the server ask for the user name: "User Name", or the "Username:" some clients wait for | 1 | [Vanaheimr/Hermod#501](https://github.com/Vanaheimr/Hermod/pull/501) |
 | [C-10](#c-10) | low | client | PIPELINING and CHUNKING were never used | 2 | [Vanaheimr/Hermod#127](https://github.com/Vanaheimr/Hermod/pull/127) |
 | [O-1](#o-1) | **high** | outbound | Every reply but EHLO's was read as one line: a multi-line reply shifted all that followed | 5 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
 | [O-2](#o-2) | **high** | outbound | A recipient the next hop refused disappeared: no bounce, no retry | 2 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
@@ -674,7 +673,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 957 tests for these are part of the merge gate now; the observations the first
+The 959 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -1977,7 +1976,7 @@ Fixed: a PLAIN message is exactly three parts; one with a third NUL, whatever fo
 refused with 535 like one with too few.
 
 ### S-74
-**Open.** **AUTH LOGIN was answered with an empty challenge** (`SmtpAuthManager.cs:89`: every
+**Closed** in [Vanaheimr/Hermod#501](https://github.com/Vanaheimr/Hermod/pull/501) (`61a999b3`). **AUTH LOGIN was answered with an empty challenge** (`SmtpAuthManager.cs:89`: every
 mechanism starts with the challenge "", `SMTPSession.cs:548`: which goes out as `334 `; and
 `LoginAuthHandler.cs:52`: the "Username:" prompt is sent only for a response that is empty - one
 the handler never gets before the first line of the client). draft-murchison-sasl-login §2.2:
@@ -1996,6 +1995,10 @@ the name waits on. Tests: `AUTH_LOGIN_asks_for_the_user_name` (AuthTests). Guard
 `AUTH LOGIN` and the user name on one line, is taken as the name; RFC 4954 §4 has a server
 reject an initial response "with a SASL mechanism in which the client does not begin the
 authentication exchange" with 501, but deployed servers take it for LOGIN - no test.)
+
+Fixed: a mechanism in which the server begins has a first challenge of its own, and LOGIN's is
+"Username:"; AUTH LOGIN is answered with it. PLAIN, SCRAM-SHA-256 and EXTERNAL keep the empty
+challenge. The response to "Username:" is the user name, an empty one too.
 
 ---
 

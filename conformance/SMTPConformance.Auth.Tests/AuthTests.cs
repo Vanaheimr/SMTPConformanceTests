@@ -187,7 +187,6 @@ public sealed class AuthTests : HermodServerTestBase
 
 
     [Test(Description = "draft-murchison-sasl-login §2.2: \"The server issues the string \"User Name\" in challenge\" - or \"Username:\", which \"at least one widely deployed client\" requires; RFC 4954 §4: the 334 carries \"the [BASE64] encoded string supplied by the SASL mechanism\"")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "S-74")]
     public async Task AUTH_LOGIN_asks_for_the_user_name()
     {

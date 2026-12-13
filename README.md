@@ -13,10 +13,10 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-13, Hermod `dc7e5a31`):** 1911 tests, 1910 pass, 1 fail. A seventy-eighth
+**State (2026-12-13, Hermod `61a999b3`):** 1911 tests, **all pass**. A seventy-eighth
 round asked what the server says first when a client chooses LOGIN - 2 tests, 1 finding: it
 answered `AUTH LOGIN` with an empty `334 `, not with the "User Name" or "Username:" the mechanism
-has it ask for ([S-74](FINDINGS.md#s-74)).
+has it ask for ([S-74](FINDINGS.md#s-74)). Fixed in [#501](https://github.com/Vanaheimr/Hermod/pull/501).
 A seventy-seventh
 round asked what the server makes of the identity a client names - 10 tests, 2 findings: a
 SCRAM user name was looked up as it was sent, not prepared with SASLprep, so `ju` and a combining
@@ -826,8 +826,8 @@ vectors, and the four Linux tools.
 | RFC 2919 §3, RFC 5322 §3.2.5: the description of a List-Id, a phrase of several words - a word in quotes among words without, two in quotes; RFC 2919's examples, a quoted-pair, parentheses in quotes | 8 | 0 | ~~E-43~~ fixed |
 | RFC 4013 §2.4, §3, RFC 3454 §6, RFC 5802 §2.2: SASLprep - the examples of RFC 4013, the bidirectional check of a string with right-to-left characters and digits, punctuation, modifier letters; a SCRAM password prepared so | 17 | 0 | ~~S-71~~ fixed |
 | RFC 5802 §5.1, RFC 4013 §3, RFC 4616 §2: the identity a client names - a SCRAM user name sent decomposed, with a soft hyphen, as a Roman numeral; a PLAIN message with a third NUL | 10 | 0 | ~~S-72~~, ~~S-73~~ fixed |
-| draft-murchison-sasl-login §2.2, RFC 4954 §4, RFC 4422 §3: the challenges of LOGIN - the user name asked for first, then the password | 2 | 1 | S-74 |
-| **Total** | **1911** | **1** | |
+| draft-murchison-sasl-login §2.2, RFC 4954 §4, RFC 4422 §3: the challenges of LOGIN - the user name asked for first, then the password | 2 | 0 | ~~S-74~~ fixed |
+| **Total** | **1911** | **0** | |
 
 ## External test partners
 
