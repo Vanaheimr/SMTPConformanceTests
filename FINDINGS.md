@@ -290,7 +290,10 @@ unprepared (RFC 5802 §5.1), and a PLAIN message with more NULs than the two tha
 4616 §2); its line numbers refer to `f459b89a`, under `libs/Hermod/Hermod/SMTP/`. The
 seventy-eighth (S-74) asks what the server says first when a client chooses LOGIN, a mechanism
 in which the server begins (draft-murchison-sasl-login §2.2, RFC 4954 §4, RFC 4422 §3); its line
-numbers refer to `dc7e5a31`, under `libs/Hermod/Hermod/SMTP/`.
+numbers refer to `dc7e5a31`, under `libs/Hermod/Hermod/SMTP/`. The seventy-ninth (S-75) asks
+what the server answers when a client sends an empty response to the empty challenge of a
+mechanism in which the client begins (RFC 4422 §3, RFC 4616 §2, RFC 5802 §7); its line numbers
+refer to `61a999b3`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -298,7 +301,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-75](#s-75) | low | server | An empty response to the empty challenge of PLAIN or SCRAM-SHA-256 was answered with another empty challenge, as often as it came - and the client's next command was read as a response | 2 |
 
 ### Closed
 
@@ -1999,6 +2004,24 @@ authentication exchange" with 501, but deployed servers take it for LOGIN - no t
 Fixed: a mechanism in which the server begins has a first challenge of its own, and LOGIN's is
 "Username:"; AUTH LOGIN is answered with it. PLAIN, SCRAM-SHA-256 and EXTERNAL keep the empty
 challenge. The response to "Username:" is the user name, an empty one too.
+
+### S-75
+**Open.** **An empty response to the empty challenge was answered with another empty challenge**
+(`PlainAuthHandler.cs:40` and `ScramSha256AuthHandler.cs:79`: an empty response is taken for "no
+response yet", and `:43`, `:82` answer it with the challenge ""). RFC 4422 §3: an exchange is a
+request "followed by one or more pairs of challenges from the server and responses from the
+client, followed by a message from the server indicating the outcome of the authentication
+exchange"; RFC 4616 §2: "The mechanism consists of a single message" - `message = [authzid]
+UTF8NUL authcid UTF8NUL passwd`, which is never empty -; RFC 5802 §7 has the client-first-message
+begin with a gs2-header, and it is never empty either. `AUTH PLAIN`, `334 `, an empty line: the
+client has sent its one message, an empty and malformed one, and the next thing is the outcome.
+Hermod sent `334 ` again - for every empty line, as long as they came -, and the command the
+client sent after it, a NOOP, was read as the response and answered with 535. The same empty
+response as an initial response, `AUTH PLAIN =`, is answered with the outcome. Tests:
+`An_empty_response_to_the_empty_challenge_ends_the_exchange` (SaslExchangeTests) - PLAIN and
+SCRAM-SHA-256. Guards: `An_empty_initial_response_ends_the_exchange` - `AUTH PLAIN =` and `AUTH
+SCRAM-SHA-256 =`. (EXTERNAL takes an empty response for the empty authorization identity, as RFC
+4422 Appendix A.1 has it; LOGIN, since S-74, for the empty user name.)
 
 ---
 

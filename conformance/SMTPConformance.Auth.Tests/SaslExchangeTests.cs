@@ -198,6 +198,56 @@ public sealed class SaslExchangeTests : HermodServerTestBase
 
     #endregion
 
+
+    #region S-75: an empty response to the empty challenge
+
+    [TestCase("PLAIN",          TestName = "An empty response to the empty challenge ends the exchange: PLAIN")]
+    [TestCase("SCRAM-SHA-256",  TestName = "An empty response to the empty challenge ends the exchange: SCRAM-SHA-256")]
+    [Description("RFC 4422 §3: an exchange is a request, \"one or more pairs of challenges from the server and responses from the client, followed by a message from the server indicating the outcome\"; RFC 4616 §2: \"The mechanism consists of a single message\" - an empty one is no PLAIN message; RFC 5802 §7: the client-first-message begins with a gs2-header, and is no empty one either. The response to the empty challenge is answered with the outcome, not with another empty challenge")]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "S-75")]
+    public async Task An_empty_response_to_the_empty_challenge_ends_the_exchange(String Mechanism)
+    {
+
+        await using var client = await SubmissionOverTls();
+
+        var challenge = await client.CommandAsync("AUTH " + Mechanism);
+        Assume.That(challenge.Code, Is.EqualTo(334), Explain(client));
+        Assume.That(challenge.Text, Is.Empty,         Explain(client));
+
+        var reply = await client.CommandAsync("");
+        var noop  = await client.CommandAsync("NOOP");
+
+        Assert.Multiple(() => {
+            Assert.That(reply.Code,                 Is.Not.EqualTo(334), Explain(client));
+            Assert.That(reply.IsPermanentNegative,  Is.True,             Explain(client));
+            Assert.That(noop.Code,                  Is.EqualTo(250),     Explain(client));
+        });
+
+    }
+
+
+    [TestCase("PLAIN",          TestName = "An empty initial response ends the exchange: PLAIN")]
+    [TestCase("SCRAM-SHA-256",  TestName = "An empty initial response ends the exchange: SCRAM-SHA-256")]
+    [Description("RFC 4954 §4: an initial response of zero length is \"a single equals sign (\"=\")\" - an empty PLAIN message, an empty client-first-message: answered with the outcome. A guard for S-75")]
+    [Property("Finding", "S-75")]
+    public async Task An_empty_initial_response_ends_the_exchange(String Mechanism)
+    {
+
+        await using var client = await SubmissionOverTls();
+
+        var reply = await client.CommandAsync("AUTH " + Mechanism + " =");
+        var noop  = await client.CommandAsync("NOOP");
+
+        Assert.Multiple(() => {
+            Assert.That(reply.IsPermanentNegative,  Is.True,             Explain(client));
+            Assert.That(noop.Code,                  Is.EqualTo(250),     Explain(client));
+        });
+
+    }
+
+    #endregion
+
 }
 
 
