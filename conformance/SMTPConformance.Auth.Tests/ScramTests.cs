@@ -12,7 +12,8 @@ namespace SMTPConformance.Auth.Tests;
 /// RFC 5802 and RFC 7677 in the details of the exchange, against Hermod's submission port:
 /// how the server-final-message travels in SMTP (RFC 4422 §3, RFC 4954 §4), the channel
 /// binding flag and the c= attribute (RFC 5802 §6), the authorization identity, user names
-/// with "=" and ",", mandatory extensions (§5.1), and the normalization of passwords (§2.2).
+/// with "=" and ",", mandatory extensions (§5.1), the preparation of user names (§5.1) and the
+/// normalization of passwords (§2.2).
 /// The client half is the suite's own <see cref="ScramSha256"/>.
 /// </summary>
 [TestFixture]
@@ -35,6 +36,11 @@ public sealed class ScramTests : HermodServerTestBase
     private const String HebrewDigit     = "\u05D0\u00AD1\u05D0";
     private const String HebrewDigitSasl = "\u05D01\u05D0";
 
+    // User names as SASLprep has them (RFC 4013 §2): "j" "ü" "rgen" with the U+00FC of NFKC,
+    // and "IX" - the prepared form of RFC 4013 §3's "I<U+00AD>X" and "<U+2168>".
+    private const String Juergen         = "j\u00FCrgen";
+    private const String IX              = "IX";
+
     protected override HermodSmtpServerFixtureOptions Options
 
         => new() {
@@ -45,7 +51,9 @@ public sealed class ScramTests : HermodServerTestBase
                               new("a,b",   Password),
                               new("bjoern", Decomposed),
                               new("dalet",  HebrewPrime),
-                              new("aleph",  HebrewDigit) ]
+                              new("aleph",  HebrewDigit),
+                              new(Juergen,  Password),
+                              new(IX,       Password) ]
            };
 
 
@@ -279,6 +287,45 @@ public sealed class ScramTests : HermodServerTestBase
         await using var client = await SubmissionOverTls();
 
         var exchange = await Exchange(client, new ScramSha256("aleph", HebrewDigitSasl));
+
+        Assert.That(Authenticated(exchange), Is.True, Explain(client));
+
+    }
+
+    #endregion
+
+    #region S-72: the user name, prepared with SASLprep
+
+    [TestCase("ju\u0308rgen",  Juergen,  TestName = "A user name is prepared with SASLprep: u and a COMBINING DIAERESIS are the account j\u00FCrgen")]
+    [TestCase("I\u00ADX",      IX,       TestName = "A user name is prepared with SASLprep: RFC 4013 §3, I SOFT HYPHEN X is the account IX")]
+    [TestCase("\u2168",        IX,       TestName = "A user name is prepared with SASLprep: RFC 4013 §3, ROMAN NUMERAL NINE is the account IX")]
+    [Test(Description = "RFC 5802 §5.1, n: \"Upon receipt of the username by the server, the server MUST either prepare it using the \"SASLprep\" profile [RFC4013] of the \"stringprep\" algorithm [RFC3454] treating it as a query string (i.e., unassigned Unicode codepoints are allowed) or otherwise be prepared to do SASLprep-aware string comparisons and/or index lookups\" - the client SHOULD prepare it, the server MUST, and a client that sends the name unprepared is authenticated as the account it names")]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "S-72")]
+    public async Task A_user_name_is_prepared_with_SASLprep(String Sent, String Account)
+    {
+
+        Assume.That(Sent, Is.Not.EqualTo(Account));
+
+        await using var client = await SubmissionOverTls();
+
+        var exchange = await Exchange(client, new ScramSha256(Sent, Password));
+
+        Assert.That(Authenticated(exchange), Is.True, Explain(client));
+
+    }
+
+
+    [TestCase(Juergen,  TestName = "A prepared user name is authenticated: j\u00FCrgen (a guard for S-72)")]
+    [TestCase(IX,       TestName = "A prepared user name is authenticated: IX (a guard for S-72)")]
+    [Test(Description = "RFC 5802 §5.1, n: the client SHOULD prepare the user name with SASLprep - a name sent prepared is the account's own")]
+    [Property("Finding", "S-72")]
+    public async Task A_prepared_user_name_is_authenticated(String Sent)
+    {
+
+        await using var client = await SubmissionOverTls();
+
+        var exchange = await Exchange(client, new ScramSha256(Sent, Password));
 
         Assert.That(Authenticated(exchange), Is.True, Explain(client));
 

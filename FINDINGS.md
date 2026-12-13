@@ -284,7 +284,10 @@ asks how the description of a List-Id reads when its phrase has several words, s
 quotes (RFC 2919 §3, RFC 5322 §3.2.5); its line numbers refer to `ea492af4`, under
 `libs/Hermod/Hermod/SMTP/`. The seventy-sixth (S-71) asks what SASLprep makes of a password
 that mixes right-to-left characters with others (RFC 4013 §2.4, RFC 3454 §6, RFC 5802 §2.2);
-its line numbers refer to `b708945f`, under `libs/Hermod/Hermod/SMTP/`.
+its line numbers refer to `b708945f`, under `libs/Hermod/Hermod/SMTP/`. The seventy-seventh
+(S-72, S-73) asks what the server makes of the identity a client names: a SCRAM user name sent
+unprepared (RFC 5802 §5.1), and a PLAIN message with more NULs than the two that part it (RFC
+4616 §2); its line numbers refer to `f459b89a`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -292,7 +295,10 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-72](#s-72) | low | server | The SCRAM user name was looked up as the client sent it, not prepared with SASLprep: a client that sent `ju` and a combining diaeresis `rgen`, or RFC 4013's `I` SOFT HYPHEN `X`, was refused for the account `jürgen` or `IX` with the right password | 3 |
+| [S-73](#s-73) | low | server | A PLAIN message with a third NUL signed in: the password was what came before it, and whatever followed was dropped | 3 |
 
 ### Closed
 
@@ -1924,6 +1930,38 @@ Fixed: `SaslPrep` has table D.2 itself now - its 360 ranges, checked code point 
 against Python's `stringprep` - and an LCat character is one in that table, not one of a
 general category. Alef, Devanagari zero, alef is refused, alef, prime, alef stays as it is, and
 a SCRAM password with a prime and a soft hyphen is hashed prepared.
+
+### S-72
+**Open.** **The SCRAM user name was looked up as the client sent it** (`ScramSha256AuthHandler.cs:136`:
+the name is the decoded saslname, and `:163`: it goes to the user store as it is). RFC 5802
+§5.1, n: "Before sending the username to the server, the client SHOULD prepare the username
+using the "SASLprep" profile [RFC4013]", and "Upon receipt of the username by the server, the
+server MUST either prepare it using the "SASLprep" profile [RFC4013] of the "stringprep"
+algorithm [RFC3454] treating it as a query string (i.e., unassigned Unicode codepoints are
+allowed) or otherwise be prepared to do SASLprep-aware string comparisons and/or index lookups".
+The client's preparation is a SHOULD, the server's a MUST: a client that sends `ju` and a
+COMBINING DIAERESIS `rgen` - as a system that writes Unicode decomposed has it - names the
+account `jürgen`, and RFC 4013 §3's `I` SOFT HYPHEN `X` and ROMAN NUMERAL NINE name `IX`. Hermod
+asked its user store for the name as it came, found no account, went on with made-up
+credentials, and answered the right password with 535. The password has been prepared since S-26;
+the name was not. (PLAIN hands its authcid to the user store as it came as well; RFC 4616 §2 only
+RECOMMENDs SASLprep there, and the comparison is the store's - no test.) Tests:
+`A_user_name_is_prepared_with_SASLprep` (ScramTests) - three cases. Guards:
+`A_prepared_user_name_is_authenticated` - `jürgen` and `IX` sent as they are.
+
+### S-73
+**Open.** **A PLAIN message with a third NUL signed in** (`PlainAuthHandler.cs:51`: the message is
+split at every NUL, `:53`: fewer than three parts are refused, and `:61`: the password is the third
+part, whatever follows). RFC 4616 §2: `message = [authzid] UTF8NUL authcid UTF8NUL passwd`,
+`passwd = 1*SAFE`, SAFE is "any UTF-8 encoded Unicode character except NUL", and "the NUL (U+0000)
+character MUST NOT appear in authzid, authcid, or passwd productions". So `\0alice\0` her password
+`\0tail` is no PLAIN message - and Hermod signed alice in with it: the password was checked up to
+the third NUL, and what came after it, a tail or a whole second message, was dropped without a
+word. A password is all of what follows the second NUL, or the message is malformed. Tests:
+`A_PLAIN_message_with_a_third_NUL_is_refused` (PlainIdentityTests) - three cases: a NUL at the
+end, a NUL and more, a second message after the first. Guards: `A_PLAIN_message_of_three_parts_signs_in`
+and `A_password_of_any_characters_but_NUL_signs_in` - a space, `:`, `,`, `=` and an `ä` are all of
+them the password.
 
 ---
 

@@ -2,13 +2,15 @@ using System.Text;
 
 using NUnit.Framework;
 
+using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
 namespace SMTPConformance.Auth.Tests;
 
 /// <summary>
-/// RFC 4616 §2: whose password a PLAIN message carries, and whom it may act as.
+/// RFC 4616 §2: whose password a PLAIN message carries, whom it may act as, and the form of the
+/// message: three parts, two NULs.
 /// </summary>
 [TestFixture]
 public sealed class PlainIdentityTests : HermodServerTestBase
@@ -112,6 +114,55 @@ public sealed class PlainIdentityTests : HermodServerTestBase
         Assert.That(reply.Code, Is.Not.EqualTo(235), Explain(client));
 
     }
+
+
+    #region S-73: a NUL in the password
+
+    [TestCase("\0",                TestName = "A PLAIN message with a third NUL is refused: the password and a NUL")]
+    [TestCase("\0tail",            TestName = "A PLAIN message with a third NUL is refused: the password, a NUL and more")]
+    [TestCase("\0alice\0x",       TestName = "A PLAIN message with a third NUL is refused: the password, then a second message")]
+    [Test(Description = "RFC 4616 §2: message = [authzid] UTF8NUL authcid UTF8NUL passwd, passwd = 1*SAFE, SAFE is \"any UTF-8 encoded Unicode character except NUL\", and \"the NUL (U+0000) character MUST NOT appear in authzid, authcid, or passwd productions\" - alice's password with a NUL and more after it is no PLAIN message, and does not sign in")]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "S-73")]
+    public async Task A_PLAIN_message_with_a_third_NUL_is_refused(String After)
+    {
+
+        var (client, reply) = await Plain("", "alice", AlicesPassword + After);
+        await using var _ = client;
+
+        Assert.That(reply.Code, Is.Not.EqualTo(235), Explain(client));
+
+    }
+
+
+    [Test(Description = "RFC 4616 §2: no authzid, the authcid, a NUL, the password - the form of a PLAIN message, and alice is signed in (a guard for S-73)")]
+    [Property("Finding", "S-73")]
+    public async Task A_PLAIN_message_of_three_parts_signs_in()
+    {
+
+        var (client, reply) = await Plain("", "alice", AlicesPassword);
+        await using var _ = client;
+
+        Assert.That(reply.Code, Is.EqualTo(235), Explain(client));
+
+    }
+
+
+    [Test(Description = "RFC 4616 §2: passwd = 1*SAFE, \"any UTF-8 encoded Unicode character except NUL\" - a password with a space, punctuation and a non-ASCII letter in it is all of it the password (a guard for S-73)")]
+    [Property("Finding", "S-73")]
+    public async Task A_password_of_any_characters_but_NUL_signs_in()
+    {
+
+        Server.Users.Add("dora", "p\u00E4ss w:rd,=");
+
+        var (client, reply) = await Plain("", "dora", "p\u00E4ss w:rd,=");
+        await using var _ = client;
+
+        Assert.That(reply.Code, Is.EqualTo(235), Explain(client));
+
+    }
+
+    #endregion
 
 }
 
