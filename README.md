@@ -13,11 +13,11 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-13, Hermod `b708945f`):** 1899 tests, 1893 pass, 6 fail. A seventy-sixth round
+**State (2026-12-13, Hermod `f459b89a`):** 1899 tests, **all pass**. A seventy-sixth round
 asked what SASLprep makes of a password that mixes right-to-left characters with others - 17
 tests, 1 finding: it read the bidirectional category "L" as the letters, so alef, prime, alef
 failed the check and alef, Devanagari zero, alef passed it, and SCRAM hashed a password that
-failed unprepared ([S-71](FINDINGS.md#s-71)).
+failed unprepared ([S-71](FINDINGS.md#s-71)). Fixed in [#498](https://github.com/Vanaheimr/Hermod/pull/498).
 A seventy-fifth round
 asked how the description of a List-Id reads when its phrase has several words, some of them in
 quotes - 8 tests, 1 finding: `"Sales" "EU"` was `Sales" "EU` ([E-43](FINDINGS.md#e-43)). Fixed in [#497](https://github.com/Vanaheimr/Hermod/pull/497).
@@ -815,8 +815,8 @@ vectors, and the four Linux tools.
 | RFC 7208 §4.1, §7.2, RFC 5321 §4.1.2: the "l" and "o" macros of a sender whose local-part in quotes holds an "@" - `exists`, `a`, reversed; senders without one | 7 | 0 | ~~V-44~~ fixed |
 | RFC 8098 §3, RFC 5321 §4.1.2, RFC 5322 §3.6.4: the MDNs the server sends when a recipient's local-part in quotes holds an "@" - before another recipient, after one, alone; the Message-ID of each; requesters in quotes | 6 | 0 | ~~K-17~~ fixed |
 | RFC 2919 §3, RFC 5322 §3.2.5: the description of a List-Id, a phrase of several words - a word in quotes among words without, two in quotes; RFC 2919's examples, a quoted-pair, parentheses in quotes | 8 | 0 | ~~E-43~~ fixed |
-| RFC 4013 §2.4, §3, RFC 3454 §6, RFC 5802 §2.2: SASLprep - the examples of RFC 4013, the bidirectional check of a string with right-to-left characters and digits, punctuation, modifier letters; a SCRAM password prepared so | 17 | 6 | S-71 |
-| **Total** | **1899** | **6** | |
+| RFC 4013 §2.4, §3, RFC 3454 §6, RFC 5802 §2.2: SASLprep - the examples of RFC 4013, the bidirectional check of a string with right-to-left characters and digits, punctuation, modifier letters; a SCRAM password prepared so | 17 | 0 | ~~S-71~~ fixed |
+| **Total** | **1899** | **0** | |
 
 ## External test partners
 

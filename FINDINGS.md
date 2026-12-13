@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `b708945f`**
-(Styx `6dc4bb30`), which closes every finding of all seventy-five rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `f459b89a`**
+(Styx `6dc4bb30`), which closes every finding of all seventy-six rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -292,9 +292,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [S-71](#s-71) | low | server | SASLprep took an LCat character for a letter: a Hebrew or Arabic password with a Devanagari or Thai digit passed the bidirectional check, one with a MODIFIER LETTER PRIME failed it - and with SCRAM was then hashed unprepared | 6 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -379,6 +377,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [S-68](#s-68) | low | server | A local part that is no Dot-string - `a..b`, `.alice`, `alice.`, `john doe`, `a,b` - was taken in MAIL and RCPT | 6 | [Vanaheimr/Hermod#444](https://github.com/Vanaheimr/Hermod/pull/444) |
 | [S-69](#s-69) | low | server | A domain that is no Domain - `elsewhere..example`, `-elsewhere.example`, `else_where.example`, nothing after the "@", no "@" at all - was taken in MAIL and RCPT | 7 | [Vanaheimr/Hermod#444](https://github.com/Vanaheimr/Hermod/pull/444) |
 | [S-70](#s-70) | **high** | server | The name the reverse DNS gave the client's address went into the Received line as it was: a PTR record with CR LF in a label made a header field of its own in every message from that address; a space, a parenthesis, an underscore broke the TCP-info | 5 | [Vanaheimr/Hermod#458](https://github.com/Vanaheimr/Hermod/pull/458) |
+| [S-71](#s-71) | low | server | SASLprep took an LCat character for a letter: a Hebrew or Arabic password with a Devanagari or Thai digit passed the bidirectional check, one with a MODIFIER LETTER PRIME failed it - and with SCRAM was then hashed unprepared | 6 | [Vanaheimr/Hermod#498](https://github.com/Vanaheimr/Hermod/pull/498) |
 | [C-10](#c-10) | low | client | PIPELINING and CHUNKING were never used | 2 | [Vanaheimr/Hermod#127](https://github.com/Vanaheimr/Hermod/pull/127) |
 | [O-1](#o-1) | **high** | outbound | Every reply but EHLO's was read as one line: a multi-line reply shifted all that followed | 5 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
 | [O-2](#o-2) | **high** | outbound | A recipient the next hop refused disappeared: no bounce, no retry | 2 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
@@ -665,7 +664,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 930 tests for these are part of the merge gate now; the observations the first
+The 947 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -1897,7 +1896,7 @@ of letters, digits and hyphens, checked to the end of the name, a final line fee
 "unknown" otherwise, as it does when there is no PTR record.
 
 ### S-71
-**Open.** **SASLprep took an LCat character for a letter** (`SaslPrep.cs:95`: an LCat character
+**Closed** in [Vanaheimr/Hermod#498](https://github.com/Vanaheimr/Hermod/pull/498) (`f459b89a`). **SASLprep took an LCat character for a letter** (`SaslPrep.cs:95`: an LCat character
 is one of the general categories of letters and spacing marks that is not in table D.1, and
 `:157`: a string with a RandALCat character is refused when it has one). RFC 4013 §2.4: "This
 profile specifies checking bidirectional strings as described in [StringPrep, Section 6]"; RFC
@@ -1920,6 +1919,11 @@ of the tables of RFC 3454. Tests: `SASLprep_reads_LCat_as_the_bidirectional_cate
 two Hebrew letters; the seven examples of RFC 4013 §3
 (`SASLprep_does_with_the_examples_of_RFC_4013_what_RFC_4013_says`); and
 `A_Hebrew_password_with_a_digit_is_prepared_as_SASLprep_has_it` (ScramTests).
+
+Fixed: `SaslPrep` has table D.2 itself now - its 360 ranges, checked code point by code point
+against Python's `stringprep` - and an LCat character is one in that table, not one of a
+general category. Alef, Devanagari zero, alef is refused, alef, prime, alef stays as it is, and
+a SCRAM password with a prime and a soft hyphen is hashed prepared.
 
 ---
 

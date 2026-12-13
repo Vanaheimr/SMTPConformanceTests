@@ -40,35 +40,29 @@ public sealed class SaslPrepTests
     public static IEnumerable<TestCaseData> BidirectionalStrings()
     {
 
-        TestCaseData Case(String Input, String? Output, String What, Boolean Known)
-        {
-
-            var data = new TestCaseData(Input, Output).
-                           SetName($"SASLprep reads LCat as the bidirectional category L: {What}").
-                           SetProperty("Finding", "S-71");
-
-            return Known ? data.SetCategory(TestCategories.KnownIssue) : data;
-
-        }
+        TestCaseData Case(String Input, String? Output, String What)
+            => new TestCaseData(Input, Output).
+                   SetName($"SASLprep reads LCat as the bidirectional category L: {What}").
+                   SetProperty("Finding", "S-71");
 
         // RFC 3454 §6, 2): "If a string contains any RandALCat character, the string MUST NOT
         // contain any LCat character" - and an LCat character is one of bidirectional category
         // "L", table D.2: digits, punctuation and signs of the scripts written left to right,
         // not their letters alone.
-        yield return Case("א०א", null, "alef, DEVANAGARI DIGIT ZERO (L), alef is an error",  Known: true);
-        yield return Case("ا๑ب", null, "alef, THAI DIGIT ONE (L), beh is an error",          Known: true);
-        yield return Case("א։א", null, "alef, ARMENIAN FULL STOP (L), alef is an error",     Known: true);
+        yield return Case("א०א", null, "alef, DEVANAGARI DIGIT ZERO (L), alef is an error");
+        yield return Case("ا๑ب", null, "alef, THAI DIGIT ONE (L), beh is an error");
+        yield return Case("א։א", null, "alef, ARMENIAN FULL STOP (L), alef is an error");
 
         // ... and a character that is not of category "L" is no LCat character, even where it is
         // a letter: MODIFIER LETTER PRIME and CARON are "ON" in Unicode 3.2, not in table D.2.
-        yield return Case("אʹא", "אʹא", "alef, MODIFIER LETTER PRIME (ON), alef is itself", Known: true);
-        yield return Case("اˇب", "اˇب", "alef, CARON (ON), beh is itself",                  Known: true);
+        yield return Case("אʹא", "אʹא", "alef, MODIFIER LETTER PRIME (ON), alef is itself");
+        yield return Case("اˇب", "اˇب", "alef, CARON (ON), beh is itself");
 
         // RFC 3454 §6: "requirement 3 ... allows strings such as <U+0627><U+0031><U+0628>
         // ("aleph 1 beh")"; a Latin letter is LCat.
-        yield return Case("ا1ب", "ا1ب", "RFC 3454 §6: aleph 1 beh is itself (a guard for S-71)", Known: false);
-        yield return Case("אaא",      null,                 "alef, LATIN SMALL LETTER A (L), alef is an error (a guard for S-71)", Known: false);
-        yield return Case("אב",       "אב",       "alef, bet is itself (a guard for S-71)", Known: false);
+        yield return Case("ا1ب", "ا1ب", "RFC 3454 §6: aleph 1 beh is itself (a guard for S-71)");
+        yield return Case("אaא",      null,                 "alef, LATIN SMALL LETTER A (L), alef is an error (a guard for S-71)");
+        yield return Case("אב",       "אב",       "alef, bet is itself (a guard for S-71)");
 
     }
 

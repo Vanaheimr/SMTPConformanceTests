@@ -258,7 +258,6 @@ public sealed class ScramTests : HermodServerTestBase
     #region S-71: SASLprep's bidirectional check
 
     [Test(Description = "RFC 5802 §2.2: SaltedPassword := Hi(Normalize(password), salt, i), Normalize(str) is SASLprep; RFC 4013 §2.4 and RFC 3454 §6: \"an \"LCat character\" is a character that has Unicode bidirectional category \"L\"\" - MODIFIER LETTER PRIME is \"ON\", so a Hebrew password with it and a SOFT HYPHEN is prepared, the soft hyphen gone, and a client that proves it knows the prepared password is authenticated")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "S-71")]
     public async Task A_Hebrew_password_with_a_modifier_letter_prime_is_prepared_as_SASLprep_has_it()
     {
