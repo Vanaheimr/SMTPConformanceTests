@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `61a999b3`**
-(Styx `6dc4bb30`), which closes every finding of all seventy-eight rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `5f65b962`**
+(Styx `6dc4bb30`), which closes every finding of all seventy-nine rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -301,9 +301,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [S-75](#s-75) | low | server | An empty response to the empty challenge of PLAIN or SCRAM-SHA-256 was answered with another empty challenge, as often as it came - and the client's next command was read as a response | 2 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -392,6 +390,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [S-72](#s-72) | low | server | The SCRAM user name was looked up as the client sent it, not prepared with SASLprep: a client that sent `ju` and a combining diaeresis `rgen`, or RFC 4013's `I` SOFT HYPHEN `X`, was refused for the account `jürgen` or `IX` with the right password | 3 | [Vanaheimr/Hermod#500](https://github.com/Vanaheimr/Hermod/pull/500) |
 | [S-73](#s-73) | low | server | A PLAIN message with a third NUL signed in: the password was what came before it, and whatever followed was dropped | 3 | [Vanaheimr/Hermod#500](https://github.com/Vanaheimr/Hermod/pull/500) |
 | [S-74](#s-74) | low | server | AUTH LOGIN was answered with an empty challenge, `334 `, where the mechanism has the server ask for the user name: "User Name", or the "Username:" some clients wait for | 1 | [Vanaheimr/Hermod#501](https://github.com/Vanaheimr/Hermod/pull/501) |
+| [S-75](#s-75) | low | server | An empty response to the empty challenge of PLAIN or SCRAM-SHA-256 was answered with another empty challenge, as often as it came - and the client's next command was read as a response | 2 | [Vanaheimr/Hermod#502](https://github.com/Vanaheimr/Hermod/pull/502) |
 | [C-10](#c-10) | low | client | PIPELINING and CHUNKING were never used | 2 | [Vanaheimr/Hermod#127](https://github.com/Vanaheimr/Hermod/pull/127) |
 | [O-1](#o-1) | **high** | outbound | Every reply but EHLO's was read as one line: a multi-line reply shifted all that followed | 5 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
 | [O-2](#o-2) | **high** | outbound | A recipient the next hop refused disappeared: no bounce, no retry | 2 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
@@ -678,7 +677,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 959 tests for these are part of the merge gate now; the observations the first
+The 963 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -2006,7 +2005,7 @@ Fixed: a mechanism in which the server begins has a first challenge of its own, 
 challenge. The response to "Username:" is the user name, an empty one too.
 
 ### S-75
-**Open.** **An empty response to the empty challenge was answered with another empty challenge**
+**Closed** in [Vanaheimr/Hermod#502](https://github.com/Vanaheimr/Hermod/pull/502) (`5f65b962`). **An empty response to the empty challenge was answered with another empty challenge**
 (`PlainAuthHandler.cs:40` and `ScramSha256AuthHandler.cs:79`: an empty response is taken for "no
 response yet", and `:43`, `:82` answer it with the challenge ""). RFC 4422 §3: an exchange is a
 request "followed by one or more pairs of challenges from the server and responses from the
@@ -2022,6 +2021,10 @@ response as an initial response, `AUTH PLAIN =`, is answered with the outcome. T
 SCRAM-SHA-256. Guards: `An_empty_initial_response_ends_the_exchange` - `AUTH PLAIN =` and `AUTH
 SCRAM-SHA-256 =`. (EXTERNAL takes an empty response for the empty authorization identity, as RFC
 4422 Appendix A.1 has it; LOGIN, since S-74, for the empty user name.)
+
+Fixed: only a missing response gets the empty challenge. An empty one is the client's message,
+and a malformed one: PLAIN finds no three parts in it, SCRAM-SHA-256 no GS2 header, and both
+answer 535 5.7.8 - the exchange is over, and the next line is a command again.
 
 ---
 

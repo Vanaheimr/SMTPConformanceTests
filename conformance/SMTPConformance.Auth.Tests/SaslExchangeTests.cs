@@ -204,7 +204,6 @@ public sealed class SaslExchangeTests : HermodServerTestBase
     [TestCase("PLAIN",          TestName = "An empty response to the empty challenge ends the exchange: PLAIN")]
     [TestCase("SCRAM-SHA-256",  TestName = "An empty response to the empty challenge ends the exchange: SCRAM-SHA-256")]
     [Description("RFC 4422 §3: an exchange is a request, \"one or more pairs of challenges from the server and responses from the client, followed by a message from the server indicating the outcome\"; RFC 4616 §2: \"The mechanism consists of a single message\" - an empty one is no PLAIN message; RFC 5802 §7: the client-first-message begins with a gs2-header, and is no empty one either. The response to the empty challenge is answered with the outcome, not with another empty challenge")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "S-75")]
     public async Task An_empty_response_to_the_empty_challenge_ends_the_exchange(String Mechanism)
     {

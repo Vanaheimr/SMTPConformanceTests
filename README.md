@@ -13,10 +13,10 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-13, Hermod `61a999b3`):** 1915 tests, 1913 pass, 2 fail. A seventy-ninth
+**State (2026-12-13, Hermod `5f65b962`):** 1915 tests, **all pass**. A seventy-ninth
 round asked what the server answers an empty response to the empty challenge of PLAIN and
 SCRAM-SHA-256 - 4 tests, 1 finding: it sent the empty challenge again, as often as the empty
-response came, and read the next command as a response ([S-75](FINDINGS.md#s-75)).
+response came, and read the next command as a response ([S-75](FINDINGS.md#s-75)). Fixed in [#502](https://github.com/Vanaheimr/Hermod/pull/502).
 A seventy-eighth
 round asked what the server says first when a client chooses LOGIN - 2 tests, 1 finding: it
 answered `AUTH LOGIN` with an empty `334 `, not with the "User Name" or "Username:" the mechanism
@@ -831,8 +831,8 @@ vectors, and the four Linux tools.
 | RFC 4013 §2.4, §3, RFC 3454 §6, RFC 5802 §2.2: SASLprep - the examples of RFC 4013, the bidirectional check of a string with right-to-left characters and digits, punctuation, modifier letters; a SCRAM password prepared so | 17 | 0 | ~~S-71~~ fixed |
 | RFC 5802 §5.1, RFC 4013 §3, RFC 4616 §2: the identity a client names - a SCRAM user name sent decomposed, with a soft hyphen, as a Roman numeral; a PLAIN message with a third NUL | 10 | 0 | ~~S-72~~, ~~S-73~~ fixed |
 | draft-murchison-sasl-login §2.2, RFC 4954 §4, RFC 4422 §3: the challenges of LOGIN - the user name asked for first, then the password | 2 | 0 | ~~S-74~~ fixed |
-| RFC 4422 §3, RFC 4616 §2, RFC 5802 §7: an empty response to the empty challenge of PLAIN and SCRAM-SHA-256; an empty initial response | 4 | 2 | S-75 |
-| **Total** | **1915** | **2** | |
+| RFC 4422 §3, RFC 4616 §2, RFC 5802 §7: an empty response to the empty challenge of PLAIN and SCRAM-SHA-256; an empty initial response | 4 | 0 | ~~S-75~~ fixed |
+| **Total** | **1915** | **0** | |
 
 ## External test partners
 
