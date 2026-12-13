@@ -13,11 +13,11 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-13, Hermod `f459b89a`):** 1909 tests, 1903 pass, 6 fail. A seventy-seventh
+**State (2026-12-13, Hermod `dc7e5a31`):** 1909 tests, **all pass**. A seventy-seventh
 round asked what the server makes of the identity a client names - 10 tests, 2 findings: a
 SCRAM user name was looked up as it was sent, not prepared with SASLprep, so `ju` and a combining
 diaeresis `rgen` was no `jürgen` ([S-72](FINDINGS.md#s-72)), and a PLAIN message with a third NUL
-signed in with the password before it ([S-73](FINDINGS.md#s-73)).
+signed in with the password before it ([S-73](FINDINGS.md#s-73)). Fixed in [#500](https://github.com/Vanaheimr/Hermod/pull/500).
 A seventy-sixth round
 asked what SASLprep makes of a password that mixes right-to-left characters with others - 17
 tests, 1 finding: it read the bidirectional category "L" as the letters, so alef, prime, alef
@@ -821,8 +821,8 @@ vectors, and the four Linux tools.
 | RFC 8098 §3, RFC 5321 §4.1.2, RFC 5322 §3.6.4: the MDNs the server sends when a recipient's local-part in quotes holds an "@" - before another recipient, after one, alone; the Message-ID of each; requesters in quotes | 6 | 0 | ~~K-17~~ fixed |
 | RFC 2919 §3, RFC 5322 §3.2.5: the description of a List-Id, a phrase of several words - a word in quotes among words without, two in quotes; RFC 2919's examples, a quoted-pair, parentheses in quotes | 8 | 0 | ~~E-43~~ fixed |
 | RFC 4013 §2.4, §3, RFC 3454 §6, RFC 5802 §2.2: SASLprep - the examples of RFC 4013, the bidirectional check of a string with right-to-left characters and digits, punctuation, modifier letters; a SCRAM password prepared so | 17 | 0 | ~~S-71~~ fixed |
-| RFC 5802 §5.1, RFC 4013 §3, RFC 4616 §2: the identity a client names - a SCRAM user name sent decomposed, with a soft hyphen, as a Roman numeral; a PLAIN message with a third NUL | 10 | 6 | S-72, S-73 |
-| **Total** | **1909** | **6** | |
+| RFC 5802 §5.1, RFC 4013 §3, RFC 4616 §2: the identity a client names - a SCRAM user name sent decomposed, with a soft hyphen, as a Roman numeral; a PLAIN message with a third NUL | 10 | 0 | ~~S-72~~, ~~S-73~~ fixed |
+| **Total** | **1909** | **0** | |
 
 ## External test partners
 

@@ -122,7 +122,6 @@ public sealed class PlainIdentityTests : HermodServerTestBase
     [TestCase("\0tail",            TestName = "A PLAIN message with a third NUL is refused: the password, a NUL and more")]
     [TestCase("\0alice\0x",       TestName = "A PLAIN message with a third NUL is refused: the password, then a second message")]
     [Test(Description = "RFC 4616 §2: message = [authzid] UTF8NUL authcid UTF8NUL passwd, passwd = 1*SAFE, SAFE is \"any UTF-8 encoded Unicode character except NUL\", and \"the NUL (U+0000) character MUST NOT appear in authzid, authcid, or passwd productions\" - alice's password with a NUL and more after it is no PLAIN message, and does not sign in")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "S-73")]
     public async Task A_PLAIN_message_with_a_third_NUL_is_refused(String After)
     {

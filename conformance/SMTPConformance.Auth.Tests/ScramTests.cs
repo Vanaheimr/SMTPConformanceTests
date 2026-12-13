@@ -300,7 +300,6 @@ public sealed class ScramTests : HermodServerTestBase
     [TestCase("I\u00ADX",      IX,       TestName = "A user name is prepared with SASLprep: RFC 4013 §3, I SOFT HYPHEN X is the account IX")]
     [TestCase("\u2168",        IX,       TestName = "A user name is prepared with SASLprep: RFC 4013 §3, ROMAN NUMERAL NINE is the account IX")]
     [Test(Description = "RFC 5802 §5.1, n: \"Upon receipt of the username by the server, the server MUST either prepare it using the \"SASLprep\" profile [RFC4013] of the \"stringprep\" algorithm [RFC3454] treating it as a query string (i.e., unassigned Unicode codepoints are allowed) or otherwise be prepared to do SASLprep-aware string comparisons and/or index lookups\" - the client SHOULD prepare it, the server MUST, and a client that sends the name unprepared is authenticated as the account it names")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "S-72")]
     public async Task A_user_name_is_prepared_with_SASLprep(String Sent, String Account)
     {

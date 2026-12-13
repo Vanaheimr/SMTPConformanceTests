@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `f459b89a`**
-(Styx `6dc4bb30`), which closes every finding of all seventy-six rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `dc7e5a31`**
+(Styx `6dc4bb30`), which closes every finding of all seventy-seven rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -295,10 +295,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [S-72](#s-72) | low | server | The SCRAM user name was looked up as the client sent it, not prepared with SASLprep: a client that sent `ju` and a combining diaeresis `rgen`, or RFC 4013's `I` SOFT HYPHEN `X`, was refused for the account `jürgen` or `IX` with the right password | 3 |
-| [S-73](#s-73) | low | server | A PLAIN message with a third NUL signed in: the password was what came before it, and whatever followed was dropped | 3 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -384,6 +381,8 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [S-69](#s-69) | low | server | A domain that is no Domain - `elsewhere..example`, `-elsewhere.example`, `else_where.example`, nothing after the "@", no "@" at all - was taken in MAIL and RCPT | 7 | [Vanaheimr/Hermod#444](https://github.com/Vanaheimr/Hermod/pull/444) |
 | [S-70](#s-70) | **high** | server | The name the reverse DNS gave the client's address went into the Received line as it was: a PTR record with CR LF in a label made a header field of its own in every message from that address; a space, a parenthesis, an underscore broke the TCP-info | 5 | [Vanaheimr/Hermod#458](https://github.com/Vanaheimr/Hermod/pull/458) |
 | [S-71](#s-71) | low | server | SASLprep took an LCat character for a letter: a Hebrew or Arabic password with a Devanagari or Thai digit passed the bidirectional check, one with a MODIFIER LETTER PRIME failed it - and with SCRAM was then hashed unprepared | 6 | [Vanaheimr/Hermod#498](https://github.com/Vanaheimr/Hermod/pull/498) |
+| [S-72](#s-72) | low | server | The SCRAM user name was looked up as the client sent it, not prepared with SASLprep: a client that sent `ju` and a combining diaeresis `rgen`, or RFC 4013's `I` SOFT HYPHEN `X`, was refused for the account `jürgen` or `IX` with the right password | 3 | [Vanaheimr/Hermod#500](https://github.com/Vanaheimr/Hermod/pull/500) |
+| [S-73](#s-73) | low | server | A PLAIN message with a third NUL signed in: the password was what came before it, and whatever followed was dropped | 3 | [Vanaheimr/Hermod#500](https://github.com/Vanaheimr/Hermod/pull/500) |
 | [C-10](#c-10) | low | client | PIPELINING and CHUNKING were never used | 2 | [Vanaheimr/Hermod#127](https://github.com/Vanaheimr/Hermod/pull/127) |
 | [O-1](#o-1) | **high** | outbound | Every reply but EHLO's was read as one line: a multi-line reply shifted all that followed | 5 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
 | [O-2](#o-2) | **high** | outbound | A recipient the next hop refused disappeared: no bounce, no retry | 2 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
@@ -670,7 +669,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 947 tests for these are part of the merge gate now; the observations the first
+The 957 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -1932,7 +1931,7 @@ general category. Alef, Devanagari zero, alef is refused, alef, prime, alef stay
 a SCRAM password with a prime and a soft hyphen is hashed prepared.
 
 ### S-72
-**Open.** **The SCRAM user name was looked up as the client sent it** (`ScramSha256AuthHandler.cs:136`:
+**Closed** in [Vanaheimr/Hermod#500](https://github.com/Vanaheimr/Hermod/pull/500) (`dc7e5a31`). **The SCRAM user name was looked up as the client sent it** (`ScramSha256AuthHandler.cs:136`:
 the name is the decoded saslname, and `:163`: it goes to the user store as it is). RFC 5802
 §5.1, n: "Before sending the username to the server, the client SHOULD prepare the username
 using the "SASLprep" profile [RFC4013]", and "Upon receipt of the username by the server, the
@@ -1949,8 +1948,14 @@ RECOMMENDs SASLprep there, and the comparison is the store's - no test.) Tests:
 `A_user_name_is_prepared_with_SASLprep` (ScramTests) - three cases. Guards:
 `A_prepared_user_name_is_authenticated` - `jürgen` and `IX` sent as they are.
 
+Fixed: the SCRAM user name is prepared with SASLprep as a query string before it goes to the
+user store, and a name SASLprep refuses, or one that is empty once prepared, ends the exchange;
+an authorization identity is prepared the same way before it is compared. The AuthMessage keeps
+the name as it was received, as RFC 5802 §5.1 has it. `ju` and a combining diaeresis `rgen`,
+`I` SOFT HYPHEN `X` and ROMAN NUMERAL NINE sign in now.
+
 ### S-73
-**Open.** **A PLAIN message with a third NUL signed in** (`PlainAuthHandler.cs:51`: the message is
+**Closed** in [Vanaheimr/Hermod#500](https://github.com/Vanaheimr/Hermod/pull/500) (`dc7e5a31`). **A PLAIN message with a third NUL signed in** (`PlainAuthHandler.cs:51`: the message is
 split at every NUL, `:53`: fewer than three parts are refused, and `:61`: the password is the third
 part, whatever follows). RFC 4616 §2: `message = [authzid] UTF8NUL authcid UTF8NUL passwd`,
 `passwd = 1*SAFE`, SAFE is "any UTF-8 encoded Unicode character except NUL", and "the NUL (U+0000)
@@ -1962,6 +1967,9 @@ word. A password is all of what follows the second NUL, or the message is malfor
 end, a NUL and more, a second message after the first. Guards: `A_PLAIN_message_of_three_parts_signs_in`
 and `A_password_of_any_characters_but_NUL_signs_in` - a space, `:`, `,`, `=` and an `ä` are all of
 them the password.
+
+Fixed: a PLAIN message is exactly three parts; one with a third NUL, whatever follows it, is
+refused with 535 like one with too few.
 
 ---
 
