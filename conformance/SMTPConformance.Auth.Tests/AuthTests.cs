@@ -386,17 +386,53 @@ public sealed class AuthTests : HermodServerTestBase
 
     #region Submission policy and session state
 
-    [Test(Description = "RFC 6409 §4.3, RFC 4954 §6: an unauthenticated submission is refused with 530 5.7.0")]
+    [Test(Description = "RFC 6409 §4.3, RFC 4954 §6: an unauthenticated submission is refused with 530 5.7.0 - no message is taken, whichever command the 530 answers")]
     public async Task Unauthenticated_submission_is_530()
     {
 
         var (client, _) = await SubmissionOverTls();
         await using var __ = client;
 
-        await client.EnvelopeAsync("alice@hermod.test", "bob@hermod.test");
-        var data = await client.CommandAsync("DATA");
+        var (mail, _) = await client.EnvelopeAsync("alice@hermod.test", "bob@hermod.test");
+        var data      = await client.CommandAsync("DATA");
 
-        Assert.That(data.Code, Is.EqualTo(530), Explain(client));
+        Assert.Multiple(() => {
+            Assert.That(data.Code,                      Is.Not.EqualTo(354), Explain(client));
+            Assert.That(new[] { mail.Code, data.Code }, Does.Contain(530), Explain(client));
+        });
+
+    }
+
+
+    [Test(Description = "RFC 6409 §4.3: \"The MSA MUST, by default, issue an error response to the MAIL command if the session has not been authenticated using [SMTP-AUTH]\" - \"Reply code 530 [SMTP-AUTH] is used for this purpose\"; RFC 4954 §6: 530 5.7.0 \"SHOULD be returned by any command other than AUTH, EHLO, HELO, NOOP, RSET, or QUIT when server policy requires authentication\"")]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "S-76")]
+    public async Task An_unauthenticated_MAIL_on_the_submission_port_is_530()
+    {
+
+        var (client, _) = await SubmissionOverTls();
+        await using var __ = client;
+
+        var mail = await client.CommandAsync("MAIL FROM:<alice@hermod.test>");
+
+        Assert.Multiple(() => {
+            Assert.That(mail.Code,          Is.EqualTo(530),     Explain(client));
+            Assert.That(mail.EnhancedCode,  Is.EqualTo("5.7.0"), Explain(client));
+        });
+
+    }
+
+
+    [Test(Description = "RFC 6409 §4.3: once the session is authenticated, MAIL is taken - a guard for S-76")]
+    [Property("Finding", "S-76")]
+    public async Task An_authenticated_MAIL_on_the_submission_port_is_250()
+    {
+
+        await using var client = await AuthenticatedSubmission();
+
+        var mail = await client.CommandAsync("MAIL FROM:<alice@hermod.test>");
+
+        Assert.That(mail.Code, Is.EqualTo(250), Explain(client));
 
     }
 

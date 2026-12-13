@@ -13,7 +13,11 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-13, Hermod `5f65b962`):** 1915 tests, **all pass**. A seventy-ninth
+**State (2026-12-13, Hermod `5f65b962`):** 1917 tests, 1916 pass, 1 fail. An eightieth round
+asked which command of a client that has not authenticated the submission port refuses - 2
+tests, 1 finding: it took MAIL and the RCPTs and refused only DATA, where RFC 6409 §4.3 has MAIL
+refused with 530 ([S-76](FINDINGS.md#s-76)).
+A seventy-ninth
 round asked what the server answers an empty response to the empty challenge of PLAIN and
 SCRAM-SHA-256 - 4 tests, 1 finding: it sent the empty challenge again, as often as the empty
 response came, and read the next command as a response ([S-75](FINDINGS.md#s-75)). Fixed in [#502](https://github.com/Vanaheimr/Hermod/pull/502).
@@ -832,7 +836,8 @@ vectors, and the four Linux tools.
 | RFC 5802 §5.1, RFC 4013 §3, RFC 4616 §2: the identity a client names - a SCRAM user name sent decomposed, with a soft hyphen, as a Roman numeral; a PLAIN message with a third NUL | 10 | 0 | ~~S-72~~, ~~S-73~~ fixed |
 | draft-murchison-sasl-login §2.2, RFC 4954 §4, RFC 4422 §3: the challenges of LOGIN - the user name asked for first, then the password | 2 | 0 | ~~S-74~~ fixed |
 | RFC 4422 §3, RFC 4616 §2, RFC 5802 §7: an empty response to the empty challenge of PLAIN and SCRAM-SHA-256; an empty initial response | 4 | 0 | ~~S-75~~ fixed |
-| **Total** | **1915** | **0** | |
+| RFC 6409 §4.3, RFC 4954 §6: the MAIL of a client that has not authenticated on the submission port; of one that has | 2 | 1 | S-76 |
+| **Total** | **1917** | **1** | |
 
 ## External test partners
 

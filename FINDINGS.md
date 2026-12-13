@@ -293,7 +293,9 @@ in which the server begins (draft-murchison-sasl-login §2.2, RFC 4954 §4, RFC 
 numbers refer to `dc7e5a31`, under `libs/Hermod/Hermod/SMTP/`. The seventy-ninth (S-75) asks
 what the server answers when a client sends an empty response to the empty challenge of a
 mechanism in which the client begins (RFC 4422 §3, RFC 4616 §2, RFC 5802 §7); its line numbers
-refer to `61a999b3`, under `libs/Hermod/Hermod/SMTP/`.
+refer to `61a999b3`, under `libs/Hermod/Hermod/SMTP/`. The eightieth (S-76) asks which command
+of a client that has not authenticated the submission port refuses (RFC 6409 §4.3, RFC 4954
+§6); its line numbers refer to `5f65b962`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -301,7 +303,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-76](#s-76) | low | server | The submission port took the MAIL of a client that had not authenticated, and its RCPTs, and refused only DATA - where RFC 6409 §4.3 has the MSA refuse MAIL with 530 | 1 |
 
 ### Closed
 
@@ -2025,6 +2029,26 @@ SCRAM-SHA-256 =`. (EXTERNAL takes an empty response for the empty authorization 
 Fixed: only a missing response gets the empty challenge. An empty one is the client's message,
 and a malformed one: PLAIN finds no three parts in it, SCRAM-SHA-256 no GS2 header, and both
 answer 535 5.7.8 - the exchange is over, and the next line is a command again.
+
+### S-76
+**Open.** **The submission port took the MAIL of a client that had not authenticated**
+(`SMTPSession.cs:730`: MAIL asks nothing about authentication, `:1068` to `:1071`: a RCPT is
+taken, "auth check deferred", and `:1110`, `:1258`: DATA and BDAT are refused with 530). RFC 6409
+§4.3: "The MSA MUST, by default, issue an error response to the MAIL command if the session has
+not been authenticated using [SMTP-AUTH], unless it has already independently established
+authentication or authorization (such as being within a protected subnetwork)", and "Reply code
+530 [SMTP-AUTH] is used for this purpose". RFC 4954 §6: 530 5.7.0 "SHOULD be returned by any
+command other than AUTH, EHLO, HELO, NOOP, RSET, or QUIT when server policy requires
+authentication in order to perform the requested action and authentication is not currently in
+force". Hermod requires authentication on the submission port (`RequireAuthOnSubmission`, true by
+default), and answered an unauthenticated `MAIL FROM` with 250, its RCPTs as for a client that
+had signed in - a local recipient 250, one that is not 550 -, and refused only DATA: the client
+learns that it should have authenticated after the whole envelope, and one that has not learns
+which recipients the server has. No message was taken. Tests:
+`An_unauthenticated_MAIL_on_the_submission_port_is_530` (AuthTests). Guards:
+`An_authenticated_MAIL_on_the_submission_port_is_250`, and `Unauthenticated_submission_is_530` -
+no message is taken, whether the 530 answers MAIL or DATA. (RFC 6409 §6.4 lets an MSA take mail
+to the postmaster with "a reduced degree of authentication" - a MAY Hermod does not use.)
 
 ---
 
