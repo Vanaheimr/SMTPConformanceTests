@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `92177b72`**
-(Styx `6dc4bb30`), which closes every finding of all eighty-three rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `55de3c9f`**
+(Styx `6dc4bb30`), which closes every finding of all eighty-four rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -312,9 +312,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [S-80](#s-80) | medium | server | A store that failed for the second copy of a message - recipients with ORCPTs of their own get one each - was answered with 451, and the first copy stayed delivered: the client, told the message was not taken, sends it again, and the first recipient gets it twice | 2 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -408,6 +406,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [S-77](#s-77) | low | server | A response in the AUTH exchange with a bare CR or LF, or with an octet that is no UTF-8, got 500 - and the exchange went on, with the client's next command read as its response; RFC 4954 §4 has a response that cannot be decoded refused with 501, which ends the AUTH command | 3 | [Vanaheimr/Hermod#504](https://github.com/Vanaheimr/Hermod/pull/504) |
 | [S-78](#s-78) | low | server | An AUTH parameter of MAIL that stood for no mailbox - `nobody`, `alice@`, CR LF in a local part - was taken with 250 and dropped: only the xtext was checked, where RFC 4954 §8 has its decoded form be a mailbox or "<>" | 4 | [Vanaheimr/Hermod#505](https://github.com/Vanaheimr/Hermod/pull/505) |
 | [S-79](#s-79) | low | server | A MaxMessageSize of 0 was announced as "SIZE 0" - which RFC 1870 §3 has say that no fixed maximum is in force - and every message was refused with 552: a declared size at MAIL, a message by DATA, one by BDAT | 4 | [Vanaheimr/Hermod#506](https://github.com/Vanaheimr/Hermod/pull/506) |
+| [S-80](#s-80) | medium | server | A store that failed for the second copy of a message - recipients with ORCPTs of their own get one each - was answered with 451, and the first copy stayed delivered: the client, told the message was not taken, sends it again, and the first recipient gets it twice | 2 | [Vanaheimr/Hermod#507](https://github.com/Vanaheimr/Hermod/pull/507) |
 | [C-10](#c-10) | low | client | PIPELINING and CHUNKING were never used | 2 | [Vanaheimr/Hermod#127](https://github.com/Vanaheimr/Hermod/pull/127) |
 | [O-1](#o-1) | **high** | outbound | Every reply but EHLO's was read as one line: a multi-line reply shifted all that followed | 5 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
 | [O-2](#o-2) | **high** | outbound | A recipient the next hop refused disappeared: no bounce, no retry | 2 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
@@ -694,7 +693,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 981 tests for these are part of the merge gate now; the observations the first
+The 983 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -2128,7 +2127,7 @@ message: beyond it, 552 "5.3.4 Message too big for system" (RFC 1870 §5, "may b
 implementation artifact"), at MAIL already. A fixed maximum keeps its 552s.
 
 ### S-80
-**Open.** **A 451 at the end of data, and a copy delivered all the same**
+**Closed** in [Vanaheimr/Hermod#507](https://github.com/Vanaheimr/Hermod/pull/507) (`55de3c9f`). **A 451 at the end of data, and a copy delivered all the same**
 (`SMTPSession.cs:1717`: the local recipients are stored in groups of the same ORCPT, each copy
 with its own Original-Recipient field, one `StoreAsync` after the other; `:1740`: a store that
 throws is answered with "451 4.3.0 Requested action aborted: local error in processing", and
@@ -2145,6 +2144,12 @@ failed for, was answered with 451 - and alice's copy was in her mailbox. The cli
 retains the message, sends it again to both; alice gets it twice, and once more for every
 further failure. Test: `A_store_that_fails_for_one_copy_leaves_none_delivered_behind_a_451`
 (RecipientValidationTests). Guard: `Recipients_with_ORCPTs_of_their_own_get_a_copy_each`.
+
+Fixed: a store that fails after a copy is stored takes the message - 250 - and the copies
+not stored go to the queue, one per domain, each with its Original-Recipient field, for the
+queue's local delivery to store later or give up on and report (RFC 5321 §6.1). A store that
+fails for the first copy has stored nothing and stays a 451; so does one on a server without
+a queue, which has nowhere to keep the rest.
 
 ---
 

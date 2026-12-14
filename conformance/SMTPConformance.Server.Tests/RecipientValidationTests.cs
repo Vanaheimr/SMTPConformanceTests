@@ -183,7 +183,6 @@ public sealed class RecipientValidationTests : HermodServerTestBase
 
 
     [Test(Description = "RFC 5321 §4.2.5: after 4yz at the end of data the server \"MUST NOT make a subsequent attempt to deliver that message. The SMTP client retains responsibility for the delivery of that message\" - a store that fails for the second copy leaves the first undelivered too, or the message is taken with 250 and the server answers for the rest")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "S-80")]
     public async Task A_store_that_fails_for_one_copy_leaves_none_delivered_behind_a_451()
     {
