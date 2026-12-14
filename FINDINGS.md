@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `0abee939`**
-(Styx `6dc4bb30`), which closes every finding of all eighty-one rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `89338c9c`**
+(Styx `6dc4bb30`), which closes every finding of all eighty-two rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -308,9 +308,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [S-78](#s-78) | low | server | An AUTH parameter of MAIL that stood for no mailbox - `nobody`, `alice@`, CR LF in a local part - was taken with 250 and dropped: only the xtext was checked, where RFC 4954 §8 has its decoded form be a mailbox or "<>" | 4 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -402,6 +400,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [S-75](#s-75) | low | server | An empty response to the empty challenge of PLAIN or SCRAM-SHA-256 was answered with another empty challenge, as often as it came - and the client's next command was read as a response | 2 | [Vanaheimr/Hermod#502](https://github.com/Vanaheimr/Hermod/pull/502) |
 | [S-76](#s-76) | low | server | The submission port took the MAIL of a client that had not authenticated, and its RCPTs, and refused only DATA - where RFC 6409 §4.3 has the MSA refuse MAIL with 530 | 1 | [Vanaheimr/Hermod#503](https://github.com/Vanaheimr/Hermod/pull/503) |
 | [S-77](#s-77) | low | server | A response in the AUTH exchange with a bare CR or LF, or with an octet that is no UTF-8, got 500 - and the exchange went on, with the client's next command read as its response; RFC 4954 §4 has a response that cannot be decoded refused with 501, which ends the AUTH command | 3 | [Vanaheimr/Hermod#504](https://github.com/Vanaheimr/Hermod/pull/504) |
+| [S-78](#s-78) | low | server | An AUTH parameter of MAIL that stood for no mailbox - `nobody`, `alice@`, CR LF in a local part - was taken with 250 and dropped: only the xtext was checked, where RFC 4954 §8 has its decoded form be a mailbox or "<>" | 4 | [Vanaheimr/Hermod#505](https://github.com/Vanaheimr/Hermod/pull/505) |
 | [C-10](#c-10) | low | client | PIPELINING and CHUNKING were never used | 2 | [Vanaheimr/Hermod#127](https://github.com/Vanaheimr/Hermod/pull/127) |
 | [O-1](#o-1) | **high** | outbound | Every reply but EHLO's was read as one line: a multi-line reply shifted all that followed | 5 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
 | [O-2](#o-2) | **high** | outbound | A recipient the next hop refused disappeared: no bounce, no retry | 2 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
@@ -688,7 +687,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 969 tests for these are part of the merge gate now; the observations the first
+The 977 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -2083,7 +2082,7 @@ gets the answer of any response that does not decode - 501 5.5.2, a failed attem
 the AUTH command is over: the next line is a command again.
 
 ### S-78
-**Open.** **An AUTH parameter that stood for no mailbox was taken** (`ESMTPParameters.cs:247` to
+**Closed** in [Vanaheimr/Hermod#505](https://github.com/Vanaheimr/Hermod/pull/505) (`89338c9c`). **An AUTH parameter that stood for no mailbox was taken** (`ESMTPParameters.cs:247` to
 `:250`: the value of AUTH is "<>" or any xtext, and what the xtext stands for is not looked at;
 `SMTPSession.cs` does nothing with the parameter after that). RFC 4954 §8: `auth-param = "AUTH="
 xtext`, and "The decoded form of the xtext MUST be either a <mailbox> or the two characters
@@ -2095,6 +2094,10 @@ gap S-65 closed for ENVID and ORCPT - the xtext checked, not what it stands for.
 `An_AUTH_parameter_that_stands_for_no_mailbox_is_refused` (AuthTests) - four cases. Guards:
 `An_AUTH_parameter_that_stands_for_a_mailbox_or_none_is_accepted` - a mailbox, one with its "@"
 as hexchar, one with a quoted local part with a space, and "<>" as hexchars.
+
+Fixed: the xtext of AUTH is decoded and read as UTF-8, and the value is taken only when it
+stands for "<>" or for a Mailbox of RFC 5321 §4.1.2 - the check the paths of MAIL and RCPT
+get; anything else, and octets that are no UTF-8, is 501 5.5.4 "Invalid AUTH value".
 
 ---
 

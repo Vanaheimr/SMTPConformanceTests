@@ -536,7 +536,6 @@ public sealed class AuthTests : HermodServerTestBase
     [TestCase("alice+40",                     TestName = "An AUTH parameter that stands for a local part and an at sign is refused with 501")]
     [TestCase("+40hermod.test",               TestName = "An AUTH parameter that stands for a domain without a local part is refused with 501")]
     [TestCase("alice+0D+0A+40hermod.test",    TestName = "An AUTH parameter that stands for CR LF in a local part is refused with 501")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "S-78")]
     [Description("RFC 4954 §8: auth-param = \"AUTH=\" xtext - \"The decoded form of the xtext MUST be either a <mailbox> or the two characters \"<>\"\"; RFC 5321 §4.2.2: 501 is \"Syntax error in parameters or arguments\" - not taken and silently dropped")]
     public async Task An_AUTH_parameter_that_stands_for_no_mailbox_is_refused(String Value)
