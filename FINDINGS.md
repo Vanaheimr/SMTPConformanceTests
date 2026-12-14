@@ -306,7 +306,9 @@ takes (RFC 1870 §3, §4, §6.1); its line numbers refer to `89338c9c`, under
 is answered with 451 (RFC 5321 §4.2.5, RFC 8098 §2.3); its line numbers refer to `92177b72`,
 under `libs/Hermod/Hermod/SMTP/`. The eighty-fifth (S-81) asks what the end of data is answered
 with when the relay queue fails (RFC 5321 §3.8, §4.2.5); its line numbers refer to `55de3c9f`,
-under `libs/Hermod/Hermod/SMTP/`.
+under `libs/Hermod/Hermod/SMTP/`. The eighty-sixth (S-82) asks what an EHLO argument in brackets
+that is no address literal becomes in the Received field (RFC 5321 §4.1.3, §4.4); its line
+numbers refer to `7fa16d28`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -314,7 +316,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-82](#s-82) | low | server | An EHLO argument in brackets that is no address literal - `[999.1.1.1]`, `[1.2.3]`, `[foo]`, `[IPv6:1::2::3]` - was taken, and written into the Received field as its From-domain, where RFC 5321 §4.4 has a Domain or an address-literal of §4.1.3 | 11 |
 
 ### Closed
 
@@ -2185,6 +2189,28 @@ are taken back out of the queue, as far as it lets them (one it has begun to del
 out still). A store that fails after a copy is queued for the relay takes the message, 250,
 and queues the local copies not stored (as in S-80). A queue that fails for the "delivered"
 report of a message stored already loses the report, logged, and answers 250.
+
+### S-82
+**Open.** **An EHLO argument in brackets that is no address literal, in the Received field**
+(`SMTPSession.cs:2276`, `IsHeloArgument`, and `:2280`, `HeloArgument`: an argument in brackets is
+taken when it is "[" 1*dcontent "]"; `:2286`, `ExtendedDomain`, reads it the same way, and
+`:2159` writes it into the Received field as the From-domain, `from [...] (unknown [address])` -
+where a name that is no Domain goes behind `helo=`, `:2161`). RFC 5321 §4.4: `From-domain =
+"FROM" FWS Extended-Domain`, `Extended-Domain = Domain / ( Domain FWS "(" TCP-info ")" ) / (
+address-literal FWS "(" TCP-info ")" )`; §4.1.3: `IPv4-address-literal = Snum 3("."  Snum)`,
+"Snum = 1*3DIGIT ; representing a decimal integer value in the range 0 through 255",
+`IPv6-address-literal = "IPv6:" IPv6-addr`, `General-address-literal = Standardized-tag ":"
+1*dcontent`, and "Standardized-tag MUST be specified in a Standards-Track RFC and registered with
+IANA". `EHLO [999.1.1.1]`, `[1.2.3]`, `[1.2.3.4.5]`, `[foo]`, `[IPv6:1::2::3]`, `[IPv6:gggg::1]`,
+`[IPv6:1.2.3.4]` and `[X-tag:something]` are answered 250, and the message of the session goes
+with `Received: from [999.1.1.1] (unknown [127.0.0.1])` - a field outside its grammar, which
+whoever reads trace fields reads as the client's own word for an address it has not. §4.1.4: to
+an EHLO that "is not acceptable to the SMTP server, 501, 500, 502, or 550 failure replies MUST
+be returned as appropriate". The paths of MAIL and RCPT read the grammar of §4.1.3 since S-59
+(`AddressLiteral.IsValid`); the EHLO does not. Test:
+`An_EHLO_argument_that_is_no_address_literal_is_no_From_domain`, eight cases - refused, or not the
+From-domain (TraceAndLoopTests). Guard: `An_EHLO_argument_that_is_an_address_literal_is_the_From_domain`
+- `[192.0.2.1]`, `[IPv6:2001:db8::1]`, `[IPv6:::ffff:192.0.2.1]`.
 
 ---
 

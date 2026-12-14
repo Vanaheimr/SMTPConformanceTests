@@ -325,6 +325,113 @@ public sealed partial class TraceAndLoopTests : HermodServerTestBase
     #endregion
 
 
+    #region S-82: an EHLO argument that is no address literal (RFC 5321 §4.1.3, §4.4)
+
+    // RFC 5321 §4.1.3: IPv4-address-literal = Snum 3("."  Snum), Snum = 1*3DIGIT "representing
+    // a decimal integer value in the range 0 through 255"; IPv6-address-literal = "IPv6:"
+    // IPv6-addr; General-address-literal = Standardized-tag ":" 1*dcontent, and the
+    // Standardized-tag "MUST be specified in a Standards-Track RFC and registered with IANA" -
+    // none is but "IPv6".
+    private static IEnumerable<TestCaseData> NoAddressLiterals()
+    {
+
+        TestCaseData Case(String Ehlo, String Why)
+            => new TestCaseData(Ehlo).SetName($"Received from a client that says \"EHLO {Ehlo}\" ({Why})")
+                                     .SetProperty("Finding", "S-82")
+                                     .SetCategory(TestCategories.KnownIssue);
+
+        yield return Case("[999.1.1.1]",        "a Snum above 255");
+        yield return Case("[1.2.3]",            "three Snum");
+        yield return Case("[1.2.3.4.5]",        "five Snum");
+        yield return Case("[foo]",              "no Snum, no tag");
+        yield return Case("[IPv6:1::2::3]",     "two \"::\"");
+        yield return Case("[IPv6:gggg::1]",     "no IPv6-hex");
+        yield return Case("[IPv6:1.2.3.4]",     "an IPv4 address after \"IPv6:\"");
+        yield return Case("[X-tag:something]",  "a tag nobody registered");
+
+    }
+
+    private static IEnumerable<TestCaseData> AddressLiterals()
+    {
+
+        TestCaseData Case(String Ehlo)
+            => new TestCaseData(Ehlo).SetName($"Received from a client that says \"EHLO {Ehlo}\"")
+                                     .SetProperty("Finding", "S-82");
+
+        yield return Case("[192.0.2.1]");
+        yield return Case("[IPv6:2001:db8::1]");
+        yield return Case("[IPv6:::ffff:192.0.2.1]");
+
+    }
+
+    /// <summary>
+    /// Greets with the given EHLO and sends a message; returns the reply to the EHLO and the
+    /// Received field of the message stored - null when the EHLO was refused.
+    /// </summary>
+    private async Task<(SmtpReply Ehlo, String? Received, String Transcript)> ReceivedAfterEhloAsync(String Ehlo)
+    {
+
+        var (client, _) = await Server.ConnectMtaAsync();
+        await using var _ = client;
+
+        var ehlo = await client.CommandAsync("EHLO " + Ehlo);
+
+        if (ehlo.Class == 5)
+            return (ehlo, null, client.Transcript.ToString());
+
+        var marker = Marker();
+        await client.SendMailAsync("sender@client.example", "alice@hermod.test",
+                                   RawSmtpClientExtensions.Message("sender@client.example", "alice@hermod.test", marker, "hello"));
+
+        var stored = await Server.Storage.WaitForMarkerAsync(marker);
+
+        Assert.That(stored, Is.Not.Null, Explain(client));
+
+        return (ehlo, Unfolded(stored!, "Received"), client.Transcript.ToString());
+
+    }
+
+
+    [TestCaseSource(nameof(NoAddressLiterals))]
+    [Description("RFC 5321 §4.4: From-domain = \"FROM\" FWS Extended-Domain, Extended-Domain = Domain / ( Domain FWS \"(\" TCP-info \")\" ) / ( address-literal FWS \"(\" TCP-info \")\" ); §4.1.3 has the grammar of an address-literal - an EHLO argument in brackets that is none is refused (§4.1.4: \"501, 500, 502, or 550 failure replies MUST be returned as appropriate\"), or kept out of the Received field's From-domain, as a name that is no Domain is")]
+    public async Task An_EHLO_argument_that_is_no_address_literal_is_no_From_domain(String Ehlo)
+    {
+
+        var (ehlo, received, transcript) = await ReceivedAfterEhloAsync(Ehlo);
+
+        if (received is null)
+            return;     // refused: there is no Received field to write it into
+
+        var match = FromDomain().Match(received);
+
+        Assert.That(match.Success ? match.Groups["helo"].Value : null, Is.Not.EqualTo(Ehlo),
+                    $"the EHLO was answered {ehlo.Code}, and the Received field has it as its From-domain: {received}\n{transcript}");
+
+    }
+
+
+    [TestCaseSource(nameof(AddressLiterals))]
+    [Description("RFC 5321 §4.1.3, §4.4: an EHLO argument that is an address literal is the From-domain of the Received field - a guard of S-82")]
+    public async Task An_EHLO_argument_that_is_an_address_literal_is_the_From_domain(String Ehlo)
+    {
+
+        var (ehlo, received, transcript) = await ReceivedAfterEhloAsync(Ehlo);
+
+        Assert.That(ehlo.Code, Is.EqualTo(250), transcript);
+
+        var match = FromDomain().Match(received!);
+
+        Assert.Multiple(() => {
+            Assert.That(match.Success,                  Is.True,                    received);
+            Assert.That(match.Groups["helo"].Value,     Is.EqualTo(Ehlo),           received);
+            Assert.That(match.Groups["literal"].Value,  Is.EqualTo("[127.0.0.1]"),  received);
+        });
+
+    }
+
+    #endregion
+
+
     #region S-46: the WITH of an SMTPUTF8 transaction (RFC 6531 §3.7.3)
 
     /// <summary>
