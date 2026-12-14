@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `89338c9c`**
-(Styx `6dc4bb30`), which closes every finding of all eighty-two rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `92177b72`**
+(Styx `6dc4bb30`), which closes every finding of all eighty-three rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -310,9 +310,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [S-79](#s-79) | low | server | A MaxMessageSize of 0 was announced as "SIZE 0" - which RFC 1870 §3 has say that no fixed maximum is in force - and every message was refused with 552: a declared size at MAIL, a message by DATA, one by BDAT | 4 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -405,6 +403,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [S-76](#s-76) | low | server | The submission port took the MAIL of a client that had not authenticated, and its RCPTs, and refused only DATA - where RFC 6409 §4.3 has the MSA refuse MAIL with 530 | 1 | [Vanaheimr/Hermod#503](https://github.com/Vanaheimr/Hermod/pull/503) |
 | [S-77](#s-77) | low | server | A response in the AUTH exchange with a bare CR or LF, or with an octet that is no UTF-8, got 500 - and the exchange went on, with the client's next command read as its response; RFC 4954 §4 has a response that cannot be decoded refused with 501, which ends the AUTH command | 3 | [Vanaheimr/Hermod#504](https://github.com/Vanaheimr/Hermod/pull/504) |
 | [S-78](#s-78) | low | server | An AUTH parameter of MAIL that stood for no mailbox - `nobody`, `alice@`, CR LF in a local part - was taken with 250 and dropped: only the xtext was checked, where RFC 4954 §8 has its decoded form be a mailbox or "<>" | 4 | [Vanaheimr/Hermod#505](https://github.com/Vanaheimr/Hermod/pull/505) |
+| [S-79](#s-79) | low | server | A MaxMessageSize of 0 was announced as "SIZE 0" - which RFC 1870 §3 has say that no fixed maximum is in force - and every message was refused with 552: a declared size at MAIL, a message by DATA, one by BDAT | 4 | [Vanaheimr/Hermod#506](https://github.com/Vanaheimr/Hermod/pull/506) |
 | [C-10](#c-10) | low | client | PIPELINING and CHUNKING were never used | 2 | [Vanaheimr/Hermod#127](https://github.com/Vanaheimr/Hermod/pull/127) |
 | [O-1](#o-1) | **high** | outbound | Every reply but EHLO's was read as one line: a multi-line reply shifted all that followed | 5 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
 | [O-2](#o-2) | **high** | outbound | A recipient the next hop refused disappeared: no bounce, no retry | 2 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
@@ -691,7 +690,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 977 tests for these are part of the merge gate now; the observations the first
+The 981 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -2104,7 +2103,7 @@ stands for "<>" or for a Mailbox of RFC 5321 §4.1.2 - the check the paths of MA
 get; anything else, and octets that are no UTF-8, is 501 5.5.4 "Invalid AUTH value".
 
 ### S-79
-**Open.** **"SIZE 0" announced no limit, and every message was over it** (`SMTPServerConfig.cs:104`:
+**Closed** in [Vanaheimr/Hermod#506](https://github.com/Vanaheimr/Hermod/pull/506) (`92177b72`). **"SIZE 0" announced no limit, and every message was over it** (`SMTPServerConfig.cs:104`:
 `MaxMessageSize`, an `Int32` that nothing says the meaning of 0 of; `SMTPSession.cs:445`: EHLO
 announces `SIZE {config.MaxMessageSize}`; `:843`, `:1209` and `:1284`: a declared size, the
 octets of DATA and those of BDAT are refused once they are more than `MaxMessageSize`). RFC 1870
@@ -2117,6 +2116,12 @@ answered `MAIL FROM:<sender@client.example> SIZE=10240` with 552, and a message 
 nothing it sent fitted. Tests: `After_SIZE_0_a_declared_size_is_taken`,
 `After_SIZE_0_a_message_by_DATA_is_taken`, `After_SIZE_0_a_message_by_BDAT_is_taken`
 (SizeExtensionTests, fixture `SizeZeroTests`). Guard: `A_maximum_of_0_is_announced_as_SIZE_0`.
+
+Fixed: a MaxMessageSize of 0 or less is no fixed maximum - announced as "SIZE 0", and neither
+a declared size nor the octets of DATA or BDAT are refused for being more than it. What one
+session can hold at all (a message is decoded into one string, about 1 GiB) still bounds a
+message: beyond it, 552 "5.3.4 Message too big for system" (RFC 1870 §5, "may be an
+implementation artifact"), at MAIL already. A fixed maximum keeps its 552s.
 
 ---
 

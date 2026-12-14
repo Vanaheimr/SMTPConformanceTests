@@ -130,7 +130,6 @@ public sealed class SizeZeroTests : HermodServerTestBase
 
 
     [Test(Description = "RFC 1870 §3 (3): \"A parameter value of 0 (zero) indicates that no fixed maximum message size is in force\"; §6.1: 552 is for a declared size \"larger than the server's fixed maximum message size\" - there is none")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "S-79")]
     public async Task After_SIZE_0_a_declared_size_is_taken()
     {
@@ -145,7 +144,6 @@ public sealed class SizeZeroTests : HermodServerTestBase
 
 
     [Test(Description = "RFC 1870 §4: a message larger than the announced limit \"will be rejected with a permanent failure (552) reply code\" - and after SIZE 0 there is no limit to be larger than")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "S-79")]
     public async Task After_SIZE_0_a_message_by_DATA_is_taken()
     {
@@ -166,7 +164,6 @@ public sealed class SizeZeroTests : HermodServerTestBase
 
 
     [Test(Description = "RFC 1870 §4 with RFC 3030 §2: the message of a BDAT LAST is no larger than a limit that is not in force")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "S-79")]
     public async Task After_SIZE_0_a_message_by_BDAT_is_taken()
     {
