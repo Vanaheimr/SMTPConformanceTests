@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `55de3c9f`**
-(Styx `6dc4bb30`), which closes every finding of all eighty-four rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `7fa16d28`**
+(Styx `6dc4bb30`), which closes every finding of all eighty-five rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -314,9 +314,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [S-81](#s-81) | medium | server | A relay queue that failed at the end of data closed the connection without a reply, where RFC 5321 §3.8 lets a server close it only after QUIT, a 421 or a timeout; and what was stored or queued before it stayed so - the client, which takes the closed connection for a 451, sends the message again, and those recipients get it twice | 4 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -411,6 +409,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [S-78](#s-78) | low | server | An AUTH parameter of MAIL that stood for no mailbox - `nobody`, `alice@`, CR LF in a local part - was taken with 250 and dropped: only the xtext was checked, where RFC 4954 §8 has its decoded form be a mailbox or "<>" | 4 | [Vanaheimr/Hermod#505](https://github.com/Vanaheimr/Hermod/pull/505) |
 | [S-79](#s-79) | low | server | A MaxMessageSize of 0 was announced as "SIZE 0" - which RFC 1870 §3 has say that no fixed maximum is in force - and every message was refused with 552: a declared size at MAIL, a message by DATA, one by BDAT | 4 | [Vanaheimr/Hermod#506](https://github.com/Vanaheimr/Hermod/pull/506) |
 | [S-80](#s-80) | medium | server | A store that failed for the second copy of a message - recipients with ORCPTs of their own get one each - was answered with 451, and the first copy stayed delivered: the client, told the message was not taken, sends it again, and the first recipient gets it twice | 2 | [Vanaheimr/Hermod#507](https://github.com/Vanaheimr/Hermod/pull/507) |
+| [S-81](#s-81) | medium | server | A relay queue that failed at the end of data closed the connection without a reply, where RFC 5321 §3.8 lets a server close it only after QUIT, a 421 or a timeout; and what was stored or queued before it stayed so - the client, which takes the closed connection for a 451, sends the message again, and those recipients get it twice | 4 | [Vanaheimr/Hermod#508](https://github.com/Vanaheimr/Hermod/pull/508) |
 | [C-10](#c-10) | low | client | PIPELINING and CHUNKING were never used | 2 | [Vanaheimr/Hermod#127](https://github.com/Vanaheimr/Hermod/pull/127) |
 | [O-1](#o-1) | **high** | outbound | Every reply but EHLO's was read as one line: a multi-line reply shifted all that followed | 5 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
 | [O-2](#o-2) | **high** | outbound | A recipient the next hop refused disappeared: no bounce, no retry | 2 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
@@ -697,7 +696,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 983 tests for these are part of the merge gate now; the observations the first
+The 987 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -2156,7 +2155,7 @@ fails for the first copy has stored nothing and stays a 451; so does one on a se
 a queue, which has nowhere to keep the rest.
 
 ### S-81
-**Open.** **A relay queue that fails: no reply, and what came before it delivered**
+**Closed** in [Vanaheimr/Hermod#508](https://github.com/Vanaheimr/Hermod/pull/508) (`7fa16d28`). **A relay queue that fails: no reply, and what came before it delivered**
 (`SMTPSession.cs:1832`: the remote recipients are queued a copy per domain, one
 `mailQueue.EnqueueAsync` after the other, `:1838`, after the local copies are stored; nothing
 catches what the queue throws, and the exception leaves `HandleDataAsync` for the session's
@@ -2178,6 +2177,14 @@ transaction failed, sends the message again, to both, and bob gets it twice. Tes
 `A_queue_that_fails_after_the_local_copy_is_stored_leaves_none_delivered_behind_a_failure`
 (QueueFailureTests; the test queue gets `FailWhen`). Guard:
 `A_message_to_two_domains_is_queued_once_for_each`.
+
+Fixed: the copies for the relay are queued before the local ones are stored - a copy in
+the queue can be taken back, one in a mailbox cannot. A queue that fails is a 451, as a
+store that fails is, and the session goes on; the copies of the transaction queued by then
+are taken back out of the queue, as far as it lets them (one it has begun to deliver may go
+out still). A store that fails after a copy is queued for the relay takes the message, 250,
+and queues the local copies not stored (as in S-80). A queue that fails for the "delivered"
+report of a message stored already loses the report, logged, and answers 250.
 
 ---
 

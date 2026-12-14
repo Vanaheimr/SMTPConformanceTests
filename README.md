@@ -13,12 +13,12 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-14, Hermod `55de3c9f`):** 1939 tests, 1936 pass, 3 fail. An eighty-fifth
+**State (2026-12-14, Hermod `7fa16d28`):** 1939 tests, **all pass**. An eighty-fifth
 round asked what the end of data is answered with when the relay queue fails - 4 tests, 1
 finding: the connection was closed without a reply, where RFC 5321 §3.8 lets a server close it
 only after QUIT, a 421 or a timeout, and what was stored or queued before the failure stayed so;
 the client sends the message again, and those recipients get it twice
-([S-81](FINDINGS.md#s-81)). An eighty-fourth
+([S-81](FINDINGS.md#s-81)). Fixed in [#508](https://github.com/Vanaheimr/Hermod/pull/508). An eighty-fourth
 round asked what is delivered when the end of data is answered with 451 - 2 tests, 1 finding: a
 store that failed for the second copy of a message was answered with 451, and the first copy
 stayed delivered, where RFC 5321 §4.2.5 leaves the message with the client - which sends it
@@ -862,8 +862,8 @@ vectors, and the four Linux tools.
 | RFC 4954 §5, §8: an AUTH parameter of MAIL that stands for a name without a domain, a local part and an at sign, a domain alone, CR LF; one of a mailbox, a mailbox with hexchars, a quoted local part, "<>" as hexchars | 8 | 0 | ~~S-78~~ fixed |
 | RFC 1870 §3, §4, §6.1: after "SIZE 0" a declared size, a message by DATA, a message by BDAT; "SIZE 0" for a MaxMessageSize of 0 | 4 | 0 | ~~S-79~~ fixed |
 | RFC 5321 §4.2.5, RFC 8098 §2.3: a store that fails for one copy of a message, after another was stored; a copy for each ORCPT | 2 | 0 | ~~S-80~~ fixed |
-| RFC 5321 §3.8, §4.2.5: a relay queue that fails at the end of data - the reply, a second domain, a local copy stored before it; a copy per domain | 4 | 3 | S-81 |
-| **Total** | **1939** | **3** | |
+| RFC 5321 §3.8, §4.2.5: a relay queue that fails at the end of data - the reply, a second domain, a local copy stored before it; a copy per domain | 4 | 0 | ~~S-81~~ fixed |
+| **Total** | **1939** | **0** | |
 
 ## External test partners
 

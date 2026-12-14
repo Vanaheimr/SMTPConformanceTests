@@ -73,7 +73,6 @@ public sealed class QueueFailureTests : HermodServerTestBase
 
 
     [Test(Description = "RFC 5321 §3.8: \"An SMTP server MUST NOT intentionally close the connection under normal operational circumstances\" but after QUIT, a 421 or a timeout - a queue that fails is a transient failure, answered, as a store that fails is (RFC 5321 §4.2.5, §6.1)")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "S-81")]
     public async Task A_queue_that_fails_is_answered_as_a_transient_failure()
     {
@@ -96,7 +95,6 @@ public sealed class QueueFailureTests : HermodServerTestBase
 
 
     [Test(Description = "RFC 5321 §4.2.5: without a 2yz at the end of data \"The SMTP client retains responsibility for the delivery of that message\", and §3.8: a client whose connection closes treats it \"as if a 451 response had been received\" - a queue that fails for the second domain leaves the copy for the first queued, and it is relayed, and again with the client's retry; or the message is taken with 250")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "S-81")]
     public async Task A_queue_that_fails_for_the_second_domain_leaves_none_queued_behind_a_failure()
     {
@@ -119,7 +117,6 @@ public sealed class QueueFailureTests : HermodServerTestBase
 
 
     [Test(Description = "RFC 5321 §4.2.5, §3.8: a queue that fails for the relayed recipient after the copy for the local one is stored leaves that copy delivered behind a failure - and again with the client's retry; or the message is taken with 250")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "S-81")]
     public async Task A_queue_that_fails_after_the_local_copy_is_stored_leaves_none_delivered_behind_a_failure()
     {
