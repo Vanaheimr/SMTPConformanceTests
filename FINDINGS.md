@@ -300,6 +300,8 @@ of a client that has not authenticated the submission port refuses (RFC 6409 §4
 AUTH exchange (RFC 4954 §4, RFC 5321 §2.3.8); its line numbers refer to `ef5943a7`, under
 `libs/Hermod/Hermod/SMTP/`. The eighty-second (S-78) asks what an AUTH parameter of MAIL has to
 stand for (RFC 4954 §5, §8); its line numbers refer to `0abee939`, under
+`libs/Hermod/Hermod/SMTP/`. The eighty-third (S-79) asks what a server that announces "SIZE 0"
+takes (RFC 1870 §3, §4, §6.1); its line numbers refer to `89338c9c`, under
 `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
@@ -308,7 +310,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-79](#s-79) | low | server | A MaxMessageSize of 0 was announced as "SIZE 0" - which RFC 1870 §3 has say that no fixed maximum is in force - and every message was refused with 552: a declared size at MAIL, a message by DATA, one by BDAT | 4 |
 
 ### Closed
 
@@ -2098,6 +2102,21 @@ as hexchar, one with a quoted local part with a space, and "<>" as hexchars.
 Fixed: the xtext of AUTH is decoded and read as UTF-8, and the value is taken only when it
 stands for "<>" or for a Mailbox of RFC 5321 §4.1.2 - the check the paths of MAIL and RCPT
 get; anything else, and octets that are no UTF-8, is 501 5.5.4 "Invalid AUTH value".
+
+### S-79
+**Open.** **"SIZE 0" announced no limit, and every message was over it** (`SMTPServerConfig.cs:104`:
+`MaxMessageSize`, an `Int32` that nothing says the meaning of 0 of; `SMTPSession.cs:445`: EHLO
+announces `SIZE {config.MaxMessageSize}`; `:843`, `:1209` and `:1284`: a declared size, the
+octets of DATA and those of BDAT are refused once they are more than `MaxMessageSize`). RFC 1870
+§3 (3): `size-param ::= [1*DIGIT]`, and "A parameter value of 0 (zero) indicates that no fixed
+maximum message size is in force"; §4: a message "larger than this limit will be rejected with a
+permanent failure (552) reply code"; §6.1: 552 is for a declared size "larger than the server's
+fixed maximum message size". With a `MaxMessageSize` of 0 Hermod announced "SIZE 0" and then
+answered `MAIL FROM:<sender@client.example> SIZE=10240` with 552, and a message of 10 KB with
+552 after the end of data and after `BDAT ... LAST`: the client was told there is no limit, and
+nothing it sent fitted. Tests: `After_SIZE_0_a_declared_size_is_taken`,
+`After_SIZE_0_a_message_by_DATA_is_taken`, `After_SIZE_0_a_message_by_BDAT_is_taken`
+(SizeExtensionTests, fixture `SizeZeroTests`). Guard: `A_maximum_of_0_is_announced_as_SIZE_0`.
 
 ---
 

@@ -1,3 +1,5 @@
+using System.Text;
+
 using NUnit.Framework;
 
 using SMTPConformance.Core;
@@ -84,6 +86,103 @@ public sealed class SizeExtensionTests : HermodServerTestBase
         Assert.Multiple(() => {
             Assert.That(final?.Code, Is.EqualTo(552), Explain(client));
             Assert.That(noop.Code,   Is.EqualTo(250), Explain(client));
+        });
+
+    }
+
+}
+
+
+/// <summary>
+/// RFC 1870 §3 (3): "A parameter value of 0 (zero) indicates that no fixed maximum message size
+/// is in force." A server that announces "SIZE 0" - as Hermod does when its MaxMessageSize is 0 -
+/// takes a message of any size it can store: a declared size at MAIL, a message by DATA, a chunk
+/// by BDAT.
+/// </summary>
+[TestFixture]
+public sealed class SizeZeroTests : HermodServerTestBase
+{
+
+    protected override HermodSmtpServerFixtureOptions Options
+        => new() { MaxMessageSize = 0 };
+
+    /// <summary>
+    /// A message of about 10 KB: no fixed maximum keeps it out.
+    /// </summary>
+    private static String TenKilobytes(String Subject)
+        => RawSmtpClientExtensions.Message("sender@client.example", "alice@hermod.test", Subject, Enumerable.Repeat(new String('w', 76), 128).ToArray());
+
+
+    [Test(Description = "RFC 1870 §3 (3): the SIZE keyword with the parameter 0 says that no fixed maximum message size is in force - what a MaxMessageSize of 0 is announced as")]
+    [Property("Finding", "S-79")]
+    public async Task A_maximum_of_0_is_announced_as_SIZE_0()
+    {
+
+        var (client, _) = await Server.ConnectMtaAsync();
+        await using var __ = client;
+
+        var (_, extensions) = await client.EhloAsync();
+
+        Assert.That(extensions,         Does.ContainKey("SIZE"), Explain(client));
+        Assert.That(extensions["SIZE"], Is.EqualTo("0"),         Explain(client));
+
+    }
+
+
+    [Test(Description = "RFC 1870 §3 (3): \"A parameter value of 0 (zero) indicates that no fixed maximum message size is in force\"; §6.1: 552 is for a declared size \"larger than the server's fixed maximum message size\" - there is none")]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "S-79")]
+    public async Task After_SIZE_0_a_declared_size_is_taken()
+    {
+
+        await using var client = await Server.ConnectAndEhloAsync();
+
+        var reply = await client.CommandAsync("MAIL FROM:<sender@client.example> SIZE=10240");
+
+        Assert.That(reply.Code, Is.EqualTo(250), Explain(client));
+
+    }
+
+
+    [Test(Description = "RFC 1870 §4: a message larger than the announced limit \"will be rejected with a permanent failure (552) reply code\" - and after SIZE 0 there is no limit to be larger than")]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "S-79")]
+    public async Task After_SIZE_0_a_message_by_DATA_is_taken()
+    {
+
+        await using var client = await Server.ConnectAndEhloAsync();
+
+        var marker = Marker();
+
+        await client.EnvelopeAsync("sender@client.example", "alice@hermod.test");
+        var (_, final) = await client.DataAsync(TenKilobytes(marker));
+
+        Assert.Multiple(async () => {
+            Assert.That(final?.Code,                                    Is.EqualTo(250), Explain(client));
+            Assert.That(await Server.Storage.WaitForMarkerAsync(marker), Is.Not.Null,     Explain(client));
+        });
+
+    }
+
+
+    [Test(Description = "RFC 1870 §4 with RFC 3030 §2: the message of a BDAT LAST is no larger than a limit that is not in force")]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "S-79")]
+    public async Task After_SIZE_0_a_message_by_BDAT_is_taken()
+    {
+
+        await using var client = await Server.ConnectAndEhloAsync();
+
+        var marker  = Marker();
+        var message = Encoding.ASCII.GetBytes(TenKilobytes(marker));
+
+        await client.EnvelopeAsync("sender@client.example", "alice@hermod.test");
+        await client.WriteRawAsync([.. Encoding.ASCII.GetBytes($"BDAT {message.Length} LAST\r\n"), .. message]);
+        var reply = await client.ReadReplyAsync();
+
+        Assert.Multiple(async () => {
+            Assert.That(reply.Code,                                     Is.EqualTo(250), Explain(client));
+            Assert.That(await Server.Storage.WaitForMarkerAsync(marker), Is.Not.Null,     Explain(client));
         });
 
     }
