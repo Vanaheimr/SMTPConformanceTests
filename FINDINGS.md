@@ -302,7 +302,9 @@ AUTH exchange (RFC 4954 §4, RFC 5321 §2.3.8); its line numbers refer to `ef594
 stand for (RFC 4954 §5, §8); its line numbers refer to `0abee939`, under
 `libs/Hermod/Hermod/SMTP/`. The eighty-third (S-79) asks what a server that announces "SIZE 0"
 takes (RFC 1870 §3, §4, §6.1); its line numbers refer to `89338c9c`, under
-`libs/Hermod/Hermod/SMTP/`.
+`libs/Hermod/Hermod/SMTP/`. The eighty-fourth (S-80) asks what is delivered when the end of data
+is answered with 451 (RFC 5321 §4.2.5, RFC 8098 §2.3); its line numbers refer to `92177b72`,
+under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -310,7 +312,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-80](#s-80) | medium | server | A store that failed for the second copy of a message - recipients with ORCPTs of their own get one each - was answered with 451, and the first copy stayed delivered: the client, told the message was not taken, sends it again, and the first recipient gets it twice | 2 |
 
 ### Closed
 
@@ -2122,6 +2126,25 @@ a declared size nor the octets of DATA or BDAT are refused for being more than i
 session can hold at all (a message is decoded into one string, about 1 GiB) still bounds a
 message: beyond it, 552 "5.3.4 Message too big for system" (RFC 1870 §5, "may be an
 implementation artifact"), at MAIL already. A fixed maximum keeps its 552s.
+
+### S-80
+**Open.** **A 451 at the end of data, and a copy delivered all the same**
+(`SMTPSession.cs:1717`: the local recipients are stored in groups of the same ORCPT, each copy
+with its own Original-Recipient field, one `StoreAsync` after the other; `:1740`: a store that
+throws is answered with "451 4.3.0 Requested action aborted: local error in processing", and
+the comment at `:1693` has it that "a retry duplicates nothing" - the copies stored before the
+one that failed stay stored). RFC 5321 §4.2.5: "When an SMTP server returns a temporary error
+status (4yz) code after the DATA command is completed with <CRLF>.<CRLF>, it MUST NOT make a
+subsequent attempt to deliver that message. The SMTP client retains responsibility for the
+delivery of that message"; with 2yz the server "accepts responsibility" for delivering it and
+for retrying it. RFC 8098 §2.3: "if the ORCPT information is available, the delivering MTA
+SHOULD insert an Original-Recipient header field at the beginning of the message" - which is
+why the recipients get a copy each. A message to alice (`ORCPT=rfc822;...-first@client.example`)
+and to the postmaster (`ORCPT=rfc822;...-second@client.example`), whose second copy the store
+failed for, was answered with 451 - and alice's copy was in her mailbox. The client, which
+retains the message, sends it again to both; alice gets it twice, and once more for every
+further failure. Test: `A_store_that_fails_for_one_copy_leaves_none_delivered_behind_a_451`
+(RecipientValidationTests). Guard: `Recipients_with_ORCPTs_of_their_own_get_a_copy_each`.
 
 ---
 

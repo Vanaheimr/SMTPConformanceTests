@@ -13,7 +13,11 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-14, Hermod `92177b72`):** 1933 tests, **all pass**. An eighty-third
+**State (2026-12-14, Hermod `92177b72`):** 1935 tests, 1934 pass, 1 fails. An eighty-fourth
+round asked what is delivered when the end of data is answered with 451 - 2 tests, 1 finding: a
+store that failed for the second copy of a message was answered with 451, and the first copy
+stayed delivered, where RFC 5321 §4.2.5 leaves the message with the client - which sends it
+again ([S-80](FINDINGS.md#s-80)). An eighty-third
 round asked what a server that announces "SIZE 0" takes - 4 tests, 1 finding: a MaxMessageSize
 of 0 was announced as "SIZE 0", no fixed maximum in RFC 1870 §3, and every message was refused
 with 552 ([S-79](FINDINGS.md#s-79)). Fixed in [#506](https://github.com/Vanaheimr/Hermod/pull/506).
@@ -852,7 +856,8 @@ vectors, and the four Linux tools.
 | RFC 4954 §4, RFC 5321 §2.3.8: a response in the AUTH exchange with a bare CR, a bare LF, an octet that is no UTF-8; an AUTH command with a bare LF | 4 | 0 | ~~S-77~~ fixed |
 | RFC 4954 §5, §8: an AUTH parameter of MAIL that stands for a name without a domain, a local part and an at sign, a domain alone, CR LF; one of a mailbox, a mailbox with hexchars, a quoted local part, "<>" as hexchars | 8 | 0 | ~~S-78~~ fixed |
 | RFC 1870 §3, §4, §6.1: after "SIZE 0" a declared size, a message by DATA, a message by BDAT; "SIZE 0" for a MaxMessageSize of 0 | 4 | 0 | ~~S-79~~ fixed |
-| **Total** | **1933** | **0** | |
+| RFC 5321 §4.2.5, RFC 8098 §2.3: a store that fails for one copy of a message, after another was stored; a copy for each ORCPT | 2 | 1 | S-80 |
+| **Total** | **1935** | **1** | |
 
 ## External test partners
 

@@ -2,6 +2,7 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.SMTP.Server;
 
+using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -132,6 +133,74 @@ public sealed class RecipientValidationTests : HermodServerTestBase
         Assert.Multiple(() => {
             Assert.That(rcpts[0].Code,  Is.EqualTo(250),  Explain(client));
             Assert.That(final?.Class,   Is.EqualTo(4),    Explain(client));
+        });
+
+    }
+
+
+    /// <summary>
+    /// MAIL, then alice and the postmaster, each with an ORCPT of their own - so that each
+    /// gets a copy of its own, with its own Original-Recipient field (RFC 8098 §2.3); the
+    /// postmaster's ORCPT names <paramref name="Marker"/>-second. Returns the replies to
+    /// the two RCPTs and the final reply.
+    /// </summary>
+    private static async Task<(SmtpReply[] Rcpts, SmtpReply? Final)> TwoCopiesAsync(RawSmtpClient Client, String Marker)
+    {
+
+        await Client.CommandAsync("MAIL FROM:<sender@client.example>");
+
+        SmtpReply[] rcpts = [ await Client.CommandAsync($"RCPT TO:<alice@hermod.test> ORCPT=rfc822;{Marker}-first@client.example"),
+                              await Client.CommandAsync($"RCPT TO:<postmaster@hermod.test> ORCPT=rfc822;{Marker}-second@client.example") ];
+
+        var (_, final) = await Client.DataAsync(RawSmtpClientExtensions.Message("sender@client.example", "alice@hermod.test", Marker, "x"));
+
+        return (rcpts, final);
+
+    }
+
+
+    [Test(Description = "RFC 8098 §2.3: recipients with ORCPTs of their own get a copy each, with its own Original-Recipient field - the premise of the test after it (a guard for S-80)")]
+    [Property("Finding", "S-80")]
+    public async Task Recipients_with_ORCPTs_of_their_own_get_a_copy_each()
+    {
+
+        await using var client = await Server.ConnectAndEhloAsync();
+
+        var marker          = Marker();
+        var (rcpts, final)  = await TwoCopiesAsync(client, marker);
+        var first           = await Server.Storage.WaitForMarkerAsync(marker + "-first");
+        var second          = await Server.Storage.WaitForMarkerAsync(marker + "-second");
+
+        Assert.Multiple(() => {
+            Assert.That(rcpts.Select(rcpt => rcpt.Code),     Is.EqualTo(new[] { 250, 250 }),  Explain(client));
+            Assert.That(final?.Code,                          Is.EqualTo(250),                 Explain(client));
+            Assert.That(Server.Storage.CountWithMarker(marker), Is.EqualTo(2),                 "copies stored" + Explain(client));
+            Assert.That(first?.EnvelopeTo,                    Is.EqualTo(new[] { "alice@hermod.test" }),       Explain(client));
+            Assert.That(second?.EnvelopeTo,                   Is.EqualTo(new[] { "postmaster@hermod.test" }),  Explain(client));
+        });
+
+    }
+
+
+    [Test(Description = "RFC 5321 §4.2.5: after 4yz at the end of data the server \"MUST NOT make a subsequent attempt to deliver that message. The SMTP client retains responsibility for the delivery of that message\" - a store that fails for the second copy leaves the first undelivered too, or the message is taken with 250 and the server answers for the rest")]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "S-80")]
+    public async Task A_store_that_fails_for_one_copy_leaves_none_delivered_behind_a_451()
+    {
+
+        await using var client = await Server.ConnectAndEhloAsync();
+
+        var marker = Marker();
+        Server.Storage.FailFor = marker + "-second";
+
+        var (rcpts, final) = await TwoCopiesAsync(client, marker);
+        var delivered      = Server.Storage.CountWithMarker(marker);
+
+        Assert.Multiple(() => {
+            Assert.That(rcpts.Select(rcpt => rcpt.Code),  Is.EqualTo(new[] { 250, 250 }),  Explain(client));
+            Assert.That(final,                            Is.Not.Null,                     Explain(client));
+            Assert.That(final?.Class == 2 ? 0 : delivered, Is.Zero,
+                        $"the end of data was answered with {final?.Code}, and {delivered} copy delivered all the same: the client sends the message again, to both" + Explain(client));
         });
 
     }
