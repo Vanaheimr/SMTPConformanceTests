@@ -304,6 +304,8 @@ stand for (RFC 4954 §5, §8); its line numbers refer to `0abee939`, under
 takes (RFC 1870 §3, §4, §6.1); its line numbers refer to `89338c9c`, under
 `libs/Hermod/Hermod/SMTP/`. The eighty-fourth (S-80) asks what is delivered when the end of data
 is answered with 451 (RFC 5321 §4.2.5, RFC 8098 §2.3); its line numbers refer to `92177b72`,
+under `libs/Hermod/Hermod/SMTP/`. The eighty-fifth (S-81) asks what the end of data is answered
+with when the relay queue fails (RFC 5321 §3.8, §4.2.5); its line numbers refer to `55de3c9f`,
 under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
@@ -312,7 +314,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-81](#s-81) | medium | server | A relay queue that failed at the end of data closed the connection without a reply, where RFC 5321 §3.8 lets a server close it only after QUIT, a 421 or a timeout; and what was stored or queued before it stayed so - the client, which takes the closed connection for a 451, sends the message again, and those recipients get it twice | 4 |
 
 ### Closed
 
@@ -2150,6 +2154,30 @@ not stored go to the queue, one per domain, each with its Original-Recipient fie
 queue's local delivery to store later or give up on and report (RFC 5321 §6.1). A store that
 fails for the first copy has stored nothing and stays a 451; so does one on a server without
 a queue, which has nowhere to keep the rest.
+
+### S-81
+**Open.** **A relay queue that fails: no reply, and what came before it delivered**
+(`SMTPSession.cs:1832`: the remote recipients are queued a copy per domain, one
+`mailQueue.EnqueueAsync` after the other, `:1838`, after the local copies are stored; nothing
+catches what the queue throws, and the exception leaves `HandleDataAsync` for the session's
+own catch, `:268`, which logs "Session error" and closes the connection - no reply to the end of
+data at all, where a store that fails is answered with 451, `:1783`). RFC 5321 §3.8: "An SMTP
+server MUST NOT intentionally close the connection under normal operational circumstances (see
+Section 7.8) except" after QUIT, after a 421, or after a timeout; and "SMTP clients that
+experience a connection close [...] SHOULD, to maintain the robustness of the mail system, treat
+the mail transaction as if a 451 response had been received". RFC 5321 §4.2.5: after a 4yz at
+the end of data the server "MUST NOT make a subsequent attempt to deliver that message. The SMTP
+client retains responsibility for the delivery of that message". A queue that failed for a
+message to `bob@first.example` closed the connection instead of answering. One that failed for
+the second of two domains (`bob@first.example`, `carol@second.example`) left the copy for the
+first in the queue, to be relayed; one that failed for `carol@second.example` after the copy for
+`bob@hermod.test` was stored left bob's copy in his mailbox - and the client, for which the
+transaction failed, sends the message again, to both, and bob gets it twice. Tests:
+`A_queue_that_fails_is_answered_as_a_transient_failure`,
+`A_queue_that_fails_for_the_second_domain_leaves_none_queued_behind_a_failure`,
+`A_queue_that_fails_after_the_local_copy_is_stored_leaves_none_delivered_behind_a_failure`
+(QueueFailureTests; the test queue gets `FailWhen`). Guard:
+`A_message_to_two_domains_is_queued_once_for_each`.
 
 ---
 

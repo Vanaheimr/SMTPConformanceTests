@@ -126,8 +126,18 @@ public sealed class CapturingMailQueue : IMailQueue
     public IReadOnlyCollection<QueuedMail> Queued
         => [.. mails.Values];
 
+    /// <summary>
+    /// When set, queuing a message it holds true for throws - a queue directory on a disk
+    /// that is full, a queue database that is down.
+    /// </summary>
+    public Func<QueuedMail, Boolean>? FailWhen { get; set; }
+
     public Task EnqueueAsync(QueuedMail mail, CancellationToken ct = default)
     {
+
+        if (FailWhen is { } failWhen && failWhen(mail))
+            throw new IOException("The test's queue fails for this message.");
+
         mails[mail.Id] = mail;
         newMail.Writer.TryWrite(mail);
         return Task.CompletedTask;
