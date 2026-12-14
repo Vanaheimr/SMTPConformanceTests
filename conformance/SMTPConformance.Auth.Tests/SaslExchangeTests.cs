@@ -258,8 +258,7 @@ public sealed class SaslExchangeTests : HermodServerTestBase
 
         TestCaseData Case(String Name, String Response)
             => new TestCaseData(Response).SetName($"A response with {Name} ends the exchange")
-                                         .SetProperty("Finding", "S-77")
-                                         .SetCategory(TestCategories.KnownIssue);
+                                         .SetProperty("Finding", "S-77");
 
         yield return Case("a bare LF",                   response.Insert(8, "\n"));
         yield return Case("a bare CR",                   response.Insert(8, "\r"));
