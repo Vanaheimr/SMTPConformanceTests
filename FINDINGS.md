@@ -298,6 +298,8 @@ of a client that has not authenticated the submission port refuses (RFC 6409 §4
 §6); its line numbers refer to `5f65b962`, under `libs/Hermod/Hermod/SMTP/`. The eighty-first
 (S-77) asks what a response with a bare CR or LF, or with an octet that is no UTF-8, does to the
 AUTH exchange (RFC 4954 §4, RFC 5321 §2.3.8); its line numbers refer to `ef5943a7`, under
+`libs/Hermod/Hermod/SMTP/`. The eighty-second (S-78) asks what an AUTH parameter of MAIL has to
+stand for (RFC 4954 §5, §8); its line numbers refer to `0abee939`, under
 `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
@@ -306,7 +308,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-78](#s-78) | low | server | An AUTH parameter of MAIL that stood for no mailbox - `nobody`, `alice@`, CR LF in a local part - was taken with 250 and dropped: only the xtext was checked, where RFC 4954 §8 has its decoded form be a mailbox or "<>" | 4 |
 
 ### Closed
 
@@ -2077,6 +2081,20 @@ an exchange, such a line stays a refused command line.
 Fixed: in the AUTH exchange, a line with a bare CR or LF or with an octet that is no UTF-8
 gets the answer of any response that does not decode - 501 5.5.2, a failed attempt -, and
 the AUTH command is over: the next line is a command again.
+
+### S-78
+**Open.** **An AUTH parameter that stood for no mailbox was taken** (`ESMTPParameters.cs:247` to
+`:250`: the value of AUTH is "<>" or any xtext, and what the xtext stands for is not looked at;
+`SMTPSession.cs` does nothing with the parameter after that). RFC 4954 §8: `auth-param = "AUTH="
+xtext`, and "The decoded form of the xtext MUST be either a <mailbox> or the two characters
+"<>""; RFC 5321 §4.2.2: 501 is "Syntax error in parameters or arguments". Hermod answered
+`AUTH=nobody` - a name without a domain -, `AUTH=alice+40` (`alice@`), `AUTH=+40hermod.test`
+(`@hermod.test`) and `AUTH=alice+0D+0A+40hermod.test` (CR LF in the local part) with 250, and
+dropped the parameter: the client believes the server took the submitter it named. The same
+gap S-65 closed for ENVID and ORCPT - the xtext checked, not what it stands for. Tests:
+`An_AUTH_parameter_that_stands_for_no_mailbox_is_refused` (AuthTests) - four cases. Guards:
+`An_AUTH_parameter_that_stands_for_a_mailbox_or_none_is_accepted` - a mailbox, one with its "@"
+as hexchar, one with a quoted local part with a space, and "<>" as hexchars.
 
 ---
 

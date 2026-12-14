@@ -13,7 +13,11 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-14, Hermod `0abee939`):** 1921 tests, **all pass**. An eighty-first round
+**State (2026-12-14, Hermod `0abee939`):** 1929 tests, 1925 pass, 4 fail. An eighty-second
+round asked what an AUTH parameter of MAIL has to stand for - 8 tests, 1 finding: one that stood
+for no mailbox, `nobody` or `alice@`, was taken with 250, where RFC 4954 §8 has it be a mailbox
+or "<>" ([S-78](FINDINGS.md#s-78)).
+An eighty-first round
 asked what a response with a bare CR or LF, or with an octet that is no UTF-8, does to the AUTH
 exchange - 4 tests, 1 finding: it got 500 and the exchange went on, the next command read as the
 response, where RFC 4954 §4 has it refused with 501 ([S-77](FINDINGS.md#s-77)). Fixed in [#504](https://github.com/Vanaheimr/Hermod/pull/504).
@@ -842,7 +846,8 @@ vectors, and the four Linux tools.
 | RFC 4422 §3, RFC 4616 §2, RFC 5802 §7: an empty response to the empty challenge of PLAIN and SCRAM-SHA-256; an empty initial response | 4 | 0 | ~~S-75~~ fixed |
 | RFC 6409 §4.3, RFC 4954 §6: the MAIL of a client that has not authenticated on the submission port; of one that has | 2 | 0 | ~~S-76~~ fixed |
 | RFC 4954 §4, RFC 5321 §2.3.8: a response in the AUTH exchange with a bare CR, a bare LF, an octet that is no UTF-8; an AUTH command with a bare LF | 4 | 0 | ~~S-77~~ fixed |
-| **Total** | **1921** | **0** | |
+| RFC 4954 §5, §8: an AUTH parameter of MAIL that stands for a name without a domain, a local part and an at sign, a domain alone, CR LF; one of a mailbox, a mailbox with hexchars, a quoted local part, "<>" as hexchars | 8 | 4 | S-78 |
+| **Total** | **1929** | **4** | |
 
 ## External test partners
 

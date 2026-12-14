@@ -530,4 +530,44 @@ public sealed class AuthTests : HermodServerTestBase
 
     #endregion
 
+    #region S-78: an AUTH parameter that stands for no mailbox
+
+    [TestCase("nobody",                       TestName = "An AUTH parameter that stands for a name without a domain is refused with 501")]
+    [TestCase("alice+40",                     TestName = "An AUTH parameter that stands for a local part and an at sign is refused with 501")]
+    [TestCase("+40hermod.test",               TestName = "An AUTH parameter that stands for a domain without a local part is refused with 501")]
+    [TestCase("alice+0D+0A+40hermod.test",    TestName = "An AUTH parameter that stands for CR LF in a local part is refused with 501")]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "S-78")]
+    [Description("RFC 4954 §8: auth-param = \"AUTH=\" xtext - \"The decoded form of the xtext MUST be either a <mailbox> or the two characters \"<>\"\"; RFC 5321 §4.2.2: 501 is \"Syntax error in parameters or arguments\" - not taken and silently dropped")]
+    public async Task An_AUTH_parameter_that_stands_for_no_mailbox_is_refused(String Value)
+    {
+
+        await using var client = await AuthenticatedSubmission();
+
+        var reply = await client.CommandAsync($"MAIL FROM:<alice@hermod.test> AUTH={Value}");
+
+        Assert.That(reply.Code, Is.EqualTo(501), Explain(client));
+
+    }
+
+
+    [TestCase("alice@hermod.test",            TestName = "An AUTH parameter of a mailbox is accepted")]
+    [TestCase("alice+40hermod.test",          TestName = "An AUTH parameter of a mailbox with its at sign as hexchar is accepted")]
+    [TestCase("+22a+20b+22@hermod.test",      TestName = "An AUTH parameter of a mailbox with a quoted local part is accepted")]
+    [TestCase("+3C+3E",                       TestName = "An AUTH parameter of <> as hexchars is accepted")]
+    [Property("Finding", "S-78")]
+    [Description("RFC 4954 §5, §8 (a guard): what an AUTH parameter stands for is a <mailbox> - a quoted local part with a space included - or \"<>\", whichever characters of it are written as hexchar")]
+    public async Task An_AUTH_parameter_that_stands_for_a_mailbox_or_none_is_accepted(String Value)
+    {
+
+        await using var client = await AuthenticatedSubmission();
+
+        var reply = await client.CommandAsync($"MAIL FROM:<alice@hermod.test> AUTH={Value}");
+
+        Assert.That(reply.Code, Is.EqualTo(250), Explain(client));
+
+    }
+
+    #endregion
+
 }
