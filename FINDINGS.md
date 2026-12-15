@@ -311,7 +311,9 @@ that is no address literal becomes in the Received field (RFC 5321 §4.1.3, §4.
 numbers refer to `7fa16d28`, under `libs/Hermod/Hermod/SMTP/`. The eighty-seventh (S-83) asks
 what a domain of MAIL or RCPT in an SMTPUTF8 transaction is that is no U-label (RFC 6531 §3.3,
 RFC 5890 §2.3.2.1, RFC 5891 §5.4); its line numbers refer to `b17e0f0f`, under
-`libs/Hermod/Hermod/SMTP/`.
+`libs/Hermod/Hermod/SMTP/`. The eighty-eighth (S-84) asks what a name with a label of more than
+63 octets is in EHLO, HELO, MAIL and RCPT (RFC 5321 §2.3.5, RFC 1035 §2.3.1, §2.3.4); its line
+numbers refer to `d006c2d6`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -319,7 +321,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-84](#s-84) | low | paths | A name with a label of more than 63 octets - which no DNS can have - was taken in EHLO, HELO, MAIL and RCPT: a message relayed to `bob@d{64}.example` was queued, and its delivery was "451 4.4.3 The MX lookup of d{64}.example failed; the message is queued" | 12 |
 
 ### Closed
 
@@ -2252,6 +2256,27 @@ the label that its A-label converts back to, with only ASCII capitals lowered, a
 is case-insensitive in ASCII (RFC 5321 §2.4). Fullwidth letters, U+3002 and U+FF0E in a
 label, a SOFT HYPHEN, `BÜCHER` and a label not in NFC are no domain, and the path is refused
 with 501; the session goes on. `bücher.test`, `straße.test` and `München` are taken.
+
+### S-84
+**Open.** **A name with a label of more than 63 octets, taken as a domain** (`SmtpPath.cs:248`,
+`IsDomain`, `:254`, `IsLdhLabel`: a label of ASCII is a Domain's when it is LDH, whatever its
+length; `SMTPSession.cs:2280`, `IsHeloArgument`, `:2286`, `HeloName`: so is a label of an EHLO
+or HELO name; but `SMTPOutboundClient.cs:1331`: the MX lookup of a recipient's domain begins with
+`DomainName.Parse` of it, which throws on a label of more than 63 octets - `:1343`, a temporary
+error, `:227`, "451 4.4.3 The MX lookup of ... failed; the message is queued"). RFC 5321 §2.3.5:
+a domain name has "components ("labels" in DNS terminology, RFC 1035 [2])", and "Only
+resolvable, fully-qualified domain names (FQDNs) are permitted when domain names are used in
+SMTP"; RFC 1035 §2.3.1: "Labels must be 63 characters or less", §2.3.4: "labels 63 octets or
+less". With `d{64}` for 64 times "d": `EHLO d{64}.client.example` and `HELO
+d{64}.client.example` are answered 250, `MAIL FROM:<news@d{64}.example>` and
+`<news@client.d{64}>` are 250, and so are `RCPT TO:<bob@d{64}.example>` and
+`<bob@mx.d{64}.example>` of a client signed in - the message is accepted for delivery and
+queued, and the outbound client answers its delivery with "451 4.4.3 The MX lookup of
+d{64}.example failed; the message is queued": tried again later, for a domain that no DNS has
+and no query can ask for. (`MailAddressParser.cs:159` holds a domain of a header address to
+labels of 63 octets.) Test: `A_name_with_a_label_of_more_than_63_octets_is_refused`, six cases
+(SizeLimitTests). Guard: `A_name_with_a_label_of_63_octets_is_taken` - the same six, with a
+label of 63 octets.
 
 ---
 

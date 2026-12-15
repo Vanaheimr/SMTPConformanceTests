@@ -13,7 +13,12 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-15, Hermod `d006c2d6`):** 1963 tests, **all pass**. An eighty-seventh
+**State (2026-12-15, Hermod `d006c2d6`):** 1975 tests, 1969 pass, 6 fail. An eighty-eighth
+round asked what a name with a label of more than 63 octets is in EHLO, HELO, MAIL and RCPT -
+12 tests, 1 finding: such names were taken, and a message relayed to `bob@d{64}.example` was
+queued for a domain that no DNS can have, where RFC 1035 §2.3.4 has "labels 63 octets or less"
+and RFC 5321 §2.3.5 "Only resolvable, fully-qualified domain names"
+([S-84](FINDINGS.md#s-84)). An eighty-seventh
 round asked what a domain of MAIL or RCPT in an SMTPUTF8 transaction is that is no U-label -
 13 tests, 1 finding: `alice@ｈｅｒｍｏｄ.test` (fullwidth letters) and `alice@hermod。test` (an
 IDEOGRAPHIC FULL STOP) were delivered to alice of hermod.test, where RFC 5891 §5.4 has a label
@@ -874,7 +879,8 @@ vectors, and the four Linux tools.
 | RFC 5321 §3.8, §4.2.5: a relay queue that fails at the end of data - the reply, a second domain, a local copy stored before it; a copy per domain | 4 | 0 | ~~S-81~~ fixed |
 | RFC 5321 §4.1.3, §4.4: an EHLO argument in brackets that is no address literal - a Snum above 255, three or five Snum, no tag, an IPv6 address outside the grammar, a tag nobody registered - and three that are | 11 | 0 | ~~S-82~~ fixed |
 | RFC 6531 §3.3, RFC 5890 §2.3.2.1, RFC 5891 §5.4: a domain of MAIL or RCPT that is no U-label - fullwidth letters, an IDEOGRAPHIC or FULLWIDTH FULL STOP in a label, a SOFT HYPHEN, a capital, not in NFC - and five that are | 13 | 0 | ~~S-83~~ fixed |
-| **Total** | **1963** | **0** | |
+| RFC 5321 §2.3.5, RFC 1035 §2.3.1, §2.3.4: a name with a label of more than 63 octets in EHLO, HELO, MAIL and RCPT, and six with labels of 63 | 12 | 6 | S-84 |
+| **Total** | **1975** | **6** | |
 
 ## External test partners
 

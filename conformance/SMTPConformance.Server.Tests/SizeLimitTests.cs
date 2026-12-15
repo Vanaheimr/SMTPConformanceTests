@@ -213,4 +213,109 @@ public sealed class SizeLimitTests : HermodServerTestBase
 
     #endregion
 
+
+    #region S-84: a label of more than 63 octets (RFC 1035 §2.3.1, §2.3.4; RFC 5321 §2.3.5)
+
+    // RFC 5321 §2.3.5: a domain name has "components ("labels" in DNS terminology, RFC
+    // 1035 [2])", and "Only resolvable, fully-qualified domain names (FQDNs) are permitted when
+    // domain names are used in SMTP"; RFC 1035 §2.3.1: "Labels must be 63 characters or less",
+    // §2.3.4: "labels 63 octets or less". A name with a longer label is no domain name - no DNS
+    // has it, and no query can ask for it.
+    private static readonly String Label64 = new('d', 64);
+    private static readonly String Label63 = new('d', 63);
+
+    private static TestCaseData LabelCase(String Command, String Label, String Why)
+        => new TestCaseData(Command).SetName($"\"{Command.Replace(Label, $"d{{{Label.Length}}}")}\" ({Why})")
+                                    .SetProperty("Finding", "S-84");
+
+    public static IEnumerable<TestCaseData> LabelsTooLong()
+    {
+
+        TestCaseData Case(String Command, String Why)
+            => LabelCase(Command, Label64, Why).SetCategory(TestCategories.KnownIssue);
+
+        yield return Case($"EHLO {Label64}.client.example",       "the EHLO name, its first label");
+        yield return Case($"HELO {Label64}.client.example",       "the HELO name, its first label");
+        yield return Case($"MAIL FROM:<news@{Label64}.example>",  "the domain of the reverse-path, its first label");
+        yield return Case($"MAIL FROM:<news@client.{Label64}>",   "the domain of the reverse-path, its last label");
+        yield return Case($"RCPT TO:<bob@{Label64}.example>",     "the domain of a forward-path relayed, its first label");
+        yield return Case($"RCPT TO:<bob@mx.{Label64}.example>",  "the domain of a forward-path relayed, a label in the middle");
+
+    }
+
+    public static IEnumerable<TestCaseData> LabelsOf63Octets()
+    {
+
+        TestCaseData Case(String Command, String Why)
+            => LabelCase(Command, Label63, Why);
+
+        yield return Case($"EHLO {Label63}.client.example",       "the EHLO name");
+        yield return Case($"HELO {Label63}.client.example",       "the HELO name");
+        yield return Case($"MAIL FROM:<news@{Label63}.example>",  "the domain of the reverse-path, its first label");
+        yield return Case($"MAIL FROM:<news@client.{Label63}>",   "the domain of the reverse-path, its last label");
+        yield return Case($"RCPT TO:<bob@{Label63}.example>",     "the domain of a forward-path relayed, its first label");
+        yield return Case($"RCPT TO:<bob@mx.{Label63}.example>",  "the domain of a forward-path relayed, a label in the middle");
+
+    }
+
+    /// <summary>
+    /// The reply to the command, on a server of its own that offers STARTTLS: an EHLO or HELO
+    /// right after the greeting; a MAIL after "EHLO mx.client.example"; a RCPT from alice,
+    /// signed in on the submission port, after "MAIL FROM:&lt;alice@hermod.test&gt;" - a
+    /// relayed recipient, whose domain the server looks up to deliver to it.
+    /// </summary>
+    private static async Task<(SmtpReply Reply, String Explanation)> ReplyToAlone(String Command)
+    {
+
+        await using var server = await HermodSmtpServerFixture.StartAsync(new() { EnableTls = true });
+
+        RawSmtpClient client;
+
+        if (Command.StartsWith("RCPT", StringComparison.Ordinal))
+        {
+            client = await server.ConnectSignedInAsync();
+            var mail = await client.CommandAsync("MAIL FROM:<alice@hermod.test>");
+            Assert.That(mail.Code, Is.EqualTo(250), client.Transcript.ToString());
+        }
+
+        else if (Command.StartsWith("MAIL", StringComparison.Ordinal))
+            client = await server.ConnectAndEhloAsync("mx.client.example");
+
+        else
+            (client, _) = await server.ConnectMtaAsync();
+
+        await using var _client = client;
+
+        var reply = await client.CommandAsync(Command);
+
+        return (reply, $"\n--- wire ---\n{client.Transcript}\n--- server log ---\n{server.Log}");
+
+    }
+
+
+    [TestCaseSource(nameof(LabelsTooLong))]
+    [Description("RFC 5321 §2.3.5: \"Only resolvable, fully-qualified domain names (FQDNs) are permitted when domain names are used in SMTP\", their components \"labels\" of RFC 1035 - and RFC 1035 §2.3.1: \"Labels must be 63 characters or less\", §2.3.4: \"labels 63 octets or less\". A name with a label of 64 octets is no domain name: refused in EHLO and HELO (§4.1.4: \"501, 500, 502, or 550 failure replies MUST be returned as appropriate\"), in MAIL and RCPT - not taken, and a message for it queued for a domain no DNS can have")]
+    public async Task A_name_with_a_label_of_more_than_63_octets_is_refused(String Command)
+    {
+
+        var (reply, explanation) = await ReplyToAlone(Command);
+
+        Assert.That(reply.Code, Is.InRange(500, 599), explanation);
+
+    }
+
+
+    [TestCaseSource(nameof(LabelsOf63Octets))]
+    [Description("RFC 1035 §2.3.4: \"labels 63 octets or less\" - a name whose longest label has 63 octets is a domain name: taken in EHLO, HELO, MAIL and RCPT")]
+    public async Task A_name_with_a_label_of_63_octets_is_taken(String Command)
+    {
+
+        var (reply, explanation) = await ReplyToAlone(Command);
+
+        Assert.That(reply.Code, Is.EqualTo(250), explanation);
+
+    }
+
+    #endregion
+
 }
