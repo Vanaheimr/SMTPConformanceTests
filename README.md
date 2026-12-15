@@ -13,11 +13,11 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-14, Hermod `7fa16d28`):** 1950 tests, 1942 pass, 8 fail. An eighty-sixth
+**State (2026-12-15, Hermod `b17e0f0f`):** 1950 tests, **all pass**. An eighty-sixth
 round asked what an EHLO argument in brackets that is no address literal becomes in the
 Received field - 11 tests, 1 finding: `[999.1.1.1]`, `[1.2.3]`, `[foo]` and `[IPv6:1::2::3]`
 were taken and written into the field as its From-domain, where RFC 5321 §4.4 has a Domain or
-an address-literal of §4.1.3 ([S-82](FINDINGS.md#s-82)). An eighty-fifth
+an address-literal of §4.1.3 ([S-82](FINDINGS.md#s-82)). Fixed in [#509](https://github.com/Vanaheimr/Hermod/pull/509). An eighty-fifth
 round asked what the end of data is answered with when the relay queue fails - 4 tests, 1
 finding: the connection was closed without a reply, where RFC 5321 §3.8 lets a server close it
 only after QUIT, a 421 or a timeout, and what was stored or queued before the failure stayed so;
@@ -867,8 +867,8 @@ vectors, and the four Linux tools.
 | RFC 1870 §3, §4, §6.1: after "SIZE 0" a declared size, a message by DATA, a message by BDAT; "SIZE 0" for a MaxMessageSize of 0 | 4 | 0 | ~~S-79~~ fixed |
 | RFC 5321 §4.2.5, RFC 8098 §2.3: a store that fails for one copy of a message, after another was stored; a copy for each ORCPT | 2 | 0 | ~~S-80~~ fixed |
 | RFC 5321 §3.8, §4.2.5: a relay queue that fails at the end of data - the reply, a second domain, a local copy stored before it; a copy per domain | 4 | 0 | ~~S-81~~ fixed |
-| RFC 5321 §4.1.3, §4.4: an EHLO argument in brackets that is no address literal - a Snum above 255, three or five Snum, no tag, an IPv6 address outside the grammar, a tag nobody registered - and three that are | 11 | 8 | S-82 |
-| **Total** | **1950** | **8** | |
+| RFC 5321 §4.1.3, §4.4: an EHLO argument in brackets that is no address literal - a Snum above 255, three or five Snum, no tag, an IPv6 address outside the grammar, a tag nobody registered - and three that are | 11 | 0 | ~~S-82~~ fixed |
+| **Total** | **1950** | **0** | |
 
 ## External test partners
 

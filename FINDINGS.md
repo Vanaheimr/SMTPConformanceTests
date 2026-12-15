@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `7fa16d28`**
-(Styx `6dc4bb30`), which closes every finding of all eighty-five rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `b17e0f0f`**
+(Styx `6dc4bb30`), which closes every finding of all eighty-six rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -316,9 +316,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [S-82](#s-82) | low | server | An EHLO argument in brackets that is no address literal - `[999.1.1.1]`, `[1.2.3]`, `[foo]`, `[IPv6:1::2::3]` - was taken, and written into the Received field as its From-domain, where RFC 5321 §4.4 has a Domain or an address-literal of §4.1.3 | 11 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -414,6 +412,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [S-79](#s-79) | low | server | A MaxMessageSize of 0 was announced as "SIZE 0" - which RFC 1870 §3 has say that no fixed maximum is in force - and every message was refused with 552: a declared size at MAIL, a message by DATA, one by BDAT | 4 | [Vanaheimr/Hermod#506](https://github.com/Vanaheimr/Hermod/pull/506) |
 | [S-80](#s-80) | medium | server | A store that failed for the second copy of a message - recipients with ORCPTs of their own get one each - was answered with 451, and the first copy stayed delivered: the client, told the message was not taken, sends it again, and the first recipient gets it twice | 2 | [Vanaheimr/Hermod#507](https://github.com/Vanaheimr/Hermod/pull/507) |
 | [S-81](#s-81) | medium | server | A relay queue that failed at the end of data closed the connection without a reply, where RFC 5321 §3.8 lets a server close it only after QUIT, a 421 or a timeout; and what was stored or queued before it stayed so - the client, which takes the closed connection for a 451, sends the message again, and those recipients get it twice | 4 | [Vanaheimr/Hermod#508](https://github.com/Vanaheimr/Hermod/pull/508) |
+| [S-82](#s-82) | low | server | An EHLO argument in brackets that is no address literal - `[999.1.1.1]`, `[1.2.3]`, `[foo]`, `[IPv6:1::2::3]` - was taken, and written into the Received field as its From-domain, where RFC 5321 §4.4 has a Domain or an address-literal of §4.1.3 | 11 | [Vanaheimr/Hermod#509](https://github.com/Vanaheimr/Hermod/pull/509) |
 | [C-10](#c-10) | low | client | PIPELINING and CHUNKING were never used | 2 | [Vanaheimr/Hermod#127](https://github.com/Vanaheimr/Hermod/pull/127) |
 | [O-1](#o-1) | **high** | outbound | Every reply but EHLO's was read as one line: a multi-line reply shifted all that followed | 5 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
 | [O-2](#o-2) | **high** | outbound | A recipient the next hop refused disappeared: no bounce, no retry | 2 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
@@ -700,7 +699,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 987 tests for these are part of the merge gate now; the observations the first
+The 998 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -2191,7 +2190,7 @@ and queues the local copies not stored (as in S-80). A queue that fails for the 
 report of a message stored already loses the report, logged, and answers 250.
 
 ### S-82
-**Open.** **An EHLO argument in brackets that is no address literal, in the Received field**
+**Closed** in [Vanaheimr/Hermod#509](https://github.com/Vanaheimr/Hermod/pull/509) (`b17e0f0f`). **An EHLO argument in brackets that is no address literal, in the Received field**
 (`SMTPSession.cs:2276`, `IsHeloArgument`, and `:2280`, `HeloArgument`: an argument in brackets is
 taken when it is "[" 1*dcontent "]"; `:2286`, `ExtendedDomain`, reads it the same way, and
 `:2159` writes it into the Received field as the From-domain, `from [...] (unknown [address])` -
@@ -2211,6 +2210,12 @@ be returned as appropriate". The paths of MAIL and RCPT read the grammar of §4.
 `An_EHLO_argument_that_is_no_address_literal_is_no_From_domain`, eight cases - refused, or not the
 From-domain (TraceAndLoopTests). Guard: `An_EHLO_argument_that_is_an_address_literal_is_the_From_domain`
 - `[192.0.2.1]`, `[IPv6:2001:db8::1]`, `[IPv6:::ffff:192.0.2.1]`.
+
+Fixed: an HELO or EHLO argument that begins with "[" is an address literal by the grammar
+of §4.1.3 (`AddressLiteral.IsValid`, as for MAIL and RCPT), or it is refused with 501 and the
+session goes on; the From-domain of the Received field is a Domain or such an address literal
+(`IsExtendedDomain`). An argument in brackets with parentheses in it - "[a)b]", dcontent all
+the same - is refused with it. Names without brackets are taken as before.
 
 ---
 

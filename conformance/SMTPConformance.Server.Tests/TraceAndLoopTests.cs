@@ -337,8 +337,7 @@ public sealed partial class TraceAndLoopTests : HermodServerTestBase
 
         TestCaseData Case(String Ehlo, String Why)
             => new TestCaseData(Ehlo).SetName($"Received from a client that says \"EHLO {Ehlo}\" ({Why})")
-                                     .SetProperty("Finding", "S-82")
-                                     .SetCategory(TestCategories.KnownIssue);
+                                     .SetProperty("Finding", "S-82");
 
         yield return Case("[999.1.1.1]",        "a Snum above 255");
         yield return Case("[1.2.3]",            "three Snum");
