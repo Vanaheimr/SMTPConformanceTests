@@ -308,7 +308,10 @@ under `libs/Hermod/Hermod/SMTP/`. The eighty-fifth (S-81) asks what the end of d
 with when the relay queue fails (RFC 5321 §3.8, §4.2.5); its line numbers refer to `55de3c9f`,
 under `libs/Hermod/Hermod/SMTP/`. The eighty-sixth (S-82) asks what an EHLO argument in brackets
 that is no address literal becomes in the Received field (RFC 5321 §4.1.3, §4.4); its line
-numbers refer to `7fa16d28`, under `libs/Hermod/Hermod/SMTP/`.
+numbers refer to `7fa16d28`, under `libs/Hermod/Hermod/SMTP/`. The eighty-seventh (S-83) asks
+what a domain of MAIL or RCPT in an SMTPUTF8 transaction is that is no U-label (RFC 6531 §3.3,
+RFC 5890 §2.3.2.1, RFC 5891 §5.4); its line numbers refer to `b17e0f0f`, under
+`libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -316,7 +319,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-83](#s-83) | medium | IDN | A domain of MAIL or RCPT that is no U-label - fullwidth letters, an IDEOGRAPHIC FULL STOP for the dot, a SOFT HYPHEN, a capital, not in NFC - was taken for the domain a mapping makes of it: `alice@ｈｅｒｍｏｄ.test` and `alice@hermod。test` were delivered to alice of hermod.test | 13 |
 
 ### Closed
 
@@ -2216,6 +2221,31 @@ of §4.1.3 (`AddressLiteral.IsValid`, as for MAIL and RCPT), or it is refused wi
 session goes on; the From-domain of the Received field is a Domain or such an address literal
 (`IsExtendedDomain`). An argument in brackets with parentheses in it - "[a)b]", dcontent all
 the same - is refused with it. Names without brackets are taken as before.
+
+### S-83
+**Open.** **A domain that is no U-label, taken for the one a mapping makes of it**
+(`SmtpPath.cs:245`, `IsDomain`: a domain of MAIL or RCPT is a Domain when `Idna.ToAscii` of it
+is one, label by label; `Idna.cs:37`, `:56`: `ToAscii` is `IdnMapping.GetAscii`, the UTS #46
+mapping of user input - fullwidth letters to ASCII, U+3002 and U+FF0E to ".", a SOFT HYPHEN to
+nothing, capitals to small letters, all to NFC; `SMTPServerConfig.cs:297`, `IsLocalDomain`,
+compares by the same `ToAscii`). RFC 6531 §3.3: `sub-domain =/ U-label`, "imported from RFC
+5890, Section 2.3.2.1"; RFC 5890 §2.3.2.1: a U-label "is an IDNA-valid string of Unicode
+characters, in Normalization Form C (NFC)", "subject to the constraints about permitted
+characters", and "an A-label A1 must be capable of being produced by conversion from a U-label
+U1, and that U-label U1 must be capable of being produced by conversion from A-label A1"; RFC
+5891 §5.4: "Putative U-labels with any of the following characteristics MUST be rejected prior
+to DNS lookup: Labels that are not in NFC", "Labels containing prohibited code points, i.e.,
+those that are assigned to the "DISALLOWED" category of the Tables document" - and RFC 5892 has
+FULLWIDTH (FF01..FFBE), U+3002, U+00AD and the Latin capitals (00B8..00DE) DISALLOWED. The
+mapping is for what a user types (RFC 5891 §5.1: "local matters, to be accomplished prior to
+actual invocation of IDNA"; RFC 5895), not for a domain on the wire. With SMTPUTF8, `RCPT
+TO:<alice@ｈｅｒｍｏｄ.test>`, `<alice@hermod。test>`, `<alice@hermod．test>`, `<alice@her{U+00AD}mod.test>`
+(a SOFT HYPHEN), `<alice@BÜCHER.test>` and `<alice@bu{U+0308}cher.test>` are answered 250, and
+the message is delivered to alice of hermod.test or bücher.test - a recipient the client never
+named; `MAIL FROM:<news@ｃｌｉｅｎｔ.example>` and `<news@client。example>` are 250 as well. Test:
+`A_domain_that_is_no_U_label_is_refused`, eight cases (InternationalizedDomainTests). Guard:
+`A_domain_in_U_labels_or_A_labels_is_taken` - `bücher.test`, `straße.test` (a SHARP S, PVALID),
+`xn--bcher-kva.test`, `HERMOD.TEST`, and a sender at `bücher.example`.
 
 ---
 

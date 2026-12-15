@@ -13,7 +13,12 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-15, Hermod `b17e0f0f`):** 1950 tests, **all pass**. An eighty-sixth
+**State (2026-12-15, Hermod `b17e0f0f`):** 1963 tests, 1955 pass, 8 fail. An eighty-seventh
+round asked what a domain of MAIL or RCPT in an SMTPUTF8 transaction is that is no U-label -
+13 tests, 1 finding: `alice@ｈｅｒｍｏｄ.test` (fullwidth letters) and `alice@hermod。test` (an
+IDEOGRAPHIC FULL STOP) were delivered to alice of hermod.test, where RFC 5891 §5.4 has a label
+with a DISALLOWED code point or not in NFC "rejected prior to DNS lookup"
+([S-83](FINDINGS.md#s-83)). An eighty-sixth
 round asked what an EHLO argument in brackets that is no address literal becomes in the
 Received field - 11 tests, 1 finding: `[999.1.1.1]`, `[1.2.3]`, `[foo]` and `[IPv6:1::2::3]`
 were taken and written into the field as its From-domain, where RFC 5321 §4.4 has a Domain or
@@ -868,7 +873,8 @@ vectors, and the four Linux tools.
 | RFC 5321 §4.2.5, RFC 8098 §2.3: a store that fails for one copy of a message, after another was stored; a copy for each ORCPT | 2 | 0 | ~~S-80~~ fixed |
 | RFC 5321 §3.8, §4.2.5: a relay queue that fails at the end of data - the reply, a second domain, a local copy stored before it; a copy per domain | 4 | 0 | ~~S-81~~ fixed |
 | RFC 5321 §4.1.3, §4.4: an EHLO argument in brackets that is no address literal - a Snum above 255, three or five Snum, no tag, an IPv6 address outside the grammar, a tag nobody registered - and three that are | 11 | 0 | ~~S-82~~ fixed |
-| **Total** | **1950** | **0** | |
+| RFC 6531 §3.3, RFC 5890 §2.3.2.1, RFC 5891 §5.4: a domain of MAIL or RCPT that is no U-label - fullwidth letters, an IDEOGRAPHIC or FULLWIDTH FULL STOP in a label, a SOFT HYPHEN, a capital, not in NFC - and five that are | 13 | 8 | S-83 |
+| **Total** | **1963** | **8** | |
 
 ## External test partners
 

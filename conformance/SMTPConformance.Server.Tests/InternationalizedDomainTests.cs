@@ -254,6 +254,101 @@ public sealed class InternationalizedDomainTests : HermodServerTestBase
 
     #endregion
 
+    #region S-83: a domain that is no U-label (RFC 6531 §3.3, RFC 5890 §2.3.2.1, RFC 5891 §5.4)
+
+    // RFC 6531 §3.3: sub-domain =/ U-label, "imported from RFC 5890, Section 2.3.2.1". RFC 5890
+    // §2.3.2.1: a U-label is "an IDNA-valid string of Unicode characters, in Normalization Form
+    // C (NFC)", "subject to the constraints about permitted characters" of the Protocol and the
+    // Tables; and "an A-label A1 must be capable of being produced by conversion from a U-label
+    // U1, and that U-label U1 must be capable of being produced by conversion from A-label A1".
+    // RFC 5891 §5.4: "Putative U-labels with any of the following characteristics MUST be
+    // rejected prior to DNS lookup: Labels that are not in NFC", "Labels containing prohibited
+    // code points, i.e., those that are assigned to the "DISALLOWED" category of the Tables
+    // document". The mapping of user input (RFC 5891 §5.1, §5.2; RFC 5895) is a matter of the
+    // application a user types into - not of the protocol: a domain on the wire is in U-labels
+    // or it is none, and "hermod。test" is not "hermod.test".
+    private static IEnumerable<TestCaseData> NoULabels()
+    {
+
+        TestCaseData Case(String Command, String Why)
+            => new TestCaseData(Command).SetName($"\"{Command}\" ({Why})")
+                                        .SetProperty("Finding", "S-83")
+                                        .SetCategory(TestCategories.KnownIssue);
+
+        yield return Case("RCPT TO:<alice@\uFF48\uFF45\uFF52\uFF4D\uFF4F\uFF44.test>", "fullwidth letters, DISALLOWED");
+        yield return Case("RCPT TO:<alice@hermod\u3002test>",                         "an IDEOGRAPHIC FULL STOP in a label, DISALLOWED");
+        yield return Case("RCPT TO:<alice@hermod\uFF0Etest>",                         "a FULLWIDTH FULL STOP in a label, DISALLOWED");
+        yield return Case("RCPT TO:<alice@her\u00ADmod.test>",                        "a SOFT HYPHEN, DISALLOWED");
+        yield return Case("RCPT TO:<alice@B\u00DCCHER.test>",                         "a capital letter, DISALLOWED");
+        yield return Case("RCPT TO:<alice@bu\u0308cher.test>",                        "not in NFC");
+        yield return Case("MAIL FROM:<news@\uFF43\uFF4C\uFF49\uFF45\uFF4E\uFF54.example> SMTPUTF8", "fullwidth letters, DISALLOWED");
+        yield return Case("MAIL FROM:<news@client\u3002example> SMTPUTF8",            "an IDEOGRAPHIC FULL STOP in a label, DISALLOWED");
+
+    }
+
+    private static IEnumerable<TestCaseData> ULabels()
+    {
+
+        TestCaseData Case(String Command, String Why)
+            => new TestCaseData(Command).SetName($"\"{Command}\" ({Why})")
+                                        .SetProperty("Finding", "S-83");
+
+        yield return Case("RCPT TO:<alice@b\u00FCcher.test>",       "U-labels, a guard");
+        yield return Case("RCPT TO:<alice@stra\u00DFe.test>",       "a SHARP S, PVALID - a guard");
+        yield return Case("RCPT TO:<alice@xn--bcher-kva.test>",     "A-labels, a guard");
+        yield return Case("RCPT TO:<alice@HERMOD.TEST>",            "LDH labels in capitals, a guard");
+        yield return Case("MAIL FROM:<news@b\u00FCcher.example> SMTPUTF8", "U-labels, a guard");
+
+    }
+
+    /// <summary>
+    /// The reply to MAIL or RCPT, of a server whose local domains are hermod.test, bücher.test
+    /// and straße.test, in an SMTPUTF8 transaction.
+    /// </summary>
+    private async Task<(SmtpReply Reply, String Explanation)> ReplyTo(String Command)
+    {
+
+        await using var server = await HermodSmtpServerFixture.StartAsync(new() { LocalDomains = [ "hermod.test", "b\u00FCcher.test", "stra\u00DFe.test" ] });
+        await using var client = await server.ConnectAndEhloAsync("mx.client.example");
+
+        if (Command.StartsWith("RCPT", StringComparison.Ordinal))
+        {
+            var mail = await client.CommandAsync("MAIL FROM:<news@client.example> SMTPUTF8");
+            Assert.That(mail.Code, Is.EqualTo(250), Explain(client));
+        }
+
+        var reply = await client.CommandAsync(Command);
+
+        return (reply, Explain(client));
+
+    }
+
+
+    [TestCaseSource(nameof(NoULabels))]
+    [Description("RFC 6531 §3.3: sub-domain =/ U-label; RFC 5890 §2.3.2.1, RFC 5891 §5.4: a label not in NFC or with a DISALLOWED code point is no U-label, and \"MUST be rejected prior to DNS lookup\" - a path whose domain is none is refused, not taken for the domain a mapping would make of it")]
+    public async Task A_domain_that_is_no_U_label_is_refused(String Command)
+    {
+
+        var (reply, explanation) = await ReplyTo(Command);
+
+        Assert.That(reply.Code, Is.InRange(500, 599), explanation);
+
+    }
+
+
+    [TestCaseSource(nameof(ULabels))]
+    [Description("RFC 6531 §3.3, RFC 5890 §2.3.2.1: a domain in U-labels, A-labels or LDH labels is a domain - taken")]
+    public async Task A_domain_in_U_labels_or_A_labels_is_taken(String Command)
+    {
+
+        var (reply, explanation) = await ReplyTo(Command);
+
+        Assert.That(reply.Code, Is.EqualTo(250), explanation);
+
+    }
+
+    #endregion
+
     #region S-35: a local domain in the other form
 
     public static IEnumerable<TestCaseData> LocalDomainForms()
