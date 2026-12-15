@@ -232,7 +232,7 @@ public sealed class SizeLimitTests : HermodServerTestBase
     {
 
         TestCaseData Case(String Command, String Why)
-            => LabelCase(Command, Label64, Why).SetCategory(TestCategories.KnownIssue);
+            => LabelCase(Command, Label64, Why);
 
         yield return Case($"EHLO {Label64}.client.example",       "the EHLO name, its first label");
         yield return Case($"HELO {Label64}.client.example",       "the HELO name, its first label");

@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `d006c2d6`**
-(Styx `6dc4bb30`), which closes every finding of all eighty-seven rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `4ea216f6`**
+(Styx `6dc4bb30`), which closes every finding of all eighty-eight rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -321,9 +321,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [S-84](#s-84) | low | paths | A name with a label of more than 63 octets - which no DNS can have - was taken in EHLO, HELO, MAIL and RCPT: a message relayed to `bob@d{64}.example` was queued, and its delivery was "451 4.4.3 The MX lookup of d{64}.example failed; the message is queued" | 12 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -421,6 +419,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [S-81](#s-81) | medium | server | A relay queue that failed at the end of data closed the connection without a reply, where RFC 5321 §3.8 lets a server close it only after QUIT, a 421 or a timeout; and what was stored or queued before it stayed so - the client, which takes the closed connection for a 451, sends the message again, and those recipients get it twice | 4 | [Vanaheimr/Hermod#508](https://github.com/Vanaheimr/Hermod/pull/508) |
 | [S-82](#s-82) | low | server | An EHLO argument in brackets that is no address literal - `[999.1.1.1]`, `[1.2.3]`, `[foo]`, `[IPv6:1::2::3]` - was taken, and written into the Received field as its From-domain, where RFC 5321 §4.4 has a Domain or an address-literal of §4.1.3 | 11 | [Vanaheimr/Hermod#509](https://github.com/Vanaheimr/Hermod/pull/509) |
 | [S-83](#s-83) | medium | IDN | A domain of MAIL or RCPT that is no U-label - fullwidth letters, an IDEOGRAPHIC FULL STOP for the dot, a SOFT HYPHEN, a capital, not in NFC - was taken for the domain a mapping makes of it: `alice@ｈｅｒｍｏｄ.test` and `alice@hermod。test` were delivered to alice of hermod.test | 13 | [Vanaheimr/Hermod#510](https://github.com/Vanaheimr/Hermod/pull/510) |
+| [S-84](#s-84) | low | paths | A name with a label of more than 63 octets - which no DNS can have - was taken in EHLO, HELO, MAIL and RCPT: a message relayed to `bob@d{64}.example` was queued, and its delivery was "451 4.4.3 The MX lookup of d{64}.example failed; the message is queued" | 12 | [Vanaheimr/Hermod#512](https://github.com/Vanaheimr/Hermod/pull/512) |
 | [C-10](#c-10) | low | client | PIPELINING and CHUNKING were never used | 2 | [Vanaheimr/Hermod#127](https://github.com/Vanaheimr/Hermod/pull/127) |
 | [O-1](#o-1) | **high** | outbound | Every reply but EHLO's was read as one line: a multi-line reply shifted all that followed | 5 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
 | [O-2](#o-2) | **high** | outbound | A recipient the next hop refused disappeared: no bounce, no retry | 2 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
@@ -707,7 +706,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 1011 tests for these are part of the merge gate now; the observations the first
+The 1023 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -2258,7 +2257,7 @@ label, a SOFT HYPHEN, `BÜCHER` and a label not in NFC are no domain, and the pa
 with 501; the session goes on. `bücher.test`, `straße.test` and `München` are taken.
 
 ### S-84
-**Open.** **A name with a label of more than 63 octets, taken as a domain** (`SmtpPath.cs:248`,
+**Closed** in [Vanaheimr/Hermod#512](https://github.com/Vanaheimr/Hermod/pull/512) (`f27de783`). **A name with a label of more than 63 octets, taken as a domain** (`SmtpPath.cs:248`,
 `IsDomain`, `:254`, `IsLdhLabel`: a label of ASCII is a Domain's when it is LDH, whatever its
 length; `SMTPSession.cs:2280`, `IsHeloArgument`, `:2286`, `HeloName`: so is a label of an EHLO
 or HELO name; but `SMTPOutboundClient.cs:1331`: the MX lookup of a recipient's domain begins with
@@ -2277,6 +2276,12 @@ and no query can ask for. (`MailAddressParser.cs:159` holds a domain of a header
 labels of 63 octets.) Test: `A_name_with_a_label_of_more_than_63_octets_is_refused`, six cases
 (SizeLimitTests). Guard: `A_name_with_a_label_of_63_octets_is_taken` - the same six, with a
 label of 63 octets.
+
+Fixed: a label of ASCII is a Domain's only when it is LDH and of 63 octets or less
+(`SmtpPath.MaxLabelOctets`), and so is a label of an EHLO or HELO name (`IsHeloArgument`).
+A path whose domain has a label of more than 63 octets is refused with 501, and the
+transaction goes on; such an EHLO or HELO name is refused with 501, and the session goes on.
+Names and paths with labels of 63 octets are taken.
 
 ---
 
