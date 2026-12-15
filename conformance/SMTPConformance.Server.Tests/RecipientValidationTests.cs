@@ -118,6 +118,83 @@ public sealed class RecipientValidationTests : HermodServerTestBase
     }
 
 
+    #region S-85: the postmaster in a quoted form (RFC 5321 §4.1.2, §4.5.1)
+
+    /// <summary>
+    /// The postmaster's local part in the other forms RFC 5321 §4.1.2 has for it: a
+    /// Quoted-string, in any case, with quoted-pairs of characters that need no quoting.
+    /// </summary>
+    internal static IEnumerable<TestCaseData> QuotedPostmasters()
+    {
+
+        TestCaseData Case(String Recipient, String Why)
+            => new TestCaseData(Recipient).SetName($"{Recipient} ({Why})")
+                                          .SetProperty("Finding", "S-85")
+                                          .SetCategory(TestCategories.KnownIssue);
+
+        yield return Case("\"postmaster\"@hermod.test",                 "a Quoted-string");
+        yield return Case("\"PostMaster\"@hermod.test",                 "a Quoted-string, in another case");
+        yield return Case("\"post\\master\"@hermod.test",              "a quoted-pair");
+        yield return Case("\"\\p\\o\\s\\t\\m\\a\\s\\t\\e\\r\"@hermod.test",  "every character a quoted-pair");
+
+    }
+
+    /// <summary>
+    /// Local parts in quotes that are not the postmaster's in any form: a space, a dot, a
+    /// character more.
+    /// </summary>
+    private static IEnumerable<TestCaseData> QuotedOthers()
+    {
+
+        TestCaseData Case(String Recipient, String Why)
+            => new TestCaseData(Recipient).SetName($"{Recipient} ({Why})")
+                                          .SetProperty("Finding", "S-85");
+
+        yield return Case("\"post master\"@hermod.test",   "a space inside");
+        yield return Case("\"postmaster \"@hermod.test",   "a space after it");
+        yield return Case("\"postmaster.\"@hermod.test",   "a dot after it");
+
+    }
+
+
+    [TestCaseSource(nameof(QuotedPostmasters))]
+    [Description("RFC 5321 §4.1.2: \"For any purposes that require generating or comparing Local-parts (e.g., to specific mailbox names), all quoted forms MUST be treated as equivalent\"; §4.5.1: \"MUST support the reserved mailbox \"postmaster\" as a case-insensitive local name\" - a quoted form of it is the postmaster: accepted whatever the directory says, and the message stored")]
+    public async Task The_postmaster_in_a_quoted_form_is_accepted_whatever_the_directory_says(String Recipient)
+    {
+
+        await using var client = await Server.ConnectAndEhloAsync();
+
+        var marker = Marker();
+        var (_, rcpts) = await client.EnvelopeAsync("sender@client.example", Recipient);
+        var (_, final) = await client.DataAsync(RawSmtpClientExtensions.Message("sender@client.example", "postmaster@hermod.test", marker, "x"));
+
+        Assert.Multiple(async () => {
+            Assert.That(rcpts[0].Code,                                    Is.EqualTo(250),  Explain(client));
+            Assert.That(final?.Code,                                      Is.EqualTo(250),  Explain(client));
+            Assert.That(await Server.Storage.WaitForMarkerAsync(marker),  Is.Not.Null,      "stored");
+        });
+
+    }
+
+
+    [TestCaseSource(nameof(QuotedOthers))]
+    [Description("RFC 5321 §4.1.2: the quoted forms of one local part are one - not those of another: a local part in quotes that is not \"postmaster\" without them is no postmaster, and the directory says whether it exists")]
+    public async Task A_quoted_local_part_that_is_not_the_postmaster_is_asked_about(String Recipient)
+    {
+
+        await using var client = await Server.ConnectAndEhloAsync();
+        var (_, rcpts) = await client.EnvelopeAsync("sender@client.example", Recipient);
+
+        Assert.Multiple(() => {
+            Assert.That(rcpts[0].Code,          Is.EqualTo(550),      Explain(client));
+            Assert.That(rcpts[0].EnhancedCode,  Is.EqualTo("5.1.1"),  Explain(client));
+        });
+
+    }
+
+    #endregion
+
+
     [Test(Description = "RFC 5321 §6.1: with 250 at the end of data the server takes responsibility, and \"MUST NOT lose the message\" - a storage that fails is a transient failure, not a 250")]
     public async Task A_storage_that_fails_is_a_transient_failure()
     {

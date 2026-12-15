@@ -6,6 +6,7 @@ using org.GraphDefined.Vanaheimr.Hermod;
 using org.GraphDefined.Vanaheimr.Hermod.DNS;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
+using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -221,6 +222,28 @@ public sealed class BlocklistTests : HermodServerTestBase
             Assert.That(rcpts.Select(rcpt => rcpt.Code),                   Is.EqualTo(new[] { 250, 250 }),  Explain(client));
             Assert.That(final?.Code,                                         Is.EqualTo(250),                 Explain(client));
             Assert.That(await Server.Storage.WaitForMarkerAsync(marker),     Is.Not.Null,                     "stored");
+        });
+
+    }
+
+
+    [Test(Description = "RFC 5321 §4.1.2: \"For any purposes that require generating or comparing Local-parts (e.g., to specific mailbox names), all quoted forms MUST be treated as equivalent\"; §4.5.1: \"SMTP systems are expected to make every reasonable effort to accept mail directed to Postmaster from any other system\" - the postmaster in quotes too, from a client a blocklist names")]
+    [Category(TestCategories.KnownIssue)]
+    [Property("Finding", "S-85")]
+    public async Task A_listed_client_still_reaches_the_postmaster_in_a_quoted_form()
+    {
+
+        await using var client = await Server.ConnectAndEhloAsync(From: Blocklist.Listed);
+
+        var marker     = Marker();
+        var recipients = RecipientValidationTests.QuotedPostmasters().Select(data => (String) data.Arguments[0]!).ToArray();
+        var (_, rcpts) = await client.EnvelopeAsync("sender@client.example", recipients);
+        var (_, final) = await client.DataAsync(RawSmtpClientExtensions.Message("sender@client.example", "postmaster@hermod.test", marker, "Why am I listed?"));
+
+        Assert.Multiple(async () => {
+            Assert.That(rcpts.Select(rcpt => rcpt.Code).ToArray(),      Is.EqualTo(recipients.Select(_ => 250).ToArray()),  Explain(client));
+            Assert.That(final?.Code,                                     Is.EqualTo(250),                                    Explain(client));
+            Assert.That(await Server.Storage.WaitForMarkerAsync(marker),  Is.Not.Null,                                        "stored");
         });
 
     }

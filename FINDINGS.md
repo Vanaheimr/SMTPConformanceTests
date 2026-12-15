@@ -313,7 +313,9 @@ what a domain of MAIL or RCPT in an SMTPUTF8 transaction is that is no U-label (
 RFC 5890 §2.3.2.1, RFC 5891 §5.4); its line numbers refer to `b17e0f0f`, under
 `libs/Hermod/Hermod/SMTP/`. The eighty-eighth (S-84) asks what a name with a label of more than
 63 octets is in EHLO, HELO, MAIL and RCPT (RFC 5321 §2.3.5, RFC 1035 §2.3.1, §2.3.4); its line
-numbers refer to `d006c2d6`, under `libs/Hermod/Hermod/SMTP/`.
+numbers refer to `d006c2d6`, under `libs/Hermod/Hermod/SMTP/`. The eighty-ninth (S-85) asks
+whether the postmaster in a quoted form - `"postmaster"@hermod.test` - is the postmaster (RFC 5321
+§4.1.2, §4.5.1); its line numbers refer to `4ea216f6`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -321,7 +323,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-85](#s-85) | low | paths | The postmaster in a quoted form - `"postmaster"@hermod.test`, `"post\master"@hermod.test` - was no postmaster: refused with 550 5.1.1 by a server whose directory knows no such mailbox, and with 554 to a client a DNS blocklist names, where RFC 5321 §4.1.2 has "all quoted forms MUST be treated as equivalent" | 8 |
 
 ### Closed
 
@@ -2282,6 +2286,30 @@ Fixed: a label of ASCII is a Domain's only when it is LDH and of 63 octets or le
 A path whose domain has a label of more than 63 octets is refused with 501, and the
 transaction goes on; such an EHLO or HELO name is refused with 501, and the session goes on.
 Names and paths with labels of 63 octets are taken.
+
+### S-85
+**Open.** **The postmaster in a quoted form, no postmaster** (`SMTPSession.cs:2348`,
+`IsPostmaster`: the local part as the client wrote it, quotes and backslashes and all, compared
+with "postmaster" - `:1074`, so the directory, the `IRecipientValidator`, is asked about it, though
+`IRecipientValidator.cs:67` has it "never asked about "postmaster"", and `:1117`, so a client a DNS
+blocklist names is refused for it). RFC 5321 §4.1.2: "For any purposes that require generating or
+comparing Local-parts (e.g., to specific mailbox names), all quoted forms MUST be treated as
+equivalent", and the backslash "is a quote character"; §4.5.1: "Any system that includes an SMTP
+server supporting mail relaying or delivery MUST support the reserved mailbox "postmaster" as a
+case-insensitive local name", and "SMTP systems are expected to make every reasonable effort to
+accept mail directed to Postmaster from any other system on the Internet"; RFC 5322 §3.2.4:
+"neither the optional CFWS outside of the quote characters nor the quote characters themselves
+are part of the quoted-string", and the "\" in any quoted-pair is semantically "invisible".
+With a directory that knows alice and no postmaster, `RCPT TO:<"postmaster"@hermod.test>`,
+`<"PostMaster"@hermod.test>`, `<"post\master"@hermod.test>` and
+`<"\p\o\s\t\m\a\s\t\e\r"@hermod.test>` are answered "550 5.1.1 ... no such mailbox", where
+`postmaster@hermod.test` is 250; to a client a DNS blocklist names they are "554 5.7.1 Service
+unavailable; client host ... blocked", where `postmaster@hermod.test` is 250 - the one address the
+listed client has to ask why it is listed. Tests:
+`The_postmaster_in_a_quoted_form_is_accepted_whatever_the_directory_says`, four cases
+(RecipientValidationTests), `A_listed_client_still_reaches_the_postmaster_in_a_quoted_form`
+(BlocklistTests). Guard: `A_quoted_local_part_that_is_not_the_postmaster_is_asked_about` -
+`"post master"`, `"postmaster "` and `"postmaster."` are no postmaster, and 550.
 
 ---
 
