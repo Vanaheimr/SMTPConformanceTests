@@ -272,8 +272,7 @@ public sealed class InternationalizedDomainTests : HermodServerTestBase
 
         TestCaseData Case(String Command, String Why)
             => new TestCaseData(Command).SetName($"\"{Command}\" ({Why})")
-                                        .SetProperty("Finding", "S-83")
-                                        .SetCategory(TestCategories.KnownIssue);
+                                        .SetProperty("Finding", "S-83");
 
         yield return Case("RCPT TO:<alice@\uFF48\uFF45\uFF52\uFF4D\uFF4F\uFF44.test>", "fullwidth letters, DISALLOWED");
         yield return Case("RCPT TO:<alice@hermod\u3002test>",                         "an IDEOGRAPHIC FULL STOP in a label, DISALLOWED");

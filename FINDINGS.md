@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `b17e0f0f`**
-(Styx `6dc4bb30`), which closes every finding of all eighty-six rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `d006c2d6`**
+(Styx `6dc4bb30`), which closes every finding of all eighty-seven rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -319,9 +319,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [S-83](#s-83) | medium | IDN | A domain of MAIL or RCPT that is no U-label - fullwidth letters, an IDEOGRAPHIC FULL STOP for the dot, a SOFT HYPHEN, a capital, not in NFC - was taken for the domain a mapping makes of it: `alice@ｈｅｒｍｏｄ.test` and `alice@hermod。test` were delivered to alice of hermod.test | 13 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -418,6 +416,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [S-80](#s-80) | medium | server | A store that failed for the second copy of a message - recipients with ORCPTs of their own get one each - was answered with 451, and the first copy stayed delivered: the client, told the message was not taken, sends it again, and the first recipient gets it twice | 2 | [Vanaheimr/Hermod#507](https://github.com/Vanaheimr/Hermod/pull/507) |
 | [S-81](#s-81) | medium | server | A relay queue that failed at the end of data closed the connection without a reply, where RFC 5321 §3.8 lets a server close it only after QUIT, a 421 or a timeout; and what was stored or queued before it stayed so - the client, which takes the closed connection for a 451, sends the message again, and those recipients get it twice | 4 | [Vanaheimr/Hermod#508](https://github.com/Vanaheimr/Hermod/pull/508) |
 | [S-82](#s-82) | low | server | An EHLO argument in brackets that is no address literal - `[999.1.1.1]`, `[1.2.3]`, `[foo]`, `[IPv6:1::2::3]` - was taken, and written into the Received field as its From-domain, where RFC 5321 §4.4 has a Domain or an address-literal of §4.1.3 | 11 | [Vanaheimr/Hermod#509](https://github.com/Vanaheimr/Hermod/pull/509) |
+| [S-83](#s-83) | medium | IDN | A domain of MAIL or RCPT that is no U-label - fullwidth letters, an IDEOGRAPHIC FULL STOP for the dot, a SOFT HYPHEN, a capital, not in NFC - was taken for the domain a mapping makes of it: `alice@ｈｅｒｍｏｄ.test` and `alice@hermod。test` were delivered to alice of hermod.test | 13 | [Vanaheimr/Hermod#510](https://github.com/Vanaheimr/Hermod/pull/510) |
 | [C-10](#c-10) | low | client | PIPELINING and CHUNKING were never used | 2 | [Vanaheimr/Hermod#127](https://github.com/Vanaheimr/Hermod/pull/127) |
 | [O-1](#o-1) | **high** | outbound | Every reply but EHLO's was read as one line: a multi-line reply shifted all that followed | 5 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
 | [O-2](#o-2) | **high** | outbound | A recipient the next hop refused disappeared: no bounce, no retry | 2 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
@@ -704,7 +703,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 998 tests for these are part of the merge gate now; the observations the first
+The 1011 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -2223,7 +2222,7 @@ session goes on; the From-domain of the Received field is a Domain or such an ad
 the same - is refused with it. Names without brackets are taken as before.
 
 ### S-83
-**Open.** **A domain that is no U-label, taken for the one a mapping makes of it**
+**Closed** in [Vanaheimr/Hermod#510](https://github.com/Vanaheimr/Hermod/pull/510) (`5a9f4057`). **A domain that is no U-label, taken for the one a mapping makes of it**
 (`SmtpPath.cs:245`, `IsDomain`: a domain of MAIL or RCPT is a Domain when `Idna.ToAscii` of it
 is one, label by label; `Idna.cs:37`, `:56`: `ToAscii` is `IdnMapping.GetAscii`, the UTS #46
 mapping of user input - fullwidth letters to ASCII, U+3002 and U+FF0E to ".", a SOFT HYPHEN to
@@ -2246,6 +2245,13 @@ named; `MAIL FROM:<news@ｃｌｉｅｎｔ.example>` and `<news@client。example
 `A_domain_that_is_no_U_label_is_refused`, eight cases (InternationalizedDomainTests). Guard:
 `A_domain_in_U_labels_or_A_labels_is_taken` - `bücher.test`, `straße.test` (a SHARP S, PVALID),
 `xn--bcher-kva.test`, `HERMOD.TEST`, and a sender at `bücher.example`.
+
+Fixed: a domain of MAIL or RCPT is read label by label (`SmtpPath.IsDomain`). A label of ASCII
+is an LDH label as before; any other label must be a U-label (`Idna.IsULabel`): in NFC, and
+the label that its A-label converts back to, with only ASCII capitals lowered, as a domain
+is case-insensitive in ASCII (RFC 5321 §2.4). Fullwidth letters, U+3002 and U+FF0E in a
+label, a SOFT HYPHEN, `BÜCHER` and a label not in NFC are no domain, and the path is refused
+with 501; the session goes on. `bücher.test`, `straße.test` and `München` are taken.
 
 ---
 
