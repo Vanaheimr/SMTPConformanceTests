@@ -129,8 +129,7 @@ public sealed class RecipientValidationTests : HermodServerTestBase
 
         TestCaseData Case(String Recipient, String Why)
             => new TestCaseData(Recipient).SetName($"{Recipient} ({Why})")
-                                          .SetProperty("Finding", "S-85")
-                                          .SetCategory(TestCategories.KnownIssue);
+                                          .SetProperty("Finding", "S-85");
 
         yield return Case("\"postmaster\"@hermod.test",                 "a Quoted-string");
         yield return Case("\"PostMaster\"@hermod.test",                 "a Quoted-string, in another case");

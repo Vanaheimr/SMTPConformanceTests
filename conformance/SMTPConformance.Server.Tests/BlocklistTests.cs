@@ -6,7 +6,6 @@ using org.GraphDefined.Vanaheimr.Hermod;
 using org.GraphDefined.Vanaheimr.Hermod.DNS;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -228,7 +227,6 @@ public sealed class BlocklistTests : HermodServerTestBase
 
 
     [Test(Description = "RFC 5321 §4.1.2: \"For any purposes that require generating or comparing Local-parts (e.g., to specific mailbox names), all quoted forms MUST be treated as equivalent\"; §4.5.1: \"SMTP systems are expected to make every reasonable effort to accept mail directed to Postmaster from any other system\" - the postmaster in quotes too, from a client a blocklist names")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "S-85")]
     public async Task A_listed_client_still_reaches_the_postmaster_in_a_quoted_form()
     {

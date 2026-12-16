@@ -13,12 +13,12 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-15, Hermod `4ea216f6`):** 1983 tests, 1978 pass, 5 fail. An eighty-ninth
+**State (2026-12-16, Hermod `d95d1f42`):** 1983 tests, **all pass**. An eighty-ninth
 round asked whether the postmaster in a quoted form is the postmaster - 8 tests, 1 finding:
 `"postmaster"@hermod.test` and `"post\master"@hermod.test` were refused by a server whose
 directory knows no such mailbox, and to a client a DNS blocklist names, where RFC 5321 §4.1.2
 has "all quoted forms MUST be treated as equivalent" and §4.5.1 the postmaster "a
-case-insensitive local name" ([S-85](FINDINGS.md#s-85)). An eighty-eighth
+case-insensitive local name" ([S-85](FINDINGS.md#s-85)). Fixed in [#516](https://github.com/Vanaheimr/Hermod/pull/516). An eighty-eighth
 round asked what a name with a label of more than 63 octets is in EHLO, HELO, MAIL and RCPT -
 12 tests, 1 finding: such names were taken, and a message relayed to `bob@d{64}.example` was
 queued for a domain that no DNS can have, where RFC 1035 §2.3.4 has "labels 63 octets or less"
@@ -885,8 +885,8 @@ vectors, and the four Linux tools.
 | RFC 5321 §4.1.3, §4.4: an EHLO argument in brackets that is no address literal - a Snum above 255, three or five Snum, no tag, an IPv6 address outside the grammar, a tag nobody registered - and three that are | 11 | 0 | ~~S-82~~ fixed |
 | RFC 6531 §3.3, RFC 5890 §2.3.2.1, RFC 5891 §5.4: a domain of MAIL or RCPT that is no U-label - fullwidth letters, an IDEOGRAPHIC or FULLWIDTH FULL STOP in a label, a SOFT HYPHEN, a capital, not in NFC - and five that are | 13 | 0 | ~~S-83~~ fixed |
 | RFC 5321 §2.3.5, RFC 1035 §2.3.1, §2.3.4: a name with a label of more than 63 octets in EHLO, HELO, MAIL and RCPT, and six with labels of 63 | 12 | 0 | ~~S-84~~ fixed |
-| RFC 5321 §4.1.2, §4.5.1: the postmaster in a quoted form, refused by the directory and for a client a blocklist names, and three quoted local parts that are no postmaster | 8 | 5 | S-85 |
-| **Total** | **1983** | **5** | |
+| RFC 5321 §4.1.2, §4.5.1: the postmaster in a quoted form, refused by the directory and for a client a blocklist names, and three quoted local parts that are no postmaster | 8 | 0 | ~~S-85~~ fixed |
+| **Total** | **1983** | **0** | |
 
 ## External test partners
 
