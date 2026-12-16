@@ -13,7 +13,12 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-16, Hermod `d95d1f42`):** 1983 tests, **all pass**. An eighty-ninth
+**State (2026-12-16, Hermod `d95d1f42`):** 1989 tests, 1986 pass, 3 fail. A ninetieth round
+asked whether a domain literal of the server's own address is the server's - 6 tests, 1 finding:
+`postmaster@[127.0.0.1]`, to a server the client reached at 127.0.0.1, was refused as a relay,
+and a server that relays queued such mail to be sent to itself, where RFC 1123 §5.2.17 has "An
+SMTP MUST accept and recognize a domain literal for any of its own IP addresses"
+([S-86](FINDINGS.md#s-86)). An eighty-ninth
 round asked whether the postmaster in a quoted form is the postmaster - 8 tests, 1 finding:
 `"postmaster"@hermod.test` and `"post\master"@hermod.test` were refused by a server whose
 directory knows no such mailbox, and to a client a DNS blocklist names, where RFC 5321 §4.1.2
@@ -886,7 +891,8 @@ vectors, and the four Linux tools.
 | RFC 6531 §3.3, RFC 5890 §2.3.2.1, RFC 5891 §5.4: a domain of MAIL or RCPT that is no U-label - fullwidth letters, an IDEOGRAPHIC or FULLWIDTH FULL STOP in a label, a SOFT HYPHEN, a capital, not in NFC - and five that are | 13 | 0 | ~~S-83~~ fixed |
 | RFC 5321 §2.3.5, RFC 1035 §2.3.1, §2.3.4: a name with a label of more than 63 octets in EHLO, HELO, MAIL and RCPT, and six with labels of 63 | 12 | 0 | ~~S-84~~ fixed |
 | RFC 5321 §4.1.2, §4.5.1: the postmaster in a quoted form, refused by the directory and for a client a blocklist names, and three quoted local parts that are no postmaster | 8 | 0 | ~~S-85~~ fixed |
-| **Total** | **1983** | **0** | |
+| RFC 1123 §5.2.17, RFC 5321 §4.1.3: a domain literal of the server's own address, refused as a relay, and queued to be relayed to the server itself; two of other hosts | 6 | 3 | S-86 |
+| **Total** | **1989** | **3** | |
 
 ## External test partners
 

@@ -315,7 +315,10 @@ RFC 5890 §2.3.2.1, RFC 5891 §5.4); its line numbers refer to `b17e0f0f`, under
 63 octets is in EHLO, HELO, MAIL and RCPT (RFC 5321 §2.3.5, RFC 1035 §2.3.1, §2.3.4); its line
 numbers refer to `d006c2d6`, under `libs/Hermod/Hermod/SMTP/`. The eighty-ninth (S-85) asks
 whether the postmaster in a quoted form - `"postmaster"@hermod.test` - is the postmaster (RFC 5321
-§4.1.2, §4.5.1); its line numbers refer to `4ea216f6`, under `libs/Hermod/Hermod/SMTP/`.
+§4.1.2, §4.5.1); its line numbers refer to `4ea216f6`, under `libs/Hermod/Hermod/SMTP/`. The
+ninetieth (S-86) asks whether a domain literal of the server's own address - `postmaster@[127.0.0.1]`
+- is the server's (RFC 1123 §5.2.17, RFC 5321 §4.1.3); its line numbers refer to `d95d1f42`, under
+`libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -323,7 +326,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-86](#s-86) | low | server | A domain literal of the server's own address - `postmaster@[127.0.0.1]` to a server the client reached at 127.0.0.1 - was not the server's: refused with 550 5.7.1 to a client not signed in, and queued to be relayed, to the server itself, by a server that relays; RFC 1123 §5.2.17 has "An SMTP MUST accept and recognize a domain literal for any of its own IP addresses" | 6 |
 
 ### Closed
 
@@ -2316,6 +2321,31 @@ compared without regard to case. `"postmaster"@`, `"PostMaster"@`, `"post\master
 `"\p\o\s\t\m\a\s\t\e\r"@` are 250 whatever the directory says, the directory is not
 asked about them, and a client a DNS blocklist names reaches them; the mailbox is stored as
 it was given. A quoted local part that names another mailbox is asked about as before.
+
+### S-86
+**Open.** **A domain literal of the server's own address, not the server's** (`SMTPSession.cs:1041`:
+a recipient is local when `config.IsLocalDomain` says so - `SMTPServerConfig.cs:297`, the local
+domains configured, or the check that stands for them -, and no address literal is one; so
+`:1051` refuses it to a client not signed in, and `:1064` queues it, in a server that relays, to
+be sent to the server itself). RFC 1123 §5.2.17: "An SMTP MUST accept and recognize a domain
+literal for any of its own IP addresses." RFC 5321 "updates RFC 1123 (replacing the mail transport
+materials of RFC 1123)" and does not repeat the sentence; it keeps the literal for what it is for,
+§4.1.3: "Sometimes a host is not known to the domain name system and communication (and, in
+particular, communication to report and repair the error) is blocked. To bypass this barrier, a
+special literal form of the address is allowed as an alternative to a domain name." Postfix
+delivers mail for `user@[the.net.work.address]` of its own interfaces locally (postconf(5),
+`mydestination`). With the client connected to 127.0.0.1, `RCPT TO:<postmaster@[127.0.0.1]>` and
+`<alice@[127.0.0.1]>` are "550 5.7.1 Relay access denied. Authentication required." - the
+postmaster at the server's own address, the way to it when its name does not resolve, refused; a
+server that relays for every client takes `bob@[127.0.0.1]` with 250 and queues it to be relayed
+to [127.0.0.1], the server itself, which would relay it again, until the Received fields end the
+loop (RFC 5321 §6.3). Tests: `A_domain_literal_of_the_servers_own_address_is_its_own`, two cases
+(OwnAddressLiteralTests), `A_relaying_server_stores_mail_for_its_own_address_literal`
+(OwnAddressLiteralRelayTests). Guards:
+`A_domain_literal_of_another_host_is_relayed_and_refused_without_authentication` -
+`postmaster@[192.0.2.1]` and `alice@[IPv6:2001:db8::1]`, 550 5.7.1 -, and
+`A_relaying_server_queues_mail_for_another_hosts_address_literal` - `bob@[192.0.2.1]`, queued, not
+stored.
 
 ---
 
