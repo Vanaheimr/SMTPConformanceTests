@@ -1,6 +1,5 @@
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -25,8 +24,7 @@ public sealed class OwnAddressLiteralTests : HermodServerTestBase
 
         TestCaseData Case(String Recipient, String Why)
             => new TestCaseData(Recipient).SetName($"{Recipient} ({Why})")
-                                          .SetProperty("Finding", "S-86")
-                                          .SetCategory(TestCategories.KnownIssue);
+                                          .SetProperty("Finding", "S-86");
 
         yield return Case("postmaster@[127.0.0.1]",  "the postmaster, at the address the client is connected to");
         yield return Case("alice@[127.0.0.1]",       "a mailbox, at the address the client is connected to");
@@ -98,7 +96,6 @@ public sealed class OwnAddressLiteralRelayTests : HermodServerTestBase
 
 
     [Test(Description = "RFC 1123 §5.2.17: \"An SMTP MUST accept and recognize a domain literal for any of its own IP addresses\" - recognized, a recipient at the server's own address is not relayed: the queue would send it to the server itself, which would relay it again, until the Received fields end the loop (RFC 5321 §6.3)")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "S-86")]
     public async Task A_relaying_server_stores_mail_for_its_own_address_literal()
     {

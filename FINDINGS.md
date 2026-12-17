@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `d95d1f42`**
-(Styx `6dc4bb30`), which closes every finding of all eighty-nine rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `825d9b98`**
+(Styx `6dc4bb30`), which closes every finding of all ninety rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -326,9 +326,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [S-86](#s-86) | low | server | A domain literal of the server's own address - `postmaster@[127.0.0.1]` to a server the client reached at 127.0.0.1 - was not the server's: refused with 550 5.7.1 to a client not signed in, and queued to be relayed, to the server itself, by a server that relays; RFC 1123 §5.2.17 has "An SMTP MUST accept and recognize a domain literal for any of its own IP addresses" | 6 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -428,6 +426,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [S-83](#s-83) | medium | IDN | A domain of MAIL or RCPT that is no U-label - fullwidth letters, an IDEOGRAPHIC FULL STOP for the dot, a SOFT HYPHEN, a capital, not in NFC - was taken for the domain a mapping makes of it: `alice@ｈｅｒｍｏｄ.test` and `alice@hermod。test` were delivered to alice of hermod.test | 13 | [Vanaheimr/Hermod#510](https://github.com/Vanaheimr/Hermod/pull/510) |
 | [S-84](#s-84) | low | paths | A name with a label of more than 63 octets - which no DNS can have - was taken in EHLO, HELO, MAIL and RCPT: a message relayed to `bob@d{64}.example` was queued, and its delivery was "451 4.4.3 The MX lookup of d{64}.example failed; the message is queued" | 12 | [Vanaheimr/Hermod#512](https://github.com/Vanaheimr/Hermod/pull/512) |
 | [S-85](#s-85) | low | paths | The postmaster in a quoted form - `"postmaster"@hermod.test`, `"post\master"@hermod.test` - was no postmaster: refused with 550 5.1.1 by a server whose directory knows no such mailbox, and with 554 to a client a DNS blocklist names, where RFC 5321 §4.1.2 has "all quoted forms MUST be treated as equivalent" | 8 | [Vanaheimr/Hermod#516](https://github.com/Vanaheimr/Hermod/pull/516) |
+| [S-86](#s-86) | low | server | A domain literal of the server's own address - `postmaster@[127.0.0.1]` to a server the client reached at 127.0.0.1 - was not the server's: refused with 550 5.7.1 to a client not signed in, and queued to be relayed, to the server itself, by a server that relays; RFC 1123 §5.2.17 has "An SMTP MUST accept and recognize a domain literal for any of its own IP addresses" | 6 | [Vanaheimr/Hermod#520](https://github.com/Vanaheimr/Hermod/pull/520) |
 | [C-10](#c-10) | low | client | PIPELINING and CHUNKING were never used | 2 | [Vanaheimr/Hermod#127](https://github.com/Vanaheimr/Hermod/pull/127) |
 | [O-1](#o-1) | **high** | outbound | Every reply but EHLO's was read as one line: a multi-line reply shifted all that followed | 5 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
 | [O-2](#o-2) | **high** | outbound | A recipient the next hop refused disappeared: no bounce, no retry | 2 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
@@ -714,7 +713,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 1031 tests for these are part of the merge gate now; the observations the first
+The 1034 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -2323,7 +2322,7 @@ asked about them, and a client a DNS blocklist names reaches them; the mailbox i
 it was given. A quoted local part that names another mailbox is asked about as before.
 
 ### S-86
-**Open.** **A domain literal of the server's own address, not the server's** (`SMTPSession.cs:1041`:
+**Closed** in [Vanaheimr/Hermod#520](https://github.com/Vanaheimr/Hermod/pull/520) (`644f388d`). **A domain literal of the server's own address, not the server's** (`SMTPSession.cs:1041`:
 a recipient is local when `config.IsLocalDomain` says so - `SMTPServerConfig.cs:297`, the local
 domains configured, or the check that stands for them -, and no address literal is one; so
 `:1051` refuses it to a client not signed in, and `:1064` queues it, in a server that relays, to
@@ -2346,6 +2345,14 @@ loop (RFC 5321 §6.3). Tests: `A_domain_literal_of_the_servers_own_address_is_it
 `postmaster@[192.0.2.1]` and `alice@[IPv6:2001:db8::1]`, 550 5.7.1 -, and
 `A_relaying_server_queues_mail_for_another_hosts_address_literal` - `bob@[192.0.2.1]`, queued, not
 stored.
+
+Fixed: a domain literal is local when it names one of the server's own addresses - the one
+the client reached it on, or one it is configured to listen on, but for the wildcards
+`0.0.0.0` and `::`, which name no host; an IPv4 address and the same one mapped into IPv6
+are one address. `postmaster@[127.0.0.1]` and `alice@[127.0.0.1]` are 250 and stored, and a
+server that relays stores `bob@[127.0.0.1]` instead of queueing it. Such a recipient is a
+local one like any other - the directory is asked about it, but not about the postmaster. A
+literal of another host is a relay recipient as before.
 
 ---
 
