@@ -318,7 +318,9 @@ whether the postmaster in a quoted form - `"postmaster"@hermod.test` - is the po
 §4.1.2, §4.5.1); its line numbers refer to `4ea216f6`, under `libs/Hermod/Hermod/SMTP/`. The
 ninetieth (S-86) asks whether a domain literal of the server's own address - `postmaster@[127.0.0.1]`
 - is the server's (RFC 1123 §5.2.17, RFC 5321 §4.1.3); its line numbers refer to `d95d1f42`, under
-`libs/Hermod/Hermod/SMTP/`.
+`libs/Hermod/Hermod/SMTP/`. The ninety-first (S-87) asks whether the postmaster at the server's own
+name - `postmaster@mx.hermod.test`, the address `RCPT TO:<Postmaster>` is stored for - is the
+server's (RFC 5321 §4.5.1); its line numbers refer to `825d9b98`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -326,7 +328,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-87](#s-87) | low | server | The postmaster at the server's own name - `postmaster@mx.hermod.test`, the address the server stores `RCPT TO:<Postmaster>` for - was not the server's: refused with 550 5.7.1 to a client not signed in, and queued to be relayed, to the server itself, by a server that relays; RFC 5321 §4.5.1 has postmaster "a case-insensitive local name" of every server that relays or delivers | 5 |
 
 ### Closed
 
@@ -2353,6 +2357,30 @@ are one address. `postmaster@[127.0.0.1]` and `alice@[127.0.0.1]` are 250 and st
 server that relays stores `bob@[127.0.0.1]` instead of queueing it. Such a recipient is a
 local one like any other - the directory is asked about it, but not about the postmaster. A
 literal of another host is a relay recipient as before.
+
+### S-87
+**Open.** **The postmaster at the server's own name, not the server's** (`SMTPSession.cs:1019`:
+`RCPT TO:<Postmaster>` is taken for `postmaster@` `config.Hostname`, and stored for that address;
+`:1043`: any other recipient is local when `config.IsLocalDomain` says so - `SMTPServerConfig.cs:299`,
+the local domains configured - or when it is at the server's own address, and the server's own name
+is neither; so `:1053` refuses `postmaster@` that name to a client not signed in, and `:1066` queues
+it, in a server that relays, to be relayed). RFC 5321 §4.5.1: "Any system that includes an SMTP
+server supporting mail relaying or delivery MUST support the reserved mailbox "postmaster" as a
+case-insensitive local name", and "RCPT commands that specify a mailbox for postmaster at any of the
+domains for which the SMTP server provides mail service, as well as the special case of "RCPT
+TO:<Postmaster>" (with no domain specification), MUST be supported." The server of the tests names
+itself mx.hermod.test - in its greeting, its EHLO reply ("250-mx.hermod.test Hello ..."), its
+Received fields, and the `MAILER-DAEMON@mx.hermod.test` its DSNs come from (`DsnGenerator.cs:203`)
+- and stores `RCPT TO:<Postmaster>` as a message for `postmaster@mx.hermod.test`: the postmaster
+at its own name is its postmaster by its own account. Written out, `RCPT
+TO:<postmaster@mx.hermod.test>` - and `<PostMaster@MX.Hermod.Test>` - is "550 5.7.1 Relay access
+denied. Authentication required."; a server that relays for every client takes it with 250 and
+queues it to be relayed to the MX hosts of mx.hermod.test - the server itself. Its local domains
+are hermod.test and localhost. Tests: `The_postmaster_at_the_servers_own_name_is_its_own`, two
+cases (OwnHostnamePostmasterTests), `A_relaying_server_stores_mail_for_the_postmaster_at_its_own_name`
+(OwnHostnamePostmasterRelayTests). Guards:
+`The_postmaster_without_a_domain_and_at_a_local_domain_is_taken` - `<Postmaster>` and
+`postmaster@hermod.test`, 250 and stored.
 
 ---
 
