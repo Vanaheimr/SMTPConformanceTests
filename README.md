@@ -13,11 +13,11 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-17, Hermod `825d9b98`):** 1994 tests, 1991 pass, 3 fail. A ninety-first round
+**State (2026-12-19, Hermod `e794a690`):** 1994 tests, **all pass**. A ninety-first round
 asked whether the postmaster at the server's own name is the server's - 5 tests, 1 finding:
 `postmaster@mx.hermod.test`, the address the server stores `RCPT TO:<Postmaster>` for, was
 refused as a relay, and a server that relays queued such mail to be relayed to itself, where RFC
-5321 §4.5.1 has postmaster "a case-insensitive local name" ([S-87](FINDINGS.md#s-87)). A ninetieth round
+5321 §4.5.1 has postmaster "a case-insensitive local name" ([S-87](FINDINGS.md#s-87)). Fixed in [#523](https://github.com/Vanaheimr/Hermod/pull/523). A ninetieth round
 asked whether a domain literal of the server's own address is the server's - 6 tests, 1 finding:
 `postmaster@[127.0.0.1]`, to a server the client reached at 127.0.0.1, was refused as a relay,
 and a server that relays queued such mail to be sent to itself, where RFC 1123 §5.2.17 has "An
@@ -896,8 +896,8 @@ vectors, and the four Linux tools.
 | RFC 5321 §2.3.5, RFC 1035 §2.3.1, §2.3.4: a name with a label of more than 63 octets in EHLO, HELO, MAIL and RCPT, and six with labels of 63 | 12 | 0 | ~~S-84~~ fixed |
 | RFC 5321 §4.1.2, §4.5.1: the postmaster in a quoted form, refused by the directory and for a client a blocklist names, and three quoted local parts that are no postmaster | 8 | 0 | ~~S-85~~ fixed |
 | RFC 1123 §5.2.17, RFC 5321 §4.1.3: a domain literal of the server's own address, refused as a relay, and queued to be relayed to the server itself; two of other hosts | 6 | 0 | ~~S-86~~ fixed |
-| RFC 5321 §4.5.1: the postmaster at the server's own name, the address `<Postmaster>` is stored for, refused as a relay, and queued to be relayed to the server itself; two guards | 5 | 3 | S-87 |
-| **Total** | **1994** | **3** | |
+| RFC 5321 §4.5.1: the postmaster at the server's own name, the address `<Postmaster>` is stored for, refused as a relay, and queued to be relayed to the server itself; two guards | 5 | 0 | ~~S-87~~ fixed |
+| **Total** | **1994** | **0** | |
 
 ## External test partners
 

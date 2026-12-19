@@ -1,6 +1,5 @@
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -26,8 +25,7 @@ public sealed class OwnHostnamePostmasterTests : HermodServerTestBase
 
         TestCaseData Case(String Recipient, String Why)
             => new TestCaseData(Recipient).SetName($"{Recipient} ({Why})")
-                                          .SetProperty("Finding", "S-87")
-                                          .SetCategory(TestCategories.KnownIssue);
+                                          .SetProperty("Finding", "S-87");
 
         yield return Case("postmaster@mx.hermod.test",  "the postmaster at the server's own name");
         yield return Case("PostMaster@MX.Hermod.Test",  "the same, in other case");
@@ -103,7 +101,6 @@ public sealed class OwnHostnamePostmasterRelayTests : HermodServerTestBase
 
 
     [Test(Description = "RFC 5321 §4.5.1: the postmaster at the server's own name is a local name of the server - a server that relays stores the message, and does not queue it to be relayed to itself")]
-    [Category(TestCategories.KnownIssue)]
     [Property("Finding", "S-87")]
     public async Task A_relaying_server_stores_mail_for_the_postmaster_at_its_own_name()
     {
