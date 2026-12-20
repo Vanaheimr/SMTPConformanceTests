@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 
 using NUnit.Framework;
 
+using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -334,6 +335,120 @@ public sealed class SubmissionMessageTests : HermodServerTestBase
         Assert.That(outcome.EndOfData,                           Is.EqualTo(250),                                 outcome.Explanation);
         Assert.That(Fields(outcome.Message ?? "", "Date"),       Is.EqualTo(new[] { "2026-11-26T10:00:00Z" }),    outcome.Explanation);
         Assert.That(Fields(outcome.Message ?? "", "Message-ID"), Is.EqualTo(new[] { "0f3c2a@client.example" }),   outcome.Explanation);
+
+    }
+
+    #endregion
+
+
+    #region S-89: the address fields of a submission - fully qualified, of RFC 5322
+
+    // The addresses of a field, roughly: what stands around an "@" outside quotes and comments.
+    private static IEnumerable<String> AddressesOf(String Value)
+        => Regex.Matches(Regex.Replace(Value, @"""(?:[^""\\]|\\.)*""|\([^()]*\)", " "), @"[^\s<>,;:""]+@[^\s<>,;:""]+").Select(match => match.Value);
+
+    private static IEnumerable<TestCaseData> SingleLabelAddressFields()
+    {
+
+        static TestCaseData Case(String Name, String Field, String Value)
+            => new TestCaseData(Field, Value).SetName($"The address fields of a submission are fully qualified: {Name}")
+                                             .SetProperty("Finding", "S-89")
+                                             .SetCategory(TestCategories.KnownIssue);
+
+        yield return Case("a To at a single-label domain",               "To",        "<bob@intranet>");
+        yield return Case("a Cc at a single-label domain",               "Cc",        "carol@intranet");
+        yield return Case("the second address of a To",                  "To",        "<bob@remote.example>, <carol@intranet>");
+        yield return Case("a Reply-To at a single-label domain",         "Reply-To",  "<alice@intranet>");
+        yield return Case("a Sender at a single-label domain",           "Sender",    "<alice@intranet>");
+
+    }
+
+    [TestCaseSource(nameof(SingleLabelAddressFields))]
+    [Description("RFC 6409 §4.2: \"If the MSA examines or alters the message text in any way, except to add trace header fields [SMTP-MTA], it MUST ensure that all domains in address header fields are fully qualified\", \"Reply code 554 is to be used to reject a MAIL, RCPT, or DATA command that contains improper domain references\"; RFC 5321 §6.4 lets the server that takes submissions apply the \"Correction of addresses to proper FQDN format\" - a server that checks the From of a submission and adds its Date and Message-ID refuses a To, Cc, Reply-To or Sender at a single-label domain, or the message goes on with fully qualified ones")]
+    public async Task The_address_fields_of_a_submission_are_fully_qualified(String Field, String Value)
+    {
+
+        var outcome = await SubmitAsync(From + Date + $"{Field}: {Value}\r\n");
+
+        if (outcome.Refused)
+            return;
+
+        Assert.That(outcome.Message, Is.Not.Null, "the message, relayed" + outcome.Explanation);
+
+        var fields = Fields(outcome.Message!, Field);
+
+        Assert.That(fields.SelectMany(AddressesOf), Is.Not.Empty.And.All.Matches<String>(FullyQualified),
+                    $"the addresses of {Field}: {String.Join(" | ", fields)}" + outcome.Explanation);
+
+    }
+
+
+    private static IEnumerable<TestCaseData> IllegalAddressFields()
+    {
+
+        static TestCaseData Case(String Name, String Header)
+            => new TestCaseData(Header).SetName($"A submission with an address field of no RFC 5322 syntax is refused: {Name}")
+                                       .SetProperty("Finding", "S-89")
+                                       .SetCategory(TestCategories.KnownIssue);
+
+        yield return Case("a To without a domain",                       "To: bob@\r\n");
+        yield return Case("a To without its closing angle bracket",      "To: <bob@remote.example\r\n");
+        yield return Case("a Cc with two at signs",                      "Cc: carol@remote.example@other.example\r\n");
+        yield return Case("a Reply-To without an at sign",               "Reply-To: alice at hermod.test\r\n");
+
+    }
+
+    [TestCaseSource(nameof(IllegalAddressFields))]
+    [Description("RFC 6409 §5.1: \"If the MSA examines or alters the message text in any way, except to add trace header fields, it SHOULD reject messages with illegal address syntax in address header fields\", \"reply code 554 (with a suitable enhanced status code from [SMTP-CODES]) is used after end-of-data, if the message contains invalid addresses in the header\"; RFC 5322 §3.6.3: to = \"To:\" address-list CRLF, §3.4.1: addr-spec = local-part \"@\" domain - a server that checks the From of a submission and adds its Date and Message-ID does not send on a To, Cc or Reply-To that is no address-list (§4.1 lets it accept and bounce instead: then the message does not go on)")]
+    public async Task A_submission_with_an_address_field_of_no_RFC_5322_syntax_is_refused(String Header)
+    {
+
+        var outcome = await SubmitAsync(From + Date + Header);
+
+        Assert.That(outcome.Refused || outcome.Message is null, Is.True,
+                    $"the message went on with {Header.TrimEnd()}" + outcome.Explanation);
+
+    }
+
+
+    private static IEnumerable<TestCaseData> GoodAddressFields()
+    {
+
+        static TestCaseData Case(String Name, String Field, String Value)
+            => new TestCaseData(Field, Value).SetName($"Address fields of RFC 5322 go on as they are: {Name}")
+                                             .SetProperty("Finding", "S-89");
+
+        yield return Case("a display name with a comma in quotes",       "To",        "\"Bob, the Builder\" <bob@remote.example>");
+        yield return Case("an empty group",                              "To",        "undisclosed-recipients:;");
+        yield return Case("a group of two",                              "Cc",        "Team: bob@remote.example, carol@remote.example;");
+        yield return Case("a domain literal",                            "Cc",        "carol@[192.0.2.1]");
+        yield return Case("a comment",                                   "Reply-To",  "alice@hermod.test (Alice)");
+
+    }
+
+    [TestCaseSource(nameof(GoodAddressFields))]
+    [Description("RFC 5322 §3.4: address = mailbox / group, group = display-name \":\" [group-list] \";\" [CFWS], display-name = phrase (a quoted-string among them), domain = dot-atom / domain-literal - address fields of these forms are fully qualified and of RFC 5322, and a submission goes on with them as the client gave them (a guard for S-89)")]
+    public async Task Address_fields_of_RFC_5322_go_on_as_they_are(String Field, String Value)
+    {
+
+        var outcome = await SubmitAsync(From + Date + $"{Field}: {Value}\r\n");
+
+        Assert.That(outcome.EndOfData,                       Is.EqualTo(250),                 outcome.Explanation);
+        Assert.That(Fields(outcome.Message ?? "", Field),    Is.EqualTo(new[] { Value }),     outcome.Explanation);
+
+    }
+
+
+    [Test(Description = "RFC 5321 §3.3: \"Server SMTP systems SHOULD NOT reject messages based on perceived defects in the RFC 822 or MIME (RFC 2045 [21]) message header section or message body\" - a message from another server, not signed in, with a To at a single-label domain and a Cc of no syntax is delivered as it came: RFC 6409 §4.2 and §5.1 ask it of the MSA only (a guard for S-89)")]
+    [Property("Finding", "S-89")]
+    public async Task A_message_from_another_server_is_not_refused_for_its_address_fields()
+    {
+
+        var outcome = await SubmitAsync(From + Date + "To: <bob@intranet>\r\nCc: carol@\r\n", MailFrom: "sender@client.example", RcptTo: "alice@hermod.test", SignedIn: false);
+
+        Assert.That(outcome.EndOfData,                       Is.EqualTo(250),                          outcome.Explanation);
+        Assert.That(Fields(outcome.Message ?? "", "To"),     Is.EqualTo(new[] { "<bob@intranet>" }),   outcome.Explanation);
+        Assert.That(Fields(outcome.Message ?? "", "Cc"),     Is.EqualTo(new[] { "carol@" }),           outcome.Explanation);
 
     }
 

@@ -13,7 +13,12 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-20, Hermod `f03b2734`):** 2005 tests, **all pass**. A ninety-second round
+**State (2026-12-20, Hermod `f03b2734`):** 2020 tests, 2011 pass, 9 fail. A ninety-third round
+asked whether a submission goes on with address fields at single-label domains or of no RFC 5322
+syntax - 15 tests, 1 finding: `To: <bob@intranet>`, `Cc: carol@intranet`, a Reply-To or a Sender
+at a single-label domain, `To: bob@` or `To: <bob@remote.example` went on as the client gave them,
+where RFC 6409 §4.2 has the MSA that examines or alters the message "ensure that all domains in
+address header fields are fully qualified" ([S-89](FINDINGS.md#s-89)). A ninety-second round
 asked whether a submitted message goes on with a Date and a Message-ID of RFC 5322 - 11 tests, 1
 finding: a Date in ISO 8601, a Message-ID without angle brackets or without an "@", an empty one,
 or two of either, went on as the client gave them, where RFC 6409 §8 has "Any message forwarded or
@@ -903,7 +908,8 @@ vectors, and the four Linux tools.
 | RFC 1123 §5.2.17, RFC 5321 §4.1.3: a domain literal of the server's own address, refused as a relay, and queued to be relayed to the server itself; two of other hosts | 6 | 0 | ~~S-86~~ fixed |
 | RFC 5321 §4.5.1: the postmaster at the server's own name, the address `<Postmaster>` is stored for, refused as a relay, and queued to be relayed to the server itself; two guards | 5 | 0 | ~~S-87~~ fixed |
 | RFC 6409 §8, §8.2, §8.3: a submitted message with a Date or a Message-ID of no RFC 5322 syntax, or with two, relayed as it was; two guards - valid forms kept, mail from other servers untouched | 11 | 0 | ~~S-88~~ fixed |
-| **Total** | **2005** | **0** | |
+| RFC 6409 §4.2, §5.1: a submitted message with a To, Cc, Reply-To or Sender at a single-label domain or of no RFC 5322 syntax relayed as it was; two guards - address fields of RFC 5322 kept, mail from other servers not refused | 15 | 9 | S-89 |
+| **Total** | **2020** | **9** | |
 
 ## External test partners
 

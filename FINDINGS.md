@@ -324,6 +324,9 @@ server's (RFC 5321 §4.5.1); its line numbers refer to `825d9b98`, under `libs/H
 The ninety-second (S-88) asks whether the message the server takes as the Message Submission
 Agent goes on with a Date and a Message-ID of RFC 5322 when the client gave it ones that are
 not - or two (RFC 6409 §8, §8.2, §8.3); its line numbers refer to `e794a690`, under
+`libs/Hermod/Hermod/SMTP/`. The ninety-third (S-89) asks whether the server, as the Message
+Submission Agent, sends on a To, Cc, Reply-To or Sender at a single-label domain or of no
+RFC 5322 syntax (RFC 6409 §4.2, §5.1); its line numbers refer to `f03b2734`, under
 `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
@@ -332,7 +335,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-89](#s-89) | low | server | A submitted message with a To, Cc, Reply-To or Sender at a single-label domain - `To: <bob@intranet>` - or of no RFC 5322 syntax - `To: bob@`, `To: <bob@remote.example`, `Reply-To: alice at hermod.test` - was relayed as it was: only the From was checked, where RFC 6409 §4.2 has the MSA that "examines or alters the message text" "ensure that all domains in address header fields are fully qualified" and §5.1 has it "reject messages with illegal address syntax in address header fields" | 15 |
 
 ### Closed
 
@@ -2427,6 +2432,35 @@ time it took the message, an identifier at its name; the rest of the message sta
 A Date is checked for its semantic validity too (§3.3: the day of the week, the days of the
 month, the time, the zone); the obsolete forms of §4.3 - `GMT`, a two-digit year - are kept.
 Mail from other servers, and a message for an `IMailSubmission` application, are untouched.
+
+### S-89
+**Open.** **A submitted message with a To, Cc, Reply-To or Sender at a single-label domain, or
+of no RFC 5322 syntax, went on as it was** (`SMTPSession.cs:1465`: what the server does to a
+message it takes as the Message Submission Agent - from a client signed in, with no
+`IMailSubmission` application - is to refuse one whose From is not all mailboxes at fully
+qualified domains, `HasFullyQualifiedAuthor` (`:2257`), and to add or replace its Date and its
+Message-ID; the other address fields are not looked at). RFC 6409 §4.2: "If the MSA examines or
+alters the message text in any way, except to add trace header fields [SMTP-MTA], it MUST
+ensure that all domains in address header fields are fully qualified"; §5.1: "If the MSA
+examines or alters the message text in any way, except to add trace header fields, it SHOULD
+reject messages with illegal address syntax in address header fields", with "reply code 554
+[...] after end-of-data, if the message contains invalid addresses in the header". RFC 5322
+§3.6.2, §3.6.3: `sender = "Sender:" mailbox CRLF`, `reply-to = "Reply-To:" address-list CRLF`,
+`to = "To:" address-list CRLF`, `cc = "Cc:" address-list CRLF`. alice, signed in on the
+submission port, sends a message for bob@remote.example with `To: <bob@intranet>`, `Cc:
+carol@intranet`, `To: <bob@remote.example>, <carol@intranet>`, `Reply-To: <alice@intranet>` or
+`Sender: <alice@intranet>`: 250, and it is queued with the single-label domain - which the
+receivers cannot reply to. The same with `To: bob@`, `To: <bob@remote.example` - no closing
+bracket -, `Cc: carol@remote.example@other.example` or `Reply-To: alice at hermod.test`. S-56
+asked for a fully qualified From only. Tests:
+`The_address_fields_of_a_submission_are_fully_qualified`, five cases - refused, or relayed with
+fully qualified addresses (RFC 5321 §6.4: "Correction of addresses to proper FQDN format") -
+and `A_submission_with_an_address_field_of_no_RFC_5322_syntax_is_refused`, four cases
+(SubmissionMessageTests). Guards: `Address_fields_of_RFC_5322_go_on_as_they_are` - a display
+name with a comma in quotes, an empty group, a group of two, a domain literal, a comment;
+`A_message_from_another_server_is_not_refused_for_its_address_fields` - RFC 5321 §3.3: "Server
+SMTP systems SHOULD NOT reject messages based on perceived defects in the RFC 822 or MIME (RFC
+2045 [21]) message header section or message body".
 
 ---
 
