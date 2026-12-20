@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 
 using NUnit.Framework;
 
+using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -446,6 +447,108 @@ public sealed class SubmissionMessageTests : HermodServerTestBase
         Assert.That(outcome.EndOfData,                       Is.EqualTo(250),                          outcome.Explanation);
         Assert.That(Fields(outcome.Message ?? "", "To"),     Is.EqualTo(new[] { "<bob@intranet>" }),   outcome.Explanation);
         Assert.That(Fields(outcome.Message ?? "", "Cc"),     Is.EqualTo(new[] { "carol@" }),           outcome.Explanation);
+
+    }
+
+    #endregion
+
+
+    #region S-90: the fields RFC 5322 has once, and the Sender of a From of several mailboxes
+
+    private static IEnumerable<TestCaseData> FieldsGivenTwice()
+    {
+
+        static TestCaseData Case(String Name, String Header, String Field)
+            => new TestCaseData(Header, Field).SetName($"A submitted message goes on with the fields RFC 5322 has once: {Name}")
+                                              .SetProperty("Finding", "S-90")
+                                              .SetCategory(TestCategories.KnownIssue);
+
+        yield return Case("two From fields",        From + Date + From,                                                                           "From");
+        yield return Case("two Sender fields",      From + Date + "Sender: <alice@hermod.test>\r\nSender: <carol@hermod.test>\r\n",              "Sender");
+        yield return Case("two Reply-To fields",    From + Date + "Reply-To: <alice@hermod.test>\r\nReply-To: <carol@hermod.test>\r\n",          "Reply-To");
+        yield return Case("two To fields",          From + Date + "To: <bob@remote.example>\r\nTo: <dave@remote.example>\r\n",                    "To");
+        yield return Case("two Cc fields",          From + Date + "Cc: <carol@remote.example>\r\nCc: <erin@remote.example>\r\n",                  "Cc");
+
+    }
+
+    [TestCaseSource(nameof(FieldsGivenTwice))]
+    [Description("RFC 6409 §8: \"Any message forwarded or delivered by the MSA MUST conform to the requirements of [SMTP-MTA] and [MESSAGE-FORMAT]\"; RFC 5322 §3.6: from, sender, reply-to, to, cc - Max number 1 - a submitted message with two of one of them is refused (RFC 6409 §6.3: \"Reply code 554 is used for syntactic problems in the data\"), or it goes on with one")]
+    public async Task A_submitted_message_goes_on_with_the_fields_RFC_5322_has_once(String Header, String Field)
+    {
+
+        var outcome = await SubmitAsync(Header);
+
+        if (outcome.Refused)
+            return;
+
+        Assert.That(outcome.Message, Is.Not.Null, "the message, relayed" + outcome.Explanation);
+        Assert.That(Fields(outcome.Message!, Field), Has.Length.EqualTo(1),
+                    $"the {Field} fields of the message that goes on" + outcome.Explanation);
+
+    }
+
+
+    [Test(Description = "RFC 5322 §3.6.2: \"If the from field contains more than one mailbox specification in the mailbox-list, then the sender field, containing the field name \\\"Sender\\\" and a single mailbox specification, MUST appear in the message\"; RFC 6409 §8: \"Any message forwarded or delivered by the MSA MUST conform to the requirements of [SMTP-MTA] and [MESSAGE-FORMAT]\", §8.1: \"The MSA MAY add or replace the 'Sender' field, if the identity of the sender is known and this is not given in the 'From' field\" - a submitted message with a From of two mailboxes and no Sender is refused, or it goes on with one Sender of one mailbox")]
+    [Property("Finding", "S-90")]
+    [Category(TestCategories.KnownIssue)]
+    public async Task A_submitted_message_with_a_From_of_two_mailboxes_goes_on_with_a_Sender()
+    {
+
+        var outcome = await SubmitAsync("From: <alice@hermod.test>, <carol@hermod.test>\r\n" + Date);
+
+        if (outcome.Refused)
+            return;
+
+        Assert.That(outcome.Message, Is.Not.Null, "the message, relayed" + outcome.Explanation);
+
+        var sender = Fields(outcome.Message!, "Sender");
+
+        Assert.That(sender,                         Has.Length.EqualTo(1),         "the Sender field of the message that goes on" + outcome.Explanation);
+        Assert.That(AddressesOf(sender[0]).Count(), Is.EqualTo(1),                 $"the mailboxes of Sender: {sender[0]}" + outcome.Explanation);
+
+    }
+
+
+    [Test(Description = "RFC 5322 §3.6.2: with a From of more than one mailbox, \"the sender field [...] MUST appear in the message\" - and so it may: a submitted message with a From of two mailboxes and a Sender of one goes on with them as the client gave them (a guard for S-90)")]
+    [Property("Finding", "S-90")]
+    public async Task A_submitted_From_of_two_mailboxes_with_a_Sender_goes_on_as_it_is()
+    {
+
+        var outcome = await SubmitAsync("From: <alice@hermod.test>, <carol@hermod.test>\r\nSender: <alice@hermod.test>\r\n" + Date);
+
+        Assert.That(outcome.EndOfData,                          Is.EqualTo(250),                                                     outcome.Explanation);
+        Assert.That(Fields(outcome.Message ?? "", "From"),      Is.EqualTo(new[] { "<alice@hermod.test>, <carol@hermod.test>" }),   outcome.Explanation);
+        Assert.That(Fields(outcome.Message ?? "", "Sender"),    Is.EqualTo(new[] { "<alice@hermod.test>" }),                         outcome.Explanation);
+
+    }
+
+
+    [Test(Description = "RFC 5322 §3.6: comments, keywords and optional fields - Max number unlimited - a submitted message with two Comments, two Keywords and two fields of its own goes on with all of them (a guard for S-90)")]
+    [Property("Finding", "S-90")]
+    public async Task Fields_RFC_5322_has_any_number_of_go_on_as_they_are()
+    {
+
+        var outcome = await SubmitAsync(From + Date + "Comments: one\r\nComments: two\r\nKeywords: a\r\nKeywords: b\r\nX-Tag: one\r\nX-Tag: two\r\n");
+
+        Assert.That(outcome.EndOfData,                          Is.EqualTo(250),                         outcome.Explanation);
+        Assert.That(Fields(outcome.Message ?? "", "Comments"),  Is.EqualTo(new[] { "one", "two" }),      outcome.Explanation);
+        Assert.That(Fields(outcome.Message ?? "", "Keywords"),  Is.EqualTo(new[] { "a", "b" }),          outcome.Explanation);
+        Assert.That(Fields(outcome.Message ?? "", "X-Tag"),     Is.EqualTo(new[] { "one", "two" }),      outcome.Explanation);
+
+    }
+
+
+    [Test(Description = "RFC 5321 §3.3: \"Server SMTP systems SHOULD NOT reject messages based on perceived defects in the RFC 822 or MIME (RFC 2045 [21]) message header section or message body\" - a message from another server, not signed in, with two To and two Cc fields is delivered as it came: RFC 6409 §8 asks it of the MSA only (a guard for S-90)")]
+    [Property("Finding", "S-90")]
+    public async Task A_message_from_another_server_is_not_refused_for_fields_given_twice()
+    {
+
+        var outcome = await SubmitAsync(From + Date + "To: <alice@hermod.test>\r\nTo: <bob@remote.example>\r\nCc: <carol@remote.example>\r\nCc: <erin@remote.example>\r\n",
+                                        MailFrom: "sender@client.example", RcptTo: "alice@hermod.test", SignedIn: false);
+
+        Assert.That(outcome.EndOfData,                          Is.EqualTo(250),   outcome.Explanation);
+        Assert.That(Fields(outcome.Message ?? "", "To"),        Has.Length.EqualTo(2), outcome.Explanation);
+        Assert.That(Fields(outcome.Message ?? "", "Cc"),        Has.Length.EqualTo(2), outcome.Explanation);
 
     }
 

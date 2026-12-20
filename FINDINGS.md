@@ -327,7 +327,10 @@ not - or two (RFC 6409 §8, §8.2, §8.3); its line numbers refer to `e794a690`,
 `libs/Hermod/Hermod/SMTP/`. The ninety-third (S-89) asks whether the server, as the Message
 Submission Agent, sends on a To, Cc, Reply-To or Sender at a single-label domain or of no
 RFC 5322 syntax (RFC 6409 §4.2, §5.1); its line numbers refer to `f03b2734`, under
-`libs/Hermod/Hermod/SMTP/`.
+`libs/Hermod/Hermod/SMTP/`. The ninety-fourth (S-90) asks whether a submitted message goes on
+with two of a field RFC 5322 has once - From, Sender, Reply-To, To, Cc - or with a From of two
+mailboxes and no Sender (RFC 6409 §8, RFC 5322 §3.6, §3.6.2); its line numbers refer to
+`10b5443b`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -335,7 +338,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-90](#s-90) | low | server | A submitted message with two From, Sender, Reply-To, To or Cc fields, or with a From of two mailboxes and no Sender, was relayed as it was, where RFC 5322 §3.6 has each of these fields at most once, §3.6.2 has the Sender "MUST appear in the message" with a From of more than one mailbox, and RFC 6409 §8 has "Any message forwarded or delivered by the MSA MUST conform to the requirements of [SMTP-MTA] and [MESSAGE-FORMAT]" | 9 |
 
 ### Closed
 
@@ -2467,6 +2472,33 @@ the Resent- fields - is parsed by the grammar of RFC 5322 §3.4, with the obsole
 as the From's already had to be. A field that is not is `554 5.6.0` at the end of data. A
 quoted display name with a comma, a group, an empty group, a domain literal, a comment and an
 empty Bcc go on as they are; mail from other servers is not refused for its header.
+
+### S-90
+**Open.** **A submitted message with two From, Sender, Reply-To, To or Cc fields, or with a From
+of two mailboxes and no Sender, went on as it was** (`SMTPSession.cs:1465`: what the server
+checks of a message it takes as the Message Submission Agent is that every address in the From
+is a mailbox at a fully qualified domain, `:1468`, and that every address field is of RFC 5322's
+syntax at fully qualified domains, `:1483` - not how often a field is there; one From of one
+address at most, `HasOneAuthorAtMost` (`:2296`), it asks only of a client not signed in,
+`:1440`). RFC 6409 §8: "Any message forwarded or delivered by the MSA MUST conform to the
+requirements of [SMTP-MTA] and [MESSAGE-FORMAT]". RFC 5322 §3.6 has from, sender, reply-to, to
+and cc at most once each, and §3.6.2: "If the from field contains more than one mailbox
+specification in the mailbox-list, then the sender field, containing the field name "Sender"
+and a single mailbox specification, MUST appear in the message." RFC 6409 §8.1: "The MSA MAY add
+or replace the 'Sender' field, if the identity of the sender is known and this is not given in
+the 'From' field"; §6.3: "Reply code 554 is used for syntactic problems in the data". alice,
+signed in on the submission port, sends a message for bob@remote.example with two From fields,
+two Sender fields, two Reply-To, two To or two Cc fields: 250, and it is queued with both. The
+same with `From: <alice@hermod.test>, <carol@hermod.test>` and no Sender: queued without one.
+Tests: `A_submitted_message_goes_on_with_the_fields_RFC_5322_has_once`, five cases - refused,
+or relayed with one field of the name - and
+`A_submitted_message_with_a_From_of_two_mailboxes_goes_on_with_a_Sender` - refused, or relayed
+with one Sender of one mailbox (SubmissionMessageTests). Guards:
+`A_submitted_From_of_two_mailboxes_with_a_Sender_goes_on_as_it_is`;
+`Fields_RFC_5322_has_any_number_of_go_on_as_they_are` - two Comments, two Keywords, two fields
+of the client's own; `A_message_from_another_server_is_not_refused_for_fields_given_twice` - RFC
+5321 §3.3, "Server SMTP systems SHOULD NOT reject messages based on perceived defects in the RFC
+822 or MIME (RFC 2045 [21]) message header section or message body".
 
 ---
 

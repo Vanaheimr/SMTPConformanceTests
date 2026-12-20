@@ -13,7 +13,12 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-21, Hermod `10b5443b`):** 2020 tests, **all pass**. A ninety-third round
+**State (2026-12-21, Hermod `10b5443b`):** 2029 tests, 2023 pass, 6 fail. A ninety-fourth round
+asked whether a submitted message goes on with two of a field RFC 5322 has once, or with a From
+of two mailboxes and no Sender - 9 tests, 1 finding: two From, Sender, Reply-To, To or Cc fields,
+and a From of two mailboxes without a Sender, went on as the client gave them, where RFC 5322
+§3.6.2 has the Sender "MUST appear in the message" with such a From ([S-90](FINDINGS.md#s-90)). A
+ninety-third round
 asked whether a submission goes on with address fields at single-label domains or of no RFC 5322
 syntax - 15 tests, 1 finding: `To: <bob@intranet>`, `Cc: carol@intranet`, a Reply-To or a Sender
 at a single-label domain, `To: bob@` or `To: <bob@remote.example` went on as the client gave them,
@@ -909,7 +914,8 @@ vectors, and the four Linux tools.
 | RFC 5321 §4.5.1: the postmaster at the server's own name, the address `<Postmaster>` is stored for, refused as a relay, and queued to be relayed to the server itself; two guards | 5 | 0 | ~~S-87~~ fixed |
 | RFC 6409 §8, §8.2, §8.3: a submitted message with a Date or a Message-ID of no RFC 5322 syntax, or with two, relayed as it was; two guards - valid forms kept, mail from other servers untouched | 11 | 0 | ~~S-88~~ fixed |
 | RFC 6409 §4.2, §5.1: a submitted message with a To, Cc, Reply-To or Sender at a single-label domain or of no RFC 5322 syntax relayed as it was; two guards - address fields of RFC 5322 kept, mail from other servers not refused | 15 | 0 | ~~S-89~~ fixed |
-| **Total** | **2020** | **0** | |
+| RFC 6409 §8, RFC 5322 §3.6, §3.6.2: a submitted message with two From, Sender, Reply-To, To or Cc fields, or a From of two mailboxes and no Sender, relayed as it was; three guards - a From of two mailboxes with a Sender kept, fields of any number kept, mail from other servers not refused | 9 | 6 | S-90 |
+| **Total** | **2029** | **6** | |
 
 ## External test partners
 
