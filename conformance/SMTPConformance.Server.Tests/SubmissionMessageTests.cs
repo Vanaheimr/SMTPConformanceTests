@@ -2,7 +2,6 @@ using System.Text.RegularExpressions;
 
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -352,8 +351,7 @@ public sealed class SubmissionMessageTests : HermodServerTestBase
 
         static TestCaseData Case(String Name, String Field, String Value)
             => new TestCaseData(Field, Value).SetName($"The address fields of a submission are fully qualified: {Name}")
-                                             .SetProperty("Finding", "S-89")
-                                             .SetCategory(TestCategories.KnownIssue);
+                                             .SetProperty("Finding", "S-89");
 
         yield return Case("a To at a single-label domain",               "To",        "<bob@intranet>");
         yield return Case("a Cc at a single-label domain",               "Cc",        "carol@intranet");
@@ -388,8 +386,7 @@ public sealed class SubmissionMessageTests : HermodServerTestBase
 
         static TestCaseData Case(String Name, String Header)
             => new TestCaseData(Header).SetName($"A submission with an address field of no RFC 5322 syntax is refused: {Name}")
-                                       .SetProperty("Finding", "S-89")
-                                       .SetCategory(TestCategories.KnownIssue);
+                                       .SetProperty("Finding", "S-89");
 
         yield return Case("a To without a domain",                       "To: bob@\r\n");
         yield return Case("a To without its closing angle bracket",      "To: <bob@remote.example\r\n");
