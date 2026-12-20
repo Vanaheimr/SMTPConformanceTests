@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `e794a690`**
-(Styx `4d5a165f`), which closes every finding of all ninety-one rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `f03b2734`**
+(Styx `4d5a165f`), which closes every finding of all ninety-two rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -332,9 +332,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [S-88](#s-88) | low | server | A submitted message whose Date or Message-ID was no RFC 5322 syntax - `Date: 2026-11-26T10:00:00Z`, `Message-ID: 0f3c2a@client.example`, an empty one - or which had two of either, was relayed and delivered as it was: only a missing Date or Message-ID was added, where RFC 6409 §8 has "Any message forwarded or delivered by the MSA MUST conform to the requirements of [SMTP-MTA] and [MESSAGE-FORMAT]" and §8.3 has the MSA replace a Message-ID that "is not valid syntax" | 11 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -436,6 +434,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [S-85](#s-85) | low | paths | The postmaster in a quoted form - `"postmaster"@hermod.test`, `"post\master"@hermod.test` - was no postmaster: refused with 550 5.1.1 by a server whose directory knows no such mailbox, and with 554 to a client a DNS blocklist names, where RFC 5321 §4.1.2 has "all quoted forms MUST be treated as equivalent" | 8 | [Vanaheimr/Hermod#516](https://github.com/Vanaheimr/Hermod/pull/516) |
 | [S-86](#s-86) | low | server | A domain literal of the server's own address - `postmaster@[127.0.0.1]` to a server the client reached at 127.0.0.1 - was not the server's: refused with 550 5.7.1 to a client not signed in, and queued to be relayed, to the server itself, by a server that relays; RFC 1123 §5.2.17 has "An SMTP MUST accept and recognize a domain literal for any of its own IP addresses" | 6 | [Vanaheimr/Hermod#520](https://github.com/Vanaheimr/Hermod/pull/520) |
 | [S-87](#s-87) | low | server | The postmaster at the server's own name - `postmaster@mx.hermod.test`, the address the server stores `RCPT TO:<Postmaster>` for - was not the server's: refused with 550 5.7.1 to a client not signed in, and queued to be relayed, to the server itself, by a server that relays; RFC 5321 §4.5.1 has postmaster "a case-insensitive local name" of every server that relays or delivers | 5 | [Vanaheimr/Hermod#523](https://github.com/Vanaheimr/Hermod/pull/523) |
+| [S-88](#s-88) | low | server | A submitted message whose Date or Message-ID was no RFC 5322 syntax - `Date: 2026-11-26T10:00:00Z`, `Message-ID: 0f3c2a@client.example`, an empty one - or which had two of either, was relayed and delivered as it was: only a missing Date or Message-ID was added, where RFC 6409 §8 has "Any message forwarded or delivered by the MSA MUST conform to the requirements of [SMTP-MTA] and [MESSAGE-FORMAT]" and §8.3 has the MSA replace a Message-ID that "is not valid syntax" | 11 | [Vanaheimr/Hermod#530](https://github.com/Vanaheimr/Hermod/pull/530) |
 | [C-10](#c-10) | low | client | PIPELINING and CHUNKING were never used | 2 | [Vanaheimr/Hermod#127](https://github.com/Vanaheimr/Hermod/pull/127) |
 | [O-1](#o-1) | **high** | outbound | Every reply but EHLO's was read as one line: a multi-line reply shifted all that followed | 5 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
 | [O-2](#o-2) | **high** | outbound | A recipient the next hop refused disappeared: no bounce, no retry | 2 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
@@ -722,7 +721,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 1037 tests for these are part of the merge gate now; the observations the first
+The 1044 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -2395,7 +2394,7 @@ instead of queueing it; the directory is not asked about it, as it is not about
 or beside it, are relay recipients as before, unless that name is a local domain.
 
 ### S-88
-**Open.** **A submitted message with a Date or a Message-ID of no RFC 5322 syntax, or with two,
+**Closed** in [Vanaheimr/Hermod#530](https://github.com/Vanaheimr/Hermod/pull/530) (`b3c23dcd`). **A submitted message with a Date or a Message-ID of no RFC 5322 syntax, or with two,
 went on as it was** (`SMTPSession.cs:1459`: what the server does to a message it takes as the
 Message Submission Agent - from a client signed in, with no `IMailSubmission` application -
 is to refuse one without a From of fully qualified addresses, and `:1472`, `:1475`: to add a
@@ -2420,6 +2419,14 @@ week and no seconds, a Message-ID of a domain literal, all kept as given;
 `A_message_from_another_server_keeps_its_Date_and_Message_ID` - RFC 5321 §6.4, "These changes
 MUST NOT be applied by an SMTP server that provides an intermediate relay function": mail from
 another server is delivered with the Date and the Message-ID it came with.
+
+Fixed: a submitted message goes on with one Date of RFC 5322 §3.3 and one Message-ID of
+§3.6.4. Where it has none, one of no such syntax, or more than one, the fields of that name
+are taken out, each with its folded lines, and the server puts its own in their place - the
+time it took the message, an identifier at its name; the rest of the message stays as it came.
+A Date is checked for its semantic validity too (§3.3: the day of the week, the days of the
+month, the time, the zone); the obsolete forms of §4.3 - `GMT`, a two-digit year - are kept.
+Mail from other servers, and a message for an `IMailSubmission` application, are untouched.
 
 ---
 

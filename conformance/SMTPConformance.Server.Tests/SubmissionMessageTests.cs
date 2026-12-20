@@ -2,7 +2,6 @@ using System.Text.RegularExpressions;
 
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -241,8 +240,7 @@ public sealed class SubmissionMessageTests : HermodServerTestBase
 
         static TestCaseData Case(String Name, String Header)
             => new TestCaseData(Header).SetName($"A submitted message goes on with one Date of RFC 5322: {Name}")
-                                       .SetProperty("Finding", "S-88")
-                                       .SetCategory(TestCategories.KnownIssue);
+                                       .SetProperty("Finding", "S-88");
 
         yield return Case("a Date in ISO 8601",    From + "Date: 2026-11-26T10:00:00Z\r\n"            + MessageId);
         yield return Case("an empty Date",         From + "Date:\r\n"                                 + MessageId);
@@ -272,8 +270,7 @@ public sealed class SubmissionMessageTests : HermodServerTestBase
 
         static TestCaseData Case(String Name, String Header)
             => new TestCaseData(Header).SetName($"A submitted message goes on with one Message-ID of RFC 5322: {Name}")
-                                       .SetProperty("Finding", "S-88")
-                                       .SetCategory(TestCategories.KnownIssue);
+                                       .SetProperty("Finding", "S-88");
 
         yield return Case("a Message-ID without angle brackets",  From + Date + "Message-ID: 0f3c2a@client.example\r\n");
         yield return Case("a Message-ID without an @",            From + Date + "Message-ID: <0f3c2a>\r\n");

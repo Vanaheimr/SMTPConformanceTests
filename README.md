@@ -13,12 +13,12 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-20, Hermod `e794a690`):** 2005 tests, 1998 pass, 7 fail. A ninety-second round
+**State (2026-12-20, Hermod `f03b2734`):** 2005 tests, **all pass**. A ninety-second round
 asked whether a submitted message goes on with a Date and a Message-ID of RFC 5322 - 11 tests, 1
 finding: a Date in ISO 8601, a Message-ID without angle brackets or without an "@", an empty one,
 or two of either, went on as the client gave them, where RFC 6409 §8 has "Any message forwarded or
 delivered by the MSA MUST conform to the requirements of [SMTP-MTA] and [MESSAGE-FORMAT]"
-([S-88](FINDINGS.md#s-88)). A ninety-first round
+([S-88](FINDINGS.md#s-88)). Fixed in [#530](https://github.com/Vanaheimr/Hermod/pull/530). A ninety-first round
 asked whether the postmaster at the server's own name is the server's - 5 tests, 1 finding:
 `postmaster@mx.hermod.test`, the address the server stores `RCPT TO:<Postmaster>` for, was
 refused as a relay, and a server that relays queued such mail to be relayed to itself, where RFC
@@ -902,8 +902,8 @@ vectors, and the four Linux tools.
 | RFC 5321 §4.1.2, §4.5.1: the postmaster in a quoted form, refused by the directory and for a client a blocklist names, and three quoted local parts that are no postmaster | 8 | 0 | ~~S-85~~ fixed |
 | RFC 1123 §5.2.17, RFC 5321 §4.1.3: a domain literal of the server's own address, refused as a relay, and queued to be relayed to the server itself; two of other hosts | 6 | 0 | ~~S-86~~ fixed |
 | RFC 5321 §4.5.1: the postmaster at the server's own name, the address `<Postmaster>` is stored for, refused as a relay, and queued to be relayed to the server itself; two guards | 5 | 0 | ~~S-87~~ fixed |
-| RFC 6409 §8, §8.2, §8.3: a submitted message with a Date or a Message-ID of no RFC 5322 syntax, or with two, relayed as it was; two guards - valid forms kept, mail from other servers untouched | 11 | 7 | S-88 |
-| **Total** | **2005** | **7** | |
+| RFC 6409 §8, §8.2, §8.3: a submitted message with a Date or a Message-ID of no RFC 5322 syntax, or with two, relayed as it was; two guards - valid forms kept, mail from other servers untouched | 11 | 0 | ~~S-88~~ fixed |
+| **Total** | **2005** | **0** | |
 
 ## External test partners
 
