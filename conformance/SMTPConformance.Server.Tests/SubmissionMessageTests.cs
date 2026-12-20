@@ -223,4 +223,123 @@ public sealed class SubmissionMessageTests : HermodServerTestBase
 
     #endregion
 
+
+    #region S-88: a Date and a Message-ID of RFC 5322's
+
+    // date-time = [ day-of-week "," ] date time [CFWS] (RFC 5322 §3.3) - without the obsolete forms
+    // of §4.3, which "MUST NOT" be generated, and with a comment at the end at most.
+    private const String DateTimeSyntax = @"^(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),\s*)?\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{4}\s+\d{2}:\d{2}(?::\d{2})?\s+[+-]\d{4}(?:\s*\([^()]*\))?$";
+
+    // msg-id = [CFWS] "<" id-left "@" id-right ">" [CFWS], id-left = dot-atom-text, id-right =
+    // dot-atom-text / no-fold-literal (RFC 5322 §3.6.4).
+    private const String MsgIdSyntax    = @"^<[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*|\[[!-Z^-~]*\])>$";
+
+    private const String MessageId = "Message-ID: <0f3c2a@client.example>\r\n";
+
+    private static IEnumerable<TestCaseData> BadDates()
+    {
+
+        static TestCaseData Case(String Name, String Header)
+            => new TestCaseData(Header).SetName($"A submitted message goes on with one Date of RFC 5322: {Name}")
+                                       .SetProperty("Finding", "S-88")
+                                       .SetCategory(TestCategories.KnownIssue);
+
+        yield return Case("a Date in ISO 8601",    From + "Date: 2026-11-26T10:00:00Z\r\n"            + MessageId);
+        yield return Case("an empty Date",         From + "Date:\r\n"                                 + MessageId);
+        yield return Case("two Date fields",       From + Date + "Date: Fri, 27 Nov 2026 10:00:00 +0000\r\n" + MessageId);
+
+    }
+
+    [TestCaseSource(nameof(BadDates))]
+    [Description("RFC 6409 §8: \"Any message forwarded or delivered by the MSA MUST conform to the requirements of [SMTP-MTA] and [MESSAGE-FORMAT]\", §8.2: \"The MSA MAY add a 'Date' field to the submitted message, if it lacks it, or correct the 'Date' field if it does not conform to [MESSAGE-FORMAT] syntax\"; RFC 5322 §3.6: orig-date, Min number 1, Max number 1, §3.3: date-time = [ day-of-week \",\" ] date time [CFWS] - a submitted message whose Date is no date-time, or which has two, is refused (RFC 6409 §4.1: 554), or it goes on with one Date that is one")]
+    public async Task A_submitted_message_goes_on_with_one_Date_of_RFC_5322(String Header)
+    {
+
+        var outcome = await SubmitAsync(Header);
+
+        if (outcome.Refused)
+            return;
+
+        Assert.That(outcome.Message, Is.Not.Null, "the message, relayed" + outcome.Explanation);
+        Assert.That(Fields(outcome.Message!, "Date"), Has.Length.EqualTo(1).And.All.Match(DateTimeSyntax),
+                    "the Date fields of the message that goes on" + outcome.Explanation);
+
+    }
+
+
+    private static IEnumerable<TestCaseData> BadMessageIds()
+    {
+
+        static TestCaseData Case(String Name, String Header)
+            => new TestCaseData(Header).SetName($"A submitted message goes on with one Message-ID of RFC 5322: {Name}")
+                                       .SetProperty("Finding", "S-88")
+                                       .SetCategory(TestCategories.KnownIssue);
+
+        yield return Case("a Message-ID without angle brackets",  From + Date + "Message-ID: 0f3c2a@client.example\r\n");
+        yield return Case("a Message-ID without an @",            From + Date + "Message-ID: <0f3c2a>\r\n");
+        yield return Case("an empty Message-ID",                  From + Date + "Message-ID:\r\n");
+        yield return Case("two Message-ID fields",                From + Date + MessageId + "Message-ID: <1d4e5b@client.example>\r\n");
+
+    }
+
+    [TestCaseSource(nameof(BadMessageIds))]
+    [Description("RFC 6409 §8.3: \"The MSA SHOULD add or replace the 'Message-ID' field, if it lacks it, or it is not valid syntax (as defined by [MESSAGE-FORMAT])\", §8: \"Any message forwarded or delivered by the MSA MUST conform to the requirements of [SMTP-MTA] and [MESSAGE-FORMAT]\"; RFC 5322 §3.6: message-id, Max number 1, §3.6.4: msg-id = [CFWS] \"<\" id-left \"@\" id-right \">\" [CFWS] - a submitted message whose Message-ID is no msg-id, or which has two, is refused, or it goes on with one Message-ID that is one")]
+    public async Task A_submitted_message_goes_on_with_one_Message_ID_of_RFC_5322(String Header)
+    {
+
+        var outcome = await SubmitAsync(Header);
+
+        if (outcome.Refused)
+            return;
+
+        Assert.That(outcome.Message, Is.Not.Null, "the message, relayed" + outcome.Explanation);
+        Assert.That(Fields(outcome.Message!, "Message-ID"), Has.Length.EqualTo(1).And.All.Match(MsgIdSyntax),
+                    "the Message-ID fields of the message that goes on" + outcome.Explanation);
+
+    }
+
+
+    private static IEnumerable<TestCaseData> GoodDatesAndMessageIds()
+    {
+
+        static TestCaseData Case(String Name, String DateValue, String MessageIdValue)
+            => new TestCaseData(DateValue, MessageIdValue).SetName($"A Date and a Message-ID of RFC 5322 are kept: {Name}")
+                                                          .SetProperty("Finding", "S-88");
+
+        yield return Case("a zone of its own and a comment",    "Thu, 26 Nov 2026 11:00:00 +0100 (CET)",  "<0f3c2a@client.example>");
+        yield return Case("no day of the week, no seconds",     "26 Nov 2026 10:00 -0500",                "<0f3c2a.1@client.example>");
+        yield return Case("a Message-ID of a domain literal",   "Thu, 26 Nov 2026 10:00:00 +0000",        "<0f3c2a@[192.0.2.1]>");
+
+    }
+
+    [TestCaseSource(nameof(GoodDatesAndMessageIds))]
+    [Description("RFC 5322 §3.3: day-of-week and second are optional, zone is any \"+\" / \"-\" 4DIGIT, CFWS may follow; §3.6.4: id-right = dot-atom-text / no-fold-literal - a submitted message whose Date and Message-ID are of RFC 5322 goes on with them as the client gave them (a guard for S-88)")]
+    public async Task A_Date_and_a_Message_ID_of_RFC_5322_are_kept(String DateValue, String MessageIdValue)
+    {
+
+        var outcome = await SubmitAsync(From + $"Date: {DateValue}\r\nMessage-ID: {MessageIdValue}\r\n");
+
+        Assert.That(outcome.EndOfData,                           Is.EqualTo(250),                       outcome.Explanation);
+        Assert.That(Fields(outcome.Message ?? "", "Date"),       Is.EqualTo(new[] { DateValue }),       outcome.Explanation);
+        Assert.That(Fields(outcome.Message ?? "", "Message-ID"), Is.EqualTo(new[] { MessageIdValue }),  outcome.Explanation);
+
+    }
+
+
+    [Test(Description = "RFC 5321 §6.4: the changes a server that takes submissions may make \"MUST NOT be applied by an SMTP server that provides an intermediate relay function\" - a message from another server, not signed in, is delivered with the Date and the Message-ID it came with, of RFC 5322 or not (a guard for S-88)")]
+    [Property("Finding", "S-88")]
+    public async Task A_message_from_another_server_keeps_its_Date_and_Message_ID()
+    {
+
+        var outcome = await SubmitAsync(From + "Date: 2026-11-26T10:00:00Z\r\nMessage-ID: 0f3c2a@client.example\r\n",
+                                        MailFrom: "sender@client.example", RcptTo: "alice@hermod.test", SignedIn: false);
+
+        Assert.That(outcome.EndOfData,                           Is.EqualTo(250),                                 outcome.Explanation);
+        Assert.That(Fields(outcome.Message ?? "", "Date"),       Is.EqualTo(new[] { "2026-11-26T10:00:00Z" }),    outcome.Explanation);
+        Assert.That(Fields(outcome.Message ?? "", "Message-ID"), Is.EqualTo(new[] { "0f3c2a@client.example" }),   outcome.Explanation);
+
+    }
+
+    #endregion
+
 }

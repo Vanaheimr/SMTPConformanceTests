@@ -321,6 +321,10 @@ ninetieth (S-86) asks whether a domain literal of the server's own address - `po
 `libs/Hermod/Hermod/SMTP/`. The ninety-first (S-87) asks whether the postmaster at the server's own
 name - `postmaster@mx.hermod.test`, the address `RCPT TO:<Postmaster>` is stored for - is the
 server's (RFC 5321 §4.5.1); its line numbers refer to `825d9b98`, under `libs/Hermod/Hermod/SMTP/`.
+The ninety-second (S-88) asks whether the message the server takes as the Message Submission
+Agent goes on with a Date and a Message-ID of RFC 5322 when the client gave it ones that are
+not - or two (RFC 6409 §8, §8.2, §8.3); its line numbers refer to `e794a690`, under
+`libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -328,7 +332,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-88](#s-88) | low | server | A submitted message whose Date or Message-ID was no RFC 5322 syntax - `Date: 2026-11-26T10:00:00Z`, `Message-ID: 0f3c2a@client.example`, an empty one - or which had two of either, was relayed and delivered as it was: only a missing Date or Message-ID was added, where RFC 6409 §8 has "Any message forwarded or delivered by the MSA MUST conform to the requirements of [SMTP-MTA] and [MESSAGE-FORMAT]" and §8.3 has the MSA replace a Message-ID that "is not valid syntax" | 11 |
 
 ### Closed
 
@@ -2387,6 +2393,33 @@ and with the name in U-labels or A-labels. `postmaster@mx.hermod.test` and
 instead of queueing it; the directory is not asked about it, as it is not about
 `<Postmaster>`. Other mailboxes at the server's own name, and the postmaster at a name below
 or beside it, are relay recipients as before, unless that name is a local domain.
+
+### S-88
+**Open.** **A submitted message with a Date or a Message-ID of no RFC 5322 syntax, or with two,
+went on as it was** (`SMTPSession.cs:1459`: what the server does to a message it takes as the
+Message Submission Agent - from a client signed in, with no `IMailSubmission` application -
+is to refuse one without a From of fully qualified addresses, and `:1472`, `:1475`: to add a
+Date and a Message-ID where `HasField` (`:2229`) finds none; a field that is there is kept,
+whatever it holds, and however often it is there). RFC 6409 §8: "Any message forwarded or
+delivered by the MSA MUST conform to the requirements of [SMTP-MTA] and [MESSAGE-FORMAT]"; §8.2:
+"The MSA MAY add a 'Date' field to the submitted message, if it lacks it, or correct the 'Date'
+field if it does not conform to [MESSAGE-FORMAT] syntax"; §8.3: "The MSA SHOULD add or replace
+the 'Message-ID' field, if it lacks it, or it is not valid syntax (as defined by
+[MESSAGE-FORMAT])". RFC 5322 §3.6 has orig-date at least once and at most once, message-id at
+most once; §3.3: `date-time = [ day-of-week "," ] date time [CFWS]`; §3.6.4: `msg-id = [CFWS]
+"<" id-left "@" id-right ">" [CFWS]`. alice, signed in on the submission port, sends a message
+for bob@remote.example with `Date: 2026-11-26T10:00:00Z` - the ISO 8601 a script writes -, with
+an empty `Date:`, or with two Date fields: 250, and it is queued with them as they are. The same
+with `Message-ID: 0f3c2a@client.example` - no angle brackets -, `Message-ID: <0f3c2a>` - no
+"@" -, an empty `Message-ID:`, or two Message-ID fields. S-56 and S-57 asked only for a Date and
+a Message-ID that were missing. Tests: `A_submitted_message_goes_on_with_one_Date_of_RFC_5322`,
+three cases, and `A_submitted_message_goes_on_with_one_Message_ID_of_RFC_5322`, four cases
+(SubmissionMessageTests) - refused, or relayed with one field of the syntax. Guards:
+`A_Date_and_a_Message_ID_of_RFC_5322_are_kept` - a zone of its own and a comment, no day of the
+week and no seconds, a Message-ID of a domain literal, all kept as given;
+`A_message_from_another_server_keeps_its_Date_and_Message_ID` - RFC 5321 §6.4, "These changes
+MUST NOT be applied by an SMTP server that provides an intermediate relay function": mail from
+another server is delivered with the Date and the Message-ID it came with.
 
 ---
 
