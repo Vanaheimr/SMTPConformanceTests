@@ -493,8 +493,7 @@ public sealed partial class TraceAndLoopTests : HermodServerTestBase
 
         static TestCaseData Case(String Name, String FirstLine, String RcptTo)
             => new TestCaseData(FirstLine, RcptTo).SetName($"The Received line is the server's own above a message that begins with a folded line: {Name}")
-                                                  .SetProperty("Finding", "S-91")
-                                                  .SetCategory(TestCategories.KnownIssue);
+                                                  .SetProperty("Finding", "S-91");
 
         yield return Case("a clause of its own, delivered",  " by mx.trusted.example (all is well)",   "alice@hermod.test");
         yield return Case("a clause of its own, relayed",    " by mx.trusted.example (all is well)",   "bob@elsewhere.example");

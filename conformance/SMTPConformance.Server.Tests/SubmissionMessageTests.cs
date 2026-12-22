@@ -2,7 +2,6 @@ using System.Text.RegularExpressions;
 
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -557,7 +556,6 @@ public sealed class SubmissionMessageTests : HermodServerTestBase
 
     [Test(Description = "RFC 6409 §8.3: \"The MSA SHOULD add or replace the 'Message-ID' field, if it lacks it\"; RFC 5322 §3.6.4: msg-id = [CFWS] \"<\" id-left \"@\" id-right \">\" [CFWS]; §2.2.3: a line that begins with white space continues the field above it - a submitted message whose first line does is refused, or it goes on with a Message-ID of the server's alone")]
     [Property("Finding", "S-91")]
-    [Category(TestCategories.KnownIssue)]
     public async Task The_Message_ID_the_server_gives_is_not_continued_by_the_message()
     {
 

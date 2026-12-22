@@ -634,7 +634,6 @@ public sealed partial class MessageAuthenticationTests : HermodServerTestBase
 
     [Test(Description = "RFC 7489 §6.3: p=quarantine - \"The Domain Owner wishes to have email that fails the DMARC mechanism check be treated by Mail Receivers as suspicious\"; RFC 5322 §2.2.3: a line that begins with white space continues the field above it - a message whose first line does is refused, or the mark the server puts above it, X-DMARC-Quarantine, says \"true\" and nothing of the message's")]
     [Property("Finding", "S-91")]
-    [Category(TestCategories.KnownIssue)]
     public async Task The_mark_of_a_quarantined_message_is_not_continued_by_the_message()
     {
 
