@@ -333,6 +333,9 @@ mailboxes and no Sender (RFC 6409 §8, RFC 5322 §3.6, §3.6.2); its line number
 `10b5443b`, under `libs/Hermod/Hermod/SMTP/`. The ninety-fifth (S-91) asks what becomes of the
 fields the server puts on top of a message whose first line begins with white space (RFC 5321
 §4.4, RFC 5322 §2.2.3); its line numbers refer to `56ae3096`, under `libs/Hermod/Hermod/SMTP/`.
+The ninety-sixth (S-92) asks what the server reads in a message that begins with an empty line,
+and so has no header section (RFC 5322 §2.1); its line numbers refer to `e76e53e3`, under
+`libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -340,7 +343,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-92](#s-92) | medium | server | The body of a message that begins with an empty line was read as its header section: a signed message of somebody else, an empty line put in front, was dkim=pass and dmarc=pass with a header.from, and a submission without a From was relayed, where RFC 5322 §2.1 has the body "separated from the header section by an empty line", and what follows the first one is body | 6 |
 
 ### Closed
 
@@ -2539,6 +2544,31 @@ begins with no header field. Mail from other servers is not refused for this (RF
 below its own fields the server puts an empty `X-Stray-Line:`, and the line without a field goes
 on in that one alone. The octets that arrived stay as they were, and so do the signatures over
 them; a message that begins with a field gets no such line.
+
+### S-92
+**Open.** **The body of a message that begins with an empty line was read as its header
+section** (`EMailMessage.cs:80`, `:85`: the header section ends at the first CRLF CRLF, and one
+that begins the message, at 0, is taken for none; `DNSVerifications/DkimCanonicalization.cs:46`:
+the same search, an empty first line skipped as a line without a field). RFC 5322 §2.1: the body
+"is separated from the header section by an empty line (i.e., a line with nothing preceding the
+CRLF)", and §3.5: `message = (fields / obs-fields) [CRLF body]` - where the first line is that
+one, there are no fields, and every reader of the stored message sees it so. Anybody can take
+a message bank.example signed, put an empty line in front and send it from anywhere: Hermod
+finds the signature and the From below that line and writes `dkim=pass header.d=bank.example;
+dmarc=pass header.from=bank.example (p=reject)` above a message that has no From at all, its
+signature a part of the text (RFC 8601 §2.7.1: "The message was not signed"; RFC 7489 §6.6.1:
+"The domain in the RFC5322.From field is extracted as the domain to be evaluated by DMARC"). With
+SPF alone it is the same. A submission that begins so passes the checks of S-56 and S-88 to S-90
+with the fields of its body (`SMTPSession.cs:1479`, `:1540`, `:1548`) and is relayed without a
+From, a Date and a Message-ID, where RFC 6409 §8 has "Any message forwarded or delivered by the
+MSA MUST conform to the requirements of [SMTP-MTA] and [MESSAGE-FORMAT]". Tests:
+`A_submitted_message_that_begins_with_an_empty_line_has_no_From`, one empty line and two
+(SubmissionMessageTests); `A_signature_below_an_empty_first_line_signs_nothing`,
+`DMARC_finds_no_author_below_an_empty_first_line` (MessageAuthenticationTests) - each passes as
+well when the message is refused. Guards: `Lines_of_the_body_that_read_like_fields_are_none`,
+`A_message_that_begins_with_an_empty_line_is_delivered_as_it_came`. Seen in the code, without a
+test: the Received and the From fields of such a body are counted too (`SMTPSession.cs:1428`,
+`:1440`).
 
 ---
 

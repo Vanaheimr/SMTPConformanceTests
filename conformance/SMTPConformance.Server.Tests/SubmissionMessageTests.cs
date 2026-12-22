@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 
 using NUnit.Framework;
 
+using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -570,6 +571,58 @@ public sealed class SubmissionMessageTests : HermodServerTestBase
 
         Assert.That(messageIds,    Has.Length.EqualTo(1),                   "the Message-ID of the message that goes on" + outcome.Explanation);
         Assert.That(messageIds[0], Does.Match(@"^<[^<>\s@]+@[^<>\s@]+>$"),  outcome.Message);
+
+    }
+
+    #endregion
+
+
+    #region S-92: a message that begins with an empty line has no header section
+
+    // RFC 5322 §2.1: the body "is separated from the header section by an empty line (i.e., a line
+    // with nothing preceding the CRLF)" - where the first line is that one, what follows is body.
+    private static IEnumerable<TestCaseData> MessagesThatBeginWithAnEmptyLine()
+    {
+
+        static TestCaseData Case(String Name, String Begin)
+            => new TestCaseData(Begin).SetName($"A submitted message goes on with a From in its header section: {Name} before the fields")
+                                      .SetProperty("Finding", "S-92")
+                                      .SetCategory(TestCategories.KnownIssue);
+
+        yield return Case("an empty line",     "\r\n");
+        yield return Case("two empty lines",   "\r\n\r\n");
+
+    }
+
+    [TestCaseSource(nameof(MessagesThatBeginWithAnEmptyLine))]
+    [Description("RFC 6409 §8: \"Any message forwarded or delivered by the MSA MUST conform to the requirements of [SMTP-MTA] and [MESSAGE-FORMAT]\"; RFC 5322 §3.6: \"The only required header fields are the origination date field and the originator address field(s)\"; §2.1: the body \"is separated from the header section by an empty line\" - a submitted message that begins with one has no From, only a body that reads like one: it is refused, or it goes on with a From in its header section")]
+    public async Task A_submitted_message_that_begins_with_an_empty_line_has_no_From(String Begin)
+    {
+
+        var outcome = await SubmitAsync(Begin + From + Date + "Message-ID: <empty-line@client.example>\r\n");
+
+        if (outcome.Refused)
+            return;
+
+        Assert.That(outcome.Message, Is.Not.Null, "the message, relayed" + outcome.Explanation);
+        Assert.That(Fields(outcome.Message!, "From"), Has.Length.EqualTo(1),
+                    "the From fields in the header section of the message that goes on:\n" + outcome.Message);
+
+    }
+
+
+    [Test(Description = "RFC 5322 §2.1: \"The body is simply a sequence of characters that follows the header section\" - a submitted message whose body begins with empty lines and with lines that read like header fields goes on as the client gave it: those are no second From (a guard for S-92)")]
+    [Property("Finding", "S-92")]
+    public async Task Lines_of_the_body_that_read_like_fields_are_none()
+    {
+
+        const String body = "\r\nFrom: <carol@elsewhere.example>\r\nTo: bob@\r\n";
+
+        var outcome = await SubmitAsync(From + Date + "\r\n" + body);
+
+        Assert.That(outcome.EndOfData,                      Is.EqualTo(250),                              outcome.Explanation);
+        Assert.That(Fields(outcome.Message ?? "", "From"),  Is.EqualTo(new[] { "<alice@hermod.test>" }),  outcome.Explanation);
+        Assert.That(outcome.Message,                        Does.Contain("\r\n\r\n" + body),             outcome.Explanation);
 
     }
 

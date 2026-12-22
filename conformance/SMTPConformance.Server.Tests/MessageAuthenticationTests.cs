@@ -658,4 +658,83 @@ public sealed partial class MessageAuthenticationTests : HermodServerTestBase
 
     #endregion
 
+
+    #region S-92: a message that begins with an empty line has no author and no signature
+
+    [Test(Description = "RFC 5322 §2.1: the body \"is separated from the header section by an empty line\"; RFC 8601 §2.7.1: dkim=none - \"The message was not signed\"; RFC 7489 §6.6.1: \"The domain in the RFC5322.From field is extracted as the domain to be evaluated by DMARC\" - a signed message with an empty line put in front has its signature and its From in the body: it is refused, or neither DKIM nor DMARC passes on them")]
+    [Property("Finding", "S-92")]
+    [Category(TestCategories.KnownIssue)]
+    public async Task A_signature_below_an_empty_first_line_signs_nothing()
+    {
+
+        Publish("emptyline.author.test", Dmarc: "v=DMARC1; p=reject");
+        using var key = KeyFor("emptyline.author.test");
+
+        var marker = Marker();
+        var (final, stored, explanation) = await Deliver("client.example", "sender@client.example",
+                                                         "\r\n" + key.Sign(Message("From: <news@emptyline.author.test>\r\n", marker)), marker);
+
+        if (final?.Class == 5)
+            return;     // refused: no result to read
+
+        Assert.That(stored, Is.Not.Null, explanation);
+
+        var results = AuthenticationResults(stored);
+
+        Assert.Multiple(() => {
+            Assert.That(results,                     Is.Not.Empty,                                         explanation);
+            Assert.That(Says(results, "dkim=pass"),  Is.False,                                             "the signature is in the body: " + results);
+            Assert.That(Says(results, "dmarc=pass"), Is.False,                                             "the From is in the body: "      + results);
+            Assert.That(results,                     Does.Not.Contain("header.from=emptyline.author.test"), "the header section has no From");
+        });
+
+    }
+
+
+    [Test(Description = "RFC 7489 §6.6.1: \"The domain in the RFC5322.From field is extracted as the domain to be evaluated by DMARC\"; RFC 5322 §2.1: the body \"is separated from the header section by an empty line\" - a message that begins with one has no From: it is refused, or DMARC passes on no line of its body, though SPF passes for the domain that line names")]
+    [Property("Finding", "S-92")]
+    [Category(TestCategories.KnownIssue)]
+    public async Task DMARC_finds_no_author_below_an_empty_first_line()
+    {
+
+        Publish("emptyspf.author.test", Spf: "v=spf1 ip4:127.0.0.1 -all", Dmarc: "v=DMARC1; p=reject");
+
+        var marker = Marker();
+        var (final, stored, explanation) = await Deliver("mx.emptyspf.author.test", "news@emptyspf.author.test",
+                                                         "\r\n" + Message("From: <news@emptyspf.author.test>\r\n", marker), marker);
+
+        if (final?.Class == 5)
+            return;     // refused: no result to read
+
+        Assert.That(stored, Is.Not.Null, explanation);
+
+        var results = AuthenticationResults(stored);
+
+        Assert.Multiple(() => {
+            Assert.That(Says(results, "spf=pass"),   Is.True,                                             "SPF is about the envelope: " + results);
+            Assert.That(Says(results, "dmarc=pass"), Is.False,                                            "the From is in the body: "   + results);
+            Assert.That(results,                     Does.Not.Contain("header.from=emptyspf.author.test"), "the header section has no From");
+        });
+
+    }
+
+
+    [Test(Description = "RFC 5321 §3.3: \"Server SMTP systems SHOULD NOT reject messages based on perceived defects in the RFC 822 or MIME (RFC 2045 [21]) message header section or message body\" - a message from another server that begins with an empty line is delivered as it came, below the server's own fields (a guard for S-92)")]
+    [Property("Finding", "S-92")]
+    public async Task A_message_that_begins_with_an_empty_line_is_delivered_as_it_came()
+    {
+
+        var marker  = Marker();
+        var message = "\r\n" + Message("From: <sender@client.example>\r\n", marker);
+        var (final, stored, explanation) = await Deliver("client.example", "sender@client.example", message, marker);
+
+        Assert.That(final?.Code,  Is.EqualTo(250),                          explanation);
+        Assert.That(stored?.Raw,  Does.EndWith("\r\n" + message),           explanation);
+        Assert.That(stored!.Raw.IndexOf("\r\n\r\n", StringComparison.Ordinal), Is.EqualTo(stored.Raw.Length - message.Length - 2),
+                    "the first empty line is the message's own");
+
+    }
+
+    #endregion
+
 }
