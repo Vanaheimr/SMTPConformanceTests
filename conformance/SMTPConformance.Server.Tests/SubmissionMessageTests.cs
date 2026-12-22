@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 
 using NUnit.Framework;
 
+using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -621,6 +622,87 @@ public sealed class SubmissionMessageTests : HermodServerTestBase
         Assert.That(outcome.EndOfData,                      Is.EqualTo(250),                              outcome.Explanation);
         Assert.That(Fields(outcome.Message ?? "", "From"),  Is.EqualTo(new[] { "<alice@hermod.test>" }),  outcome.Explanation);
         Assert.That(outcome.Message,                        Does.Contain("\r\n\r\n" + body),             outcome.Explanation);
+
+    }
+
+    #endregion
+
+
+    #region S-93: every line of the header section is a header field
+
+    // RFC 5322 §2.2: "Header fields are lines beginning with a field name, followed by a colon
+    // (":"), followed by a field body" - "A field name MUST be composed of printable US-ASCII
+    // characters (i.e., characters that have values between 33 and 126, inclusive), except colon."
+    // RFC 6532 §3: "the header field names themselves must consist of ASCII characters only."
+    private static IEnumerable<TestCaseData> LinesThatAreNoFields()
+    {
+
+        static TestCaseData Case(String Name, String Line, Boolean Below = false)
+            => new TestCaseData(Line, Below).SetName($"A submitted message goes on with header fields only: {Name}")
+                                            .SetProperty("Finding", "S-93")
+                                            .SetCategory(TestCategories.KnownIssue);
+
+        yield return Case("a first line without a colon",       "This line is no field");
+        yield return Case("a line without a colon below them",  "This line is no field",  Below: true);
+        yield return Case("a space in the field name",          "X Tag: a");
+        yield return Case("a From_ line of an mbox file",       "From alice@hermod.test Thu Nov 26 10:00:00 2026");
+        yield return Case("a field name that is not US-ASCII",  "X-Übung: b");
+        yield return Case("a control character in the name",    "X-\u0001Tag: c");
+        yield return Case("no field name before the colon",     ": d");
+
+    }
+
+    [TestCaseSource(nameof(LinesThatAreNoFields))]
+    [Description("RFC 6409 §8: \"Any message forwarded or delivered by the MSA MUST conform to the requirements of [SMTP-MTA] and [MESSAGE-FORMAT]\"; RFC 5322 §2.2: \"Header fields are lines beginning with a field name, followed by a colon\", \"A field name MUST be composed of printable US-ASCII characters (i.e., characters that have values between 33 and 126, inclusive), except colon\" - a submitted message with a line in its header section that is no field is refused, or goes on without it")]
+    public async Task A_submitted_message_goes_on_with_header_fields_only(String Line, Boolean Below)
+    {
+
+        const String messageId = "Message-ID: <no-field@client.example>\r\n";
+
+        var outcome = await SubmitAsync(Below
+                                            ? From + Date + messageId + Line + "\r\n"
+                                            : Line + "\r\n" + From + Date + messageId);
+
+        if (outcome.Refused)
+            return;
+
+        Assert.That(outcome.Message, Is.Not.Null, "the message, relayed" + outcome.Explanation);
+
+        // obs-optional = field-name *WSP ":" (§4.5.8) is let through.
+        Assert.That(HeaderLines(outcome.Message!).Where(line => !Regex.IsMatch(line, @"^[!-9;-~]+[ \t]*:")), Is.Empty,
+                    "the lines of the header section that are no fields:\n" + outcome.Message);
+
+    }
+
+
+    [Test(Description = "RFC 5322 §3.6.8: an optional field's name is \"made up of the printable US-ASCII characters except SP and colon\" - all of them: a submitted message with fields named in digits and punctuation, with an empty one and with a folded one whose second line has no colon goes on with them as the client gave them (a guard for S-93)")]
+    [Property("Finding", "S-93")]
+    public async Task Fields_of_every_name_RFC_5322_has_go_on_as_they_are()
+    {
+
+        const String fields = "X_Tag/1.0(a)!#$%&'*+-.;<=>?@[\\]^`{|}~\": a\r\n" +
+                              "0: b\r\n" +
+                              "X-Empty:\r\n" +
+                              "X-Folded: one\r\n two, and no colon\r\n";
+
+        var outcome = await SubmitAsync(fields + From + Date);
+
+        Assert.That(outcome.EndOfData,  Is.EqualTo(250),              outcome.Explanation);
+        Assert.That(outcome.Message,    Does.Contain("\r\n" + fields), outcome.Explanation);
+
+    }
+
+
+    [Test(Description = "RFC 5321 §3.3: \"Server SMTP systems SHOULD NOT reject messages based on perceived defects in the RFC 822 or MIME (RFC 2045 [21]) message header section or message body\" - a message from another server, not signed in, with a line in its header section that is no field is delivered with it (a guard for S-93)")]
+    [Property("Finding", "S-93")]
+    public async Task A_message_from_another_server_is_not_refused_for_a_line_that_is_no_field()
+    {
+
+        var outcome = await SubmitAsync(From + Date + "This line is no field\r\n",
+                                        MailFrom: "sender@client.example", RcptTo: "alice@hermod.test", SignedIn: false);
+
+        Assert.That(outcome.EndOfData,  Is.EqualTo(250),                                  outcome.Explanation);
+        Assert.That(outcome.Message,    Does.Contain("\r\nThis line is no field\r\n"),    outcome.Explanation);
 
     }
 

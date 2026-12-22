@@ -335,7 +335,9 @@ fields the server puts on top of a message whose first line begins with white sp
 §4.4, RFC 5322 §2.2.3); its line numbers refer to `56ae3096`, under `libs/Hermod/Hermod/SMTP/`.
 The ninety-sixth (S-92) asks what the server reads in a message that begins with an empty line,
 and so has no header section (RFC 5322 §2.1); its line numbers refer to `e76e53e3`, under
-`libs/Hermod/Hermod/SMTP/`.
+`libs/Hermod/Hermod/SMTP/`. The ninety-seventh (S-93) asks whether every line in the header
+section of a submitted message is a header field (RFC 6409 §8, RFC 5322 §2.2); its line numbers
+refer to `e54f66fb`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -343,7 +345,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-93](#s-93) | low | server | A submitted message with a line in its header section that is no header field - no colon, `X Tag: a`, `X-Übung: b`, `: d`, the "From " line of an mbox file - was relayed with it, where RFC 5322 §2.2 has a field name of printable US-ASCII characters and a colon after it; a reader that takes such a line for the end of the header finds no From below it | 9 |
 
 ### Closed
 
@@ -2574,6 +2578,28 @@ the checks of a submission, for DKIM, ARC and DMARC, and for the count of the Re
 Such a submission is `554 5.6.0` at the end of data, for it has no From. Mail from other servers
 is delivered as it came, with `dkim=none` and `dmarc=none`: a DMARC policy is applied to the
 domain of a From, and this message has none.
+
+### S-93
+**Open.** **A submitted message went on with lines in its header section that are no header
+fields** (`EMailMessage.cs:114`: a line without a colon, or with one at its beginning, is skipped;
+`:117`: whatever is before the first colon is a name; `SMTPSession.cs:1465`: the checks of a
+submission ask for the fields they know, not for a line that is none). RFC 5322 §2.2: "Header
+fields are lines beginning with a field name, followed by a colon (":"), followed by a field body,
+and terminated by CRLF. A field name MUST be composed of printable US-ASCII characters (i.e.,
+characters that have values between 33 and 126, inclusive), except colon" - and with SMTPUTF8 as
+well: "the header field names themselves must consist of ASCII characters only" (RFC 6532 §3).
+RFC 6409 §8: "Any message forwarded or delivered by the MSA MUST conform to the requirements of
+[SMTP-MTA] and [MESSAGE-FORMAT]". `This line is no field`, `X Tag: a`, `X-Übung: b`, a name with
+a control character in it, `: d` and the `From alice@hermod.test Thu Nov 26 10:00:00 2026` of an
+mbox file are all 250, and relayed as they came. What a reader makes of such a line is its own
+choice: Python's `email` takes most of them for the end of the header, and finds no From, no Date
+and no Message-ID in a message whose first line is one - the fields the checks of S-56 and S-88
+to S-90 had found. Test: `A_submitted_message_goes_on_with_header_fields_only`, seven cases
+(SubmissionMessageTests) - each passes as well when the message is refused. Guards:
+`Fields_of_every_name_RFC_5322_has_go_on_as_they_are`, and
+`A_message_from_another_server_is_not_refused_for_a_line_that_is_no_field` (RFC 5321 §3.3). A
+white space between the name and the colon is obsolete syntax (RFC 5322 §4.5.8), and is let
+through.
 
 ---
 
