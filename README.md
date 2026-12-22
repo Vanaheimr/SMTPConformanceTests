@@ -13,7 +13,11 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-22, Hermod `56ae3096`):** 2029 tests, **all pass**. A ninety-fourth round
+**State (2026-12-22, Hermod `56ae3096`):** 2035 tests, 2030 pass, 5 fail. A ninety-fifth round
+asked what becomes of the fields the server puts on top of a message whose first line begins with
+white space - 6 tests, 1 finding: the line continued the last of them, so that the sender wrote
+on in the server's own Received line, behind the "true" of X-DMARC-Quarantine, and behind the
+Message-ID given to a submission ([S-91](FINDINGS.md#s-91)). A ninety-fourth round
 asked whether a submitted message goes on with two of a field RFC 5322 has once, or with a From
 of two mailboxes and no Sender - 9 tests, 1 finding: two From, Sender, Reply-To, To or Cc fields,
 and a From of two mailboxes without a Sender, went on as the client gave them, where RFC 5322
@@ -915,7 +919,8 @@ vectors, and the four Linux tools.
 | RFC 6409 §8, §8.2, §8.3: a submitted message with a Date or a Message-ID of no RFC 5322 syntax, or with two, relayed as it was; two guards - valid forms kept, mail from other servers untouched | 11 | 0 | ~~S-88~~ fixed |
 | RFC 6409 §4.2, §5.1: a submitted message with a To, Cc, Reply-To or Sender at a single-label domain or of no RFC 5322 syntax relayed as it was; two guards - address fields of RFC 5322 kept, mail from other servers not refused | 15 | 0 | ~~S-89~~ fixed |
 | RFC 6409 §8, RFC 5322 §3.6, §3.6.2: a submitted message with two From, Sender, Reply-To, To or Cc fields, or a From of two mailboxes and no Sender, relayed as it was; three guards - a From of two mailboxes with a Sender kept, fields of any number kept, mail from other servers not refused | 9 | 0 | ~~S-90~~ fixed |
-| **Total** | **2029** | **0** | |
+| RFC 5321 §4.4, RFC 5322 §2.2.3: a message whose first line begins with white space continued the Received line, the quarantine mark and the Message-ID the server put above it; a guard - a message that begins with a folded field delivered as it came | 6 | 5 | S-91 |
+| **Total** | **2035** | **5** | |
 
 ## External test partners
 

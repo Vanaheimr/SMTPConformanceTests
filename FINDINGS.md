@@ -330,7 +330,9 @@ RFC 5322 syntax (RFC 6409 §4.2, §5.1); its line numbers refer to `f03b2734`, u
 `libs/Hermod/Hermod/SMTP/`. The ninety-fourth (S-90) asks whether a submitted message goes on
 with two of a field RFC 5322 has once - From, Sender, Reply-To, To, Cc - or with a From of two
 mailboxes and no Sender (RFC 6409 §8, RFC 5322 §3.6, §3.6.2); its line numbers refer to
-`10b5443b`, under `libs/Hermod/Hermod/SMTP/`.
+`10b5443b`, under `libs/Hermod/Hermod/SMTP/`. The ninety-fifth (S-91) asks what becomes of the
+fields the server puts on top of a message whose first line begins with white space (RFC 5321
+§4.4, RFC 5322 §2.2.3); its line numbers refer to `56ae3096`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -338,7 +340,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-91](#s-91) | medium | server | A message whose first line begins with white space continued the last field the server put on top of it: its sender wrote on in the server's own Received line - a clause, a second date -, behind the "true" of X-DMARC-Quarantine, and behind the Message-ID given to a submission, where RFC 5321 §4.4 has the Received line "MUST be structured as follows", its date-time the last of it | 6 |
 
 ### Closed
 
@@ -2505,6 +2509,31 @@ no Sender, is `554 5.6.0` at the end of data. It is refused, not repaired: which
 meant, and which mailbox sent the message, only the client can say. A second Date or Message-ID
 is replaced as before (S-88); Resent- fields, Comments, Keywords and optional fields may be there
 any number of times, and mail from other servers is not refused for this.
+
+### S-91
+**Open.** **A message whose first line begins with white space went on in the server's own
+field** (`SMTPSession.cs:1707`, `:1708`: the trace fields go in front of the octets that arrived,
+whatever these begin with; the last of them is the Received line, `:1690`, or
+`X-DMARC-Quarantine: true`, `:1692`, or `X-DNSBL`, `:1694`. The same for a submission, `:1550`:
+the Date and the Message-ID the server gives, `:1532`, `:1540`, go in front of what the client
+sent). RFC 5322 §2.2.3 has a field folded by a CRLF before white space, and "Unfolding is
+accomplished by simply removing any CRLF that is immediately followed by WSP": a first line that
+begins with white space is a part of the field above it. RFC 5321 §4.4: "When an SMTP server
+receives a message for delivery or further processing, it MUST insert trace ("time stamp" or
+"Received") information at the beginning of the message content", "This line MUST be structured
+as follows", `Stamp = From-domain By-domain Opt-info [CFWS] ";" FWS date-time`. A client that
+begins its message with ` by mx.trusted.example (all is well)` has the server's Received line
+end with it, after the date; one that begins with a tab and `; Mon, 1 Jan 2001 00:00:00 +0000`
+has it end with a date of its own. With p=quarantine and a From that fails DMARC, the mark reads
+`X-DMARC-Quarantine: true is what it is not`: a filter that looks for the value "true" does not
+find it. The Message-ID of a submission without one reads `<...@mx.hermod.test> and more`, no
+msg-id (RFC 5322 §3.6.4). S-30 and S-70 kept the EHLO argument and the reverse DNS from writing
+in the Received line; the message still could. Tests:
+`The_Received_line_is_not_continued_by_the_message`, three cases - delivered, relayed, with a
+second date (TraceAndLoopTests); `The_mark_of_a_quarantined_message_is_not_continued_by_the_message`
+(MessageAuthenticationTests); `The_Message_ID_the_server_gives_is_not_continued_by_the_message`
+(SubmissionMessageTests) - refused, or the server's fields are the server's alone. Guard:
+`A_message_that_begins_with_a_folded_field_is_delivered_as_it_came`.
 
 ---
 

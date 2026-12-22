@@ -480,4 +480,73 @@ public sealed partial class TraceAndLoopTests : HermodServerTestBase
 
     #endregion
 
+
+    #region S-91: a message that begins with a folded line does not continue the server's own field
+
+    // RFC 5321 §4.4: Time-stamp-line = "Received:" FWS Stamp <CRLF>, Stamp = From-domain By-domain
+    // Opt-info [CFWS] ";" FWS date-time - one ";", the date-time after it, and no more.
+    [GeneratedRegex(@"^Received:\s+from\s[^;]*\sby\s[^;]*;\s+(?:[A-Z][a-z]{2},\s+)?\d{1,2}\s+[A-Z][a-z]{2}\s+\d{4}\s+\d{2}:\d{2}(?::\d{2})?\s+[+-]\d{4}\s*$", RegexOptions.IgnoreCase)]
+    private static partial Regex TimeStampLine();
+
+    private static IEnumerable<TestCaseData> MessagesThatBeginWithAFoldedLine()
+    {
+
+        static TestCaseData Case(String Name, String FirstLine, String RcptTo)
+            => new TestCaseData(FirstLine, RcptTo).SetName($"The Received line is the server's own above a message that begins with a folded line: {Name}")
+                                                  .SetProperty("Finding", "S-91")
+                                                  .SetCategory(TestCategories.KnownIssue);
+
+        yield return Case("a clause of its own, delivered",  " by mx.trusted.example (all is well)",   "alice@hermod.test");
+        yield return Case("a clause of its own, relayed",    " by mx.trusted.example (all is well)",   "bob@elsewhere.example");
+        yield return Case("a tab and a second date",         "\t; Mon, 1 Jan 2001 00:00:00 +0000",     "alice@hermod.test");
+
+    }
+
+    [TestCaseSource(nameof(MessagesThatBeginWithAFoldedLine))]
+    [Description("RFC 5321 §4.4: \"When an SMTP server receives a message for delivery or further processing, it MUST insert trace (\"time stamp\" or \"Received\") information at the beginning of the message content\" - \"This line MUST be structured as follows\": Stamp = From-domain By-domain Opt-info [CFWS] \";\" FWS date-time; RFC 5322 §2.2.3: a line that begins with white space continues the field above it - a message whose first line does is refused, or it goes on below a Received line that is the server's alone")]
+    public async Task The_Received_line_is_not_continued_by_the_message(String FirstLine, String RcptTo)
+    {
+
+        await using var client = await Server.ConnectAndEhloAsync();
+        var marker = Marker();
+
+        await client.EnvelopeAsync("sender@client.example", RcptTo);
+        var (_, end) = await client.DataAsync(FirstLine + "\r\n" + RawSmtpClientExtensions.Message("sender@client.example", RcptTo, marker, "hello"));
+
+        if (end?.Class == 5)
+            return;     // refused: nothing goes on
+
+        var raw = (await Server.Storage.WaitForMarkerAsync(marker, TimeSpan.FromSeconds(1)))?.Raw
+                      ?? Server.Queue.Queued.SingleOrDefault(mail => mail.MessageContent.Contains(marker))?.MessageContent;
+
+        Assert.That(raw, Is.Not.Null, Explain(client));
+
+        var received = Fields(raw!).First(field => field.StartsWith("Received:", StringComparison.OrdinalIgnoreCase));
+
+        Assert.That(received, Does.Match(TimeStampLine().ToString()).IgnoreCase, "the server's own Received line, unfolded; the message:\r\n" + raw);
+
+    }
+
+
+    [Test(Description = "RFC 5322 §2.2.3: \"Each header field should be treated in its unfolded form\" - a message whose first field is folded begins with that field's name: it is delivered as it came, below the server's own Received line (a guard for S-91)")]
+    [Property("Finding", "S-91")]
+    public async Task A_message_that_begins_with_a_folded_field_is_delivered_as_it_came()
+    {
+
+        await using var client = await Server.ConnectAndEhloAsync();
+        var marker  = Marker();
+        var message = "Comments: one\r\n two\r\n\tthree\r\n" + RawSmtpClientExtensions.Message("sender@client.example", "alice@hermod.test", marker, "hello");
+
+        await client.SendMailAsync("sender@client.example", "alice@hermod.test", message);
+
+        var stored = await Server.Storage.WaitForMarkerAsync(marker);
+
+        Assert.That(stored, Is.Not.Null, Explain(client));
+        Assert.That(Unfolded(stored!, "Received"),  Does.Match(TimeStampLine().ToString()).IgnoreCase,  stored!.Raw);
+        Assert.That(stored.Raw,                     Does.Contain("\r\n" + message.TrimEnd()),            "the message, as it came");
+
+    }
+
+    #endregion
+
 }

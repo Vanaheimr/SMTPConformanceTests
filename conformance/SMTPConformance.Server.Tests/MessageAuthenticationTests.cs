@@ -629,4 +629,34 @@ public sealed partial class MessageAuthenticationTests : HermodServerTestBase
 
     #endregion
 
+
+    #region S-91: the mark of a quarantined message is not continued by the message
+
+    [Test(Description = "RFC 7489 §6.3: p=quarantine - \"The Domain Owner wishes to have email that fails the DMARC mechanism check be treated by Mail Receivers as suspicious\"; RFC 5322 §2.2.3: a line that begins with white space continues the field above it - a message whose first line does is refused, or the mark the server puts above it, X-DMARC-Quarantine, says \"true\" and nothing of the message's")]
+    [Property("Finding", "S-91")]
+    [Category(TestCategories.KnownIssue)]
+    public async Task The_mark_of_a_quarantined_message_is_not_continued_by_the_message()
+    {
+
+        Publish("folded.author.test", Dmarc: "v=DMARC1; p=quarantine");
+
+        var marker = Marker();
+        var (final, stored, explanation) = await Deliver("mx.folded.author.test", "news@folded.author.test",
+                                                         " is what it is not\r\n" + Message("From: <news@folded.author.test>\r\n", marker), marker);
+
+        if (final?.Class == 5)
+            return;     // refused: nothing to mark
+
+        Assert.That(stored, Is.Not.Null, explanation);
+
+        // A message without a From in its header has no author DMARC could fail: no mark then.
+        var mark = Regex.Match(stored!.Raw, @"^X-DMARC-Quarantine:(?<value>[^\r\n]*(?:\r\n[ \t][^\r\n]*)*)", RegexOptions.Multiline | RegexOptions.IgnoreCase);
+
+        if (mark.Success)
+            Assert.That(Regex.Replace(mark.Groups["value"].Value, @"\s+", " ").Trim(), Is.EqualTo("true"), explanation + stored.Raw);
+
+    }
+
+    #endregion
+
 }
