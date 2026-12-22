@@ -2,7 +2,6 @@ using System.Text.RegularExpressions;
 
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -460,8 +459,7 @@ public sealed class SubmissionMessageTests : HermodServerTestBase
 
         static TestCaseData Case(String Name, String Header, String Field)
             => new TestCaseData(Header, Field).SetName($"A submitted message goes on with the fields RFC 5322 has once: {Name}")
-                                              .SetProperty("Finding", "S-90")
-                                              .SetCategory(TestCategories.KnownIssue);
+                                              .SetProperty("Finding", "S-90");
 
         yield return Case("two From fields",        From + Date + From,                                                                           "From");
         yield return Case("two Sender fields",      From + Date + "Sender: <alice@hermod.test>\r\nSender: <carol@hermod.test>\r\n",              "Sender");
@@ -490,7 +488,6 @@ public sealed class SubmissionMessageTests : HermodServerTestBase
 
     [Test(Description = "RFC 5322 §3.6.2: \"If the from field contains more than one mailbox specification in the mailbox-list, then the sender field, containing the field name \\\"Sender\\\" and a single mailbox specification, MUST appear in the message\"; RFC 6409 §8: \"Any message forwarded or delivered by the MSA MUST conform to the requirements of [SMTP-MTA] and [MESSAGE-FORMAT]\", §8.1: \"The MSA MAY add or replace the 'Sender' field, if the identity of the sender is known and this is not given in the 'From' field\" - a submitted message with a From of two mailboxes and no Sender is refused, or it goes on with one Sender of one mailbox")]
     [Property("Finding", "S-90")]
-    [Category(TestCategories.KnownIssue)]
     public async Task A_submitted_message_with_a_From_of_two_mailboxes_goes_on_with_a_Sender()
     {
 

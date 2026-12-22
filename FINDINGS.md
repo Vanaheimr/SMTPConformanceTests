@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `10b5443b`**
-(Styx `4d5a165f`), which closes every finding of all ninety-three rounds and of the follow-up
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `56ae3096`**
+(Styx `4d5a165f`), which closes every finding of all ninety-four rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -338,9 +338,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [S-90](#s-90) | low | server | A submitted message with two From, Sender, Reply-To, To or Cc fields, or with a From of two mailboxes and no Sender, was relayed as it was, where RFC 5322 §3.6 has each of these fields at most once, §3.6.2 has the Sender "MUST appear in the message" with a From of more than one mailbox, and RFC 6409 §8 has "Any message forwarded or delivered by the MSA MUST conform to the requirements of [SMTP-MTA] and [MESSAGE-FORMAT]" | 9 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -444,6 +442,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [S-87](#s-87) | low | server | The postmaster at the server's own name - `postmaster@mx.hermod.test`, the address the server stores `RCPT TO:<Postmaster>` for - was not the server's: refused with 550 5.7.1 to a client not signed in, and queued to be relayed, to the server itself, by a server that relays; RFC 5321 §4.5.1 has postmaster "a case-insensitive local name" of every server that relays or delivers | 5 | [Vanaheimr/Hermod#523](https://github.com/Vanaheimr/Hermod/pull/523) |
 | [S-88](#s-88) | low | server | A submitted message whose Date or Message-ID was no RFC 5322 syntax - `Date: 2026-11-26T10:00:00Z`, `Message-ID: 0f3c2a@client.example`, an empty one - or which had two of either, was relayed and delivered as it was: only a missing Date or Message-ID was added, where RFC 6409 §8 has "Any message forwarded or delivered by the MSA MUST conform to the requirements of [SMTP-MTA] and [MESSAGE-FORMAT]" and §8.3 has the MSA replace a Message-ID that "is not valid syntax" | 11 | [Vanaheimr/Hermod#530](https://github.com/Vanaheimr/Hermod/pull/530) |
 | [S-89](#s-89) | low | server | A submitted message with a To, Cc, Reply-To or Sender at a single-label domain - `To: <bob@intranet>` - or of no RFC 5322 syntax - `To: bob@`, `To: <bob@remote.example`, `Reply-To: alice at hermod.test` - was relayed as it was: only the From was checked, where RFC 6409 §4.2 has the MSA that "examines or alters the message text" "ensure that all domains in address header fields are fully qualified" and §5.1 has it "reject messages with illegal address syntax in address header fields" | 15 | [Vanaheimr/Hermod#531](https://github.com/Vanaheimr/Hermod/pull/531) |
+| [S-90](#s-90) | low | server | A submitted message with two From, Sender, Reply-To, To or Cc fields, or with a From of two mailboxes and no Sender, was relayed as it was, where RFC 5322 §3.6 has each of these fields at most once, §3.6.2 has the Sender "MUST appear in the message" with a From of more than one mailbox, and RFC 6409 §8 has "Any message forwarded or delivered by the MSA MUST conform to the requirements of [SMTP-MTA] and [MESSAGE-FORMAT]" | 9 | [Vanaheimr/Hermod#533](https://github.com/Vanaheimr/Hermod/pull/533) |
 | [C-10](#c-10) | low | client | PIPELINING and CHUNKING were never used | 2 | [Vanaheimr/Hermod#127](https://github.com/Vanaheimr/Hermod/pull/127) |
 | [O-1](#o-1) | **high** | outbound | Every reply but EHLO's was read as one line: a multi-line reply shifted all that followed | 5 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
 | [O-2](#o-2) | **high** | outbound | A recipient the next hop refused disappeared: no bounce, no retry | 2 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
@@ -730,7 +729,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 1053 tests for these are part of the merge gate now; the observations the first
+The 1059 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -2474,7 +2473,7 @@ quoted display name with a comma, a group, an empty group, a domain literal, a c
 empty Bcc go on as they are; mail from other servers is not refused for its header.
 
 ### S-90
-**Open.** **A submitted message with two From, Sender, Reply-To, To or Cc fields, or with a From
+**Closed** in [Vanaheimr/Hermod#533](https://github.com/Vanaheimr/Hermod/pull/533) (`15684b91`). **A submitted message with two From, Sender, Reply-To, To or Cc fields, or with a From
 of two mailboxes and no Sender, went on as it was** (`SMTPSession.cs:1465`: what the server
 checks of a message it takes as the Message Submission Agent is that every address in the From
 is a mailbox at a fully qualified domain, `:1468`, and that every address field is of RFC 5322's
@@ -2499,6 +2498,13 @@ with one Sender of one mailbox (SubmissionMessageTests). Guards:
 of the client's own; `A_message_from_another_server_is_not_refused_for_fields_given_twice` - RFC
 5321 §3.3, "Server SMTP systems SHOULD NOT reject messages based on perceived defects in the RFC
 822 or MIME (RFC 2045 [21]) message header section or message body".
+
+Fixed: a submission with more than one From, Sender, Reply-To, To, Cc, Bcc, In-Reply-To,
+References or Subject field, or with a From of more than one mailbox - those of a group too - and
+no Sender, is `554 5.6.0` at the end of data. It is refused, not repaired: which of two fields is
+meant, and which mailbox sent the message, only the client can say. A second Date or Message-ID
+is replaced as before (S-88); Resent- fields, Comments, Keywords and optional fields may be there
+any number of times, and mail from other servers is not refused for this.
 
 ---
 
