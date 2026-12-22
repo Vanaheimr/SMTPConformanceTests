@@ -13,11 +13,11 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-22, Hermod `e76e53e3`):** 2041 tests, 2037 pass, 4 fail. A ninety-sixth round
+**State (2026-12-22, Hermod `e54f66fb`):** 2041 tests, **all pass**. A ninety-sixth round
 asked what the server reads in a message that begins with an empty line, and so has no header
 section - 6 tests, 1 finding: it read the body as one, so that a signed message of somebody else
 with an empty line in front was dkim=pass and dmarc=pass, and a submission without a From was
-relayed ([S-92](FINDINGS.md#s-92)). A ninety-fifth round
+relayed ([S-92](FINDINGS.md#s-92)). Fixed in [#535](https://github.com/Vanaheimr/Hermod/pull/535). A ninety-fifth round
 asked what becomes of the fields the server puts on top of a message whose first line begins with
 white space - 6 tests, 1 finding: the line continued the last of them, so that the sender wrote
 on in the server's own Received line, behind the "true" of X-DMARC-Quarantine, and behind the
@@ -924,8 +924,8 @@ vectors, and the four Linux tools.
 | RFC 6409 §4.2, §5.1: a submitted message with a To, Cc, Reply-To or Sender at a single-label domain or of no RFC 5322 syntax relayed as it was; two guards - address fields of RFC 5322 kept, mail from other servers not refused | 15 | 0 | ~~S-89~~ fixed |
 | RFC 6409 §8, RFC 5322 §3.6, §3.6.2: a submitted message with two From, Sender, Reply-To, To or Cc fields, or a From of two mailboxes and no Sender, relayed as it was; three guards - a From of two mailboxes with a Sender kept, fields of any number kept, mail from other servers not refused | 9 | 0 | ~~S-90~~ fixed |
 | RFC 5321 §4.4, RFC 5322 §2.2.3: a message whose first line begins with white space continued the Received line, the quarantine mark and the Message-ID the server put above it; a guard - a message that begins with a folded field delivered as it came | 6 | 0 | ~~S-91~~ fixed |
-| RFC 5322 §2.1, RFC 6409 §8, RFC 7489 §6.6.1: the body of a message that begins with an empty line read as its header section - by the checks of a submission, by DKIM and DMARC; two guards - lines of a body that read like fields are none, a message that begins with an empty line delivered as it came | 6 | 4 | S-92 |
-| **Total** | **2041** | **4** | |
+| RFC 5322 §2.1, RFC 6409 §8, RFC 7489 §6.6.1: the body of a message that begins with an empty line read as its header section - by the checks of a submission, by DKIM and DMARC; two guards - lines of a body that read like fields are none, a message that begins with an empty line delivered as it came | 6 | 0 | ~~S-92~~ fixed |
+| **Total** | **2041** | **0** | |
 
 ## External test partners
 

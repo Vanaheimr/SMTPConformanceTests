@@ -2,7 +2,6 @@ using System.Text.RegularExpressions;
 
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -586,8 +585,7 @@ public sealed class SubmissionMessageTests : HermodServerTestBase
 
         static TestCaseData Case(String Name, String Begin)
             => new TestCaseData(Begin).SetName($"A submitted message goes on with a From in its header section: {Name} before the fields")
-                                      .SetProperty("Finding", "S-92")
-                                      .SetCategory(TestCategories.KnownIssue);
+                                      .SetProperty("Finding", "S-92");
 
         yield return Case("an empty line",     "\r\n");
         yield return Case("two empty lines",   "\r\n\r\n");

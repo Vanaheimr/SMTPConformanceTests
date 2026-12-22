@@ -663,7 +663,6 @@ public sealed partial class MessageAuthenticationTests : HermodServerTestBase
 
     [Test(Description = "RFC 5322 §2.1: the body \"is separated from the header section by an empty line\"; RFC 8601 §2.7.1: dkim=none - \"The message was not signed\"; RFC 7489 §6.6.1: \"The domain in the RFC5322.From field is extracted as the domain to be evaluated by DMARC\" - a signed message with an empty line put in front has its signature and its From in the body: it is refused, or neither DKIM nor DMARC passes on them")]
     [Property("Finding", "S-92")]
-    [Category(TestCategories.KnownIssue)]
     public async Task A_signature_below_an_empty_first_line_signs_nothing()
     {
 
@@ -693,7 +692,6 @@ public sealed partial class MessageAuthenticationTests : HermodServerTestBase
 
     [Test(Description = "RFC 7489 §6.6.1: \"The domain in the RFC5322.From field is extracted as the domain to be evaluated by DMARC\"; RFC 5322 §2.1: the body \"is separated from the header section by an empty line\" - a message that begins with one has no From: it is refused, or DMARC passes on no line of its body, though SPF passes for the domain that line names")]
     [Property("Finding", "S-92")]
-    [Category(TestCategories.KnownIssue)]
     public async Task DMARC_finds_no_author_below_an_empty_first_line()
     {
 
