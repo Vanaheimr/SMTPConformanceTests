@@ -338,7 +338,9 @@ The ninety-sixth (S-92) asks what the server reads in a message that begins with
 and so has no header section (RFC 5322 §2.1); its line numbers refer to `e76e53e3`, under
 `libs/Hermod/Hermod/SMTP/`. The ninety-seventh (S-93) asks whether every line in the header
 section of a submitted message is a header field (RFC 6409 §8, RFC 5322 §2.2); its line numbers
-refer to `e54f66fb`, under `libs/Hermod/Hermod/SMTP/`.
+refer to `e54f66fb`, under `libs/Hermod/Hermod/SMTP/`. The ninety-eighth (S-94) asks whether the
+postmaster gets mail that fails SPF or DMARC (RFC 5321 §4.5.1); its line numbers refer to
+`a009c447`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -346,7 +348,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-94](#s-94) | low | server | Mail to the postmaster that fails SPF with "-all", or DMARC with p=reject, was refused with 550, where RFC 5321 §4.5.1 expects "every reasonable effort to accept mail directed to Postmaster from any other system on the Internet"; a client a DNS blocklist names is let through to the postmaster | 8 |
 
 ### Closed
 
@@ -2605,6 +2609,30 @@ Fixed: a submission with such a line is `554 5.6.0` at the end of data, and the 
 name the number of the line. White space between the name and the colon is let through. Mail from
 other servers is delivered as it came, and a message that goes to an `IMailSubmission` of the
 application is not checked.
+
+### S-94
+**Open.** **The postmaster did not get mail that fails SPF or DMARC** (`SMTPSession.cs:1683`: an
+SPF "fail" without an aligned signature is 550 5.7.23, `:1721`: a DMARC "fail" under p=reject is
+550 5.7.1 - whoever the recipient is; `:1158` lets a client a DNS blocklist names through to the
+postmaster, "who must be reachable even for it"). RFC 5321 §4.5.1: "SMTP systems are expected to
+make every reasonable effort to accept mail directed to Postmaster from any other system on the
+Internet. In extreme cases -- such as to contain a denial of service attack or other breach of
+security -- an SMTP server may block mail directed to Postmaster. However, such arrangements
+SHOULD be narrowly tailored so as to avoid blocking messages that are not part of such attacks."
+A failed SPF or DMARC is no such attack by itself: a forwarder and a record its owner got wrong
+fail the same way, and the one whose record is wrong has the postmaster to ask why all of its
+mail is refused. Neither RFC asks for the refusal: the disposition of an SPF "fail" is "a matter
+of local policy" (RFC 7208 §8.4), and "Final disposition of a message is always a matter of local
+policy" (RFC 7489 §6.7). RCPT is 250 for `postmaster@hermod.test`, `Postmaster`,
+`postmaster@mx.hermod.test` and `"postmaster"@hermod.test`, and the end of data 550 - for a null
+reverse-path with the SPF record of its HELO name too. Test:
+`The_postmaster_gets_mail_that_fails_SPF_or_DMARC`, six cases (PostmasterAuthenticationTests); the
+message is to carry the result, for the postmaster to see. Guard:
+`Another_mailbox_does_not_get_mail_that_fails_SPF_or_DMARC`, two cases - for everybody else the 550
+stays. A message to the postmaster and to somebody else has one reply for both, and is not tested.
+
+Seen beside it, and no finding: the 550 of DMARC names the domain of the reverse-path - "DMARC
+policy violation: client.example has p=reject" - where the policy is the author's domain's.
 
 ---
 

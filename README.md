@@ -14,7 +14,10 @@ MetrologicalCBOR.NET, which Styx finds beside itself, are git submodules under
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-26, Hermod `a009c447`):** 2050 tests, **all pass**. A ninety-seventh round
+**State (2026-12-27, Hermod `a009c447`):** 2058 tests, 2052 pass, 6 fail. A ninety-eighth round
+asked whether the postmaster gets mail that fails SPF or DMARC - 8 tests, 1 finding: it was refused
+with 550 like mail to anybody else, where a client on a DNS blocklist is let through
+([S-94](FINDINGS.md#s-94)). A ninety-seventh round
 asked whether every line in the header section of a submitted message is a header field - 9
 tests, 1 finding: a line without a colon, a field name with a space, a control character or an
 umlaut in it, none at all and the "From " line of an mbox file were relayed as they came
@@ -931,7 +934,8 @@ vectors, and the four Linux tools.
 | RFC 5321 §4.4, RFC 5322 §2.2.3: a message whose first line begins with white space continued the Received line, the quarantine mark and the Message-ID the server put above it; a guard - a message that begins with a folded field delivered as it came | 6 | 0 | ~~S-91~~ fixed |
 | RFC 5322 §2.1, RFC 6409 §8, RFC 7489 §6.6.1: the body of a message that begins with an empty line read as its header section - by the checks of a submission, by DKIM and DMARC; two guards - lines of a body that read like fields are none, a message that begins with an empty line delivered as it came | 6 | 0 | ~~S-92~~ fixed |
 | RFC 5322 §2.2, §3.6.8, RFC 6409 §8, RFC 6532 §3: a submitted message with a line in its header section that is no header field; two guards - fields of every name RFC 5322 has go on as they are, a message from another server is not refused for such a line | 9 | 0 | ~~S-93~~ fixed |
-| **Total** | **2050** | **0** | |
+| RFC 5321 §4.5.1: mail to the postmaster that fails SPF with "-all" or DMARC with p=reject refused; a guard - for every other mailbox it stays refused | 8 | 6 | S-94 |
+| **Total** | **2058** | **6** | |
 
 ## External test partners
 
