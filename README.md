@@ -8,8 +8,9 @@ Conformance and interoperability tests for the SMTP stack of
 `SMTPServer`/`SMTPSession` (MTA, submission and implicit-TLS ports) and the
 `SMTPSubmissionClient` — judged against the RFCs, not against Hermod itself.
 
-Same shape as the sibling suites (DNS, NTS, SSH, HTTP/1…3): Hermod and Styx
-are git submodules under `libs/`, the tests build against exactly the pinned
+Same shape as the sibling suites (DNS, NTS, SSH, HTTP/1…3): Hermod, Styx and
+MetrologicalCBOR.NET, which Styx finds beside itself, are git submodules under
+`libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 

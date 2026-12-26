@@ -9,7 +9,8 @@ it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
 refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `e54f66fb`**
-(Styx `4d5a165f`), which closes every finding of all ninety-six rounds and of the follow-up
+(Styx `47306f84`, MetrologicalCBOR.NET `b04572d8`), which closes every finding of all
+ninety-six rounds and of the follow-up
 E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at

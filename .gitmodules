@@ -6,3 +6,7 @@
 	path = libs/Hermod
 	url = https://github.com/Vanaheimr/Hermod.git
 	branch = master
+[submodule "libs/MetrologicalCBOR.NET"]
+	path = libs/MetrologicalCBOR.NET
+	url = https://github.com/Vanaheimr/MetrologicalCBOR.NET.git
+	branch = master
