@@ -69,7 +69,7 @@ internal sealed class PostfixInstance : IDisposable
         for (var attempt = 0; attempt < 5; attempt++)
         {
 
-            var port = (UInt16) Random.Shared.Next(20000, 60000);
+            var port = LinuxToolTestBase.RandomListenerPort();
             var dir  = $"/tmp/postfix-interop-{Guid.NewGuid():N}";
 
             String[] mainCf = [

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text;
 
 using NUnit.Framework;
 
@@ -61,25 +62,68 @@ public sealed class PostfixTests : LinuxToolTestBase
         public void Dispose()
         {
             try { Process.Kill(entireProcessTree: true); } catch { }
-            Wsl.Run($"pkill -f 'smtp-sink.*:{Port} ' ; rm -rf {DumpDir}", TimeSpan.FromSeconds(15));
+            // Anchored at the start of the command line: unanchored, "smtp-sink.*:port " is in the
+            // command line of the shell that runs pkill too, which then kills that shell before
+            // its rm - the dump directory stayed behind.
+            Wsl.Run($"pkill -f '^/usr/sbin/smtp-sink .*:{Port} ' ; rm -rf {DumpDir}", TimeSpan.FromSeconds(15));
         }
 
     }
 
+    /// <remarks>
+    /// smtp-sink ends on a port it cannot bind ("fatal: bind ... Address already in use"), and
+    /// Postfix then defers the message to a sink that is not there: the test waits its 30 seconds
+    /// for nothing. So a sink counts only once its port accepts a connection and it has not given
+    /// up; otherwise the next attempt takes another port.
+    /// </remarks>
     private static async Task<Sink> StartSink()
     {
 
         TestEnvironment.RequireWsl("smtp-sink");
 
-        var port    = (UInt16) Random.Shared.Next(20000, 60000);
-        var dumpDir = $"/tmp/smtp-sink-{Guid.NewGuid():N}";
-        var process = Wsl.StartDetached($"mkdir -p {dumpDir} && chmod 777 {dumpDir} && " +
-                                        $"if [ \"$(id -u)\" = 0 ]; then U='-u nobody'; else U=''; fi && " +
-                                        $"exec /usr/sbin/smtp-sink $U -d {dumpDir}/ 127.0.0.1:{port} 16",
-                                        asRoot: false);
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
 
-        await Task.Delay(1000);
-        return new Sink { Process = process, Port = port, DumpDir = dumpDir };
+            var port    = RandomListenerPort();
+            var dumpDir = $"/tmp/smtp-sink-{Guid.NewGuid():N}";
+            var stderr  = new StringBuilder();
+            var process = Wsl.StartDetached($"mkdir -p {dumpDir} && chmod 777 {dumpDir} && " +
+                                            $"if [ \"$(id -u)\" = 0 ]; then U='-u nobody'; else U=''; fi && " +
+                                            $"exec /usr/sbin/smtp-sink $U -d {dumpDir}/ 127.0.0.1:{port} 16",
+                                            asRoot: false);
+
+            process.ErrorDataReceived += (_, e) => { if (e.Data is not null) lock (stderr) stderr.AppendLine(e.Data); };
+            process.BeginErrorReadLine();
+
+            Boolean GaveUp()
+            {
+                lock (stderr)
+                    return process.HasExited || stderr.ToString().Contains("fatal:", StringComparison.Ordinal);
+            }
+
+            var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(10);
+
+            while (DateTime.UtcNow < deadline && !GaveUp())
+            {
+
+                // The sink listens on the Linux side's loopback, so the probe runs there too.
+                var probe = Wsl.Run($"python3 -c \"import socket; socket.create_connection(('127.0.0.1', {port}), 1).close()\"",
+                                    TimeSpan.FromSeconds(15));
+
+                if (probe.Success && !GaveUp())
+                    return new Sink { Process = process, Port = port, DumpDir = dumpDir };
+
+                await Task.Delay(100);
+
+            }
+
+            try { process.Kill(entireProcessTree: true); } catch { }
+            Wsl.Run($"pkill -f '^/usr/sbin/smtp-sink .*:{port} ' ; rm -rf {dumpDir}", TimeSpan.FromSeconds(15));
+
+        }
+
+        Assert.Ignore("smtp-sink did not come up on the Linux side - skipping.");
+        throw new InvalidOperationException();
 
     }
 

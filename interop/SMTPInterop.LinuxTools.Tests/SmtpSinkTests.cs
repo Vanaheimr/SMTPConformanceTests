@@ -39,7 +39,10 @@ public sealed class SmtpSinkTests
         public void Dispose()
         {
             try { Process.Kill(entireProcessTree: true); } catch { }
-            Wsl.Run($"pkill -f 'smtp-sink.*:{Port} ' ; rm -rf {DumpDir}", TimeSpan.FromSeconds(15));
+            // Anchored at the start of the command line: unanchored, "smtp-sink.*:port " is in the
+            // command line of the shell that runs pkill too, which then kills that shell before
+            // its rm - the dump directory stayed behind.
+            Wsl.Run($"pkill -f '^/usr/sbin/smtp-sink .*:{Port} ' ; rm -rf {DumpDir}", TimeSpan.FromSeconds(15));
         }
 
     }
@@ -55,7 +58,7 @@ public sealed class SmtpSinkTests
         for (var attempt = 0; attempt < 5; attempt++)
         {
 
-            var port    = (UInt16) Random.Shared.Next(20000, 60000);
+            var port    = LinuxToolTestBase.RandomListenerPort();
             var dumpDir = $"/tmp/smtp-sink-{Guid.NewGuid():N}";
             // smtp-sink refuses to run as root without -u — which is how a CI container
             // runs everything. "nobody" can write the dump directory because it is 777.
@@ -81,6 +84,7 @@ public sealed class SmtpSinkTests
             }
 
             try { process.Kill(entireProcessTree: true); } catch { }
+            Wsl.Run($"pkill -f '^/usr/sbin/smtp-sink .*:{port} ' ; rm -rf {dumpDir}", TimeSpan.FromSeconds(15));
 
         }
 

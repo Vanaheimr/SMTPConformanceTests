@@ -54,6 +54,18 @@ public abstract class LinuxToolTestBase : HermodServerTestBase
 
 
     /// <summary>
+    /// A port for a listener a test starts on the Linux side - smtp-sink, a private Postfix:
+    /// random, and below 32768, where Linux's ip_local_port_range begins by default. Above it lie
+    /// the ports of outgoing connections and of listeners on port 0, and a full gate run leaves
+    /// hundreds of them in TIME_WAIT. smtp-sink cannot bind such a port - it ends with "fatal:
+    /// bind ... Address already in use" - and a test that relays to it waits in vain.
+    /// </summary>
+    internal static UInt16 RandomListenerPort()
+
+        => (UInt16) Random.Shared.Next(20000, 32768);
+
+
+    /// <summary>
     /// Run a Python 3 script on the Linux side. The script is written to a file
     /// rather than passed with -c, so no quoting survives two shells.
     /// </summary>
