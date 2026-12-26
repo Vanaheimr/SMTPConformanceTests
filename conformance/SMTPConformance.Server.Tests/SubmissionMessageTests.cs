@@ -2,7 +2,6 @@ using System.Text.RegularExpressions;
 
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -639,8 +638,7 @@ public sealed class SubmissionMessageTests : HermodServerTestBase
 
         static TestCaseData Case(String Name, String Line, Boolean Below = false)
             => new TestCaseData(Line, Below).SetName($"A submitted message goes on with header fields only: {Name}")
-                                            .SetProperty("Finding", "S-93")
-                                            .SetCategory(TestCategories.KnownIssue);
+                                            .SetProperty("Finding", "S-93");
 
         yield return Case("a first line without a colon",       "This line is no field");
         yield return Case("a line without a colon below them",  "This line is no field",  Below: true);

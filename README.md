@@ -14,11 +14,11 @@ MetrologicalCBOR.NET, which Styx finds beside itself, are git submodules under
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-22, Hermod `e54f66fb`):** 2050 tests, 2043 pass, 7 fail. A ninety-seventh round
+**State (2026-12-26, Hermod `a009c447`):** 2050 tests, **all pass**. A ninety-seventh round
 asked whether every line in the header section of a submitted message is a header field - 9
 tests, 1 finding: a line without a colon, a field name with a space, a control character or an
 umlaut in it, none at all and the "From " line of an mbox file were relayed as they came
-([S-93](FINDINGS.md#s-93)). A ninety-sixth round
+([S-93](FINDINGS.md#s-93)). Fixed in [#538](https://github.com/Vanaheimr/Hermod/pull/538). A ninety-sixth round
 asked what the server reads in a message that begins with an empty line, and so has no header
 section - 6 tests, 1 finding: it read the body as one, so that a signed message of somebody else
 with an empty line in front was dkim=pass and dmarc=pass, and a submission without a From was
@@ -930,8 +930,8 @@ vectors, and the four Linux tools.
 | RFC 6409 §8, RFC 5322 §3.6, §3.6.2: a submitted message with two From, Sender, Reply-To, To or Cc fields, or a From of two mailboxes and no Sender, relayed as it was; three guards - a From of two mailboxes with a Sender kept, fields of any number kept, mail from other servers not refused | 9 | 0 | ~~S-90~~ fixed |
 | RFC 5321 §4.4, RFC 5322 §2.2.3: a message whose first line begins with white space continued the Received line, the quarantine mark and the Message-ID the server put above it; a guard - a message that begins with a folded field delivered as it came | 6 | 0 | ~~S-91~~ fixed |
 | RFC 5322 §2.1, RFC 6409 §8, RFC 7489 §6.6.1: the body of a message that begins with an empty line read as its header section - by the checks of a submission, by DKIM and DMARC; two guards - lines of a body that read like fields are none, a message that begins with an empty line delivered as it came | 6 | 0 | ~~S-92~~ fixed |
-| RFC 5322 §2.2, §3.6.8, RFC 6409 §8, RFC 6532 §3: a submitted message with a line in its header section that is no header field; two guards - fields of every name RFC 5322 has go on as they are, a message from another server is not refused for such a line | 9 | 7 | S-93 |
-| **Total** | **2050** | **7** | |
+| RFC 5322 §2.2, §3.6.8, RFC 6409 §8, RFC 6532 §3: a submitted message with a line in its header section that is no header field; two guards - fields of every name RFC 5322 has go on as they are, a message from another server is not refused for such a line | 9 | 0 | ~~S-93~~ fixed |
+| **Total** | **2050** | **0** | |
 
 ## External test partners
 

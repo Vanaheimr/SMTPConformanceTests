@@ -8,10 +8,10 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `e54f66fb`**
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `a009c447`**
 (Styx `47306f84`, MetrologicalCBOR.NET `b04572d8`), which closes every finding of all
-ninety-six rounds and of the follow-up
-E-14 to E-16. The second round (S-18 and on, C-8 and on) comes from the observations the
+ninety-seven rounds and of the follow-up E-14 to E-16. The second round (S-18 and on,
+C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
 all; its line numbers refer to `d2d608d2`. The fourth (D-, M- and N-) tests what the
@@ -346,9 +346,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [S-93](#s-93) | low | server | A submitted message with a line in its header section that is no header field - no colon, `X Tag: a`, `X-Übung: b`, `: d`, the "From " line of an mbox file - was relayed with it, where RFC 5322 §2.2 has a field name of printable US-ASCII characters and a colon after it; a reader that takes such a line for the end of the header finds no From below it | 9 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -455,6 +453,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [S-90](#s-90) | low | server | A submitted message with two From, Sender, Reply-To, To or Cc fields, or with a From of two mailboxes and no Sender, was relayed as it was, where RFC 5322 §3.6 has each of these fields at most once, §3.6.2 has the Sender "MUST appear in the message" with a From of more than one mailbox, and RFC 6409 §8 has "Any message forwarded or delivered by the MSA MUST conform to the requirements of [SMTP-MTA] and [MESSAGE-FORMAT]" | 9 | [Vanaheimr/Hermod#533](https://github.com/Vanaheimr/Hermod/pull/533) |
 | [S-91](#s-91) | medium | server | A message whose first line begins with white space continued the last field the server put on top of it: its sender wrote on in the server's own Received line - a clause, a second date -, behind the "true" of X-DMARC-Quarantine, and behind the Message-ID given to a submission, where RFC 5321 §4.4 has the Received line "MUST be structured as follows", its date-time the last of it | 6 | [Vanaheimr/Hermod#534](https://github.com/Vanaheimr/Hermod/pull/534) |
 | [S-92](#s-92) | medium | server | The body of a message that begins with an empty line was read as its header section: a signed message of somebody else, an empty line put in front, was dkim=pass and dmarc=pass with a header.from, and a submission without a From was relayed, where RFC 5322 §2.1 has the body "separated from the header section by an empty line", and what follows the first one is body | 6 | [Vanaheimr/Hermod#535](https://github.com/Vanaheimr/Hermod/pull/535) |
+| [S-93](#s-93) | low | server | A submitted message with a line in its header section that is no header field - no colon, `X Tag: a`, `X-Übung: b`, `: d`, the "From " line of an mbox file - was relayed with it, where RFC 5322 §2.2 has a field name of printable US-ASCII characters and a colon after it; a reader that takes such a line for the end of the header finds no From below it | 9 | [Vanaheimr/Hermod#538](https://github.com/Vanaheimr/Hermod/pull/538) |
 | [C-10](#c-10) | low | client | PIPELINING and CHUNKING were never used | 2 | [Vanaheimr/Hermod#127](https://github.com/Vanaheimr/Hermod/pull/127) |
 | [O-1](#o-1) | **high** | outbound | Every reply but EHLO's was read as one line: a multi-line reply shifted all that followed | 5 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
 | [O-2](#o-2) | **high** | outbound | A recipient the next hop refused disappeared: no bounce, no retry | 2 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
@@ -741,7 +740,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 1068 tests for these are part of the merge gate now; the observations the first
+The 1075 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -2581,7 +2580,7 @@ is delivered as it came, with `dkim=none` and `dmarc=none`: a DMARC policy is ap
 domain of a From, and this message has none.
 
 ### S-93
-**Open.** **A submitted message went on with lines in its header section that are no header
+**Closed** in [Vanaheimr/Hermod#538](https://github.com/Vanaheimr/Hermod/pull/538) (`feab516f`). **A submitted message went on with lines in its header section that are no header
 fields** (`EMailMessage.cs:114`: a line without a colon, or with one at its beginning, is skipped;
 `:117`: whatever is before the first colon is a name; `SMTPSession.cs:1465`: the checks of a
 submission ask for the fields they know, not for a line that is none). RFC 5322 §2.2: "Header
@@ -2601,6 +2600,11 @@ to S-90 had found. Test: `A_submitted_message_goes_on_with_header_fields_only`, 
 `A_message_from_another_server_is_not_refused_for_a_line_that_is_no_field` (RFC 5321 §3.3). A
 white space between the name and the colon is obsolete syntax (RFC 5322 §4.5.8), and is let
 through.
+
+Fixed: a submission with such a line is `554 5.6.0` at the end of data, and the reply and the log
+name the number of the line. White space between the name and the colon is let through. Mail from
+other servers is delivered as it came, and a message that goes to an `IMailSubmission` of the
+application is not checked.
 
 ---
 
