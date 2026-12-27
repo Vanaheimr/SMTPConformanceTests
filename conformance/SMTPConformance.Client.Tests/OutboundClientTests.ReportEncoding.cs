@@ -194,10 +194,10 @@ public sealed partial class OutboundClientTests
     public static IEnumerable<TestCaseData> ReportsToServersThatTakeLess()
     {
 
-        TestCaseData Case(String name, String[] server, String mailParameters, String rcptTo, String[] header, String[] body, String reply, Boolean knownIssue)
+        TestCaseData Case(String name, String[] server, String mailParameters, String rcptTo, String[] header, String[] body, String reply, Boolean knownIssue, String status = "5.1.1")
         {
 
-            var data = new TestCaseData(server, "MAIL FROM:<app@client.example>" + mailParameters, rcptTo, header, body, reply).
+            var data = new TestCaseData(server, "MAIL FROM:<app@client.example>" + mailParameters, rcptTo, header, body, reply, status).
                            SetName    (name).
                            SetProperty("Finding", "D-23");
 
@@ -221,8 +221,10 @@ public sealed partial class OutboundClientTests
         yield return Case("The report on a reply in UTF-8 reaches a server without 8BITMIME",
                           ServerWithout8BitMime,  "",                         GoneRecipient,                   [],                           [ "hello" ],                "550 5.1.1 Empfänger gelöscht", true);
 
+        // This one is not refused by the next hop, which offers no BINARYMIME either: it does not get
+        // the message in the first place (RFC 3030 §3), and the status says so (RFC 3463 X.6.3).
         yield return Case("The report on a message with a line of 1200 octets reaches a server without BINARYMIME",
-                          NextHopWithSmtpUtf8,    "",                         GoneRecipient,                   [],                           [ new String('x', 1200) ],  NoSuchUser, true);
+                          NextHopWithSmtpUtf8,    "",                         GoneRecipient,                   [],                           [ new String('x', 1200) ],  NoSuchUser, true, "5.6.3");
 
         yield return Case("The report on a message in US-ASCII reaches a server without 8BITMIME (a guard)",
                           ServerWithout8BitMime,  "",                         GoneRecipient,                   [],                           [ "hello" ],                NoSuchUser, false);
@@ -234,7 +236,7 @@ public sealed partial class OutboundClientTests
 
     [TestCaseSource(nameof(ReportsToServersThatTakeLess))]
     [Description("RFC 5321 §6.1: after a delivery failure the server \"MUST formulate and mail a notification message\"; RFC 6522 §3: where the return path is not \"8-bit or binary capable\" the message \"MAY be re-encoded into a legal 7-bit MIME message or the text/rfc822-headers media type MAY be used\"; RFC 6152 §3: no content with characters outside of US-ASCII to a server without 8BITMIME")]
-    public async Task A_report_reaches_a_server_that_takes_less_than_the_message_needed(String[] ReturnPathServer, String MailFrom, String RcptTo, String[] Header, String[] Body, String Reply)
+    public async Task A_report_reaches_a_server_that_takes_less_than_the_message_needed(String[] ReturnPathServer, String MailFrom, String RcptTo, String[] Header, String[] Body, String Reply, String Status)
     {
 
         var report = await ReportTo(ReturnPathServer, MailFrom, RcptTo, Header, Body, Reply);
@@ -253,7 +255,7 @@ public sealed partial class OutboundClientTests
 
             Assert.That(report.Lines.Max(line => line.Length), Is.LessThanOrEqualTo(998), "no binary data to a server without BINARYMIME" + report.Explanation);
 
-            Assert.That(Decoded(status.Part), Does.Contain("Action: failed").And.Contain("Status: 5.1.1").And.Contain(RcptTo[9..^1]), report.Explanation);
+            Assert.That(Decoded(status.Part), Does.Contain("Action: failed").And.Contain($"Status: {Status}").And.Contain(RcptTo[9..^1]), report.Explanation);
 
             // RFC 2046 §5.2.1, RFC 3464 §2.1: these two take no base64 and no quoted-printable.
             Assert.That(parts.Where(part => part.ContentType is "message/rfc822" or "message/delivery-status").
