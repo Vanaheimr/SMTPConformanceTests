@@ -118,6 +118,11 @@ public sealed class SmtpServerScript
     public Boolean                  AuthBeforeTls      { get; init; } = false;
 
     /// <summary>
+    /// The reply that ends an AUTH PLAIN or AUTH LOGIN exchange.
+    /// </summary>
+    public String                   AuthReply          { get; init; } = "235 2.7.0 Authentication successful";
+
+    /// <summary>
     /// The password of the SCRAM-SHA-256 mechanism (RFC 5802, RFC 7677), as the server stores
     /// it: hashed as it is, without normalization. A wrong proof is answered with 535.
     /// </summary>
@@ -374,7 +379,7 @@ public sealed class SmtpServerScript
                     if (response is not null)
                         Record(response.Utf8, s.IsTls);
                 }
-                await s.ReplyAsync("235 2.7.0 Authentication successful");
+                await s.ReplyAsync(AuthReply);
                 break;
 
             case "LOGIN":
@@ -386,7 +391,7 @@ public sealed class SmtpServerScript
                 var password = await s.ReadCommandAsync();
                 if (password is not null)
                     Record(password.Utf8, s.IsTls);
-                await s.ReplyAsync("235 2.7.0 Authentication successful");
+                await s.ReplyAsync(AuthReply);
                 break;
 
             case "SCRAM-SHA-256":

@@ -346,7 +346,10 @@ parts only (RFC 6532 §3.7, RFC 6531 §3.4, §3.5) - in the submission client, i
 bounce; its line numbers refer to `57833ade`, under `libs/Hermod/Hermod/SMTP/`. The hundredth
 (D-22, D-23) asks whether a report gets back to a server that takes less than the message needed -
 one without SMTPUTF8, without 8BITMIME or without BINARYMIME (RFC 6533 §4.5, RFC 6522 §3, RFC 5321
-§6.1); its line numbers refer to `48b0e6c2`, under `libs/Hermod/Hermod/SMTP/`.
+§6.1); its line numbers refer to `48b0e6c2`, under `libs/Hermod/Hermod/SMTP/`. The hundred and
+first (D-24, D-25) asks whose words a report has in its Diagnostic-Code - those of the next hop,
+which Remote-MTA names, or the relay's own (RFC 3464 §2.3.5, §2.3.6, RFC 3461 §9.2); its line
+numbers refer to `d9cbee34`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -354,7 +357,10 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [D-24](#d-24) | low | DSN | What the relay found out itself - no 8BITMIME, no STARTTLS, a certificate it does not trust - was reported as an SMTP reply of the next hop, named in Remote-MTA; once of one it had never connected to | 14 |
+| [D-25](#d-25) | low | DSN | A reply of several lines to the connection, EHLO or AUTH was put on one line in Diagnostic-Code, its reply codes after the first left out | 5 |
 
 ### Closed
 
@@ -4237,6 +4243,49 @@ alone is returned, as text/rfc822-headers, whatever RET says. A report that was 
 anew. Left as it is: a message/delivery-status with a line of more than 998 octets and no space in
 it to fold at, which has to be 7bit and is still not delivered; and the reports that an older
 Hermod queued, which are not marked as such.
+
+### D-24
+**Open.** **What the relay found out itself is reported as a reply of the next hop**
+(`BounceHandler.cs:342`: whatever has a reply code is "smtp;" and gets the Remote-MTA of the result;
+`SMTPOutboundClient.cs:1045`, for one: a code and a text of the relay's own, with the name of the next
+hop). RFC 3464 §2.3.6: "When interpreting a DSN, the presence of a Remote-MTA field indicates that
+the Diagnostic Code was issued by the Remote MTA. The absence of a Remote-MTA indicates that the
+Diagnostic Code was issued by the Reporting MTA." A next hop that offers no 8BITMIME is not even
+asked; the report has `Remote-MTA: dns; [127.0.0.1]` and `Diagnostic-Code: smtp; 554 5.6.3 127.0.0.1
+does not offer 8BITMIME, and the message has 8-bit content`, and in the log of that host, where the
+sender sends its postmaster to look, there is no 554. Test:
+`What_the_relay_found_out_is_not_reported_as_the_next_hops_reply`, nine cases: no 8BITMIME, no
+BINARYMIME, no SMTPUTF8, no REQUIRETLS, no STARTTLS, a STARTTLS refused - "454 STARTTLS required but
+failed: 454 4.7.0 ...", a reply in a reply -, a certificate not trusted, no AUTH, and a session
+refused at one address while the other was not reached, where a 554 has become a 451. A report
+passes that has no Remote-MTA, or no Diagnostic-Code, or in it a reply the next hop gave.
+
+And of a next hop whose TLSA records could not be looked up (`:594`), which the relay never
+connected to: §2.3.5, Remote-MTA "MUST NOT be included if no remote MTA was involved in the attempted
+delivery of the message to that recipient". Test:
+`A_next_hop_that_was_never_connected_to_is_not_named_as_Remote_MTA`. Guards:
+`A_refusal_of_the_next_hop_is_reported_as_its_reply` - to the connection, to MAIL, to RCPT, for good
+and for now.
+
+What a fix has to weigh: RFC 3461 §6.3 (h), (i) wants both fields in a DSN "resulting from attempts
+to relay a message to one or more recipients via SMTP", the Diagnostic-Code of type "smtp" - which
+§9.2 has for "reporting SMTP reply-codes", and there is no reply here to report. A Diagnostic-Code of
+a type of the relay's own, "X-Hermod", without a Remote-MTA, is what it writes already for a
+connection that failed. Postfix 3.10 has the same two forms in its `bounce`:
+`Diagnostic-Code: %s; %s` and, with its own name, `Diagnostic-Code: X-%s; %s`.
+
+### D-25
+**Open.** **A session refused in several lines is transcribed as one**
+(`SMTPOutboundClient.cs:779`, `:797`, `:940`, `:998`: the reply as `SMTPReply.ToString` has it, "as a
+one-line reply would read"). What D-16 was for the replies to MAIL, RCPT, DATA and the message still
+holds for those before them. RFC 3461 §9.2: "For
+multi-line SMTP replies, it is necessary to insert a SPACE before each line after the first", the
+example "550-mailbox unavailable" and on the next line " 550 user has moved with no forwarding
+address". The greeting `554-5.7.1 no SMTP service for you` / `554 5.7.1 see
+https://mx.outbound.test/why` is written `smtp; 554 5.7.1 no SMTP service for you 5.7.1 see
+https://mx.outbound.test/why`, a line the next hop never sent. Test:
+`A_session_refused_in_several_lines_is_transcribed_line_by_line` - the greeting, for good and for
+now, EHLO, EHLO inside TLS, AUTH.
 
 ---
 
