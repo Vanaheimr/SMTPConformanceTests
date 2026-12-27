@@ -343,7 +343,10 @@ postmaster gets mail that fails SPF or DMARC (RFC 5321 §4.5.1); its line number
 `a009c447`, under `libs/Hermod/Hermod/SMTP/`. The ninety-ninth (C-32, O-40, D-21) asks whether a
 message is taken for an internationalized one when its UTF-8 is in the header fields of its body
 parts only (RFC 6532 §3.7, RFC 6531 §3.4, §3.5) - in the submission client, in the relay and in a
-bounce; its line numbers refer to `57833ade`, under `libs/Hermod/Hermod/SMTP/`.
+bounce; its line numbers refer to `57833ade`, under `libs/Hermod/Hermod/SMTP/`. The hundredth
+(D-22, D-23) asks whether a report gets back to a server that takes less than the message needed -
+one without SMTPUTF8, without 8BITMIME or without BINARYMIME (RFC 6533 §4.5, RFC 6522 §3, RFC 5321
+§6.1); its line numbers refer to `48b0e6c2`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -351,7 +354,10 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [D-22](#d-22) | low | DSN | A returned message with UTF-8 in its header fields went back in 8bit to a server without SMTPUTF8, where RFC 6533 §4.5 has it encoded | 6 |
+| [D-23](#d-23) | medium | DSN | A report that was 8-bit or had a line of more than 998 octets - from the returned message, a UTF-8 address or a UTF-8 reply - was lost at a server without 8BITMIME or BINARYMIME: the sender did not learn that the message had failed | 8 |
 
 ### Closed
 
@@ -4178,6 +4184,47 @@ message/global since D-13. Test:
 header section is returned, which is US-ASCII here: text/rfc822-headers is right.
 
 Fixed: the parts are looked at as well, and such a message comes back as message/global.
+
+### D-22
+**Open.** **A returned message with UTF-8 in its header fields goes back in 8bit to a server that
+does not offer SMTPUTF8** (`DsnGenerator.cs:263`: "Content-Transfer-Encoding: 8bit", whoever the
+report goes to). RFC 6533 §4.5, on returning an undeliverable SMTPUTF8 message: "If the return-path
+SMTP server does not support SMTPUTF8, then the undeliverable body part and headers MUST be encoded
+using a 7-bit Content-Transfer-Encoding such as "base64" or "quoted-printable""; "Otherwise, "8bit"
+Content-Transfer-Encoding can be used". The report is written before anybody knows what that server
+offers, and the relay sends it with BODY=8BITMIME and no SMTPUTF8, the UTF-8 header fields in it as
+they are. Test: `A_returned_SMTPUTF8_message_is_encoded_for_a_server_without_SMTPUTF8` - UTF-8 in
+the header, in the header of which RET=HDRS returns no more, and in the header of a part. Guards:
+the same three to a server with SMTPUTF8, which gets what was sent, encoded or not. The status part
+is left open: §4.5 names what is undeliverable, and §6.4 wants 8bit for
+message/global-delivery-status "unless it is sent over a 7-bit transport environment".
+
+### D-23
+**Open.** **A report that needs 8BITMIME or BINARYMIME is lost at a server that does not offer it**
+(`SMTPOutboundClient.cs:1002`, `:1011`: 5.6.3, a permanent failure). For any other message that is
+an answer, for its sender is told. A report has a null reverse-path, so that nobody is, and the
+sender of the message takes it for delivered. RFC 5321 §6.1: "If there is a delivery failure
+after acceptance of a message, the receiver-SMTP MUST formulate and mail a notification message".
+RFC 6522 §3 has the way out: "When 8-bit or binary data not encoded in a
+7-bit form is to be returned, and the return path is not guaranteed to be 8-bit or binary capable,
+two options are available. The original message MAY be re-encoded into a legal 7-bit MIME message or
+the text/rfc822-headers media type MAY be used to return only the original message headers."
+
+BINARYMIME is the one that matters. A line of more than 998 octets makes a message binary data - HTML
+written in one line will do -, and Postfix 3.10, for one, offers CHUNKING but no BINARYMIME. Hermod
+takes the message over DATA; the next hop does not get it, 5.6.3; and the report, which has the line
+in it, does not get back for the same reason. Without 8BITMIME it takes no more than an umlaut: in
+the text of the message, in the address of the recipient, or in the reply of the next hop to a
+message all in US-ASCII. Test: `A_report_reaches_a_server_that_takes_less_than_the_message_needed`,
+these five; the report arrives, with nothing in it that the server did not offer to take, and names
+the recipient and the status. Guards: a message in US-ASCII, and an 8-bit one with RET=HDRS, get
+back to a server without 8BITMIME; and
+`An_8_bit_message_is_returned_as_it_was_to_a_server_with_8BITMIME`.
+
+What a fix has to weigh: message/rfc822 and message/delivery-status take no base64 and no
+quoted-printable (RFC 2046 §5.2.1, RFC 3464 §2.1), so that a returned message/rfc822 is encoded part
+by part, or its header alone is returned. And the header of an 8-bit message may have 8-bit octets
+in it as well.
 
 ---
 
