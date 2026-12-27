@@ -8,9 +8,9 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `48b0e6c2`**
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `d9cbee34`**
 (Styx `47306f84`, MetrologicalCBOR.NET `b04572d8`), which closes every finding of all
-ninety-nine rounds and of the follow-up E-14 to E-16. The second round (S-18 and on,
+one hundred rounds and of the follow-up E-14 to E-16. The second round (S-18 and on,
 C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -354,10 +354,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [D-22](#d-22) | low | DSN | A returned message with UTF-8 in its header fields went back in 8bit to a server without SMTPUTF8, where RFC 6533 §4.5 has it encoded | 6 |
-| [D-23](#d-23) | medium | DSN | A report that was 8-bit or had a line of more than 998 octets - from the returned message, a UTF-8 address or a UTF-8 reply - was lost at a server without 8BITMIME or BINARYMIME: the sender did not learn that the message had failed | 8 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -550,6 +547,8 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [D-19](#d-19) | low | reports | The close delimiter of a DSN came right after a returned message whose last line was one control character or a character of no weight in a collation, with no CRLF after it - not at the beginning of a line | 5 | [Vanaheimr/Hermod#473](https://github.com/Vanaheimr/Hermod/pull/473) |
 | [D-20](#d-20) | low | reports | `DsnGenerator.Reply` took a text that began with `5`, a zero width space and `50` for one that began with the reply code 550, and transcribed it without the code | 4 | [Vanaheimr/Hermod#480](https://github.com/Vanaheimr/Hermod/pull/480) |
 | [D-21](#d-21) | low | DSN | The bounce of a message with UTF-8 in the header fields of its body parts only returned it as message/rfc822, not message/global | 3 | [Vanaheimr/Hermod#541](https://github.com/Vanaheimr/Hermod/pull/541) |
+| [D-22](#d-22) | low | DSN | A returned message with UTF-8 in its header fields went back in 8bit to a server without SMTPUTF8, where RFC 6533 §4.5 has it encoded | 6 | [Vanaheimr/Hermod#542](https://github.com/Vanaheimr/Hermod/pull/542) |
+| [D-23](#d-23) | medium | DSN | A report that was 8-bit or had a line of more than 998 octets - from the returned message, a UTF-8 address or a UTF-8 reply - was lost at a server without 8BITMIME or BINARYMIME: the sender did not learn that the message had failed | 8 | [Vanaheimr/Hermod#542](https://github.com/Vanaheimr/Hermod/pull/542) |
 | [M-1](#m-1) | **high** | MTA-STS | `*.example.com` matched `example.com` and `foo.bar.example.com` | 7 | [Vanaheimr/Hermod#135](https://github.com/Vanaheimr/Hermod/pull/135) |
 | [M-2](#m-2) | medium | MTA-STS | Any TXT record containing "v=STSv1" announced a policy | 7 | [Vanaheimr/Hermod#135](https://github.com/Vanaheimr/Hermod/pull/135) |
 | [M-3](#m-3) | medium | MTA-STS | A policy needed only a mode; enforce without mx allowed every MX | 8 | [Vanaheimr/Hermod#135](https://github.com/Vanaheimr/Hermod/pull/135) |
@@ -755,7 +754,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 1091 tests for these are part of the merge gate now; the observations the first
+The 1099 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -4186,7 +4185,8 @@ header section is returned, which is US-ASCII here: text/rfc822-headers is right
 Fixed: the parts are looked at as well, and such a message comes back as message/global.
 
 ### D-22
-**Open.** **A returned message with UTF-8 in its header fields goes back in 8bit to a server that
+**Closed** in [Vanaheimr/Hermod#542](https://github.com/Vanaheimr/Hermod/pull/542) (`ba75e48c`).
+**A returned message with UTF-8 in its header fields goes back in 8bit to a server that
 does not offer SMTPUTF8** (`DsnGenerator.cs:263`: "Content-Transfer-Encoding: 8bit", whoever the
 report goes to). RFC 6533 §4.5, on returning an undeliverable SMTPUTF8 message: "If the return-path
 SMTP server does not support SMTPUTF8, then the undeliverable body part and headers MUST be encoded
@@ -4199,8 +4199,14 @@ the same three to a server with SMTPUTF8, which gets what was sent, encoded or n
 is left open: §4.5 names what is undeliverable, and §6.4 wants 8bit for
 message/global-delivery-status "unless it is sent over a 7-bit transport environment".
 
+Fixed: the relay fits a report of its own to what the server offers, after EHLO
+(`DsnTransferEncoding`). Without SMTPUTF8, message/global and message/global-headers go in
+quoted-printable. The queue keeps what is such a report (`QueuedMail.IsReport`); the messages of
+others, their reports included, are not touched.
+
 ### D-23
-**Open.** **A report that needs 8BITMIME or BINARYMIME is lost at a server that does not offer it**
+**Closed** in [Vanaheimr/Hermod#542](https://github.com/Vanaheimr/Hermod/pull/542) (`ba75e48c`).
+**A report that needs 8BITMIME or BINARYMIME is lost at a server that does not offer it**
 (`SMTPOutboundClient.cs:1002`, `:1011`: 5.6.3, a permanent failure). For any other message that is
 an answer, for its sender is told. A report has a null reverse-path, so that nobody is, and the
 sender of the message takes it for delivered. RFC 5321 §6.1: "If there is a delivery failure
@@ -4225,6 +4231,12 @@ What a fix has to weigh: message/rfc822 and message/delivery-status take no base
 quoted-printable (RFC 2046 §5.2.1, RFC 3464 §2.1), so that a returned message/rfc822 is encoded part
 by part, or its header alone is returned. And the header of an 8-bit message may have 8-bit octets
 in it as well.
+
+Fixed: what the server cannot take goes in quoted-printable, and of a message/rfc822 the header
+alone is returned, as text/rfc822-headers, whatever RET says. A report that was changed is signed
+anew. Left as it is: a message/delivery-status with a line of more than 998 octets and no space in
+it to fold at, which has to be 7bit and is still not delivered; and the reports that an older
+Hermod queued, which are not marked as such.
 
 ---
 

@@ -7,7 +7,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.Scripted;
 
@@ -150,8 +149,7 @@ public sealed partial class OutboundClientTests
 
                new TestCaseData(message.Ret, message.Header, message.Body, message.Utf8, false).
                    SetName    ($"A message with {message.Name} goes back encoded to a server without SMTPUTF8").
-                   SetProperty("Finding", "D-22").
-                   SetCategory(TestCategories.KnownIssue),
+                   SetProperty("Finding", "D-22"),
 
                new TestCaseData(message.Ret, message.Header, message.Body, message.Utf8, true).
                    SetName    ($"A message with {message.Name} goes back to a server with SMTPUTF8 (a guard)").
@@ -194,43 +192,36 @@ public sealed partial class OutboundClientTests
     public static IEnumerable<TestCaseData> ReportsToServersThatTakeLess()
     {
 
-        TestCaseData Case(String name, String[] server, String mailParameters, String rcptTo, String[] header, String[] body, String reply, Boolean knownIssue, String status = "5.1.1")
-        {
+        TestCaseData Case(String name, String[] server, String mailParameters, String rcptTo, String[] header, String[] body, String reply, String status = "5.1.1")
 
-            var data = new TestCaseData(server, "MAIL FROM:<app@client.example>" + mailParameters, rcptTo, header, body, reply, status).
-                           SetName    (name).
-                           SetProperty("Finding", "D-23");
-
-            return knownIssue
-                       ? data.SetCategory(TestCategories.KnownIssue)
-                       : data;
-
-        }
+            => new TestCaseData(server, "MAIL FROM:<app@client.example>" + mailParameters, rcptTo, header, body, reply, status).
+                   SetName    (name).
+                   SetProperty("Finding", "D-23");
 
         String[] utf8Text = [ "MIME-Version: 1.0", "Content-Type: text/plain; charset=utf-8", "Content-Transfer-Encoding: 8bit" ];
 
         yield return Case("The report on a message with 8-bit text reaches a server without 8BITMIME",
-                          ServerWithout8BitMime,  " BODY=8BITMIME",           GoneRecipient,                   utf8Text,                     [ "Schöne Grüße" ],         NoSuchUser, true);
+                          ServerWithout8BitMime,  " BODY=8BITMIME",           GoneRecipient,                   utf8Text,                     [ "Schöne Grüße" ],         NoSuchUser);
 
         yield return Case("The report on a message with UTF-8 in its header reaches a server without 8BITMIME",
-                          ServerWithout8BitMime,  " BODY=8BITMIME SMTPUTF8",  GoneRecipient,                   [ "Comments: Schöne Grüße" ], [ "hello" ],                NoSuchUser, true);
+                          ServerWithout8BitMime,  " BODY=8BITMIME SMTPUTF8",  GoneRecipient,                   [ "Comments: Schöne Grüße" ], [ "hello" ],                NoSuchUser);
 
         yield return Case("The report on a recipient in UTF-8 reaches a server without 8BITMIME",
-                          ServerWithout8BitMime,  " SMTPUTF8",                "RCPT TO:<jörg@outbound.test>",  [],                           [ "hello" ],                NoSuchUser, true);
+                          ServerWithout8BitMime,  " SMTPUTF8",                "RCPT TO:<jörg@outbound.test>",  [],                           [ "hello" ],                NoSuchUser);
 
         yield return Case("The report on a reply in UTF-8 reaches a server without 8BITMIME",
-                          ServerWithout8BitMime,  "",                         GoneRecipient,                   [],                           [ "hello" ],                "550 5.1.1 Empfänger gelöscht", true);
+                          ServerWithout8BitMime,  "",                         GoneRecipient,                   [],                           [ "hello" ],                "550 5.1.1 Empfänger gelöscht");
 
         // This one is not refused by the next hop, which offers no BINARYMIME either: it does not get
         // the message in the first place (RFC 3030 §3), and the status says so (RFC 3463 X.6.3).
         yield return Case("The report on a message with a line of 1200 octets reaches a server without BINARYMIME",
-                          NextHopWithSmtpUtf8,    "",                         GoneRecipient,                   [],                           [ new String('x', 1200) ],  NoSuchUser, true, "5.6.3");
+                          NextHopWithSmtpUtf8,    "",                         GoneRecipient,                   [],                           [ new String('x', 1200) ],  NoSuchUser, "5.6.3");
 
         yield return Case("The report on a message in US-ASCII reaches a server without 8BITMIME (a guard)",
-                          ServerWithout8BitMime,  "",                         GoneRecipient,                   [],                           [ "hello" ],                NoSuchUser, false);
+                          ServerWithout8BitMime,  "",                         GoneRecipient,                   [],                           [ "hello" ],                NoSuchUser);
 
         yield return Case("The report on a message with 8-bit text and RET=HDRS reaches a server without 8BITMIME (a guard)",
-                          ServerWithout8BitMime,  " BODY=8BITMIME RET=HDRS",  GoneRecipient,                   utf8Text,                     [ "Schöne Grüße" ],         NoSuchUser, false);
+                          ServerWithout8BitMime,  " BODY=8BITMIME RET=HDRS",  GoneRecipient,                   utf8Text,                     [ "Schöne Grüße" ],         NoSuchUser);
 
     }
 

@@ -14,12 +14,12 @@ MetrologicalCBOR.NET, which Styx finds beside itself, are git submodules under
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-27, Hermod `48b0e6c2`):** 2087 tests, 2079 pass, 8 fail. The hundredth round
+**State (2026-12-27, Hermod `d9cbee34`):** 2087 tests, **all pass**. The hundredth round
 asked whether a report gets back to a server that takes less than the message needed - 14 tests,
 2 findings: a returned message with UTF-8 in its header fields went back unencoded to a server
 without SMTPUTF8 ([D-22](FINDINGS.md#d-22)), and a report with 8-bit text or a line of more than
 998 octets in it was lost at a server without 8BITMIME or BINARYMIME, so that the sender never
-learned of the failure ([D-23](FINDINGS.md#d-23)). A ninety-ninth round
+learned of the failure ([D-23](FINDINGS.md#d-23)). Fixed in [#542](https://github.com/Vanaheimr/Hermod/pull/542). A ninety-ninth round
 asked whether a message is taken for an internationalized one when its UTF-8 is in the header
 fields of its body parts only - 15 tests, 3 findings: the submission client and the relay sent a
 message with an attachment named `Übung.txt` without SMTPUTF8, and to servers that do not offer it
@@ -946,8 +946,8 @@ vectors, and the four Linux tools.
 | RFC 5322 §2.2, §3.6.8, RFC 6409 §8, RFC 6532 §3: a submitted message with a line in its header section that is no header field; two guards - fields of every name RFC 5322 has go on as they are, a message from another server is not refused for such a line | 9 | 0 | ~~S-93~~ fixed |
 | RFC 5321 §4.5.1: mail to the postmaster that fails SPF with "-all" or DMARC with p=reject refused; a guard - for every other mailbox it stays refused | 8 | 0 | ~~S-94~~ fixed |
 | RFC 6532 §3.7, RFC 6531 §3.4, §3.5, RFC 6533 §4.2: UTF-8 in the header fields of the body parts only - the submission client, the relay and the bounce of such a message; guards - UTF-8 in the text of a part | 15 | 0 | ~~C-32, O-40, D-21~~ fixed |
-| RFC 6533 §4.5, RFC 6522 §3, RFC 5321 §6.1: a report to a server without SMTPUTF8, without 8BITMIME, without BINARYMIME; guards - a server that offers them, a report in US-ASCII | 14 | 8 | D-22, D-23 |
-| **Total** | **2087** | **8** | |
+| RFC 6533 §4.5, RFC 6522 §3, RFC 5321 §6.1: a report to a server without SMTPUTF8, without 8BITMIME, without BINARYMIME; guards - a server that offers them, a report in US-ASCII | 14 | 0 | ~~D-22, D-23~~ fixed |
+| **Total** | **2087** | **0** | |
 
 ## External test partners
 
