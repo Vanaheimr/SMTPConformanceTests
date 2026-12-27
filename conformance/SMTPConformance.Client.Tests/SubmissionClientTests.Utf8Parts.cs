@@ -5,7 +5,6 @@ using NUnit.Framework;
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Scripted;
 
 namespace SMTPConformance.Client.Tests;
@@ -98,13 +97,11 @@ public sealed partial class SubmissionClientTests
 
                new TestCaseData(part.PartHeader, part.Nested, false).
                    SetName    ($"UTF-8 in {part.Name}: a server without SMTPUTF8 does not get the message").
-                   SetProperty("Finding", "C-32").
-                   SetCategory(TestCategories.KnownIssue),
+                   SetProperty("Finding", "C-32"),
 
                new TestCaseData(part.PartHeader, part.Nested, true).
                    SetName    ($"UTF-8 in {part.Name}: the message goes with SMTPUTF8 to a server that offers it").
-                   SetProperty("Finding", "C-32").
-                   SetCategory(TestCategories.KnownIssue)
+                   SetProperty("Finding", "C-32")
 
            });
 

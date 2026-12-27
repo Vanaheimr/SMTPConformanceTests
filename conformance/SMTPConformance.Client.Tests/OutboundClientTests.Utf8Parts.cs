@@ -2,7 +2,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Scripted;
 
 namespace SMTPConformance.Client.Tests;
@@ -44,13 +43,11 @@ public sealed partial class OutboundClientTests
 
                new TestCaseData(part.PartHeader, part.Nested, false).
                    SetName    ($"UTF-8 in {part.Name}: a next hop without SMTPUTF8 does not get the message").
-                   SetProperty("Finding", "O-40").
-                   SetCategory(TestCategories.KnownIssue),
+                   SetProperty("Finding", "O-40"),
 
                new TestCaseData(part.PartHeader, part.Nested, true).
                    SetName    ($"UTF-8 in {part.Name}: the message goes with SMTPUTF8 to a next hop that offers it").
-                   SetProperty("Finding", "O-40").
-                   SetCategory(TestCategories.KnownIssue)
+                   SetProperty("Finding", "O-40")
 
            });
 
@@ -110,8 +107,7 @@ public sealed partial class OutboundClientTests
         => SubmissionClientTests.Utf8PartHeaders.Select(part =>
                new TestCaseData(part.PartHeader, part.Nested).
                    SetName    ($"UTF-8 in {part.Name}: the message is returned as message/global").
-                   SetProperty("Finding", "D-21").
-                   SetCategory(TestCategories.KnownIssue));
+                   SetProperty("Finding", "D-21"));
 
     [TestCaseSource(nameof(ReturnedMessagesWithUtf8InPartHeaders))]
     [Description("RFC 6532 §3.7: a message is a \"message/global message\" if \"it contains 8-bit UTF-8 values in the header fields of body parts\"; RFC 6533 §4.2: message/global is the type \"used for returning the content\" of a message with UTF-8 headers")]

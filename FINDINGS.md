@@ -8,9 +8,9 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `57833ade`**
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `48b0e6c2`**
 (Styx `47306f84`, MetrologicalCBOR.NET `b04572d8`), which closes every finding of all
-ninety-eight rounds and of the follow-up E-14 to E-16. The second round (S-18 and on,
+ninety-nine rounds and of the follow-up E-14 to E-16. The second round (S-18 and on,
 C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -351,11 +351,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [C-32](#c-32) | low | SMTPUTF8 | The submission client did not take a message for an internationalized one whose UTF-8 is in the header fields of its body parts - `filename="Übung.txt"`: it went without SMTPUTF8, and to a server that does not offer it | 6 |
-| [O-40](#o-40) | low | SMTPUTF8 | The relay did the same, and dropped the SMTPUTF8 the client had given the message | 6 |
-| [D-21](#d-21) | low | DSN | The bounce of such a message returned it as message/rfc822, not message/global | 3 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -504,6 +500,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [O-37](#o-37) | low | outbound | A queued message the queue stored here kept the Return-Path it came with: two, the envelope's and its own | 1 | [Vanaheimr/Hermod#413](https://github.com/Vanaheimr/Hermod/pull/413) |
 | [O-38](#o-38) | medium | outbound | A delivery that failed with an error - a mail store that cannot take the message - was never given up on: deferred past the give-up time, the sender never told | 1 | [Vanaheimr/Hermod#413](https://github.com/Vanaheimr/Hermod/pull/413) |
 | [O-39](#o-39) | medium | outbound | The relay put an envelope address with CR LF into MAIL and RCPT as it was: `you\r\nRCPT TO:<postmaster>...` named the next hop a second recipient; a bare LF and an HT went on the wire too | 4 | [Vanaheimr/Hermod#448](https://github.com/Vanaheimr/Hermod/pull/448) |
+| [O-40](#o-40) | low | SMTPUTF8 | The relay did not take a message for an internationalized one whose UTF-8 is in the header fields of its body parts only, and dropped the SMTPUTF8 the client had given it | 6 | [Vanaheimr/Hermod#541](https://github.com/Vanaheimr/Hermod/pull/541) |
 | [C-11](#c-11) | low | client | One refused recipient stopped the message for all | 1 | [Vanaheimr/Hermod#131](https://github.com/Vanaheimr/Hermod/pull/131) |
 | [C-12](#c-12) | medium | SCRAM client | A 235 without the server-final-message was taken as success: the server never proved it knows the password | 1 | [Vanaheimr/Hermod#284](https://github.com/Vanaheimr/Hermod/pull/284) |
 | [C-13](#c-13) | low | SCRAM client | The client did not normalize the password (SASLprep) | 1 | [Vanaheimr/Hermod#284](https://github.com/Vanaheimr/Hermod/pull/284) |
@@ -525,6 +522,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [C-29](#c-29) | medium | client | An envelope address with CR LF went into MAIL and RCPT as it was: `you@scripted.test\r\nRCPT TO:<postmaster` named the server a second recipient; a bare CR, a bare LF, an HT went on the wire too | 6 | [Vanaheimr/Hermod#448](https://github.com/Vanaheimr/Hermod/pull/448) |
 | [C-30](#c-30) | medium | client | An EHLO the server refused inside TLS - 554, 421, 451, 550 - was taken for one: the client went on with MAIL, RCPT and DATA, and the message was delivered in a session the server had not opened | 4 | [Vanaheimr/Hermod#452](https://github.com/Vanaheimr/Hermod/pull/452) |
 | [C-31](#c-31) | low | client | The SCRAM-SHA-256 client took i=+4096, i= 4096 and i=04096 for 4096 and signed in; to i=0 and i=-1 it answered with QUIT, not "*" | 5 | [Vanaheimr/Hermod#476](https://github.com/Vanaheimr/Hermod/pull/476) |
+| [C-32](#c-32) | low | SMTPUTF8 | The submission client did not take a message for an internationalized one whose UTF-8 is in the header fields of its body parts - `filename="Übung.txt"`: it went without SMTPUTF8, and to a server that does not offer it | 6 | [Vanaheimr/Hermod#541](https://github.com/Vanaheimr/Hermod/pull/541) |
 | [D-1](#d-1) | **high** | reports | Bounces had CR CR LF line ends | 1 | [Vanaheimr/Hermod#134](https://github.com/Vanaheimr/Hermod/pull/134) |
 | [D-4](#d-4) | **high** | reports | A message that mentions "multipart/report" or quotes a bounce failed without a bounce | 3 | [Vanaheimr/Hermod#134](https://github.com/Vanaheimr/Hermod/pull/134) |
 | [D-2](#d-2) | medium | reports | Every bounce had the same Message-ID, `System.Func`1[System.Guid]`, and an invalid boundary | 1 | [Vanaheimr/Hermod#134](https://github.com/Vanaheimr/Hermod/pull/134) |
@@ -545,6 +543,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [D-18](#d-18) | low | reports | The DSN of a message the queue stored here said "relayed", not "delivered", with a Remote-MTA "dns; local mail store" and a Diagnostic-Code of an SMTP reply nobody gave | 2 | [Vanaheimr/Hermod#413](https://github.com/Vanaheimr/Hermod/pull/413) |
 | [D-19](#d-19) | low | reports | The close delimiter of a DSN came right after a returned message whose last line was one control character or a character of no weight in a collation, with no CRLF after it - not at the beginning of a line | 5 | [Vanaheimr/Hermod#473](https://github.com/Vanaheimr/Hermod/pull/473) |
 | [D-20](#d-20) | low | reports | `DsnGenerator.Reply` took a text that began with `5`, a zero width space and `50` for one that began with the reply code 550, and transcribed it without the code | 4 | [Vanaheimr/Hermod#480](https://github.com/Vanaheimr/Hermod/pull/480) |
+| [D-21](#d-21) | low | DSN | The bounce of a message with UTF-8 in the header fields of its body parts only returned it as message/rfc822, not message/global | 3 | [Vanaheimr/Hermod#541](https://github.com/Vanaheimr/Hermod/pull/541) |
 | [M-1](#m-1) | **high** | MTA-STS | `*.example.com` matched `example.com` and `foo.bar.example.com` | 7 | [Vanaheimr/Hermod#135](https://github.com/Vanaheimr/Hermod/pull/135) |
 | [M-2](#m-2) | medium | MTA-STS | Any TXT record containing "v=STSv1" announced a policy | 7 | [Vanaheimr/Hermod#135](https://github.com/Vanaheimr/Hermod/pull/135) |
 | [M-3](#m-3) | medium | MTA-STS | A policy needed only a mode; enforce without mx allowed every MX | 8 | [Vanaheimr/Hermod#135](https://github.com/Vanaheimr/Hermod/pull/135) |
@@ -750,7 +749,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 1081 tests for these are part of the merge gate now; the observations the first
+The 1091 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -3162,7 +3161,8 @@ server-first-message with anything else is answered with "*", as one with m= or 
 of the client was.
 
 ### C-32
-**Open.** **The submission client did not see an internationalized message whose UTF-8 is in the
+**Closed** in [Vanaheimr/Hermod#541](https://github.com/Vanaheimr/Hermod/pull/541) (`26e50044`).
+**The submission client did not see an internationalized message whose UTF-8 is in the
 header fields of its body parts** (`SMTPSubmissionClient/SMTPSubmissionClient.cs:644`: the lines up
 to the first empty one are looked at, the header section of the message and no more). RFC 6532
 §3.7: a message is an internationalized one if "it contains 8-bit UTF-8 header values", or if "it
@@ -3183,6 +3183,11 @@ file name of an attachment, the description of a part of a part, each to a serve
 and to one with it; a client that encodes the field passes as well. Guard:
 `UTF_8_in_the_text_of_a_part_needs_no_SMTPUTF8`, two cases - the UTF-8 text of a part, though it
 reads like a header field, stays 8BITMIME's (C-21).
+
+Fixed: `MimeMessage.HasUtf8InPartHeaders` walks the parts of a multipart message, parts of parts
+included, and the client takes a message with UTF-8 in one of their header fields for an
+internationalized one. ISO-8859-1 there is no UTF-8 and does not count, and the header of an
+attached message is not looked at.
 
 ---
 
@@ -3848,7 +3853,8 @@ no host - a permanent failure, 553 with 5.1.7 for the reverse-path and 5.1.3 for
 does not queue such a message at all and throws an `ArgumentException`, as it does for a bad ENVID.
 
 ### O-40
-**Open.** **The relay did not see an internationalized message whose UTF-8 is in the header fields
+**Closed** in [Vanaheimr/Hermod#541](https://github.com/Vanaheimr/Hermod/pull/541) (`26e50044`).
+**The relay did not see an internationalized message whose UTF-8 is in the header fields
 of its body parts** (`SMTPOutboundClient.cs:976`, `:1484`: the envelope and the header section, up to
 the first CRLF CRLF). As C-32, with the rules there; and here the client has said what the message
 is: RFC 6531 §3.6, "The MAIL command parameter SMTPUTF8 asserts that a message is an
@@ -3862,6 +3868,12 @@ C-32. Guard: `UTF_8_in_the_text_of_a_part_is_relayed_without_SMTPUTF8`, two case
 What a fix has to weigh: programs that know nothing of SMTPUTF8 write such file names too, and
 their messages come without the parameter. A relay that takes every one of them for an
 internationalized message returns to its sender what a next hop without SMTPUTF8 has taken so far.
+
+Fixed: the queue keeps whether MAIL had SMTPUTF8 (`QueuedMail.SmtpUtf8`). A message that came with
+it and has UTF-8 in the header of a part goes to a next hop that offers SMTPUTF8, with the
+parameter, or fails for good with 5.6.7. One that came without it goes with the parameter where the
+next hop offers it, and to any other as it came. `MailSender` sends what its own application wrote,
+and is held to the rule as the submission client is.
 
 ---
 
@@ -4153,7 +4165,8 @@ Fixed: `Reply` compares ordinally; a text with such a character among the digits
 reply code in front.
 
 ### D-21
-**Open.** **A bounce returned an internationalized message whose UTF-8 is in the header fields of
+**Closed** in [Vanaheimr/Hermod#541](https://github.com/Vanaheimr/Hermod/pull/541) (`26e50044`).
+**A bounce returned an internationalized message whose UTF-8 is in the header fields of
 its body parts as message/rfc822** (`DsnGenerator.cs:248`: UTF-8 is looked for in the header section
 only). RFC 6532 §3.7: a message is a "message/global message" if "it contains 8-bit UTF-8 header
 values", or if "it contains 8-bit UTF-8 values in the header fields of body parts"; RFC 6533 §4.2
@@ -4163,6 +4176,8 @@ message/global since D-13. Test:
 `A_returned_message_with_UTF_8_in_the_header_of_a_part_is_message_global`, two cases. Guard:
 `A_returned_message_with_UTF_8_in_the_text_of_a_part_is_message_rfc822`. With RET=HDRS only the
 header section is returned, which is US-ASCII here: text/rfc822-headers is right.
+
+Fixed: the parts are looked at as well, and such a message comes back as message/global.
 
 ---
 
