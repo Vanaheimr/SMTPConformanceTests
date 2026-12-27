@@ -340,7 +340,10 @@ and so has no header section (RFC 5322 §2.1); its line numbers refer to `e76e53
 section of a submitted message is a header field (RFC 6409 §8, RFC 5322 §2.2); its line numbers
 refer to `e54f66fb`, under `libs/Hermod/Hermod/SMTP/`. The ninety-eighth (S-94) asks whether the
 postmaster gets mail that fails SPF or DMARC (RFC 5321 §4.5.1); its line numbers refer to
-`a009c447`, under `libs/Hermod/Hermod/SMTP/`.
+`a009c447`, under `libs/Hermod/Hermod/SMTP/`. The ninety-ninth (C-32, O-40, D-21) asks whether a
+message is taken for an internationalized one when its UTF-8 is in the header fields of its body
+parts only (RFC 6532 §3.7, RFC 6531 §3.4, §3.5) - in the submission client, in the relay and in a
+bounce; its line numbers refer to `57833ade`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -348,7 +351,11 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [C-32](#c-32) | low | SMTPUTF8 | The submission client did not take a message for an internationalized one whose UTF-8 is in the header fields of its body parts - `filename="Übung.txt"`: it went without SMTPUTF8, and to a server that does not offer it | 6 |
+| [O-40](#o-40) | low | SMTPUTF8 | The relay did the same, and dropped the SMTPUTF8 the client had given the message | 6 |
+| [D-21](#d-21) | low | DSN | The bounce of such a message returned it as message/rfc822, not message/global | 3 |
 
 ### Closed
 
@@ -3154,6 +3161,29 @@ Fixed: i= must be a posit-number an `Int32` holds, and s= base64 of the SASL alp
 server-first-message with anything else is answered with "*", as one with m= or a nonce not
 of the client was.
 
+### C-32
+**Open.** **The submission client did not see an internationalized message whose UTF-8 is in the
+header fields of its body parts** (`SMTPSubmissionClient/SMTPSubmissionClient.cs:644`: the lines up
+to the first empty one are looked at, the header section of the message and no more). RFC 6532
+§3.7: a message is an internationalized one if "it contains 8-bit UTF-8 header values", or if "it
+contains 8-bit UTF-8 values in the header fields of body parts"; such messages "MUST only be
+transmitted as authorized by [RFC6531]". RFC 6531 §3.5: "An SMTPUTF8-aware SMTP client MUST NOT
+send an internationalized message to an SMTP server that does not support SMTPUTF8"; §3.4: "If the
+envelope or message being sent requires the capabilities of the SMTPUTF8 extension, the
+SMTPUTF8-aware SMTP client MUST supply the SMTPUTF8 parameter with the MAIL command". An
+attachment with `Content-Disposition: attachment; filename="Übung.txt"`, its name in UTF-8 as it
+is, goes to a server that never said it reads such a header, and to one that did without the
+parameter that tells it. RFC 6531 §3.6 has what a client needs to know it - to "parse all message
+header fields and MIME header fields [RFC2045] in the message body" -, and adds that the
+specification "does not require that the SMTPUTF8-aware SMTP client or server inspects the
+message". Hermod does inspect it, though not all of it, and concludes that the message needs
+nothing. `MimeAttachedMessage` looks at the parts too, since
+E-28 (`EMail/Mime/MimeEntity.cs:504`). Test: `UTF_8_in_the_header_of_a_part_needs_SMTPUTF8` - the
+file name of an attachment, the description of a part of a part, each to a server without SMTPUTF8
+and to one with it; a client that encodes the field passes as well. Guard:
+`UTF_8_in_the_text_of_a_part_needs_no_SMTPUTF8`, two cases - the UTF-8 text of a part, though it
+reads like a header field, stays 8BITMIME's (C-21).
+
 ---
 
 ## Outbound client (`SMTPOutboundClient`)
@@ -3817,6 +3847,22 @@ no host - a permanent failure, 553 with 5.1.7 for the reverse-path and 5.1.3 for
 3463 X.1.7, X.1.3) -, which covers `MailSender.SendDirectAsync` and the queue; `MailSender.SendAsync`
 does not queue such a message at all and throws an `ArgumentException`, as it does for a bad ENVID.
 
+### O-40
+**Open.** **The relay did not see an internationalized message whose UTF-8 is in the header fields
+of its body parts** (`SMTPOutboundClient.cs:976`, `:1484`: the envelope and the header section, up to
+the first CRLF CRLF). As C-32, with the rules there; and here the client has said what the message
+is: RFC 6531 §3.6, "The MAIL command parameter SMTPUTF8 asserts that a message is an
+internationalized message or the message being sent needs the SMTPUTF8 support". A message that came
+with `MAIL FROM:<app@client.example> BODY=8BITMIME SMTPUTF8` and an attachment named `Übung.txt` is
+relayed with `MAIL FROM:<app@client.example> BODY=8BITMIME`, to a next hop with SMTPUTF8 and to one
+without: the queue does not keep the parameter, and the relay looks for itself, at the header
+section only. Test: `UTF_8_in_the_header_of_a_part_is_relayed_with_SMTPUTF8_only`, four cases as for
+C-32. Guard: `UTF_8_in_the_text_of_a_part_is_relayed_without_SMTPUTF8`, two cases.
+
+What a fix has to weigh: programs that know nothing of SMTPUTF8 write such file names too, and
+their messages come without the parameter. A relay that takes every one of them for an
+internationalized message returns to its sender what a next hop without SMTPUTF8 has taken so far.
+
 ---
 
 ## DSN reports
@@ -4105,6 +4151,18 @@ an application's own text without. RFC 3461 §9.2: "An SMTP diagnostic-code is o
 
 Fixed: `Reply` compares ordinally; a text with such a character among the digits gets the
 reply code in front.
+
+### D-21
+**Open.** **A bounce returned an internationalized message whose UTF-8 is in the header fields of
+its body parts as message/rfc822** (`DsnGenerator.cs:248`: UTF-8 is looked for in the header section
+only). RFC 6532 §3.7: a message is a "message/global message" if "it contains 8-bit UTF-8 header
+values", or if "it contains 8-bit UTF-8 values in the header fields of body parts"; RFC 6533 §4.2
+has message/global for returning one. The message of O-40, refused by the next hop with 550, comes
+back in a part `Content-Type: message/rfc822`, where one with UTF-8 in its Subject is
+message/global since D-13. Test:
+`A_returned_message_with_UTF_8_in_the_header_of_a_part_is_message_global`, two cases. Guard:
+`A_returned_message_with_UTF_8_in_the_text_of_a_part_is_message_rfc822`. With RET=HDRS only the
+header section is returned, which is US-ASCII here: text/rfc822-headers is right.
 
 ---
 

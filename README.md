@@ -14,7 +14,12 @@ MetrologicalCBOR.NET, which Styx finds beside itself, are git submodules under
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-27, Hermod `57833ade`):** 2058 tests, **all pass**. A ninety-eighth round
+**State (2026-12-27, Hermod `57833ade`):** 2073 tests, 2063 pass, 10 fail. A ninety-ninth round
+asked whether a message is taken for an internationalized one when its UTF-8 is in the header
+fields of its body parts only - 15 tests, 3 findings: the submission client and the relay sent a
+message with an attachment named `Übung.txt` without SMTPUTF8, and to servers that do not offer it
+([C-32](FINDINGS.md#c-32), [O-40](FINDINGS.md#o-40)), and its bounce returned it as message/rfc822
+([D-21](FINDINGS.md#d-21)). A ninety-eighth round
 asked whether the postmaster gets mail that fails SPF or DMARC - 8 tests, 1 finding: it was refused
 with 550 like mail to anybody else, where a client on a DNS blocklist is let through
 ([S-94](FINDINGS.md#s-94)). Fixed in [#540](https://github.com/Vanaheimr/Hermod/pull/540). A ninety-seventh round
@@ -935,7 +940,8 @@ vectors, and the four Linux tools.
 | RFC 5322 §2.1, RFC 6409 §8, RFC 7489 §6.6.1: the body of a message that begins with an empty line read as its header section - by the checks of a submission, by DKIM and DMARC; two guards - lines of a body that read like fields are none, a message that begins with an empty line delivered as it came | 6 | 0 | ~~S-92~~ fixed |
 | RFC 5322 §2.2, §3.6.8, RFC 6409 §8, RFC 6532 §3: a submitted message with a line in its header section that is no header field; two guards - fields of every name RFC 5322 has go on as they are, a message from another server is not refused for such a line | 9 | 0 | ~~S-93~~ fixed |
 | RFC 5321 §4.5.1: mail to the postmaster that fails SPF with "-all" or DMARC with p=reject refused; a guard - for every other mailbox it stays refused | 8 | 0 | ~~S-94~~ fixed |
-| **Total** | **2058** | **0** | |
+| RFC 6532 §3.7, RFC 6531 §3.4, §3.5, RFC 6533 §4.2: UTF-8 in the header fields of the body parts only - the submission client, the relay and the bounce of such a message; guards - UTF-8 in the text of a part | 15 | 10 | C-32, O-40, D-21 |
+| **Total** | **2073** | **10** | |
 
 ## External test partners
 

@@ -54,13 +54,15 @@ public sealed partial class OutboundClientTests
     /// <param name="BeforeDelivery">A change to the queued message before the first attempt.</param>
     /// <param name="Config">The QueueProcessor's configuration.</param>
     /// <param name="Client">The relay's client; by default one for the next hop as its smart host, without credentials.</param>
+    /// <param name="Header">Further header fields of the message.</param>
     private static async Task<RelayRun> RelayThroughHermod(ScriptedSmtpServer     NextHop,
                                                            String                 MailFrom,
                                                            String[]               RcptTo,
                                                            String[]?              Body             = null,
                                                            Action<QueuedMail>?    BeforeDelivery   = null,
                                                            QueueProcessorConfig?  Config           = null,
-                                                           SMTPOutboundClient?    Client           = null)
+                                                           SMTPOutboundClient?    Client           = null,
+                                                           String[]?              Header           = null)
     {
 
         await using var hermod = await HermodSmtpServerFixture.StartAsync(new() { RequireAuthForRelay = false });
@@ -72,8 +74,9 @@ public sealed partial class OutboundClientTests
         foreach (var rcpt in RcptTo)
             replies.Add(await client.CommandAsync(rcpt));
 
-        var (_, final) = await client.DataAsync(RawSmtpClientExtensions.Message("app@client.example", "rcpt@outbound.test", marker,
-                                                                               Body ?? [ "hello" ]));
+        var message = RawSmtpClientExtensions.Message("app@client.example", "rcpt@outbound.test", marker, Body ?? [ "hello" ]);
+
+        var (_, final) = await client.DataAsync(String.Concat((Header ?? []).Select(field => field + "\r\n")) + message);
 
         Assume.That(replies.Select(reply => reply.Code).Append(final?.Code ?? 0), Is.All.EqualTo(250),
                     "Hermod takes the message\n" + client.Transcript);
