@@ -8,9 +8,9 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `a009c447`**
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `57833ade`**
 (Styx `47306f84`, MetrologicalCBOR.NET `b04572d8`), which closes every finding of all
-ninety-seven rounds and of the follow-up E-14 to E-16. The second round (S-18 and on,
+ninety-eight rounds and of the follow-up E-14 to E-16. The second round (S-18 and on,
 C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -348,9 +348,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [S-94](#s-94) | low | server | Mail to the postmaster that fails SPF with "-all", or DMARC with p=reject, was refused with 550, where RFC 5321 §4.5.1 expects "every reasonable effort to accept mail directed to Postmaster from any other system on the Internet"; a client a DNS blocklist names is let through to the postmaster | 8 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -458,6 +456,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [S-91](#s-91) | medium | server | A message whose first line begins with white space continued the last field the server put on top of it: its sender wrote on in the server's own Received line - a clause, a second date -, behind the "true" of X-DMARC-Quarantine, and behind the Message-ID given to a submission, where RFC 5321 §4.4 has the Received line "MUST be structured as follows", its date-time the last of it | 6 | [Vanaheimr/Hermod#534](https://github.com/Vanaheimr/Hermod/pull/534) |
 | [S-92](#s-92) | medium | server | The body of a message that begins with an empty line was read as its header section: a signed message of somebody else, an empty line put in front, was dkim=pass and dmarc=pass with a header.from, and a submission without a From was relayed, where RFC 5322 §2.1 has the body "separated from the header section by an empty line", and what follows the first one is body | 6 | [Vanaheimr/Hermod#535](https://github.com/Vanaheimr/Hermod/pull/535) |
 | [S-93](#s-93) | low | server | A submitted message with a line in its header section that is no header field - no colon, `X Tag: a`, `X-Übung: b`, `: d`, the "From " line of an mbox file - was relayed with it, where RFC 5322 §2.2 has a field name of printable US-ASCII characters and a colon after it; a reader that takes such a line for the end of the header finds no From below it | 9 | [Vanaheimr/Hermod#538](https://github.com/Vanaheimr/Hermod/pull/538) |
+| [S-94](#s-94) | low | server | Mail to the postmaster that fails SPF with "-all", or DMARC with p=reject, was refused with 550, where RFC 5321 §4.5.1 expects "every reasonable effort to accept mail directed to Postmaster from any other system on the Internet"; a client a DNS blocklist names is let through to the postmaster | 8 | [Vanaheimr/Hermod#540](https://github.com/Vanaheimr/Hermod/pull/540) |
 | [C-10](#c-10) | low | client | PIPELINING and CHUNKING were never used | 2 | [Vanaheimr/Hermod#127](https://github.com/Vanaheimr/Hermod/pull/127) |
 | [O-1](#o-1) | **high** | outbound | Every reply but EHLO's was read as one line: a multi-line reply shifted all that followed | 5 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
 | [O-2](#o-2) | **high** | outbound | A recipient the next hop refused disappeared: no bounce, no retry | 2 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
@@ -744,7 +743,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 1075 tests for these are part of the merge gate now; the observations the first
+The 1081 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -2611,7 +2610,7 @@ other servers is delivered as it came, and a message that goes to an `IMailSubmi
 application is not checked.
 
 ### S-94
-**Open.** **The postmaster did not get mail that fails SPF or DMARC** (`SMTPSession.cs:1683`: an
+**Closed** in [Vanaheimr/Hermod#540](https://github.com/Vanaheimr/Hermod/pull/540) (`111b22e3`). **The postmaster did not get mail that fails SPF or DMARC** (`SMTPSession.cs:1683`: an
 SPF "fail" without an aligned signature is 550 5.7.23, `:1721`: a DMARC "fail" under p=reject is
 550 5.7.1 - whoever the recipient is; `:1158` lets a client a DNS blocklist names through to the
 postmaster, "who must be reachable even for it"). RFC 5321 §4.5.1: "SMTP systems are expected to
@@ -2633,6 +2632,12 @@ stays. A message to the postmaster and to somebody else has one reply for both, 
 
 Seen beside it, and no finding: the 550 of DMARC names the domain of the reverse-path - "DMARC
 policy violation: client.example has p=reject" - where the policy is the author's domain's.
+
+Fixed: a message for the postmaster alone is taken, and its Authentication-Results say what SPF and
+DMARC found. Under p=reject it is marked X-DMARC-Quarantine, as one under p=quarantine is, and the
+aggregate report has it as "quarantine" for the reason "local_policy". With another recipient beside
+the postmaster it is refused as before, and so is one to be relayed to the postmaster of another
+server. The 550 of DMARC names the domain whose policy it is.
 
 ---
 

@@ -2,7 +2,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.DNS;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -72,8 +71,7 @@ public sealed class PostmasterAuthenticationTests : HermodServerTestBase
 
         TestCaseData Case(String Name, String Helo, String MailFrom, String Author, String RcptTo, String Result)
             => new TestCaseData(Helo, MailFrom, Author, RcptTo, Result).SetName($"The postmaster gets mail that fails {Name}")
-                                                                       .SetProperty("Finding", "S-94")
-                                                                       .SetCategory(TestCategories.KnownIssue);
+                                                                       .SetProperty("Finding", "S-94");
 
         yield return Case("SPF",                                    "client.example",   $"admin@{SpfDomain}",  $"admin@{SpfDomain}",    "postmaster@hermod.test",      "spf=fail");
         yield return Case("SPF: without a domain",                  "client.example",   $"admin@{SpfDomain}",  $"admin@{SpfDomain}",    "Postmaster",                  "spf=fail");
