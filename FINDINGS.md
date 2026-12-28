@@ -8,8 +8,8 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `6ec2c5d4`**
-(Styx `47306f84`, MetrologicalCBOR.NET `b04572d8`), which closes every finding of all
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `a8222d4e`**
+(Styx `47306f84`, MetrologicalCBOR.NET `b04572d8`, TOTP.NET `e19a7f1c`), which closes every finding of all
 hundred and one rounds and of the follow-up E-14 to E-16. The second round (S-18 and on,
 C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and

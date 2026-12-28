@@ -8,13 +8,13 @@ Conformance and interoperability tests for the SMTP stack of
 `SMTPServer`/`SMTPSession` (MTA, submission and implicit-TLS ports) and the
 `SMTPSubmissionClient` — judged against the RFCs, not against Hermod itself.
 
-Same shape as the sibling suites (DNS, NTS, SSH, HTTP/1…3): Hermod, Styx and
-MetrologicalCBOR.NET, which Styx finds beside itself, are git submodules under
-`libs/`, the tests build against exactly the pinned
+Same shape as the sibling suites (DNS, NTS, SSH, HTTP/1…3): Hermod, Styx, and
+MetrologicalCBOR.NET and TOTP.NET, which Styx and Hermod find beside themselves,
+are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-28, Hermod `6ec2c5d4`):** 2122 tests, 2108 pass, 14 fail. A hundred and second round
+**State (2026-12-28, Hermod `a8222d4e`):** 2122 tests, 2108 pass, 14 fail. A hundred and second round
 asked what is left of a message when the relay crashes or is stopped right after an attempt - 16
 tests, 2 findings: a recipient refused for now, beside one that was accepted, was forgotten, neither
 tried again nor reported ([O-41](FINDINGS.md#o-41)), and a bounce that was still to be written never
