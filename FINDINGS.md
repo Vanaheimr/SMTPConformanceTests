@@ -349,7 +349,10 @@ one without SMTPUTF8, without 8BITMIME or without BINARYMIME (RFC 6533 §4.5, RF
 §6.1); its line numbers refer to `48b0e6c2`, under `libs/Hermod/Hermod/SMTP/`. The hundred and
 first (D-24, D-25) asks whose words a report has in its Diagnostic-Code - those of the next hop,
 which Remote-MTA names, or the relay's own (RFC 3464 §2.3.5, §2.3.6, RFC 3461 §9.2); its line
-numbers refer to `d9cbee34`, under `libs/Hermod/Hermod/SMTP/`.
+numbers refer to `d9cbee34`, under `libs/Hermod/Hermod/SMTP/`. The hundred and second (O-41, D-26)
+asks what is left of a message when the relay ends between two writes of what follows an attempt -
+a crash, or an operator who stops it (RFC 5321 §6.1, RFC 3461 §5.2.2); its line numbers refer to
+`6ec2c5d4`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -357,7 +360,10 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [O-41](#o-41) | medium | outbound | A recipient refused for now, of a message another recipient of which was accepted or refused for good, was forgotten when the relay crashed or was stopped right after the attempt: no retry, no bounce | 5 |
+| [D-26](#d-26) | medium | DSN | A bounce, or a "relayed" or "delivered" DSN, was never written when the relay crashed or was stopped right after the attempt: the message counted as done before its report was queued | 11 |
 
 ### Closed
 
@@ -3885,6 +3891,25 @@ parameter, or fails for good with 5.6.7. One that came without it goes with the 
 next hop offers it, and to any other as it came. `MailSender` sends what its own application wrote,
 and is held to the rule as the submission client is.
 
+### O-41
+**Open.** **A recipient refused for now is forgotten when the relay ends right after the attempt**
+(`QueueProcessor.cs:508`, `:528`: the message is noted as delivered, or as failed, and only then are
+the recipients refused for now queued again, as a message of their own). RFC 5321 §6.1: a server that
+accepts a message "MUST NOT lose the message for frivolous reasons, such as because the host later
+crashes". Of a message to `here@` and `later@`, the next hop takes the first and answers the second
+with 450. The queue moves the message to `queue/delivered`, without its content; a host that crashes
+now has nothing left for `later@`: no message to try again, no report, and the message's own entry
+says "Delivered".
+
+It takes no crash: `QueueProcessor.StopAsync` (`:138`) cancels the token all of these writes are given,
+and does not wait for the deliveries under way (`:201`, `:277`). Stopped there, the relay does not
+write what is left. Test: `A_recipient_refused_for_now_survives_the_end_of_the_relay`, three cases - a
+crash after one recipient was accepted, or refused for good, and the other refused for now; the relay
+stopped in the first of these. A crash is a copy of the queue's directory after a write, opened as a
+new `FileMailQueue`; after every write of the attempt, each recipient something is owed for has to
+have the message waiting, or a report on it. Guards: all recipients refused for now, and a mail store
+that failed - the message stays one entry.
+
 ---
 
 ## DSN reports
@@ -4294,6 +4319,26 @@ now, EHLO, EHLO inside TLS, AUTH.
 
 Fixed: these replies are transcribed as those to MAIL, RCPT and the message are. And the reply to
 the end of the message is judged by its last line, no longer by its first.
+
+### D-26
+**Open.** **A report is never written when the relay ends right after the attempt**
+(`QueueProcessor.cs:470` and `:472`, `:437` and `:439`, `:369` and `:371`, `:671` and `:673`, `:508` and
+`:514`, `:414` and `:421`, `:423`: the message is noted as failed or delivered, then the report is
+queued). RFC 5321 §6.1: "If there is a delivery failure after acceptance of a message, the
+receiver-SMTP MUST formulate and mail a notification message". RFC 3461 §5.2.2 (b): "the client MUST
+issue a "relayed" DSN for that recipient", if NOTIFY had SUCCESS and the next hop has no DSN. A relay
+that crashes between the two, or is stopped there (see [O-41](#o-41)), does not come back to it: when
+the queue is opened again, a message in `queue/failed` or `queue/delivered` is done, and its sender
+learns nothing. With several recipients refused, each has a bounce of its own, and the later ones are
+lost with a crash after the first. Test: `A_report_owed_to_the_sender_survives_the_end_of_the_relay`,
+eight cases of a crash - one recipient refused, one of two, two of three, refused for now for the last
+time, a mail store that failed for the last time, a message held back until its time was up, a
+"relayed" and a "delivered" DSN - and three of a relay that is stopped.
+
+What a fix has to weigh: with the report queued first, a crash between the two leaves the message
+waiting as well, and it is tried once more - those who have it get it twice, and the sender gets a
+second report. §6.1 prefers that to losing one, but a queue entry that says which recipients are
+done would need neither.
 
 ---
 
