@@ -14,7 +14,11 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-28, Hermod `2b27203f`):** 2122 tests, **all pass**. A hundred and second round
+**State (2026-12-29, Hermod `2b27203f`):** 2134 tests, 2126 pass, 8 fail. A hundred and third round
+asked when a recipient refused for now is tried again, and given up on, if the next hop took the other
+recipients of the message or refused them for good - 12 tests, 2 findings: it was tried again at once,
+or after a minute, not after the retry interval ([O-42](FINDINGS.md#o-42)), and once more when the
+operator's limits were used up ([O-43](FINDINGS.md#o-43)). The hundred and second round
 asked what is left of a message when the relay crashes or is stopped right after an attempt - 16
 tests, 2 findings: a recipient refused for now, beside one that was accepted, was forgotten, neither
 tried again nor reported ([O-41](FINDINGS.md#o-41)), and a bounce that was still to be written never
@@ -957,7 +961,8 @@ vectors, and the four Linux tools.
 | RFC 6533 §4.5, RFC 6522 §3, RFC 5321 §6.1: a report to a server without SMTPUTF8, without 8BITMIME, without BINARYMIME; guards - a server that offers them, a report in US-ASCII | 14 | 0 | ~~D-22, D-23~~ fixed |
 | RFC 3464 §2.3.5, §2.3.6, RFC 3461 §9.2: a report on what the relay found out itself - an extension or TLS missing at the next hop, a host never connected to -, and on a session refused in several lines; guards - refusals of the next hop, named and transcribed | 19 | 0 | ~~D-24, D-25~~ fixed |
 | RFC 5321 §6.1, RFC 3461 §5.2.2: the relay crashes, or is stopped, between two writes of what follows an attempt - a recipient refused for now, a bounce, a "relayed" or "delivered" DSN; guards - a message that stays one entry of the queue | 16 | 0 | ~~O-41, D-26~~ fixed |
-| **Total** | **2122** | **0** | |
+| RFC 5321 §4.5.4.1: a recipient refused for now beside one that was accepted or refused for good - the retry interval, the operator's limits; guards - no other recipient, more recipients than the next hop takes in a transaction (§4.5.3.1.8) | 12 | 8 | O-42, O-43 |
+| **Total** | **2134** | **8** | |
 
 ## External test partners
 

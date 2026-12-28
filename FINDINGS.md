@@ -352,7 +352,10 @@ which Remote-MTA names, or the relay's own (RFC 3464 §2.3.5, §2.3.6, RFC 3461 
 numbers refer to `d9cbee34`, under `libs/Hermod/Hermod/SMTP/`. The hundred and second (O-41, D-26)
 asks what is left of a message when the relay ends between two writes of what follows an attempt -
 a crash, or an operator who stops it (RFC 5321 §6.1, RFC 3461 §5.2.2); its line numbers refer to
-`6ec2c5d4`, under `libs/Hermod/Hermod/SMTP/`.
+`6ec2c5d4`, under `libs/Hermod/Hermod/SMTP/`. The hundred and third (O-42, O-43) asks when a recipient
+refused for now is tried again, and when it is given up on, if the next hop took the other recipients
+of the message or refused them for good (RFC 5321 §4.5.4.1); its line numbers refer to `2b27203f`,
+under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -360,7 +363,10 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [O-42](#o-42) | medium | outbound | A recipient refused for now, of a message another recipient of which was accepted or refused for good, was tried again at once, or after a minute, not after the retry interval | 7 |
+| [O-43](#o-43) | low | outbound | Such a recipient was tried once more when the attempts or the time in the queue the operator allows were used up | 5 |
 
 ### Closed
 
@@ -3914,6 +3920,41 @@ Fixed: the message for the recipients refused for now is queued first, and the a
 last. `StopAsync` waits for the deliveries under way, and what follows an attempt is written whether
 the relay is stopping or not. An attempt the stop itself cut short does not count: the message is
 due again when the relay starts.
+
+### O-42
+**Open.** **A recipient refused for now beside another is tried again at once**
+(`QueueProcessor.cs:584` and `:587`: the recipients refused for now are queued as a message of their
+own, with a `NextRetry` in half an hour - but as a new message, `FileMailQueue.cs:234`, and
+`ConsumeNewMailsAsync`, `:192` to `:214`, tries a new message without a look at its `NextRetry`). RFC
+5321 §4.5.4.1: "The sender MUST delay retrying a particular destination after one attempt has failed.
+In general, the retry interval SHOULD be at least 30 minutes". Of a message to `here@` and `later@`, the
+next hop takes the first and answers the second with 450. With no cooldown per domain, `later@` is
+tried again in the same second. By default the cooldown is a minute: the message is deferred by it
+(`:200`), and the half hour, or whatever `RetryIntervals` says, is overwritten with that minute. A
+next hop that greylists gets the retry before the time it asks for, and the one after that waits an
+hour, the second interval: the first is never used. Test:
+`A_recipient_refused_for_now_beside_another_waits_for_its_retry`, five cases - the other recipient
+accepted, or refused for good; the default configuration; a greylisted recipient; an interval of three
+hours.
+
+Guards: both recipients refused for now - the message stays one entry, and waits -, and
+`Recipients_over_the_limit_of_the_next_hop_go_in_the_next_transactions`: 250 recipients, of whom the
+next hop takes 100 in a transaction and answers the others with `452 4.5.3`. RFC 5321 §4.5.3.1.8 has a
+client "be prepared to transmit in 100-recipient "chunks"", and RFC 3463 §3.6 has it that X.5.3 "should
+normally result in the segmentation of the message into two". That reply says nothing of the recipient,
+and a fix that lets the third chunk wait an hour and a half would be none.
+
+### O-43
+**Open.** **The operator's limits do not hold for a recipient refused for now beside another**
+(`QueueProcessor.cs:577` to `:587`: queued again without asking `ShouldGiveUp`, as `:503` and `:427`
+do). RFC 5321 §4.5.4.1: "Retries continue until the message is transmitted or the sender gives up";
+"The parameters to the retry algorithm MUST be configurable." With `MaxRetries` 1, or with
+`GiveUpAfter` over, `later@` is tried once more, and only then bounced. That comes at once today, for
+O-42; when the retry waits for its interval, it is about a day after the time the sender was told in the
+Will-Retry-Until of a "delayed" DSN. Test:
+`A_recipient_refused_for_now_for_the_last_time_is_bounced`, three cases - one attempt allowed, the other
+recipient accepted or refused for good; the give-up time over. Guards: the same limits for a message
+with no other recipient.
 
 ---
 
