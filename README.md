@@ -14,11 +14,11 @@ MetrologicalCBOR.NET, which Styx finds beside itself, are git submodules under
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-27, Hermod `d9cbee34`):** 2106 tests, 2091 pass, 15 fail. A hundred and first round
+**State (2026-12-28, Hermod `6ec2c5d4`):** 2106 tests, **all pass**. A hundred and first round
 asked whose words a report has in its Diagnostic-Code - 19 tests, 2 findings: what the relay found
 out itself, a next hop without 8BITMIME or without STARTTLS, was reported as an SMTP reply of that
 host ([D-24](FINDINGS.md#d-24)), and a reply of several lines that refused the session was put on
-one line ([D-25](FINDINGS.md#d-25)). The hundredth round
+one line ([D-25](FINDINGS.md#d-25)). Fixed in [#545](https://github.com/Vanaheimr/Hermod/pull/545). The hundredth round
 asked whether a report gets back to a server that takes less than the message needed - 14 tests,
 2 findings: a returned message with UTF-8 in its header fields went back unencoded to a server
 without SMTPUTF8 ([D-22](FINDINGS.md#d-22)), and a report with 8-bit text or a line of more than
@@ -951,8 +951,8 @@ vectors, and the four Linux tools.
 | RFC 5321 §4.5.1: mail to the postmaster that fails SPF with "-all" or DMARC with p=reject refused; a guard - for every other mailbox it stays refused | 8 | 0 | ~~S-94~~ fixed |
 | RFC 6532 §3.7, RFC 6531 §3.4, §3.5, RFC 6533 §4.2: UTF-8 in the header fields of the body parts only - the submission client, the relay and the bounce of such a message; guards - UTF-8 in the text of a part | 15 | 0 | ~~C-32, O-40, D-21~~ fixed |
 | RFC 6533 §4.5, RFC 6522 §3, RFC 5321 §6.1: a report to a server without SMTPUTF8, without 8BITMIME, without BINARYMIME; guards - a server that offers them, a report in US-ASCII | 14 | 0 | ~~D-22, D-23~~ fixed |
-| RFC 3464 §2.3.5, §2.3.6, RFC 3461 §9.2: a report on what the relay found out itself - an extension or TLS missing at the next hop, a host never connected to -, and on a session refused in several lines; guards - refusals of the next hop, named and transcribed | 19 | 15 | D-24, D-25 |
-| **Total** | **2106** | **15** | |
+| RFC 3464 §2.3.5, §2.3.6, RFC 3461 §9.2: a report on what the relay found out itself - an extension or TLS missing at the next hop, a host never connected to -, and on a session refused in several lines; guards - refusals of the next hop, named and transcribed | 19 | 0 | ~~D-24, D-25~~ fixed |
+| **Total** | **2106** | **0** | |
 
 ## External test partners
 

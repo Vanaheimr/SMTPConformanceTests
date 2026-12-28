@@ -6,7 +6,6 @@ using NUnit.Framework;
 using org.GraphDefined.Vanaheimr.Hermod.DNS;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.Scripted;
 
@@ -109,8 +108,7 @@ public sealed partial class OutboundClientTests
 
         TestCaseData Case(String Name, Func<ReportedAttempt> Attempt)
             => new TestCaseData(Attempt).SetName($"The report does not put the relay's words into the next hop's mouth: {Name}")
-                                        .SetProperty("Finding", "D-24")
-                                        .SetCategory(TestCategories.KnownIssue);
+                                        .SetProperty("Finding", "D-24");
 
         yield return Case("no 8BITMIME for 8-bit text",
                           () => new (new SmtpServerScript { Extensions = Without8BitMime },
@@ -177,7 +175,6 @@ public sealed partial class OutboundClientTests
 
     [Test(Description = "RFC 3464 §2.3.5: the Remote-MTA field \"MUST NOT be included if no remote MTA was involved in the attempted delivery of the message to that recipient\" - the lookup of the TLSA records of the next hop fails (RFC 7672 §2.1.2), and it is never connected to")]
     [Property("Finding", "D-24")]
-    [Category(TestCategories.KnownIssue)]
     public async Task A_next_hop_that_was_never_connected_to_is_not_named_as_Remote_MTA()
     {
 
@@ -240,8 +237,7 @@ public sealed partial class OutboundClientTests
 
         TestCaseData Case(String Name, Func<ReportedAttempt> Attempt, String Reply)
             => new TestCaseData(Attempt, Reply).SetName($"A session refused in several lines is transcribed line by line: {Name}")
-                                               .SetProperty("Finding", "D-25")
-                                               .SetCategory(TestCategories.KnownIssue);
+                                               .SetProperty("Finding", "D-25");
 
         yield return Case("the greeting",
                           () => new (new SmtpServerScript { Greeting = MultiLineSession }),                                   MultiLineSession);

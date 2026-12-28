@@ -8,9 +8,9 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `d9cbee34`**
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `6ec2c5d4`**
 (Styx `47306f84`, MetrologicalCBOR.NET `b04572d8`), which closes every finding of all
-one hundred rounds and of the follow-up E-14 to E-16. The second round (S-18 and on,
+hundred and one rounds and of the follow-up E-14 to E-16. The second round (S-18 and on,
 C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -357,10 +357,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [D-24](#d-24) | low | DSN | What the relay found out itself - no 8BITMIME, no STARTTLS, a certificate it does not trust - was reported as an SMTP reply of the next hop, named in Remote-MTA; once of one it had never connected to | 14 |
-| [D-25](#d-25) | low | DSN | A reply of several lines to the connection, EHLO or AUTH was put on one line in Diagnostic-Code, its reply codes after the first left out | 5 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -555,6 +552,8 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [D-21](#d-21) | low | DSN | The bounce of a message with UTF-8 in the header fields of its body parts only returned it as message/rfc822, not message/global | 3 | [Vanaheimr/Hermod#541](https://github.com/Vanaheimr/Hermod/pull/541) |
 | [D-22](#d-22) | low | DSN | A returned message with UTF-8 in its header fields went back in 8bit to a server without SMTPUTF8, where RFC 6533 §4.5 has it encoded | 6 | [Vanaheimr/Hermod#542](https://github.com/Vanaheimr/Hermod/pull/542) |
 | [D-23](#d-23) | medium | DSN | A report that was 8-bit or had a line of more than 998 octets - from the returned message, a UTF-8 address or a UTF-8 reply - was lost at a server without 8BITMIME or BINARYMIME: the sender did not learn that the message had failed | 8 | [Vanaheimr/Hermod#542](https://github.com/Vanaheimr/Hermod/pull/542) |
+| [D-24](#d-24) | low | DSN | What the relay found out itself - no 8BITMIME, no STARTTLS, a certificate it does not trust - was reported as an SMTP reply of the next hop, named in Remote-MTA; once of one it had never connected to | 14 | [Vanaheimr/Hermod#545](https://github.com/Vanaheimr/Hermod/pull/545) |
+| [D-25](#d-25) | low | DSN | A reply of several lines to the connection, EHLO or AUTH was put on one line in Diagnostic-Code, its reply codes after the first left out | 5 | [Vanaheimr/Hermod#545](https://github.com/Vanaheimr/Hermod/pull/545) |
 | [M-1](#m-1) | **high** | MTA-STS | `*.example.com` matched `example.com` and `foo.bar.example.com` | 7 | [Vanaheimr/Hermod#135](https://github.com/Vanaheimr/Hermod/pull/135) |
 | [M-2](#m-2) | medium | MTA-STS | Any TXT record containing "v=STSv1" announced a policy | 7 | [Vanaheimr/Hermod#135](https://github.com/Vanaheimr/Hermod/pull/135) |
 | [M-3](#m-3) | medium | MTA-STS | A policy needed only a mode; enforce without mx allowed every MX | 8 | [Vanaheimr/Hermod#135](https://github.com/Vanaheimr/Hermod/pull/135) |
@@ -760,7 +759,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 1099 tests for these are part of the merge gate now; the observations the first
+The 1114 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -4245,7 +4244,8 @@ it to fold at, which has to be 7bit and is still not delivered; and the reports 
 Hermod queued, which are not marked as such.
 
 ### D-24
-**Open.** **What the relay found out itself is reported as a reply of the next hop**
+**Closed** in [Vanaheimr/Hermod#545](https://github.com/Vanaheimr/Hermod/pull/545) (`b6f9e1b3`).
+**What the relay found out itself is reported as a reply of the next hop**
 (`BounceHandler.cs:342`: whatever has a reply code is "smtp;" and gets the Remote-MTA of the result;
 `SMTPOutboundClient.cs:1045`, for one: a code and a text of the relay's own, with the name of the next
 hop). RFC 3464 §2.3.6: "When interpreting a DSN, the presence of a Remote-MTA field indicates that
@@ -4274,8 +4274,13 @@ a type of the relay's own, "X-Hermod", without a Remote-MTA, is what it writes a
 connection that failed. Postfix 3.10 has the same two forms in its `bounce`:
 `Diagnostic-Code: %s; %s` and, with its own name, `Diagnostic-Code: X-%s; %s`.
 
+Fixed: a result says whether the relay found it out itself (`SendResult.OwnFinding`), and such a one
+is reported as "X-Hermod;" without a Remote-MTA; the Status is what it was. So are a null MX and a
+domain that does not exist, which were "smtp; 556 ..." without a Remote-MTA before.
+
 ### D-25
-**Open.** **A session refused in several lines is transcribed as one**
+**Closed** in [Vanaheimr/Hermod#545](https://github.com/Vanaheimr/Hermod/pull/545) (`b6f9e1b3`).
+**A session refused in several lines is transcribed as one**
 (`SMTPOutboundClient.cs:779`, `:797`, `:940`, `:998`: the reply as `SMTPReply.ToString` has it, "as a
 one-line reply would read"). What D-16 was for the replies to MAIL, RCPT, DATA and the message still
 holds for those before them. RFC 3461 §9.2: "For
@@ -4286,6 +4291,9 @@ https://mx.outbound.test/why` is written `smtp; 554 5.7.1 no SMTP service for yo
 https://mx.outbound.test/why`, a line the next hop never sent. Test:
 `A_session_refused_in_several_lines_is_transcribed_line_by_line` - the greeting, for good and for
 now, EHLO, EHLO inside TLS, AUTH.
+
+Fixed: these replies are transcribed as those to MAIL, RCPT and the message are. And the reply to
+the end of the message is judged by its last line, no longer by its first.
 
 ---
 
