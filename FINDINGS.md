@@ -8,9 +8,9 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `a8222d4e`**
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `2b27203f`**
 (Styx `47306f84`, MetrologicalCBOR.NET `b04572d8`, TOTP.NET `e19a7f1c`), which closes every finding of all
-hundred and one rounds and of the follow-up E-14 to E-16. The second round (S-18 and on,
+hundred and two rounds and of the follow-up E-14 to E-16. The second round (S-18 and on,
 C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -360,10 +360,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [O-41](#o-41) | medium | outbound | A recipient refused for now, of a message another recipient of which was accepted or refused for good, was forgotten when the relay crashed or was stopped right after the attempt: no retry, no bounce | 5 |
-| [D-26](#d-26) | medium | DSN | A bounce, or a "relayed" or "delivered" DSN, was never written when the relay crashed or was stopped right after the attempt: the message counted as done before its report was queued | 11 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -513,6 +510,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [O-38](#o-38) | medium | outbound | A delivery that failed with an error - a mail store that cannot take the message - was never given up on: deferred past the give-up time, the sender never told | 1 | [Vanaheimr/Hermod#413](https://github.com/Vanaheimr/Hermod/pull/413) |
 | [O-39](#o-39) | medium | outbound | The relay put an envelope address with CR LF into MAIL and RCPT as it was: `you\r\nRCPT TO:<postmaster>...` named the next hop a second recipient; a bare LF and an HT went on the wire too | 4 | [Vanaheimr/Hermod#448](https://github.com/Vanaheimr/Hermod/pull/448) |
 | [O-40](#o-40) | low | SMTPUTF8 | The relay did not take a message for an internationalized one whose UTF-8 is in the header fields of its body parts only, and dropped the SMTPUTF8 the client had given it | 6 | [Vanaheimr/Hermod#541](https://github.com/Vanaheimr/Hermod/pull/541) |
+| [O-41](#o-41) | medium | outbound | A recipient refused for now, of a message another recipient of which was accepted or refused for good, was forgotten when the relay crashed or was stopped right after the attempt: no retry, no bounce | 5 | [Vanaheimr/Hermod#548](https://github.com/Vanaheimr/Hermod/pull/548) |
 | [C-11](#c-11) | low | client | One refused recipient stopped the message for all | 1 | [Vanaheimr/Hermod#131](https://github.com/Vanaheimr/Hermod/pull/131) |
 | [C-12](#c-12) | medium | SCRAM client | A 235 without the server-final-message was taken as success: the server never proved it knows the password | 1 | [Vanaheimr/Hermod#284](https://github.com/Vanaheimr/Hermod/pull/284) |
 | [C-13](#c-13) | low | SCRAM client | The client did not normalize the password (SASLprep) | 1 | [Vanaheimr/Hermod#284](https://github.com/Vanaheimr/Hermod/pull/284) |
@@ -560,6 +558,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [D-23](#d-23) | medium | DSN | A report that was 8-bit or had a line of more than 998 octets - from the returned message, a UTF-8 address or a UTF-8 reply - was lost at a server without 8BITMIME or BINARYMIME: the sender did not learn that the message had failed | 8 | [Vanaheimr/Hermod#542](https://github.com/Vanaheimr/Hermod/pull/542) |
 | [D-24](#d-24) | low | DSN | What the relay found out itself - no 8BITMIME, no STARTTLS, a certificate it does not trust - was reported as an SMTP reply of the next hop, named in Remote-MTA; once of one it had never connected to | 14 | [Vanaheimr/Hermod#545](https://github.com/Vanaheimr/Hermod/pull/545) |
 | [D-25](#d-25) | low | DSN | A reply of several lines to the connection, EHLO or AUTH was put on one line in Diagnostic-Code, its reply codes after the first left out | 5 | [Vanaheimr/Hermod#545](https://github.com/Vanaheimr/Hermod/pull/545) |
+| [D-26](#d-26) | medium | DSN | A bounce, or a "relayed" or "delivered" DSN, was never written when the relay crashed or was stopped right after the attempt: the message counted as done before its report was queued | 11 | [Vanaheimr/Hermod#548](https://github.com/Vanaheimr/Hermod/pull/548) |
 | [M-1](#m-1) | **high** | MTA-STS | `*.example.com` matched `example.com` and `foo.bar.example.com` | 7 | [Vanaheimr/Hermod#135](https://github.com/Vanaheimr/Hermod/pull/135) |
 | [M-2](#m-2) | medium | MTA-STS | Any TXT record containing "v=STSv1" announced a policy | 7 | [Vanaheimr/Hermod#135](https://github.com/Vanaheimr/Hermod/pull/135) |
 | [M-3](#m-3) | medium | MTA-STS | A policy needed only a mode; enforce without mx allowed every MX | 8 | [Vanaheimr/Hermod#135](https://github.com/Vanaheimr/Hermod/pull/135) |
@@ -765,7 +764,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 1114 tests for these are part of the merge gate now; the observations the first
+The 1128 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -3892,7 +3891,8 @@ next hop offers it, and to any other as it came. `MailSender` sends what its own
 and is held to the rule as the submission client is.
 
 ### O-41
-**Open.** **A recipient refused for now is forgotten when the relay ends right after the attempt**
+**Closed** in [Vanaheimr/Hermod#548](https://github.com/Vanaheimr/Hermod/pull/548) (`ac36766a`).
+**A recipient refused for now is forgotten when the relay ends right after the attempt**
 (`QueueProcessor.cs:508`, `:528`: the message is noted as delivered, or as failed, and only then are
 the recipients refused for now queued again, as a message of their own). RFC 5321 §6.1: a server that
 accepts a message "MUST NOT lose the message for frivolous reasons, such as because the host later
@@ -3909,6 +3909,11 @@ stopped in the first of these. A crash is a copy of the queue's directory after 
 new `FileMailQueue`; after every write of the attempt, each recipient something is owed for has to
 have the message waiting, or a report on it. Guards: all recipients refused for now, and a mail store
 that failed - the message stays one entry.
+
+Fixed: the message for the recipients refused for now is queued first, and the attempt is noted
+last. `StopAsync` waits for the deliveries under way, and what follows an attempt is written whether
+the relay is stopping or not. An attempt the stop itself cut short does not count: the message is
+due again when the relay starts.
 
 ---
 
@@ -4321,7 +4326,8 @@ Fixed: these replies are transcribed as those to MAIL, RCPT and the message are.
 the end of the message is judged by its last line, no longer by its first.
 
 ### D-26
-**Open.** **A report is never written when the relay ends right after the attempt**
+**Closed** in [Vanaheimr/Hermod#548](https://github.com/Vanaheimr/Hermod/pull/548) (`ac36766a`).
+**A report is never written when the relay ends right after the attempt**
 (`QueueProcessor.cs:470` and `:472`, `:437` and `:439`, `:369` and `:371`, `:671` and `:673`, `:508` and
 `:514`, `:414` and `:421`, `:423`: the message is noted as failed or delivered, then the report is
 queued). RFC 5321 §6.1: "If there is a delivery failure after acceptance of a message, the
@@ -4335,10 +4341,11 @@ eight cases of a crash - one recipient refused, one of two, two of three, refuse
 time, a mail store that failed for the last time, a message held back until its time was up, a
 "relayed" and a "delivered" DSN - and three of a relay that is stopped.
 
-What a fix has to weigh: with the report queued first, a crash between the two leaves the message
-waiting as well, and it is tried once more - those who have it get it twice, and the sender gets a
-second report. §6.1 prefers that to losing one, but a queue entry that says which recipients are
-done would need neither.
+Fixed: every report is queued before the message is noted as failed or delivered, and a stopped relay
+writes them before it ends. What that costs: a crash between the two leaves the message waiting as
+well, and it is tried once more - those who have it get it twice, and the sender may get a second
+report. §6.1 prefers that to losing one; a queue entry that says which recipients are done would need
+neither.
 
 ---
 

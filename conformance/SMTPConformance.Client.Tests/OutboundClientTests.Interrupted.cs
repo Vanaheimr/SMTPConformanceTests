@@ -6,7 +6,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.Scripted;
 
@@ -308,13 +307,13 @@ public sealed partial class OutboundClientTests
     {
 
         yield return Interrupted("one recipient accepted, one refused for now", "O-41", false,
-                                 () => new (ByName, [ Here, Later ], [ Later ])).SetCategory(TestCategories.KnownIssue);
+                                 () => new (ByName, [ Here, Later ], [ Later ]));
 
         yield return Interrupted("one recipient refused for good, one for now", "O-41", false,
-                                 () => new (ByName, [ Gone, Later ], [ Later ])).SetCategory(TestCategories.KnownIssue);
+                                 () => new (ByName, [ Gone, Later ], [ Later ]));
 
         yield return Interrupted("one recipient accepted, one refused for now", "O-41", true,
-                                 () => new (ByName, [ Here, Later ], [ Later ])).SetCategory(TestCategories.KnownIssue);
+                                 () => new (ByName, [ Here, Later ], [ Later ]));
 
         // Guards: the message is one entry of the queue, before and after.
         yield return Interrupted("all recipients refused for now (a guard)", "O-41", false,
@@ -340,7 +339,7 @@ public sealed partial class OutboundClientTests
         var success = new DsnParameters(DsnNotify.Success);
 
         TestCaseData Case(String Name, Boolean Stop, Func<InterruptedAttempt> Attempt)
-            => Interrupted(Name, "D-26", Stop, Attempt).SetCategory(TestCategories.KnownIssue);
+            => Interrupted(Name, "D-26", Stop, Attempt);
 
         yield return Case("the recipient refused",                               false, () => new (ByName, [ Gone ],                [ Gone ]));
         yield return Case("one recipient accepted, one refused",                 false, () => new (ByName, [ Here, Gone ],          [ Gone ]));

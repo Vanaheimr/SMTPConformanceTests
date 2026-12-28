@@ -14,11 +14,11 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-28, Hermod `a8222d4e`):** 2122 tests, 2108 pass, 14 fail. A hundred and second round
+**State (2026-12-28, Hermod `2b27203f`):** 2122 tests, **all pass**. A hundred and second round
 asked what is left of a message when the relay crashes or is stopped right after an attempt - 16
 tests, 2 findings: a recipient refused for now, beside one that was accepted, was forgotten, neither
 tried again nor reported ([O-41](FINDINGS.md#o-41)), and a bounce that was still to be written never
-was ([D-26](FINDINGS.md#d-26)). The hundred and first round
+was ([D-26](FINDINGS.md#d-26)). Fixed in [#548](https://github.com/Vanaheimr/Hermod/pull/548). The hundred and first round
 asked whose words a report has in its Diagnostic-Code - 19 tests, 2 findings: what the relay found
 out itself, a next hop without 8BITMIME or without STARTTLS, was reported as an SMTP reply of that
 host ([D-24](FINDINGS.md#d-24)), and a reply of several lines that refused the session was put on
@@ -956,8 +956,8 @@ vectors, and the four Linux tools.
 | RFC 6532 §3.7, RFC 6531 §3.4, §3.5, RFC 6533 §4.2: UTF-8 in the header fields of the body parts only - the submission client, the relay and the bounce of such a message; guards - UTF-8 in the text of a part | 15 | 0 | ~~C-32, O-40, D-21~~ fixed |
 | RFC 6533 §4.5, RFC 6522 §3, RFC 5321 §6.1: a report to a server without SMTPUTF8, without 8BITMIME, without BINARYMIME; guards - a server that offers them, a report in US-ASCII | 14 | 0 | ~~D-22, D-23~~ fixed |
 | RFC 3464 §2.3.5, §2.3.6, RFC 3461 §9.2: a report on what the relay found out itself - an extension or TLS missing at the next hop, a host never connected to -, and on a session refused in several lines; guards - refusals of the next hop, named and transcribed | 19 | 0 | ~~D-24, D-25~~ fixed |
-| RFC 5321 §6.1, RFC 3461 §5.2.2: the relay crashes, or is stopped, between two writes of what follows an attempt - a recipient refused for now, a bounce, a "relayed" or "delivered" DSN; guards - a message that stays one entry of the queue | 16 | 14 | O-41, D-26 |
-| **Total** | **2122** | **14** | |
+| RFC 5321 §6.1, RFC 3461 §5.2.2: the relay crashes, or is stopped, between two writes of what follows an attempt - a recipient refused for now, a bounce, a "relayed" or "delivered" DSN; guards - a message that stays one entry of the queue | 16 | 0 | ~~O-41, D-26~~ fixed |
+| **Total** | **2122** | **0** | |
 
 ## External test partners
 
