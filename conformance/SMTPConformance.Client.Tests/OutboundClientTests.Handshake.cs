@@ -6,7 +6,6 @@ using NUnit.Framework;
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 using SMTPConformance.Core.Scripted;
@@ -76,8 +75,8 @@ public sealed partial class OutboundClientTests
     #region O-45: a handshake that does not end
 
     // A timer of 2 seconds for each reply. The next hop never finishes the handshake.
-    [TestCase(BrokenHandshake.Silent,   TestName = "The_relay_does_not_wait_without_end_for_a_TLS_handshake(the ClientHello is not answered)",  Category = TestCategories.KnownIssue)]
-    [TestCase(BrokenHandshake.Trickle,  TestName = "The_relay_does_not_wait_without_end_for_a_TLS_handshake(an octet now and then)",            Category = TestCategories.KnownIssue)]
+    [TestCase(BrokenHandshake.Silent,   TestName = "The_relay_does_not_wait_without_end_for_a_TLS_handshake(the ClientHello is not answered)")]
+    [TestCase(BrokenHandshake.Trickle,  TestName = "The_relay_does_not_wait_without_end_for_a_TLS_handshake(an octet now and then)")]
     [Description("RFC 5321 §4.5.3.2: \"An SMTP client MUST provide a timeout mechanism. It MUST use per-command timeouts rather than somehow trying to time the entire mail transaction\" - the TLS handshake is what the server owes after its 220 to STARTTLS (RFC 3207 §4)")]
     [Property("Finding", "O-45")]
     public async Task The_relay_does_not_wait_without_end_for_a_TLS_handshake(BrokenHandshake How)
@@ -146,9 +145,9 @@ public sealed partial class OutboundClientTests
 
     #region O-46: "TLS-Required: No"
 
-    [TestCase(BrokenHandshake.Alert,   TestName = "A_message_with_TLS_Required_No_goes_out_although_the_TLS_handshake_fails(a fatal alert)",         Category = TestCategories.KnownIssue)]
-    [TestCase(BrokenHandshake.NoTls,   TestName = "A_message_with_TLS_Required_No_goes_out_although_the_TLS_handshake_fails(no TLS at all)",         Category = TestCategories.KnownIssue)]
-    [TestCase(BrokenHandshake.Closed,  TestName = "A_message_with_TLS_Required_No_goes_out_although_the_TLS_handshake_fails(the connection closed)",  Category = TestCategories.KnownIssue)]
+    [TestCase(BrokenHandshake.Alert,   TestName = "A_message_with_TLS_Required_No_goes_out_although_the_TLS_handshake_fails(a fatal alert)")]
+    [TestCase(BrokenHandshake.NoTls,   TestName = "A_message_with_TLS_Required_No_goes_out_although_the_TLS_handshake_fails(no TLS at all)")]
+    [TestCase(BrokenHandshake.Closed,  TestName = "A_message_with_TLS_Required_No_goes_out_although_the_TLS_handshake_fails(the connection closed)")]
     [Description("RFC 8689 §4.2.2: \"When sending such a message, the sending (client) MTA MUST: ... Attempt to negotiate STARTTLS if possible, and follow any policy published by the recipient domain, but do not fail if this is unsuccessful\"; §3: \"The SMTP client SHOULD attempt to send the message regardless of its ability to negotiate STARTTLS with the SMTP server\"")]
     [Property("Finding", "O-46")]
     public async Task A_message_with_TLS_Required_No_goes_out_although_the_TLS_handshake_fails(BrokenHandshake How)
@@ -198,9 +197,9 @@ public sealed partial class OutboundClientTests
 
     #region O-47: opportunistic TLS
 
-    [TestCase(BrokenHandshake.Alert,   null,       TestName = "Opportunistic_TLS_that_fails_does_not_keep_the_message(a fatal alert)",                            Category = TestCategories.KnownIssue)]
-    [TestCase(BrokenHandshake.Closed,  null,       TestName = "Opportunistic_TLS_that_fails_does_not_keep_the_message(the connection closed)",                    Category = TestCategories.KnownIssue)]
-    [TestCase(BrokenHandshake.Alert,   "testing",  TestName = "Opportunistic_TLS_that_fails_does_not_keep_the_message(a fatal alert, an MTA-STS policy in testing)",  Category = TestCategories.KnownIssue)]
+    [TestCase(BrokenHandshake.Alert,   null,       TestName = "Opportunistic_TLS_that_fails_does_not_keep_the_message(a fatal alert)")]
+    [TestCase(BrokenHandshake.Closed,  null,       TestName = "Opportunistic_TLS_that_fails_does_not_keep_the_message(the connection closed)")]
+    [TestCase(BrokenHandshake.Alert,   "testing",  TestName = "Opportunistic_TLS_that_fails_does_not_keep_the_message(a fatal alert, an MTA-STS policy in testing)")]
     [Description("RFC 7435 §4: \"it is common for a client MTA to fall back to cleartext when the TLS handshake fails, or when TLS fails during message transmission. This is a reasonable trade-off, since STARTTLS only protects against passive attacks\"; RFC 8461 §5, testing: \"in any case, messages may be delivered as though there were no MTA-STS validation failure\"")]
     [Property("Finding", "O-47")]
     public async Task Opportunistic_TLS_that_fails_does_not_keep_the_message(BrokenHandshake How, String? StsMode)
@@ -243,9 +242,9 @@ public sealed partial class OutboundClientTests
 
     #region T-13: a failed handshake in the TLS report
 
-    [TestCase(BrokenHandshake.Alert,   TestName = "A_failed_TLS_handshake_is_reported_as_a_validation_failure(a fatal alert)",         Category = TestCategories.KnownIssue)]
-    [TestCase(BrokenHandshake.NoTls,   TestName = "A_failed_TLS_handshake_is_reported_as_a_validation_failure(no TLS at all)",         Category = TestCategories.KnownIssue)]
-    [TestCase(BrokenHandshake.Closed,  TestName = "A_failed_TLS_handshake_is_reported_as_a_validation_failure(the connection closed)",  Category = TestCategories.KnownIssue)]
+    [TestCase(BrokenHandshake.Alert,   TestName = "A_failed_TLS_handshake_is_reported_as_a_validation_failure(a fatal alert)")]
+    [TestCase(BrokenHandshake.NoTls,   TestName = "A_failed_TLS_handshake_is_reported_as_a_validation_failure(no TLS at all)")]
+    [TestCase(BrokenHandshake.Closed,  TestName = "A_failed_TLS_handshake_is_reported_as_a_validation_failure(the connection closed)")]
     [Description("RFC 8460 §4.4: \"total-failure-session-count\" is the count \"of failures to negotiate a TLS-enabled connection to the receiving site\"; §4.3.3: \"When a negotiation failure cannot be categorized into one of the \"Negotiation Failures\" stated above, the reporter SHOULD use the \"validation-failure\" category\", and \"SHOULD also use \"failure-reason-code\"\" - no certificate was seen, so none was not trusted")]
     [Property("Finding", "T-13")]
     public async Task A_failed_TLS_handshake_is_reported_as_a_validation_failure(BrokenHandshake How)

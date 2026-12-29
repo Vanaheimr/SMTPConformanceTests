@@ -14,13 +14,14 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-29, Hermod `69df81a0`):** 2182 tests, 2168 pass, 14 fail. A hundred and fifth round
+**State (2026-12-29, Hermod `5579301e`):** 2182 tests, **all pass**. A hundred and fifth round
 asked what follows a STARTTLS answered with 220 when no TLS handshake does - 24 tests, 5 findings: the
 relay and the server waited for the handshake without end ([O-45](FINDINGS.md#o-45),
 [S-96](FINDINGS.md#s-96)); when it failed, a message with "TLS-Required: No" did not go out
 ([O-46](FINDINGS.md#o-46)), nor did any other to a next hop nothing asks TLS for
 ([O-47](FINDINGS.md#o-47)); and the TLS report named a certificate that is not trusted, or nothing at all
-([T-13](FINDINGS.md#t-13)). The hundred and fourth round
+([T-13](FINDINGS.md#t-13)). Fixed in
+[#567](https://github.com/Vanaheimr/Hermod/pull/567). The hundred and fourth round
 asked what the timers of the two clients are for, and whether mail for a domain with a long name gets
 into the queue - 24 tests, 4 findings: the submission client and the relay began the timer for a reply
 again with every piece of it, so a server could keep them waiting without end
@@ -979,9 +980,9 @@ vectors, and the four Linux tools.
 | RFC 5321 §4.5.4.1: a recipient refused for now beside one that was accepted or refused for good - the retry interval, the operator's limits; guards - no other recipient, more recipients than the next hop takes in a transaction (§4.5.3.1.8) | 12 | 0 | ~~O-42, O-43~~ fixed |
 | RFC 5321 §4.5.3.2: what a timer of the relay and of the submission client is for - a reply that comes in pieces, a message that takes longer than a command may; guards - pieces that come in time, a server that takes nothing more | 20 | 0 | ~~C-33, C-34, O-44~~ fixed |
 | RFC 5321 §4.5.3.1.2: a message for a domain with a long name in Hermod's own queue; guards - shorter names | 4 | 0 | ~~S-95~~ fixed |
-| RFC 5321 §4.5.3.2, RFC 8689 §4.2.2, RFC 7435 §4, RFC 8461 §5, RFC 8460 §4.3: a TLS handshake of the relay that does not end, or fails - the timer, "TLS-Required: No", opportunistic TLS, the TLS report; guards - a slow handshake, a message that needs TLS, a refused STARTTLS | 19 | 11 | O-45, O-46, O-47, T-13 |
-| RFC 5321 §4.5.3.2.7: a client that does not go on with the TLS handshake, after STARTTLS and on the implicit-TLS port; guards - one that takes a second | 5 | 3 | S-96 |
-| **Total** | **2182** | **14** | |
+| RFC 5321 §4.5.3.2, RFC 8689 §4.2.2, RFC 7435 §4, RFC 8461 §5, RFC 8460 §4.3: a TLS handshake of the relay that does not end, or fails - the timer, "TLS-Required: No", opportunistic TLS, the TLS report; guards - a slow handshake, a message that needs TLS, a refused STARTTLS | 19 | 0 | ~~O-45, O-46, O-47, T-13~~ fixed |
+| RFC 5321 §4.5.3.2.7: a client that does not go on with the TLS handshake, after STARTTLS and on the implicit-TLS port; guards - one that takes a second | 5 | 0 | ~~S-96~~ fixed |
+| **Total** | **2182** | **0** | |
 
 ## External test partners
 

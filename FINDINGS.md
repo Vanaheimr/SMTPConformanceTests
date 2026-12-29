@@ -8,9 +8,9 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `69df81a0`**
-(Styx `47306f84`, MetrologicalCBOR.NET `b04572d8`, TOTP.NET `e19a7f1c`), which closes every finding of all
-hundred and four rounds and of the follow-up E-14 to E-16. The second round (S-18 and on,
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `5579301e`**
+(Styx `a47587d9`, MetrologicalCBOR.NET `b04572d8`, TOTP.NET `e19a7f1c`), which closes every finding of all
+hundred and five rounds and of the follow-up E-14 to E-16. The second round (S-18 and on,
 C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -370,13 +370,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [S-96](#s-96) | low | server | A client that asked for TLS and did not go on with the handshake was waited for without end: the session timeout did not hold | 5 |
-| [O-45](#o-45) | medium | outbound | A next hop that answered STARTTLS with 220 and did not go on with the TLS handshake was waited for without end | 3 |
-| [O-46](#o-46) | low | REQUIRETLS | A message with "TLS-Required: No" did not go out when the TLS handshake failed | 9 |
-| [O-47](#o-47) | low | outbound | Without any TLS policy, a next hop whose TLS handshake fails never got a message: deferred at every try, and bounced in the end | 4 |
-| [T-13](#t-13) | low | TLS-RPT | A failed TLS handshake was reported as a certificate that is not trusted, or not at all when the connection was closed | 3 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -486,6 +480,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [S-93](#s-93) | low | server | A submitted message with a line in its header section that is no header field - no colon, `X Tag: a`, `X-Übung: b`, `: d`, the "From " line of an mbox file - was relayed with it, where RFC 5322 §2.2 has a field name of printable US-ASCII characters and a colon after it; a reader that takes such a line for the end of the header finds no From below it | 9 | [Vanaheimr/Hermod#538](https://github.com/Vanaheimr/Hermod/pull/538) |
 | [S-94](#s-94) | low | server | Mail to the postmaster that fails SPF with "-all", or DMARC with p=reject, was refused with 550, where RFC 5321 §4.5.1 expects "every reasonable effort to accept mail directed to Postmaster from any other system on the Internet"; a client a DNS blocklist names is let through to the postmaster | 8 | [Vanaheimr/Hermod#540](https://github.com/Vanaheimr/Hermod/pull/540) |
 | [S-95](#s-95) | low | relay queue | A message for a domain with a name of 180 octets or more could not be queued: 451 at every try | 4 | [Vanaheimr/Hermod#552](https://github.com/Vanaheimr/Hermod/pull/552) |
+| [S-96](#s-96) | low | server | A client that asked for TLS and did not go on with the handshake was waited for without end: the session timeout did not hold | 5 | [Vanaheimr/Hermod#567](https://github.com/Vanaheimr/Hermod/pull/567) |
 | [C-10](#c-10) | low | client | PIPELINING and CHUNKING were never used | 2 | [Vanaheimr/Hermod#127](https://github.com/Vanaheimr/Hermod/pull/127) |
 | [O-1](#o-1) | **high** | outbound | Every reply but EHLO's was read as one line: a multi-line reply shifted all that followed | 5 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
 | [O-2](#o-2) | **high** | outbound | A recipient the next hop refused disappeared: no bounce, no retry | 2 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
@@ -531,6 +526,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [O-42](#o-42) | medium | outbound | A recipient refused for now, of a message another recipient of which was accepted or refused for good, was tried again at once, or after a minute, not after the retry interval | 7 | [Vanaheimr/Hermod#551](https://github.com/Vanaheimr/Hermod/pull/551) |
 | [O-43](#o-43) | low | outbound | Such a recipient was tried once more when the attempts or the time in the queue the operator allows were used up | 5 | [Vanaheimr/Hermod#551](https://github.com/Vanaheimr/Hermod/pull/551) |
 | [O-44](#o-44) | low | outbound | The timer for a reply began again with every piece of it that came, as in C-33 | 8 | [Vanaheimr/Hermod#552](https://github.com/Vanaheimr/Hermod/pull/552) |
+| [O-45](#o-45) | medium | outbound | A next hop that answered STARTTLS with 220 and did not go on with the TLS handshake was waited for without end | 3 | [Vanaheimr/Hermod#567](https://github.com/Vanaheimr/Hermod/pull/567) |
+| [O-46](#o-46) | low | REQUIRETLS | A message with "TLS-Required: No" did not go out when the TLS handshake failed | 9 | [Vanaheimr/Hermod#567](https://github.com/Vanaheimr/Hermod/pull/567) |
+| [O-47](#o-47) | low | outbound | Without any TLS policy, a next hop whose TLS handshake fails never got a message: deferred at every try, and bounced in the end | 4 | [Vanaheimr/Hermod#567](https://github.com/Vanaheimr/Hermod/pull/567) |
 | [C-11](#c-11) | low | client | One refused recipient stopped the message for all | 1 | [Vanaheimr/Hermod#131](https://github.com/Vanaheimr/Hermod/pull/131) |
 | [C-12](#c-12) | medium | SCRAM client | A 235 without the server-final-message was taken as success: the server never proved it knows the password | 1 | [Vanaheimr/Hermod#284](https://github.com/Vanaheimr/Hermod/pull/284) |
 | [C-13](#c-13) | low | SCRAM client | The client did not normalize the password (SASLprep) | 1 | [Vanaheimr/Hermod#284](https://github.com/Vanaheimr/Hermod/pull/284) |
@@ -643,6 +641,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [T-10](#t-10) | low | TLS-RPT | A policy fetch that failed while a cached policy applied was not reported | 2 | [Vanaheimr/Hermod#376](https://github.com/Vanaheimr/Hermod/pull/376) |
 | [T-11](#t-11) | low | TLS-RPT | A secure TLSA RRset none of whose records was usable was reported as a success under no-policy-found, not as tlsa-invalid | 2 | [Vanaheimr/Hermod#424](https://github.com/Vanaheimr/Hermod/pull/424) |
 | [T-12](#t-12) | low | TLS-RPT | A TLS report covered the time since the last one, not a full UTC day: the sessions of yesterday reported up to 13:54:18 today | 1 | [Vanaheimr/Hermod#424](https://github.com/Vanaheimr/Hermod/pull/424) |
+| [T-13](#t-13) | low | TLS-RPT | A failed TLS handshake was reported as a certificate that is not trusted, or not at all when the connection was closed | 3 | [Vanaheimr/Hermod#567](https://github.com/Vanaheimr/Hermod/pull/567) |
 | [Q-1](#q-1) | low | MT-PRIORITY | `+3`, `-0`, `05` were taken | 3 | [Vanaheimr/Hermod#263](https://github.com/Vanaheimr/Hermod/pull/263) |
 | [Q-2](#q-2) | low | MT-PRIORITY | MT-PRIORITY twice was taken | 1 | [Vanaheimr/Hermod#263](https://github.com/Vanaheimr/Hermod/pull/263) |
 | [Q-3](#q-3) | medium | MT-PRIORITY | A client nobody vouched for raised its own priority | 1 | [Vanaheimr/Hermod#263](https://github.com/Vanaheimr/Hermod/pull/263) |
@@ -786,7 +785,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 1149 tests for these are part of the merge gate now; the observations the first
+The 1163 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -2699,7 +2698,8 @@ Fixed: an id of more than 212 octets names its file by its beginning and 16 hex 
 A shorter one names it as before, so a queue written by an older version is read.
 
 ### S-96
-**Open.** **A client that does not go on with the TLS handshake is waited for without end**
+**Closed** in [Vanaheimr/Hermod#567](https://github.com/Vanaheimr/Hermod/pull/567) (`8304b7f7`).
+**A client that does not go on with the TLS handshake is waited for without end**
 (`SMTPSession.cs:759`: `AuthenticateAsServerAsync` has the token of the server's stop only; `:722` after
 STARTTLS, `:125` on the implicit-TLS port). RFC 5321 §4.5.3.2.7: "An SMTP server SHOULD have a timeout of
 at least 5 minutes while it is awaiting the next command from the sender." The server has one,
@@ -2710,6 +2710,9 @@ have (`MaxConnectionsPerIp`). No login is needed. Test:
 2 seconds - a client that is silent after STARTTLS, one that sends half a ClientHello, one that is silent
 on the implicit-TLS port; after 10 seconds the connection is still open. Guard:
 `A_client_that_begins_the_TLS_handshake_in_time_is_served`, two cases.
+
+Fixed: `SessionTimeout` holds for the handshake as well. When it is over, the connection is closed without
+a 421, which would be cleartext in the middle of a handshake.
 
 ---
 
@@ -4060,7 +4063,8 @@ delivered. Guard: `The_relay_reads_a_reply_that_comes_in_pieces_in_time`, three 
 Fixed: one deadline for the whole reply, as in C-33.
 
 ### O-45
-**Open.** **A next hop that does not go on with the TLS handshake is waited for without end**
+**Closed** in [Vanaheimr/Hermod#567](https://github.com/Vanaheimr/Hermod/pull/567) (`8304b7f7`).
+**A next hop that does not go on with the TLS handshake is waited for without end**
 (`SMTPOutboundClient.cs:865`: `AuthenticateAsClientAsync` runs on the stream beneath `SMTPConnection`,
 which has the timers, and has the token of the queue's stop only). RFC 5321 §4.5.3.2: "An SMTP client MUST
 provide a timeout mechanism. It MUST use per-command timeouts rather than somehow trying to time the
@@ -4072,8 +4076,11 @@ handshake (`TLSHandshakeTimeout`). Test: `The_relay_does_not_wait_without_end_fo
 cases - with a timer of 2 seconds, the relay still waits after 12. Guard:
 `A_slow_TLS_handshake_in_time_is_waited_for`.
 
+Fixed: the handshake has the timer of a reply, `ReadTimeoutMs`.
+
 ### O-46
-**Open.** **A message with "TLS-Required: No" does not go out when the TLS handshake fails**
+**Closed** in [Vanaheimr/Hermod#567](https://github.com/Vanaheimr/Hermod/pull/567) (`8304b7f7`).
+**A message with "TLS-Required: No" does not go out when the TLS handshake fails**
 (`SMTPOutboundClient.cs:891`: a failed handshake is a failure for now, whatever the message needs; a
 connection closed in the handshake is not caught there at all, and ends the same way). RFC 8689 §4.2.2:
 "When sending such a message, the sending (client) MTA MUST: ... Attempt to negotiate STARTTLS if possible,
@@ -4086,8 +4093,12 @@ answer that is no TLS, a connection closed. Guard:
 `A_message_that_needs_TLS_does_not_go_without_it_after_a_failed_handshake`, six cases - an MTA-STS policy in
 enforce mode, `RequireStartTls`, REQUIRETLS.
 
+Fixed: when a handshake fails and the message needs no TLS, the relay connects to the same address again
+and sends without STARTTLS.
+
 ### O-47
-**Open.** **A next hop whose TLS handshake fails never gets a message, though nothing asks for TLS**
+**Closed** in [Vanaheimr/Hermod#567](https://github.com/Vanaheimr/Hermod/pull/567) (`8304b7f7`).
+**A next hop whose TLS handshake fails never gets a message, though nothing asks for TLS**
 (`SMTPOutboundClient.cs:891`, as O-46). No MUST is broken: RFC 3207 leaves it to the client. The relay
 documents its default as opportunistic TLS after RFC 7435, whose §4 has of SMTP: "As a work-around, it is
 common for a client MTA to fall back to cleartext when the TLS handshake fails, or when TLS fails during
@@ -4100,6 +4111,10 @@ no MTA-STS validation failure". Not meant: a certificate that is not valid, with
 inside TLS - RFC 7435 §4 has a fall back to cleartext for that as "NOT consistent with OS principles". Test:
 `Opportunistic_TLS_that_fails_does_not_keep_the_message`, three cases. Guard:
 `A_refused_STARTTLS_does_not_keep_the_message`.
+
+Fixed: as O-46. A message still does not go in cleartext when MTA-STS in enforce mode, DANE, REQUIRETLS or
+`RequireStartTls` ask for TLS, when the relay has credentials to send to a smart host, and when it was the
+relay that turned the certificate down.
 
 ---
 
@@ -6522,7 +6537,8 @@ the day goes on in a window of its own. A state file of one window per domain, a
 is read into the day its window began on.
 
 ### T-13
-**Open.** **A failed TLS handshake is reported as a certificate that is not trusted, or not at all**
+**Closed** in [Vanaheimr/Hermod#567](https://github.com/Vanaheimr/Hermod/pull/567) (`8304b7f7`).
+**A failed TLS handshake is reported as a certificate that is not trusted, or not at all**
 (`SMTPOutboundClient.cs:901`: `certificate-not-trusted` when the check of the certificate found nothing -
 also when none came; an `IOException` from the handshake records no event). RFC 8460 §4.4:
 "total-failure-session-count" is the count "of failures to negotiate a TLS-enabled connection to the
@@ -6533,6 +6549,9 @@ the connection in the handshake is told nothing - its report has no failed sessi
 `A_failed_TLS_handshake_is_reported_as_a_validation_failure`, three cases under a policy in enforce mode - a
 fatal alert, an answer that is no TLS, a connection closed. That a certificate which is not trusted is
 reported as one is tested with T-9.
+
+Fixed: such a failure is reported as `validation-failure`, with what the handshake said as its reason, and
+a closed connection is reported as well.
 
 ## Priorities and limits
 

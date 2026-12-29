@@ -1,6 +1,5 @@
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -40,9 +39,9 @@ public sealed class HandshakeTimeoutTests : HermodServerTestBase
     }
 
 
-    [TestCase(false,  false,  TestName = "A_client_that_does_not_go_on_with_the_TLS_handshake_is_timed_out(STARTTLS, silent)",                    Category = TestCategories.KnownIssue)]
-    [TestCase(false,  true,   TestName = "A_client_that_does_not_go_on_with_the_TLS_handshake_is_timed_out(STARTTLS, half a ClientHello)",         Category = TestCategories.KnownIssue)]
-    [TestCase(true,   false,  TestName = "A_client_that_does_not_go_on_with_the_TLS_handshake_is_timed_out(the implicit-TLS port, silent)",        Category = TestCategories.KnownIssue)]
+    [TestCase(false,  false,  TestName = "A_client_that_does_not_go_on_with_the_TLS_handshake_is_timed_out(STARTTLS, silent)")]
+    [TestCase(false,  true,   TestName = "A_client_that_does_not_go_on_with_the_TLS_handshake_is_timed_out(STARTTLS, half a ClientHello)")]
+    [TestCase(true,   false,  TestName = "A_client_that_does_not_go_on_with_the_TLS_handshake_is_timed_out(the implicit-TLS port, silent)")]
     [Description("RFC 5321 §4.5.3.2.7: \"An SMTP server SHOULD have a timeout of at least 5 minutes while it is awaiting the next command from the sender\" - it has one, and it does not hold while the server waits for the TLS handshake: the session, and its place among those the server allows, stay taken until the client goes")]
     [Property("Finding", "S-96")]
     public async Task A_client_that_does_not_go_on_with_the_TLS_handshake_is_timed_out(Boolean ImplicitTls, Boolean Begun)
