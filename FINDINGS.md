@@ -355,7 +355,10 @@ a crash, or an operator who stops it (RFC 5321 §6.1, RFC 3461 §5.2.2); its lin
 `6ec2c5d4`, under `libs/Hermod/Hermod/SMTP/`. The hundred and third (O-42, O-43) asks when a recipient
 refused for now is tried again, and when it is given up on, if the next hop took the other recipients
 of the message or refused them for good (RFC 5321 §4.5.4.1); its line numbers refer to `2b27203f`,
-under `libs/Hermod/Hermod/SMTP/`.
+under `libs/Hermod/Hermod/SMTP/`. The hundred and fourth (S-95, C-33, C-34, O-44) asks what the timers
+of the two clients are for - a command and its reply, a buffer of the message (RFC 5321 §4.5.3.2) -, and
+whether mail for a domain with a long name (§4.5.3.1.2) gets into the queue; its line numbers refer to
+`65e2ed06`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -363,7 +366,12 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-95](#s-95) | low | relay queue | A message for a domain with a name of 180 octets or more could not be queued: 451 at every try | 4 |
+| [C-33](#c-33) | low | client | The timer for a reply began again with every piece of it that came: a server that sends a little now and then was waited for without end | 8 |
+| [C-34](#c-34) | medium | client | A message sent by BDAT had to be sent whole within the timer of one command, 5 minutes, however large it was | 4 |
+| [O-44](#o-44) | low | outbound | The timer for a reply began again with every piece of it that came, as in C-33 | 8 |
 
 ### Closed
 
@@ -2665,6 +2673,18 @@ aggregate report has it as "quarantine" for the reason "local_policy". With anot
 the postmaster it is refused as before, and so is one to be relayed to the postmaster of another
 server. The 550 of DMARC names the domain whose policy it is.
 
+### S-95
+**Open.** **A message for a domain with a long name cannot be queued**
+(`SMTPSession.cs:1939` and `:2045`: the id of a copy is a UUID and the domain; `FileMailQueue.cs:664`: its
+file is named after the id, and `:660`: the file it is written to first has another UUID in its name).
+RFC 5321 §4.5.3.1: "Every implementation MUST be able to receive objects of at least these sizes";
+§4.5.3.1.2: "The maximum total length of a domain name or number is 255 octets". From 180 octets on, the
+name of the temporary file has more than 255 characters, which neither NTFS nor ext4 takes. RCPT is
+answered with 250, and the end of the data with 451, at every try, until the client gives up; the other
+recipients of the message do not get it either. S-50 was the same in the mail store, for a long
+Message-ID. Test: `A_message_for_a_domain_with_a_long_name_is_queued`, with Hermod's own queue, 190 and
+252 octets - with a local-part of one octet, a path of 256. Guards: 13 and 150 octets.
+
 ---
 
 ## Submission client (`SMTPSubmissionClient`)
@@ -3208,6 +3228,32 @@ Fixed: `MimeMessage.HasUtf8InPartHeaders` walks the parts of a multipart message
 included, and the client takes a message with UTF-8 in one of their header fields for an
 internationalized one. ISO-8859-1 there is no UTF-8 and does not count, and the header of an
 attached message is not looked at.
+
+### C-33
+**Open.** **The timer for a reply begins again with every piece of it**
+(`SMTPSubmissionClient/SMTPSubmissionClient.cs:416`: `CancelAfter` for each read, in the loop that collects
+a reply). RFC 5321 §4.5.3.2: "An SMTP client MUST provide a timeout mechanism. It MUST use per-command
+timeouts rather than somehow trying to time the entire mail transaction"; "To implement this, a timer is
+set for each SMTP command and for each buffer of the data transfer." A server that sends an octet, or one
+more "250-" line, before each timer is over is waited for until the reply has 1 MiB: at an octet every
+four minutes, with the default timer of five, that is years. `Send` without a `RequestTimeout` does not
+return. Test: `The_timer_of_the_client_is_for_the_command`, five cases - a timer of 2 seconds, a reply
+that takes 8, to the connection, EHLO, MAIL and the end of the data, by lines and by octets; the client
+reports `ok`. Guard: `The_client_reads_a_reply_that_comes_in_pieces_in_time`, three cases.
+
+### C-34
+**Open.** **A message sent by BDAT has the time of one command, whatever its size**
+(`SMTPSubmissionClient/SMTPSubmissionClient.cs:1629`: the message is one write, and `:328` sets
+`CommandTimeout` for all of it). RFC 5321 §4.5.3.2: "a timer is set for each SMTP command and for each
+buffer of the data transfer. The latter means that the overall timeout is inherently proportional to the
+size of the message"; §4.5.3.2.5: the timer of a data block is for "each TCP SEND call transmitting a
+chunk of data". With the default of 5 minutes, a message of 25 MB needs an uplink of about 0.7 Mbit/s:
+below that, the client gives up on a server that offers CHUNKING while the message is still on its way,
+and does so again at every try. The same message goes through to a server without CHUNKING, since DATA is
+written line by line; the relay writes blocks of 64 KiB, each with its own timer (O-13). Test:
+`A_large_message_may_take_longer_than_the_timer_of_a_command` - 24 MiB, a server that takes 128 KiB at a
+time, a timer of 3 seconds; BDAT fails, DATA is the guard. Guard:
+`A_server_that_stops_taking_the_message_is_given_up_on`, by BDAT and by DATA.
 
 ---
 
@@ -3964,6 +4010,16 @@ recipient accepted or refused for good; the give-up time over. Guards: the same 
 with no other recipient.
 
 Fixed: `ShouldGiveUp` is asked before the recipient is queued again; given up on, it is bounced.
+
+### O-44
+**Open.** **The timer for a reply begins again with every piece of it**
+(`SMTPConnection.cs:185`: `CancelAfter` for each read, in the loop that collects a line, and
+`ReadReplyAsync` calls that for each line): what C-33 is in the submission client. RFC 5321 §4.5.3.2: "It
+MUST use per-command timeouts"; "a timer is set for each SMTP command". A next hop may send 1000 lines of
+64 KiB before the relay gives up, and with the default `ReadTimeoutMs` of 5 minutes, or the 10 minutes of
+the end of the data, it can hold a delivery open for as long as it likes. Test:
+`The_timer_of_the_relay_is_for_the_command`, five cases, as for C-33; the relay counts the message
+delivered. Guard: `The_relay_reads_a_reply_that_comes_in_pieces_in_time`, three cases.
 
 ---
 

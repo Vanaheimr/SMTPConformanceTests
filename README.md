@@ -14,7 +14,14 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-29, Hermod `65e2ed06`):** 2134 tests, **all pass**. A hundred and third round
+**State (2026-12-29, Hermod `65e2ed06`):** 2158 tests, 2145 pass, 13 fail. A hundred and fourth round
+asked what the timers of the two clients are for, and whether mail for a domain with a long name gets
+into the queue - 24 tests, 4 findings: the submission client and the relay began the timer for a reply
+again with every piece of it, so a server could keep them waiting without end
+([C-33](FINDINGS.md#c-33), [O-44](FINDINGS.md#o-44)); the submission client gave a message sent by BDAT
+the time of one command, however large it was ([C-34](FINDINGS.md#c-34)); and a message for a domain of
+180 octets or more was refused with 451 at every try, for the name of its file in the queue
+([S-95](FINDINGS.md#s-95)). The hundred and third round
 asked when a recipient refused for now is tried again, and given up on, if the next hop took the other
 recipients of the message or refused them for good - 12 tests, 2 findings: it was tried again at once,
 or after a minute, not after the retry interval ([O-42](FINDINGS.md#o-42)), and once more when the
@@ -963,7 +970,9 @@ vectors, and the four Linux tools.
 | RFC 3464 §2.3.5, §2.3.6, RFC 3461 §9.2: a report on what the relay found out itself - an extension or TLS missing at the next hop, a host never connected to -, and on a session refused in several lines; guards - refusals of the next hop, named and transcribed | 19 | 0 | ~~D-24, D-25~~ fixed |
 | RFC 5321 §6.1, RFC 3461 §5.2.2: the relay crashes, or is stopped, between two writes of what follows an attempt - a recipient refused for now, a bounce, a "relayed" or "delivered" DSN; guards - a message that stays one entry of the queue | 16 | 0 | ~~O-41, D-26~~ fixed |
 | RFC 5321 §4.5.4.1: a recipient refused for now beside one that was accepted or refused for good - the retry interval, the operator's limits; guards - no other recipient, more recipients than the next hop takes in a transaction (§4.5.3.1.8) | 12 | 0 | ~~O-42, O-43~~ fixed |
-| **Total** | **2134** | **0** | |
+| RFC 5321 §4.5.3.2: what a timer of the relay and of the submission client is for - a reply that comes in pieces, a message that takes longer than a command may; guards - pieces that come in time, a server that takes nothing more | 20 | 11 | C-33, C-34, O-44 |
+| RFC 5321 §4.5.3.1.2: a message for a domain with a long name in Hermod's own queue; guards - shorter names | 4 | 2 | S-95 |
+| **Total** | **2158** | **13** | |
 
 ## External test partners
 

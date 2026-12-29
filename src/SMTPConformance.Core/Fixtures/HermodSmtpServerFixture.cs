@@ -120,6 +120,12 @@ public sealed class HermodSmtpServerFixtureOptions
     public Boolean                                    WithQueue                { get; init; } = true;
 
     /// <summary>
+    /// Whether the server's queue is Hermod's own, files in the storage directory
+    /// (<see cref="HermodSmtpServerFixture.FileQueue"/>), instead of the capturing one.
+    /// </summary>
+    public Boolean                                    WithFileQueue            { get; init; } = false;
+
+    /// <summary>
     /// Whether a stored message that asks for a read receipt is answered with an MDN (RFC 8098),
     /// queued for relay.
     /// </summary>
@@ -172,6 +178,11 @@ public sealed class HermodSmtpServerFixture : IAsyncDisposable
     public SMTPServerConfig       Config            { get; }
     public CapturingMailStorage   Storage           { get; }
     public CapturingMailQueue     Queue             { get; }
+
+    /// <summary>
+    /// The queue of a server started with <see cref="HermodSmtpServerFixtureOptions.WithFileQueue"/>.
+    /// </summary>
+    public FileMailQueue?         FileQueue         { get; private init; }
     public InMemoryUserStore      Users             { get; }
     public CapturingLogger        Log               { get; }
     public StubDnsClient          Dns               { get; }
@@ -269,12 +280,13 @@ public sealed class HermodSmtpServerFixture : IAsyncDisposable
         var queue   = new CapturingMailQueue();
         var users   = new InMemoryUserStore(Options.Users);
         var log     = new CapturingLogger();
+        var files   = Options.WithFileQueue ? new FileMailQueue(directory, log) : null;
 
         var server  = new SMTPServer(config,
                                      Options.Dns,
                                      log,
                                      Options.UserStore ?? users,
-                                     Options.WithQueue ? queue : null,
+                                     Options.WithQueue ? (IMailQueue?) files ?? queue : null,
                                      Options.RateLimits,
                                      Options.DefaultFileStorage ? null : storage,
                                      Options.RecipientValidator,
@@ -287,11 +299,12 @@ public sealed class HermodSmtpServerFixture : IAsyncDisposable
         if (runTask.IsFaulted || server.MtaEndPoints.Count == 0)
         {
             try { await server.DisposeAsync(); } catch { }
+            files?.Dispose();
             TryDelete(directory);
             throw new InvalidOperationException($"Hermod's SMTP server did not come up.\n{runTask.Exception?.ToString() ?? log.ToString()}");
         }
 
-        return new HermodSmtpServerFixture(server, config, storage, queue, users, log, Options.Dns, certificate, runTask, directory);
+        return new HermodSmtpServerFixture(server, config, storage, queue, users, log, Options.Dns, certificate, runTask, directory) { FileQueue = files };
 
     }
 
@@ -386,6 +399,7 @@ public sealed class HermodSmtpServerFixture : IAsyncDisposable
             // Accept loops end in OperationCanceledException or ObjectDisposedException.
         }
 
+        FileQueue?.Dispose();
         TryDelete(directory);
 
     }
