@@ -8,9 +8,9 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `2b27203f`**
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `65e2ed06`**
 (Styx `47306f84`, MetrologicalCBOR.NET `b04572d8`, TOTP.NET `e19a7f1c`), which closes every finding of all
-hundred and two rounds and of the follow-up E-14 to E-16. The second round (S-18 and on,
+hundred and three rounds and of the follow-up E-14 to E-16. The second round (S-18 and on,
 C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -363,10 +363,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [O-42](#o-42) | medium | outbound | A recipient refused for now, of a message another recipient of which was accepted or refused for good, was tried again at once, or after a minute, not after the retry interval | 7 |
-| [O-43](#o-43) | low | outbound | Such a recipient was tried once more when the attempts or the time in the queue the operator allows were used up | 5 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -517,6 +514,8 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [O-39](#o-39) | medium | outbound | The relay put an envelope address with CR LF into MAIL and RCPT as it was: `you\r\nRCPT TO:<postmaster>...` named the next hop a second recipient; a bare LF and an HT went on the wire too | 4 | [Vanaheimr/Hermod#448](https://github.com/Vanaheimr/Hermod/pull/448) |
 | [O-40](#o-40) | low | SMTPUTF8 | The relay did not take a message for an internationalized one whose UTF-8 is in the header fields of its body parts only, and dropped the SMTPUTF8 the client had given it | 6 | [Vanaheimr/Hermod#541](https://github.com/Vanaheimr/Hermod/pull/541) |
 | [O-41](#o-41) | medium | outbound | A recipient refused for now, of a message another recipient of which was accepted or refused for good, was forgotten when the relay crashed or was stopped right after the attempt: no retry, no bounce | 5 | [Vanaheimr/Hermod#548](https://github.com/Vanaheimr/Hermod/pull/548) |
+| [O-42](#o-42) | medium | outbound | A recipient refused for now, of a message another recipient of which was accepted or refused for good, was tried again at once, or after a minute, not after the retry interval | 7 | [Vanaheimr/Hermod#551](https://github.com/Vanaheimr/Hermod/pull/551) |
+| [O-43](#o-43) | low | outbound | Such a recipient was tried once more when the attempts or the time in the queue the operator allows were used up | 5 | [Vanaheimr/Hermod#551](https://github.com/Vanaheimr/Hermod/pull/551) |
 | [C-11](#c-11) | low | client | One refused recipient stopped the message for all | 1 | [Vanaheimr/Hermod#131](https://github.com/Vanaheimr/Hermod/pull/131) |
 | [C-12](#c-12) | medium | SCRAM client | A 235 without the server-final-message was taken as success: the server never proved it knows the password | 1 | [Vanaheimr/Hermod#284](https://github.com/Vanaheimr/Hermod/pull/284) |
 | [C-13](#c-13) | low | SCRAM client | The client did not normalize the password (SASLprep) | 1 | [Vanaheimr/Hermod#284](https://github.com/Vanaheimr/Hermod/pull/284) |
@@ -770,7 +769,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 1128 tests for these are part of the merge gate now; the observations the first
+The 1136 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -3922,7 +3921,8 @@ the relay is stopping or not. An attempt the stop itself cut short does not coun
 due again when the relay starts.
 
 ### O-42
-**Open.** **A recipient refused for now beside another is tried again at once**
+**Closed** in [Vanaheimr/Hermod#551](https://github.com/Vanaheimr/Hermod/pull/551) (`4f7e6007`).
+**A recipient refused for now beside another is tried again at once**
 (`QueueProcessor.cs:584` and `:587`: the recipients refused for now are queued as a message of their
 own, with a `NextRetry` in half an hour - but as a new message, `FileMailQueue.cs:234`, and
 `ConsumeNewMailsAsync`, `:192` to `:214`, tries a new message without a look at its `NextRetry`). RFC
@@ -3944,8 +3944,15 @@ client "be prepared to transmit in 100-recipient "chunks"", and RFC 3463 §3.6 h
 normally result in the segmentation of the message into two". That reply says nothing of the recipient,
 and a fix that lets the third chunk wait an hour and a half would be none.
 
+Fixed: a new message that is deferred and not due is left to the retry check. Recipients over the
+limit - 4yz with X.5.3, 452 or 552 without an enhanced status code - go in the next transaction as
+before, after one that took somebody, and it does not count as a retry. The id of such a copy, its file
+name in the queue, no longer grows with every transaction: after 20 of them the file could not be
+written, and the recipients that were left were bounced.
+
 ### O-43
-**Open.** **The operator's limits do not hold for a recipient refused for now beside another**
+**Closed** in [Vanaheimr/Hermod#551](https://github.com/Vanaheimr/Hermod/pull/551) (`4f7e6007`).
+**The operator's limits do not hold for a recipient refused for now beside another**
 (`QueueProcessor.cs:577` to `:587`: queued again without asking `ShouldGiveUp`, as `:503` and `:427`
 do). RFC 5321 §4.5.4.1: "Retries continue until the message is transmitted or the sender gives up";
 "The parameters to the retry algorithm MUST be configurable." With `MaxRetries` 1, or with
@@ -3955,6 +3962,8 @@ Will-Retry-Until of a "delayed" DSN. Test:
 `A_recipient_refused_for_now_for_the_last_time_is_bounced`, three cases - one attempt allowed, the other
 recipient accepted or refused for good; the give-up time over. Guards: the same limits for a message
 with no other recipient.
+
+Fixed: `ShouldGiveUp` is asked before the recipient is queued again; given up on, it is bounced.
 
 ---
 

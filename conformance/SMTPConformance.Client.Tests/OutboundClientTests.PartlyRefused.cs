@@ -5,7 +5,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.Scripted;
 
@@ -97,16 +96,16 @@ public sealed partial class OutboundClientTests
 
         var halfAnHour = TimeSpan.FromMinutes(30);
 
-        yield return Case("the other recipient accepted",                             ByName, NoRateLimit(),              halfAnHour, Here, Later).SetCategory(TestCategories.KnownIssue);
-        yield return Case("the other recipient refused for good",                     ByName, NoRateLimit(),              halfAnHour, Gone, Later).SetCategory(TestCategories.KnownIssue);
-        yield return Case("the other recipient accepted, the default configuration",  ByName, new QueueProcessorConfig(), halfAnHour, Here, Later).SetCategory(TestCategories.KnownIssue);
+        yield return Case("the other recipient accepted",                             ByName, NoRateLimit(),              halfAnHour, Here, Later);
+        yield return Case("the other recipient refused for good",                     ByName, NoRateLimit(),              halfAnHour, Gone, Later);
+        yield return Case("the other recipient accepted, the default configuration",  ByName, new QueueProcessorConfig(), halfAnHour, Here, Later);
 
         yield return Case("the other recipient accepted, this one greylisted",
                           recipient => recipient == Later ? "451 4.7.1 Greylisted, come back in 15 minutes" : "250 2.1.5 Ok",
-                          NoRateLimit(), halfAnHour, Here, Later).SetCategory(TestCategories.KnownIssue);
+                          NoRateLimit(), halfAnHour, Here, Later);
 
         yield return Case("the other recipient accepted, an interval of three hours",
-                          ByName, new QueueProcessorConfig { RetryIntervals = [ TimeSpan.FromHours(3) ] }, TimeSpan.FromHours(3), Here, Later).SetCategory(TestCategories.KnownIssue);
+                          ByName, new QueueProcessorConfig { RetryIntervals = [ TimeSpan.FromHours(3) ] }, TimeSpan.FromHours(3), Here, Later);
 
         yield return Case("both recipients refused for now (a guard)",                _ => "450 4.2.1 Mailbox busy", NoRateLimit(), halfAnHour, Here, Later);
 
@@ -198,9 +197,9 @@ public sealed partial class OutboundClientTests
             => new TestCaseData(Config, To).SetName($"Refused for now for the last time: {Name}")
                                            .SetProperty("Finding", "O-43");
 
-        yield return Case("one attempt allowed, the other recipient accepted",          () => NoRateLimit() with { MaxRetries  = 1             }, Here, Later).SetCategory(TestCategories.KnownIssue);
-        yield return Case("one attempt allowed, the other recipient refused for good",  () => NoRateLimit() with { MaxRetries  = 1             }, Gone, Later).SetCategory(TestCategories.KnownIssue);
-        yield return Case("the give-up time is over, the other recipient accepted",     () => NoRateLimit() with { GiveUpAfter = TimeSpan.Zero }, Here, Later).SetCategory(TestCategories.KnownIssue);
+        yield return Case("one attempt allowed, the other recipient accepted",          () => NoRateLimit() with { MaxRetries  = 1             }, Here, Later);
+        yield return Case("one attempt allowed, the other recipient refused for good",  () => NoRateLimit() with { MaxRetries  = 1             }, Gone, Later);
+        yield return Case("the give-up time is over, the other recipient accepted",     () => NoRateLimit() with { GiveUpAfter = TimeSpan.Zero }, Here, Later);
         yield return Case("one attempt allowed, no other recipient (a guard)",          () => NoRateLimit() with { MaxRetries  = 1             }, Later);
         yield return Case("the give-up time is over, no other recipient (a guard)",     () => NoRateLimit() with { GiveUpAfter = TimeSpan.Zero }, Later);
 
