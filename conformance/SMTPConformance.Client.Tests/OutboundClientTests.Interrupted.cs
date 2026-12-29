@@ -52,6 +52,12 @@ public sealed partial class OutboundClientTests
         /// </summary>
         public Action?  WhenDone  { get; set; }
 
+        /// <summary>
+        /// The status each message was last written with. On Windows an entry cannot be replaced
+        /// while somebody reads it, so the test does not ask the files while the relay is at work.
+        /// </summary>
+        public ConcurrentDictionary<String, QueueItemStatus>  Written  { get; } = new();
+
         public String   Live
             => System.IO.Path.Combine(Path, "live");
 
@@ -92,13 +98,17 @@ public sealed partial class OutboundClientTests
 
         }
 
-        public Task EnqueueAsync(QueuedMail mail, CancellationToken ct = default)
-            => WriteAsync(() => inner.EnqueueAsync(mail, ct), $"{mail.Id} was queued for {String.Join(", ", mail.EnvelopeTo)}", ct);
+        public async Task EnqueueAsync(QueuedMail mail, CancellationToken ct = default)
+        {
+            await WriteAsync(() => inner.EnqueueAsync(mail, ct), $"{mail.Id} was queued for {String.Join(", ", mail.EnvelopeTo)}", ct);
+            Written[mail.Id] = mail.Status;
+        }
 
         public async Task UpdateAsync(QueuedMail mail, CancellationToken ct = default)
         {
 
             await WriteAsync(() => inner.UpdateAsync(mail, ct), $"{mail.Id} was noted as {mail.Status}", ct);
+            Written[mail.Id] = mail.Status;
 
             if (mail.Status is QueueItemStatus.Delivered or QueueItemStatus.Failed)
             {
@@ -193,14 +203,13 @@ public sealed partial class OutboundClientTests
             return (await queue.GetByIdAsync(id))!;
         }
 
-        // The attempt is over, and what follows it is written: nothing more for a while. An entry
-        // that is just being replaced cannot be read: that is no answer.
+        // The attempt is over, and what follows it is written: nothing more for a while.
         async Task WhenTried(QueuedMail Mail)
         {
 
             var started = Stopwatch.StartNew();
             while (started.Elapsed < TimeSpan.FromSeconds(10) &&
-                   (await queue.GetByIdAsync(Mail.Id))?.Status is null or QueueItemStatus.Pending or QueueItemStatus.Processing)
+                   queue.Written[Mail.Id] is QueueItemStatus.Pending or QueueItemStatus.Processing)
                 await Task.Delay(50);
 
             var deadline = Stopwatch.StartNew();

@@ -358,7 +358,11 @@ of the message or refused them for good (RFC 5321 §4.5.4.1); its line numbers r
 under `libs/Hermod/Hermod/SMTP/`. The hundred and fourth (S-95, C-33, C-34, O-44) asks what the timers
 of the two clients are for - a command and its reply, a buffer of the message (RFC 5321 §4.5.3.2) -, and
 whether mail for a domain with a long name (§4.5.3.1.2) gets into the queue; its line numbers refer to
-`65e2ed06`, under `libs/Hermod/Hermod/SMTP/`.
+`65e2ed06`, under `libs/Hermod/Hermod/SMTP/`. The hundred and fifth (S-96, O-45, O-46, O-47, T-13) asks
+what follows a STARTTLS answered with 220 when no TLS handshake does: how long the relay and the server
+wait for it (RFC 5321 §4.5.3.2), what becomes of a message that does not need TLS (RFC 8689 §4.2.2), and
+what the TLS report says of it (RFC 8460 §4.3); its line numbers refer to `69df81a0`, under
+`libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -366,7 +370,13 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-96](#s-96) | low | server | A client that asked for TLS and did not go on with the handshake was waited for without end: the session timeout did not hold | 5 |
+| [O-45](#o-45) | medium | outbound | A next hop that answered STARTTLS with 220 and did not go on with the TLS handshake was waited for without end | 3 |
+| [O-46](#o-46) | low | REQUIRETLS | A message with "TLS-Required: No" did not go out when the TLS handshake failed | 9 |
+| [O-47](#o-47) | low | outbound | Without any TLS policy, a next hop whose TLS handshake fails never got a message: deferred at every try, and bounced in the end | 4 |
+| [T-13](#t-13) | low | TLS-RPT | A failed TLS handshake was reported as a certificate that is not trusted, or not at all when the connection was closed | 3 |
 
 ### Closed
 
@@ -2688,6 +2698,19 @@ Message-ID. Test: `A_message_for_a_domain_with_a_long_name_is_queued`, with Herm
 Fixed: an id of more than 212 octets names its file by its beginning and 16 hex digits of its SHA-256.
 A shorter one names it as before, so a queue written by an older version is read.
 
+### S-96
+**Open.** **A client that does not go on with the TLS handshake is waited for without end**
+(`SMTPSession.cs:759`: `AuthenticateAsServerAsync` has the token of the server's stop only; `:722` after
+STARTTLS, `:125` on the implicit-TLS port). RFC 5321 §4.5.3.2.7: "An SMTP server SHOULD have a timeout of
+at least 5 minutes while it is awaiting the next command from the sender." The server has one,
+`SessionTimeout`, for every line it reads, and none for the handshake it waits for after its 220. The
+session stays open until the client goes, and with it its place among the ten connections an address may
+have (`MaxConnectionsPerIp`). No login is needed. Test:
+`A_client_that_does_not_go_on_with_the_TLS_handshake_is_timed_out`, three cases with a session timeout of
+2 seconds - a client that is silent after STARTTLS, one that sends half a ClientHello, one that is silent
+on the implicit-TLS port; after 10 seconds the connection is still open. Guard:
+`A_client_that_begins_the_TLS_handshake_in_time_is_served`, two cases.
+
 ---
 
 ## Submission client (`SMTPSubmissionClient`)
@@ -4035,6 +4058,48 @@ the end of the data, it can hold a delivery open for as long as it likes. Test:
 delivered. Guard: `The_relay_reads_a_reply_that_comes_in_pieces_in_time`, three cases.
 
 Fixed: one deadline for the whole reply, as in C-33.
+
+### O-45
+**Open.** **A next hop that does not go on with the TLS handshake is waited for without end**
+(`SMTPOutboundClient.cs:865`: `AuthenticateAsClientAsync` runs on the stream beneath `SMTPConnection`,
+which has the timers, and has the token of the queue's stop only). RFC 5321 §4.5.3.2: "An SMTP client MUST
+provide a timeout mechanism. It MUST use per-command timeouts rather than somehow trying to time the
+entire mail transaction." A server that answers STARTTLS with 220 and says nothing more, or an octet now
+and then, holds the delivery until the relay is stopped; the message is neither tried again nor bounced.
+By the code, each such delivery keeps its place in the queue as well: ten of them, the default of
+`MaxConcurrentDeliveries`, and nothing goes out any more. The submission client has a timer for the
+handshake (`TLSHandshakeTimeout`). Test: `The_relay_does_not_wait_without_end_for_a_TLS_handshake`, two
+cases - with a timer of 2 seconds, the relay still waits after 12. Guard:
+`A_slow_TLS_handshake_in_time_is_waited_for`.
+
+### O-46
+**Open.** **A message with "TLS-Required: No" does not go out when the TLS handshake fails**
+(`SMTPOutboundClient.cs:891`: a failed handshake is a failure for now, whatever the message needs; a
+connection closed in the handshake is not caught there at all, and ends the same way). RFC 8689 §4.2.2:
+"When sending such a message, the sending (client) MTA MUST: ... Attempt to negotiate STARTTLS if possible,
+and follow any policy published by the recipient domain, but do not fail if this is unsuccessful." The
+header field is there "to report a misconfigured mail server" (§3), and the report on a server whose TLS
+is broken does not reach it. After O-27, a policy that asks for TLS and a server that offers none do not
+stop such a message; a server that offers TLS and cannot do it does. Test:
+`A_message_with_TLS_Required_No_goes_out_although_the_TLS_handshake_fails`, three cases - a fatal alert, an
+answer that is no TLS, a connection closed. Guard:
+`A_message_that_needs_TLS_does_not_go_without_it_after_a_failed_handshake`, six cases - an MTA-STS policy in
+enforce mode, `RequireStartTls`, REQUIRETLS.
+
+### O-47
+**Open.** **A next hop whose TLS handshake fails never gets a message, though nothing asks for TLS**
+(`SMTPOutboundClient.cs:891`, as O-46). No MUST is broken: RFC 3207 leaves it to the client. The relay
+documents its default as opportunistic TLS after RFC 7435, whose §4 has of SMTP: "As a work-around, it is
+common for a client MTA to fall back to cleartext when the TLS handshake fails, or when TLS fails during
+message transmission. This is a reasonable trade-off, since STARTTLS only protects against passive
+attacks." The relay itself goes on in cleartext when STARTTLS is not offered, and when it is refused with
+454; only after a 220 does the message wait, at every try, until it is bounced. It gains nothing by it:
+who can break the handshake can take STARTTLS out of the reply to EHLO as well. The same under an MTA-STS
+policy in testing mode, where RFC 8461 §5 has "in any case, messages may be delivered as though there were
+no MTA-STS validation failure". Not meant: a certificate that is not valid, with which the session goes on
+inside TLS - RFC 7435 §4 has a fall back to cleartext for that as "NOT consistent with OS principles". Test:
+`Opportunistic_TLS_that_fails_does_not_keep_the_message`, three cases. Guard:
+`A_refused_STARTTLS_does_not_keep_the_message`.
 
 ---
 
@@ -6455,6 +6520,19 @@ Fixed: a window of `TlsRptAggregator` is one UTC day of one domain. The schedule
 days that are over, 00:00 to 24:00 UTC; a report asked for at once ends then, and the rest of
 the day goes on in a window of its own. A state file of one window per domain, as kept so far,
 is read into the day its window began on.
+
+### T-13
+**Open.** **A failed TLS handshake is reported as a certificate that is not trusted, or not at all**
+(`SMTPOutboundClient.cs:901`: `certificate-not-trusted` when the check of the certificate found nothing -
+also when none came; an `IOException` from the handshake records no event). RFC 8460 §4.4:
+"total-failure-session-count" is the count "of failures to negotiate a TLS-enabled connection to the
+receiving site"; §4.3.3: "When a negotiation failure cannot be categorized into one of the "Negotiation
+Failures" stated above, the reporter SHOULD use the "validation-failure" category." A domain whose server
+has no cipher suite in common with the relay is told to look at its certificate; one whose server closes
+the connection in the handshake is told nothing - its report has no failed session. Test:
+`A_failed_TLS_handshake_is_reported_as_a_validation_failure`, three cases under a policy in enforce mode - a
+fatal alert, an answer that is no TLS, a connection closed. That a certificate which is not trusted is
+reported as one is tested with T-9.
 
 ## Priorities and limits
 

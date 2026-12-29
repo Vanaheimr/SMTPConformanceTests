@@ -108,6 +108,12 @@ public sealed class SmtpServerScript
     public String                   StartTlsReply      { get; init; } = "220 2.0.0 Ready to start TLS";
 
     /// <summary>
+    /// When set, what the server does after its 220 to STARTTLS instead of the TLS handshake. The
+    /// connection is closed when it is done. See <see cref="BrokenHandshake"/>.
+    /// </summary>
+    public Func<ScriptedSmtpSession, Task>?  InsteadOfHandshake  { get; init; }
+
+    /// <summary>
     /// Mechanisms advertised in the AUTH extension. Empty: no AUTH.
     /// </summary>
     public IReadOnlyList<String>    AuthMechanisms     { get; init; } = [];
@@ -264,6 +270,11 @@ public sealed class SmtpServerScript
                     await s.ReplyAsync(StartTlsReply);
                     if (StartTlsReply.StartsWith("220"))
                     {
+                        if (InsteadOfHandshake is not null)
+                        {
+                            await InsteadOfHandshake(s);
+                            return;
+                        }
                         await s.UpgradeToTlsAsServerAsync(Certificate, CertificateChain);
                         lock (ServerNames)
                             ServerNames.Add(s.Tls?.TargetHostName ?? "");
