@@ -8,9 +8,9 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `65e2ed06`**
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `69df81a0`**
 (Styx `47306f84`, MetrologicalCBOR.NET `b04572d8`, TOTP.NET `e19a7f1c`), which closes every finding of all
-hundred and three rounds and of the follow-up E-14 to E-16. The second round (S-18 and on,
+hundred and four rounds and of the follow-up E-14 to E-16. The second round (S-18 and on,
 C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -366,12 +366,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [S-95](#s-95) | low | relay queue | A message for a domain with a name of 180 octets or more could not be queued: 451 at every try | 4 |
-| [C-33](#c-33) | low | client | The timer for a reply began again with every piece of it that came: a server that sends a little now and then was waited for without end | 8 |
-| [C-34](#c-34) | medium | client | A message sent by BDAT had to be sent whole within the timer of one command, 5 minutes, however large it was | 4 |
-| [O-44](#o-44) | low | outbound | The timer for a reply began again with every piece of it that came, as in C-33 | 8 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -480,6 +475,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [S-92](#s-92) | medium | server | The body of a message that begins with an empty line was read as its header section: a signed message of somebody else, an empty line put in front, was dkim=pass and dmarc=pass with a header.from, and a submission without a From was relayed, where RFC 5322 §2.1 has the body "separated from the header section by an empty line", and what follows the first one is body | 6 | [Vanaheimr/Hermod#535](https://github.com/Vanaheimr/Hermod/pull/535) |
 | [S-93](#s-93) | low | server | A submitted message with a line in its header section that is no header field - no colon, `X Tag: a`, `X-Übung: b`, `: d`, the "From " line of an mbox file - was relayed with it, where RFC 5322 §2.2 has a field name of printable US-ASCII characters and a colon after it; a reader that takes such a line for the end of the header finds no From below it | 9 | [Vanaheimr/Hermod#538](https://github.com/Vanaheimr/Hermod/pull/538) |
 | [S-94](#s-94) | low | server | Mail to the postmaster that fails SPF with "-all", or DMARC with p=reject, was refused with 550, where RFC 5321 §4.5.1 expects "every reasonable effort to accept mail directed to Postmaster from any other system on the Internet"; a client a DNS blocklist names is let through to the postmaster | 8 | [Vanaheimr/Hermod#540](https://github.com/Vanaheimr/Hermod/pull/540) |
+| [S-95](#s-95) | low | relay queue | A message for a domain with a name of 180 octets or more could not be queued: 451 at every try | 4 | [Vanaheimr/Hermod#552](https://github.com/Vanaheimr/Hermod/pull/552) |
 | [C-10](#c-10) | low | client | PIPELINING and CHUNKING were never used | 2 | [Vanaheimr/Hermod#127](https://github.com/Vanaheimr/Hermod/pull/127) |
 | [O-1](#o-1) | **high** | outbound | Every reply but EHLO's was read as one line: a multi-line reply shifted all that followed | 5 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
 | [O-2](#o-2) | **high** | outbound | A recipient the next hop refused disappeared: no bounce, no retry | 2 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
@@ -524,6 +520,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [O-41](#o-41) | medium | outbound | A recipient refused for now, of a message another recipient of which was accepted or refused for good, was forgotten when the relay crashed or was stopped right after the attempt: no retry, no bounce | 5 | [Vanaheimr/Hermod#548](https://github.com/Vanaheimr/Hermod/pull/548) |
 | [O-42](#o-42) | medium | outbound | A recipient refused for now, of a message another recipient of which was accepted or refused for good, was tried again at once, or after a minute, not after the retry interval | 7 | [Vanaheimr/Hermod#551](https://github.com/Vanaheimr/Hermod/pull/551) |
 | [O-43](#o-43) | low | outbound | Such a recipient was tried once more when the attempts or the time in the queue the operator allows were used up | 5 | [Vanaheimr/Hermod#551](https://github.com/Vanaheimr/Hermod/pull/551) |
+| [O-44](#o-44) | low | outbound | The timer for a reply began again with every piece of it that came, as in C-33 | 8 | [Vanaheimr/Hermod#552](https://github.com/Vanaheimr/Hermod/pull/552) |
 | [C-11](#c-11) | low | client | One refused recipient stopped the message for all | 1 | [Vanaheimr/Hermod#131](https://github.com/Vanaheimr/Hermod/pull/131) |
 | [C-12](#c-12) | medium | SCRAM client | A 235 without the server-final-message was taken as success: the server never proved it knows the password | 1 | [Vanaheimr/Hermod#284](https://github.com/Vanaheimr/Hermod/pull/284) |
 | [C-13](#c-13) | low | SCRAM client | The client did not normalize the password (SASLprep) | 1 | [Vanaheimr/Hermod#284](https://github.com/Vanaheimr/Hermod/pull/284) |
@@ -546,6 +543,8 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [C-30](#c-30) | medium | client | An EHLO the server refused inside TLS - 554, 421, 451, 550 - was taken for one: the client went on with MAIL, RCPT and DATA, and the message was delivered in a session the server had not opened | 4 | [Vanaheimr/Hermod#452](https://github.com/Vanaheimr/Hermod/pull/452) |
 | [C-31](#c-31) | low | client | The SCRAM-SHA-256 client took i=+4096, i= 4096 and i=04096 for 4096 and signed in; to i=0 and i=-1 it answered with QUIT, not "*" | 5 | [Vanaheimr/Hermod#476](https://github.com/Vanaheimr/Hermod/pull/476) |
 | [C-32](#c-32) | low | SMTPUTF8 | The submission client did not take a message for an internationalized one whose UTF-8 is in the header fields of its body parts - `filename="Übung.txt"`: it went without SMTPUTF8, and to a server that does not offer it | 6 | [Vanaheimr/Hermod#541](https://github.com/Vanaheimr/Hermod/pull/541) |
+| [C-33](#c-33) | low | client | The timer for a reply began again with every piece of it that came: a server that sends a little now and then was waited for without end | 8 | [Vanaheimr/Hermod#552](https://github.com/Vanaheimr/Hermod/pull/552) |
+| [C-34](#c-34) | medium | client | A message sent by BDAT had to be sent whole within one timer, however large it was: 5 minutes on Linux, 10 on Windows | 4 | [Vanaheimr/Hermod#552](https://github.com/Vanaheimr/Hermod/pull/552) |
 | [D-1](#d-1) | **high** | reports | Bounces had CR CR LF line ends | 1 | [Vanaheimr/Hermod#134](https://github.com/Vanaheimr/Hermod/pull/134) |
 | [D-4](#d-4) | **high** | reports | A message that mentions "multipart/report" or quotes a bounce failed without a bounce | 3 | [Vanaheimr/Hermod#134](https://github.com/Vanaheimr/Hermod/pull/134) |
 | [D-2](#d-2) | medium | reports | Every bounce had the same Message-ID, `System.Func`1[System.Guid]`, and an invalid boundary | 1 | [Vanaheimr/Hermod#134](https://github.com/Vanaheimr/Hermod/pull/134) |
@@ -777,7 +776,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 1136 tests for these are part of the merge gate now; the observations the first
+The 1149 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -2674,7 +2673,8 @@ the postmaster it is refused as before, and so is one to be relayed to the postm
 server. The 550 of DMARC names the domain whose policy it is.
 
 ### S-95
-**Open.** **A message for a domain with a long name cannot be queued**
+**Closed** in [Vanaheimr/Hermod#552](https://github.com/Vanaheimr/Hermod/pull/552) (`681fdc33`).
+**A message for a domain with a long name cannot be queued**
 (`SMTPSession.cs:1939` and `:2045`: the id of a copy is a UUID and the domain; `FileMailQueue.cs:664`: its
 file is named after the id, and `:660`: the file it is written to first has another UUID in its name).
 RFC 5321 §4.5.3.1: "Every implementation MUST be able to receive objects of at least these sizes";
@@ -2684,6 +2684,9 @@ answered with 250, and the end of the data with 451, at every try, until the cli
 recipients of the message do not get it either. S-50 was the same in the mail store, for a long
 Message-ID. Test: `A_message_for_a_domain_with_a_long_name_is_queued`, with Hermod's own queue, 190 and
 252 octets - with a local-part of one octet, a path of 256. Guards: 13 and 150 octets.
+
+Fixed: an id of more than 212 octets names its file by its beginning and 16 hex digits of its SHA-256.
+A shorter one names it as before, so a queue written by an older version is read.
 
 ---
 
@@ -3230,7 +3233,8 @@ internationalized one. ISO-8859-1 there is no UTF-8 and does not count, and the 
 attached message is not looked at.
 
 ### C-33
-**Open.** **The timer for a reply begins again with every piece of it**
+**Closed** in [Vanaheimr/Hermod#552](https://github.com/Vanaheimr/Hermod/pull/552) (`681fdc33`).
+**The timer for a reply begins again with every piece of it**
 (`SMTPSubmissionClient/SMTPSubmissionClient.cs:416`: `CancelAfter` for each read, in the loop that collects
 a reply). RFC 5321 §4.5.3.2: "An SMTP client MUST provide a timeout mechanism. It MUST use per-command
 timeouts rather than somehow trying to time the entire mail transaction"; "To implement this, a timer is
@@ -3241,19 +3245,27 @@ return. Test: `The_timer_of_the_client_is_for_the_command`, five cases - a timer
 that takes 8, to the connection, EHLO, MAIL and the end of the data, by lines and by octets; the client
 reports `ok`. Guard: `The_client_reads_a_reply_that_comes_in_pieces_in_time`, three cases.
 
+Fixed: one deadline for the whole reply. `CommandTimeout`, and the timer of the end of the data, are now
+the most a reply may take, not the longest pause in it.
+
 ### C-34
-**Open.** **A message sent by BDAT has the time of one command, whatever its size**
+**Closed** in [Vanaheimr/Hermod#552](https://github.com/Vanaheimr/Hermod/pull/552) (`681fdc33`).
+**A message sent by BDAT has the time of one command, whatever its size**
 (`SMTPSubmissionClient/SMTPSubmissionClient.cs:1629`: the message is one write, and `:328` sets
 `CommandTimeout` for all of it). RFC 5321 §4.5.3.2: "a timer is set for each SMTP command and for each
 buffer of the data transfer. The latter means that the overall timeout is inherently proportional to the
 size of the message"; §4.5.3.2.5: the timer of a data block is for "each TCP SEND call transmitting a
-chunk of data". With the default of 5 minutes, a message of 25 MB needs an uplink of about 0.7 Mbit/s:
-below that, the client gives up on a server that offers CHUNKING while the message is still on its way,
-and does so again at every try. The same message goes through to a server without CHUNKING, since DATA is
+chunk of data". On Linux the write waits for the server: with the default of 5 minutes, a message of
+25 MB needs an uplink of about 0.7 Mbit/s. Windows buffers a single write whole, whatever its size; there
+the timer of the end of the data, 10 minutes, runs while the message is still on its way, and half of
+that uplink will do. Below it, the client gives up on a server that offers CHUNKING, and does so again at
+every try. The same message goes through to a server without CHUNKING, since DATA is
 written line by line; the relay writes blocks of 64 KiB, each with its own timer (O-13). Test:
-`A_large_message_may_take_longer_than_the_timer_of_a_command` - 24 MiB, a server that takes 128 KiB at a
-time, a timer of 3 seconds; BDAT fails, DATA is the guard. Guard:
+`A_large_message_may_take_longer_than_the_timer_of_a_command` - 36 MiB, a server that takes 128 KiB at a
+time, a timer of 3 seconds, and of 10 for the end of the data; BDAT fails, DATA is the guard. Guard:
 `A_server_that_stops_taking_the_message_is_given_up_on`, by BDAT and by DATA.
+
+Fixed: the message is written in blocks of 64 KiB, each with its own timer.
 
 ---
 
@@ -4012,7 +4024,8 @@ with no other recipient.
 Fixed: `ShouldGiveUp` is asked before the recipient is queued again; given up on, it is bounced.
 
 ### O-44
-**Open.** **The timer for a reply begins again with every piece of it**
+**Closed** in [Vanaheimr/Hermod#552](https://github.com/Vanaheimr/Hermod/pull/552) (`681fdc33`).
+**The timer for a reply begins again with every piece of it**
 (`SMTPConnection.cs:185`: `CancelAfter` for each read, in the loop that collects a line, and
 `ReadReplyAsync` calls that for each line): what C-33 is in the submission client. RFC 5321 §4.5.3.2: "It
 MUST use per-command timeouts"; "a timer is set for each SMTP command". A next hop may send 1000 lines of
@@ -4020,6 +4033,8 @@ MUST use per-command timeouts"; "a timer is set for each SMTP command". A next h
 the end of the data, it can hold a delivery open for as long as it likes. Test:
 `The_timer_of_the_relay_is_for_the_command`, five cases, as for C-33; the relay counts the message
 delivered. Guard: `The_relay_reads_a_reply_that_comes_in_pieces_in_time`, three cases.
+
+Fixed: one deadline for the whole reply, as in C-33.
 
 ---
 

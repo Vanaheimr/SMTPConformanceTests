@@ -1,6 +1,5 @@
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -38,8 +37,8 @@ public sealed class QueueFileNameTests : HermodServerTestBase
     // 252 octets: "<b@", the domain and ">" are the 256 of a path (§4.5.3.1.3).
     [TestCase( 13,  TestName = "A_message_for_a_domain_with_a_long_name_is_queued(13 octets)")]
     [TestCase(150,  TestName = "A_message_for_a_domain_with_a_long_name_is_queued(150 octets)")]
-    [TestCase(190,  TestName = "A_message_for_a_domain_with_a_long_name_is_queued(190 octets)",  Category = TestCategories.KnownIssue)]
-    [TestCase(252,  TestName = "A_message_for_a_domain_with_a_long_name_is_queued(252 octets)",  Category = TestCategories.KnownIssue)]
+    [TestCase(190,  TestName = "A_message_for_a_domain_with_a_long_name_is_queued(190 octets)")]
+    [TestCase(252,  TestName = "A_message_for_a_domain_with_a_long_name_is_queued(252 octets)")]
     [Description("RFC 5321 §4.5.3.1: \"Every implementation MUST be able to receive objects of at least these sizes\" - §4.5.3.1.2: \"The maximum total length of a domain name or number is 255 octets\", §4.5.3.1.3: a path of 256. A message for a domain within these is queued for it, and answered with 250 - not with a 451 at every try, for a file name the file system does not take")]
     [Property("Finding", "S-95")]
     public async Task A_message_for_a_domain_with_a_long_name_is_queued(Int32 Length)

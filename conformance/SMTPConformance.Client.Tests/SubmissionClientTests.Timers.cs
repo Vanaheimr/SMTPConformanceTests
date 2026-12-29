@@ -8,7 +8,6 @@ using org.GraphDefined.Vanaheimr.Hermod.Mail;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 using org.GraphDefined.Vanaheimr.Hermod.TLS;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Scripted;
 
 namespace SMTPConformance.Client.Tests;
@@ -20,7 +19,7 @@ namespace SMTPConformance.Client.Tests;
 public sealed partial class SubmissionClientTests
 {
 
-    private static SMTPSubmissionClient ClientWithTimers(ScriptedSmtpServer Server, TimeSpan Timer)
+    private static SMTPSubmissionClient ClientWithTimers(ScriptedSmtpServer Server, TimeSpan Timer, TimeSpan? EndOfData = null)
 
         => new (DomainName.Parse("127.0.0.1"),
                 IPPort.Parse(Server.Port),
@@ -29,17 +28,17 @@ public sealed partial class SubmissionClientTests
                 RemoteCertificateValidator:  (_, _, _, _, _) => TLSValidationResult.Success(),
                 ConnectionTimeout:           TimeSpan.FromSeconds(3),
                 CommandTimeout:              Timer,
-                DataTerminationTimeout:      Timer);
+                DataTerminationTimeout:      EndOfData ?? Timer);
 
 
     #region C-33: a reply that comes in pieces
 
     // A timer of 2 seconds, and a reply that takes 8: a piece every half a second.
-    [TestCase(ReplyTo.Connection, false,  TestName = "The_timer_of_the_client_is_for_the_command(the greeting, a line at a time)",      Category = TestCategories.KnownIssue)]
-    [TestCase(ReplyTo.Ehlo,       false,  TestName = "The_timer_of_the_client_is_for_the_command(EHLO, a line at a time)",              Category = TestCategories.KnownIssue)]
-    [TestCase(ReplyTo.Mail,       false,  TestName = "The_timer_of_the_client_is_for_the_command(MAIL, a line at a time)",              Category = TestCategories.KnownIssue)]
-    [TestCase(ReplyTo.Mail,       true,   TestName = "The_timer_of_the_client_is_for_the_command(MAIL, an octet at a time)",            Category = TestCategories.KnownIssue)]
-    [TestCase(ReplyTo.EndOfData,  false,  TestName = "The_timer_of_the_client_is_for_the_command(the end of data, a line at a time)",   Category = TestCategories.KnownIssue)]
+    [TestCase(ReplyTo.Connection, false,  TestName = "The_timer_of_the_client_is_for_the_command(the greeting, a line at a time)")]
+    [TestCase(ReplyTo.Ehlo,       false,  TestName = "The_timer_of_the_client_is_for_the_command(EHLO, a line at a time)")]
+    [TestCase(ReplyTo.Mail,       false,  TestName = "The_timer_of_the_client_is_for_the_command(MAIL, a line at a time)")]
+    [TestCase(ReplyTo.Mail,       true,   TestName = "The_timer_of_the_client_is_for_the_command(MAIL, an octet at a time)")]
+    [TestCase(ReplyTo.EndOfData,  false,  TestName = "The_timer_of_the_client_is_for_the_command(the end of data, a line at a time)")]
     [Description("RFC 5321 §4.5.3.2: \"An SMTP client MUST provide a timeout mechanism. It MUST use per-command timeouts rather than somehow trying to time the entire mail transaction\" - and \"To implement this, a timer is set for each SMTP command and for each buffer of the data transfer\". A server that has not completed its reply when the timer of the command is over has not answered in time, however many pieces of the reply have come")]
     [Property("Finding", "C-33")]
     public async Task The_timer_of_the_client_is_for_the_command(ReplyTo Slow, Boolean Octets)
@@ -160,15 +159,18 @@ public sealed partial class SubmissionClientTests
     }
 
     /// <summary>
-    /// A message of 24 MiB: more than what the socket buffers of both sides hold.
+    /// A message of 36 MiB: more than what the socket buffers of both sides hold.
     /// </summary>
     private static EMailEnvelop LargeMessage()
-        => Message([.. Enumerable.Repeat(new String('x', 894), 24 * 1024 * 1024 / 896)]);
+        => Message([.. Enumerable.Repeat(new String('x', 894), 36 * 1024 * 1024 / 896)]);
 
 
-    // A buffer of 128 KiB every 40 ms or a little more: some 8 seconds for the message, and a
-    // timer of 3 - which no single buffer comes near.
-    [TestCase(true,   TestName = "A_large_message_may_take_longer_than_the_timer_of_a_command(BDAT)",  Category = TestCategories.KnownIssue)]
+    // A buffer of 128 KiB every 40 ms or a little more: some 12 seconds for the message, and a
+    // timer of 3 - which no single buffer comes near - and of 10 for the reply to all of it, which
+    // what the socket buffers still hold when the last buffer is sent does not take. A message in
+    // one write is given up on after 3 seconds on Linux, where the write waits for the server, and
+    // after 10 on Windows, where all of it is buffered at once.
+    [TestCase(true,   TestName = "A_large_message_may_take_longer_than_the_timer_of_a_command(BDAT)")]
     [TestCase(false,  TestName = "A_large_message_may_take_longer_than_the_timer_of_a_command(DATA)")]
     [Description("RFC 5321 §4.5.3.2: \"a timer is set for each SMTP command and for each buffer of the data transfer. The latter means that the overall timeout is inherently proportional to the size of the message\"; §4.5.3.2.5: the timer of a data block is \"while awaiting the completion of each TCP SEND call transmitting a chunk of data\". A server that keeps taking the message, slowly, gets all of it")]
     [Property("Finding", "C-34")]
@@ -177,7 +179,7 @@ public sealed partial class SubmissionClientTests
 
         var script = new SlowReader(Chunking, TimeSpan.FromMilliseconds(40));
         await using var server = ScriptedSmtpServer.Start(script.RunAsync);
-        using var client = ClientWithTimers(server, TimeSpan.FromSeconds(3));
+        using var client = ClientWithTimers(server, TimeSpan.FromSeconds(3), TimeSpan.FromSeconds(10));
 
         var result = await client.Send(LargeMessage(), NumberOfRetries: 0);
 

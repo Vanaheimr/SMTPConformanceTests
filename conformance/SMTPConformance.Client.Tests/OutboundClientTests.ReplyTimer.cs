@@ -2,7 +2,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.Scripted;
 
@@ -40,11 +39,11 @@ public sealed partial class OutboundClientTests
 
 
     // A timer of 2 seconds, and a reply that takes 8: a piece every half a second.
-    [TestCase(ReplyTo.Connection, false,  TestName = "The_timer_of_the_relay_is_for_the_command(the greeting, a line at a time)",      Category = TestCategories.KnownIssue)]
-    [TestCase(ReplyTo.Ehlo,       false,  TestName = "The_timer_of_the_relay_is_for_the_command(EHLO, a line at a time)",              Category = TestCategories.KnownIssue)]
-    [TestCase(ReplyTo.Mail,       false,  TestName = "The_timer_of_the_relay_is_for_the_command(MAIL, a line at a time)",              Category = TestCategories.KnownIssue)]
-    [TestCase(ReplyTo.Mail,       true,   TestName = "The_timer_of_the_relay_is_for_the_command(MAIL, an octet at a time)",            Category = TestCategories.KnownIssue)]
-    [TestCase(ReplyTo.EndOfData,  false,  TestName = "The_timer_of_the_relay_is_for_the_command(the end of data, a line at a time)",   Category = TestCategories.KnownIssue)]
+    [TestCase(ReplyTo.Connection, false,  TestName = "The_timer_of_the_relay_is_for_the_command(the greeting, a line at a time)")]
+    [TestCase(ReplyTo.Ehlo,       false,  TestName = "The_timer_of_the_relay_is_for_the_command(EHLO, a line at a time)")]
+    [TestCase(ReplyTo.Mail,       false,  TestName = "The_timer_of_the_relay_is_for_the_command(MAIL, a line at a time)")]
+    [TestCase(ReplyTo.Mail,       true,   TestName = "The_timer_of_the_relay_is_for_the_command(MAIL, an octet at a time)")]
+    [TestCase(ReplyTo.EndOfData,  false,  TestName = "The_timer_of_the_relay_is_for_the_command(the end of data, a line at a time)")]
     [Description("RFC 5321 §4.5.3.2: \"An SMTP client MUST provide a timeout mechanism. It MUST use per-command timeouts rather than somehow trying to time the entire mail transaction\" - and \"To implement this, a timer is set for each SMTP command and for each buffer of the data transfer\". A next hop that has not completed its reply when the timer of the command is over has not answered in time, however many pieces of the reply have come: the relay gives up and tries again later")]
     [Property("Finding", "O-44")]
     public async Task The_timer_of_the_relay_is_for_the_command(ReplyTo Slow, Boolean Octets)
