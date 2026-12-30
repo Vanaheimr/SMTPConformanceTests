@@ -8,9 +8,9 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `5579301e`**
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `493e7078`**
 (Styx `a47587d9`, MetrologicalCBOR.NET `b04572d8`, TOTP.NET `e19a7f1c`), which closes every finding of all
-hundred and five rounds and of the follow-up E-14 to E-16. The second round (S-18 and on,
+hundred and six rounds and of the follow-up E-14 to E-16. The second round (S-18 and on,
 C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -372,12 +372,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [S-97](#s-97) | medium | relay queue | On Windows, an entry of the queue could not be changed while somebody read it: what became of the message was not noted | 3 |
-| [O-48](#o-48) | medium | relay queue | A message whose attempt ended while the disk was full was never tried again, nor bounced, until the relay was started anew | 5 |
-| [O-49](#o-49) | medium | relay queue | One failure of the queue at a retry check ended the retries of every message | 4 |
-| [O-50](#o-50) | low | relay queue | A message that had arrived was sent again when the relay could not note that at its first try | 3 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -488,6 +483,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [S-94](#s-94) | low | server | Mail to the postmaster that fails SPF with "-all", or DMARC with p=reject, was refused with 550, where RFC 5321 §4.5.1 expects "every reasonable effort to accept mail directed to Postmaster from any other system on the Internet"; a client a DNS blocklist names is let through to the postmaster | 8 | [Vanaheimr/Hermod#540](https://github.com/Vanaheimr/Hermod/pull/540) |
 | [S-95](#s-95) | low | relay queue | A message for a domain with a name of 180 octets or more could not be queued: 451 at every try | 4 | [Vanaheimr/Hermod#552](https://github.com/Vanaheimr/Hermod/pull/552) |
 | [S-96](#s-96) | low | server | A client that asked for TLS and did not go on with the handshake was waited for without end: the session timeout did not hold | 5 | [Vanaheimr/Hermod#567](https://github.com/Vanaheimr/Hermod/pull/567) |
+| [S-97](#s-97) | medium | relay queue | On Windows, an entry of the queue could not be changed while somebody read it: what became of the message was not noted | 3 | [Vanaheimr/Hermod#579](https://github.com/Vanaheimr/Hermod/pull/579) |
 | [C-10](#c-10) | low | client | PIPELINING and CHUNKING were never used | 2 | [Vanaheimr/Hermod#127](https://github.com/Vanaheimr/Hermod/pull/127) |
 | [O-1](#o-1) | **high** | outbound | Every reply but EHLO's was read as one line: a multi-line reply shifted all that followed | 5 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
 | [O-2](#o-2) | **high** | outbound | A recipient the next hop refused disappeared: no bounce, no retry | 2 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
@@ -536,6 +532,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [O-45](#o-45) | medium | outbound | A next hop that answered STARTTLS with 220 and did not go on with the TLS handshake was waited for without end | 3 | [Vanaheimr/Hermod#567](https://github.com/Vanaheimr/Hermod/pull/567) |
 | [O-46](#o-46) | low | REQUIRETLS | A message with "TLS-Required: No" did not go out when the TLS handshake failed | 9 | [Vanaheimr/Hermod#567](https://github.com/Vanaheimr/Hermod/pull/567) |
 | [O-47](#o-47) | low | outbound | Without any TLS policy, a next hop whose TLS handshake fails never got a message: deferred at every try, and bounced in the end | 4 | [Vanaheimr/Hermod#567](https://github.com/Vanaheimr/Hermod/pull/567) |
+| [O-48](#o-48) | medium | relay queue | A message whose attempt ended while the disk was full was never tried again, nor bounced, until the relay was started anew | 5 | [Vanaheimr/Hermod#579](https://github.com/Vanaheimr/Hermod/pull/579) |
+| [O-49](#o-49) | medium | relay queue | One failure of the queue at a retry check ended the retries of every message | 4 | [Vanaheimr/Hermod#579](https://github.com/Vanaheimr/Hermod/pull/579) |
+| [O-50](#o-50) | low | relay queue | A message that had arrived was sent again when the relay could not note that at its first try | 3 | [Vanaheimr/Hermod#579](https://github.com/Vanaheimr/Hermod/pull/579) |
 | [C-11](#c-11) | low | client | One refused recipient stopped the message for all | 1 | [Vanaheimr/Hermod#131](https://github.com/Vanaheimr/Hermod/pull/131) |
 | [C-12](#c-12) | medium | SCRAM client | A 235 without the server-final-message was taken as success: the server never proved it knows the password | 1 | [Vanaheimr/Hermod#284](https://github.com/Vanaheimr/Hermod/pull/284) |
 | [C-13](#c-13) | low | SCRAM client | The client did not normalize the password (SASLprep) | 1 | [Vanaheimr/Hermod#284](https://github.com/Vanaheimr/Hermod/pull/284) |
@@ -792,7 +791,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 1163 tests for these are part of the merge gate now; the observations the first
+The 1173 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -2722,16 +2721,20 @@ Fixed: `SessionTimeout` holds for the handshake as well. When it is over, the co
 a 421, which would be cleartext in the middle of a handshake.
 
 ### S-97
-**Open.** **On Windows, an entry of the queue cannot be changed while somebody reads it**
+**Closed** in [Vanaheimr/Hermod#579](https://github.com/Vanaheimr/Hermod/pull/579) (`2432052c`).
+**On Windows, an entry of the queue cannot be changed while somebody reads it**
 (`FileMailQueue.cs:629`: `File.Move` over the entry; `:528`: the reader shares it for writing and deleting,
 "so that the entry can be replaced or moved meanwhile" - on Windows it cannot). RFC 5321 §6.1: "It MUST
 NOT lose the message for frivolous reasons". `GetByIdAsync`, `GetWaitingAsync` and `GetFailedAsync` do not
 take the lock `UpdateAsync` has: an application that shows its operator the queue keeps the relay from
 writing what became of a message, with "Access to the path is denied" - and what follows from that is
 O-48, O-49 and O-50. Any other program that reads the files will do the same. On Linux the entry is
-replaced. Test: `An_entry_can_be_changed_while_somebody_reads_it`, two cases, open on Windows only - a
+replaced. Test: `An_entry_can_be_changed_while_somebody_reads_it`, two cases, red on Windows only - a
 message of 500,000 octets, read again and again; in a run with 200 changes, 192 and 187 of them failed. Guard:
 `An_entry_can_be_changed_while_nobody_reads_it`.
+
+Fixed: the queue reads under the same lock it writes under. When another program has the file open, a
+change is tried again for about half a second.
 
 ---
 
@@ -4136,7 +4139,8 @@ Fixed: as O-46. A message still does not go in cleartext when MTA-STS in enforce
 relay that turned the certificate down.
 
 ### O-48
-**Open.** **A message whose attempt ends while the disk is full is never tried again**
+**Closed** in [Vanaheimr/Hermod#579](https://github.com/Vanaheimr/Hermod/pull/579) (`2432052c`).
+**A message whose attempt ends while the disk is full is never tried again**
 (`QueueProcessor.cs:454`: what became of the attempt is written once more after it could not be, and when
 that fails as well, `:345` logs it). RFC 5321 §6.1: "It MUST NOT lose the message for frivolous reasons,
 such as because the host later crashes or because of a predictable resource shortage"; §4.5.4.1: "mail that
@@ -4148,8 +4152,13 @@ message, and that cannot be noted. Test: `A_message_is_tried_again_when_the_disk
 cases, and `A_bounce_goes_out_when_the_disk_has_room_again`. Guard:
 `A_message_is_tried_again_after_a_write_that_failed`, two cases.
 
+Fixed: what could not be written is kept in memory - the reports, the copies, the state, each until it is
+done - and written at the next retry check, or when the relay is stopped. An attempt that cannot be noted
+before it starts is not made. A queue opened on a full disk still tries the message it was interrupted at.
+
 ### O-49
-**Open.** **One failure of the queue at a retry check ends the retries of every message**
+**Closed** in [Vanaheimr/Hermod#579](https://github.com/Vanaheimr/Hermod/pull/579) (`2432052c`).
+**One failure of the queue at a retry check ends the retries of every message**
 (`QueueProcessor.cs:249`: the loop over the retry checks ends with any exception but the stop's - from the
 look for what is due, `:270`, or from noting that a message is held back, `:827`). RFC 5321 §4.5.4.1: "mail
 that cannot be transmitted immediately MUST be queued and periodically retried by the sender"; "Retries
@@ -4162,14 +4171,20 @@ way. Test: `The_relay_goes_on_trying_after_a_failure_of_its_queue`, two cases, a
 `A_new_message_goes_at_once_after_a_failure_of_the_queue`. Guard:
 `Messages_that_waited_for_the_next_hop_go_when_it_is_back`.
 
+Fixed: both loops log a failure of the queue and go on.
+
 ### O-50
-**Open.** **A message that has arrived is sent again when the relay could not note that**
+**Closed** in [Vanaheimr/Hermod#579](https://github.com/Vanaheimr/Hermod/pull/579) (`2432052c`).
+**A message that has arrived is sent again when the relay could not note that**
 (`QueueProcessor.cs:401`: the exception from writing `Delivered`, `:505`, is taken for one of the attempt,
 and the message deferred). RFC 5321 §4.5.4.1: "Retries continue until the message is transmitted or the
 sender gives up" - it was transmitted, and the relay knows. One write that fails, as on Windows by S-97,
 and the recipients get the message a second time after the retry interval. A crash at this moment may do
 that too: there nobody knows (§6.1), here only the note is missing. Test:
 `A_message_that_arrived_is_not_sent_again`, two cases. Guard: `A_message_noted_as_delivered_is_sent_once`.
+
+Fixed: a failure to write is not taken for one of the attempt. As O-48: `Delivered` is written later, and
+the message is not sent again.
 
 ---
 

@@ -4,7 +4,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 
 namespace SMTPConformance.Client.Tests
@@ -166,21 +165,13 @@ namespace SMTPConformance.Client.Tests
 
         /// <summary>
         /// Whoever looks into the queue while the relay works. On Windows a file is not replaced while
-        /// somebody has it open, on Linux it is: the finding is one of Windows only.
+        /// somebody has it open, on Linux it is: the finding was one of Windows only.
         /// </summary>
         public static IEnumerable<TestCaseData> Readers()
         {
 
             static TestCaseData Case(String Name, Func<FileMailQueue, String, Task> Read)
-            {
-
-                var data = new TestCaseData(Read).SetName($"An_entry_can_be_changed_while_somebody_reads_it({Name})");
-
-                return OperatingSystem.IsWindows()
-                           ? data.SetCategory(TestCategories.KnownIssue)
-                           : data;
-
-            }
+                => new TestCaseData(Read).SetName($"An_entry_can_be_changed_while_somebody_reads_it({Name})");
 
             yield return Case("the entry",             (queue, id) => queue.GetByIdAsync(id));
             yield return Case("everything that waits",  (queue, _ ) => queue.GetWaitingAsync());

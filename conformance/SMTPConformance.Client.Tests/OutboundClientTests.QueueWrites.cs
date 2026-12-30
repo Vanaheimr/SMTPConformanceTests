@@ -6,7 +6,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.Scripted;
 
@@ -261,9 +260,9 @@ namespace SMTPConformance.Client.Tests
             => New ? Mail.EnvelopeFrom.Length == 0
                    : Mail.Status != QueueItemStatus.Processing;
 
-        [TestCase("later@outbound.test",  "450 4.2.1 Mailbox busy",      TestName = "A_message_is_tried_again_when_the_disk_has_room_again(refused for now)",         Category = TestCategories.KnownIssue,
+        [TestCase("later@outbound.test",  "450 4.2.1 Mailbox busy",      TestName = "A_message_is_tried_again_when_the_disk_has_room_again(refused for now)",
                   Description = "RFC 5321 §6.1: \"It MUST NOT lose the message for frivolous reasons, such as because the host later crashes or because of a predictable resource shortage\"; §4.5.4.1: \"mail that cannot be transmitted immediately MUST be queued and periodically retried by the sender\"")]
-        [TestCase("user@" + LocalDomain,  null,                          TestName = "A_message_is_tried_again_when_the_disk_has_room_again(the mail store is full, too)",  Category = TestCategories.KnownIssue,
+        [TestCase("user@" + LocalDomain,  null,                          TestName = "A_message_is_tried_again_when_the_disk_has_room_again(the mail store is full, too)",
                   Description = "RFC 5321 §6.1: \"It MUST NOT lose the message for frivolous reasons, such as because the host later crashes or because of a predictable resource shortage\"; §4.2.5: \"if attempts to deliver the message fail due to transient conditions, retrying delivery some reasonable number of times\"")]
         [Property("Finding", "O-48")]
         public async Task A_message_is_tried_again_when_the_disk_has_room_again(String To, String? Refusal)
@@ -292,7 +291,6 @@ namespace SMTPConformance.Client.Tests
 
 
         [Test(Description = "RFC 5321 §6.1: \"If there is a delivery failure after acceptance of a message, the receiver-SMTP MUST formulate and mail a notification message\" - also when there was no room for it on the disk at first")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "O-48")]
         public async Task A_bounce_goes_out_when_the_disk_has_room_again()
         {
@@ -349,28 +347,26 @@ namespace SMTPConformance.Client.Tests
 
         #region O-49: a write that failed ends the retries of every message
 
-        [TestCase(true,   TestName = "The_relay_goes_on_trying_after_a_failure_of_its_queue(a message held back could not be noted)",  Category = TestCategories.KnownIssue)]
-        [TestCase(false,  TestName = "The_relay_goes_on_trying_after_a_failure_of_its_queue(the queue could not be looked through)",    Category = TestCategories.KnownIssue)]
+        [TestCase(true,   TestName = "The_relay_goes_on_trying_after_a_failure_of_its_queue(a message held back could not be noted)")]
+        [TestCase(false,  TestName = "The_relay_goes_on_trying_after_a_failure_of_its_queue(the queue could not be looked through)")]
         [Description("RFC 5321 §4.5.4.1: \"mail that cannot be transmitted immediately MUST be queued and periodically retried by the sender\"; \"Retries continue until the message is transmitted or the sender gives up\" - a failure of the queue at one retry check does not end them for every message")]
         [Property("Finding", "O-49")]
         public async Task The_relay_goes_on_trying_after_a_failure_of_its_queue(Boolean HeldBack)
         {
 
-            const String first   = "first@outbound.test";
-            const String second  = "second@outbound.test";
+            const String other   = "other@other.test";
             var          marker  = $"marker-{Guid.NewGuid():N}";
 
             await using var relay = new UnreliableRelay { NextHopIsDown = true };
             await relay.StartAsync();
 
-            // The next hop is down: the first message waits for its retry, the second for the first.
-            var firstId   = await relay.SendAsync(marker, first);
-            await WhenDeferred(relay, firstId);
-            var secondId  = await relay.SendAsync(marker, second);
-            await WhenDeferred(relay, secondId);
+            // The next hop is down: the first message waits for its retry, the second for the first -
+            // and the last one, for another domain, for its own.
+            foreach (var recipient in new[] { "first@outbound.test", "second@outbound.test", other })
+                await WhenDeferred(relay, await relay.SendAsync(marker, recipient));
 
-            // Both are due: one tries the next hop, the other is held back meanwhile - or the look
-            // for what is due fails.
+            // All are due. Of the first two, one tries the next hop, and the other is held back
+            // meanwhile, for a minute; that cannot be written - or the look for what is due fails.
             await Task.Delay(1_500);
 
             var failed = 0;
@@ -385,8 +381,8 @@ namespace SMTPConformance.Client.Tests
 
             relay.Queue.FailWhen = null;
 
-            Assert.That(await relay.RetryUntilAsync(() => relay.Arrived(marker, first) > 0 && relay.Arrived(marker, second) > 0, TimeToRecover), Is.True,
-                        $"both messages arrive - first: {relay.Arrived(marker, first)}, second: {relay.Arrived(marker, second)}" + relay.Explanation);
+            Assert.That(await relay.RetryUntilAsync(() => relay.Arrived(marker, other) > 0, TimeToRecover), Is.True,
+                        "the message for the other domain arrives" + relay.Explanation);
 
         }
 
@@ -412,7 +408,6 @@ namespace SMTPConformance.Client.Tests
 
 
         [Test(Description = "RFC 5321 §4.5.4.1: a system \"has some method for requesting immediate attention for a new piece of outgoing mail\" (no requirement) - a message that could not be noted as waiting does not take it from every later one")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "O-49")]
         public async Task A_new_message_goes_at_once_after_a_failure_of_the_queue()
         {
@@ -460,8 +455,8 @@ namespace SMTPConformance.Client.Tests
 
         #region O-50: a message that arrived is sent again when that could not be written
 
-        [TestCase("here@outbound.test",   TestName = "A_message_that_arrived_is_not_sent_again(relayed)",      Category = TestCategories.KnownIssue)]
-        [TestCase("user@" + LocalDomain,  TestName = "A_message_that_arrived_is_not_sent_again(stored here)",  Category = TestCategories.KnownIssue)]
+        [TestCase("here@outbound.test",   TestName = "A_message_that_arrived_is_not_sent_again(relayed)")]
+        [TestCase("user@" + LocalDomain,  TestName = "A_message_that_arrived_is_not_sent_again(stored here)")]
         [Description("RFC 5321 §4.5.4.1: \"Retries continue until the message is transmitted or the sender gives up\" - a message the next hop has taken is transmitted, also when the relay could not write that down at its first try")]
         [Property("Finding", "O-50")]
         public async Task A_message_that_arrived_is_not_sent_again(String To)

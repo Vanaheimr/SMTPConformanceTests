@@ -14,13 +14,14 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-30, Hermod `5579301e`):** 2197 tests, 2187 pass, 10 fail - 8 of them on Linux. A hundred
+**State (2026-12-30, Hermod `493e7078`):** 2197 tests, **all pass**. A hundred
 and sixth round asked what becomes of the mail when the relay cannot write to its queue for a while - 15
 tests, 4 findings: a message whose attempt ended while the disk was full was never tried again
 ([O-48](FINDINGS.md#o-48)); one failure of the queue at a retry check ended the retries of every message
 ([O-49](FINDINGS.md#o-49)); a message that had arrived was sent again when that could not be noted
 ([O-50](FINDINGS.md#o-50)); and on Windows it takes no full disk for that, only somebody who reads the
-entry ([S-97](FINDINGS.md#s-97)). The hundred and fifth round
+entry ([S-97](FINDINGS.md#s-97)). Fixed in
+[#579](https://github.com/Vanaheimr/Hermod/pull/579). The hundred and fifth round
 asked what follows a STARTTLS answered with 220 when no TLS handshake does - 24 tests, 5 findings: the
 relay and the server waited for the handshake without end ([O-45](FINDINGS.md#o-45),
 [S-96](FINDINGS.md#s-96)); when it failed, a message with "TLS-Required: No" did not go out
@@ -988,9 +989,9 @@ vectors, and the four Linux tools.
 | RFC 5321 §4.5.3.1.2: a message for a domain with a long name in Hermod's own queue; guards - shorter names | 4 | 0 | ~~S-95~~ fixed |
 | RFC 5321 §4.5.3.2, RFC 8689 §4.2.2, RFC 7435 §4, RFC 8461 §5, RFC 8460 §4.3: a TLS handshake of the relay that does not end, or fails - the timer, "TLS-Required: No", opportunistic TLS, the TLS report; guards - a slow handshake, a message that needs TLS, a refused STARTTLS | 19 | 0 | ~~O-45, O-46, O-47, T-13~~ fixed |
 | RFC 5321 §4.5.3.2.7: a client that does not go on with the TLS handshake, after STARTTLS and on the implicit-TLS port; guards - one that takes a second | 5 | 0 | ~~S-96~~ fixed |
-| RFC 5321 §6.1, §4.5.4.1: the relay cannot write to its queue for a while - a message refused for now, a bounce, the retries of the others, a message that has arrived; guards - a single write, a next hop that is back | 12 | 8 | O-48, O-49, O-50 |
-| RFC 5321 §6.1: an entry of the queue is changed while somebody reads it (fails on Windows only); a guard - nobody reads it | 3 | 2 | S-97 |
-| **Total** | **2197** | **10** | |
+| RFC 5321 §6.1, §4.5.4.1: the relay cannot write to its queue for a while - a message refused for now, a bounce, the retries of the others, a message that has arrived; guards - a single write, a next hop that is back | 12 | 0 | ~~O-48, O-49, O-50~~ fixed |
+| RFC 5321 §6.1: an entry of the queue is changed while somebody reads it (failed on Windows only); a guard - nobody reads it | 3 | 0 | ~~S-97~~ fixed |
+| **Total** | **2197** | **0** | |
 
 ## External test partners
 
