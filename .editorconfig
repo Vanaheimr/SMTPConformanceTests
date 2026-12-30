@@ -1,0 +1,11 @@
+# Vanaheimr house style, the part a tool can check.
+root = true
+
+[*.cs]
+# Namespaces are block-scoped, with the file contents indented inside them, as
+# in Styx, Hermod and the rest of the family. All 185 C# files here were file-
+# scoped until 184 of them were converted; the one left out,
+# OutboundClientTests.QueueWrites.cs, carried uncommitted work at the time and
+# will follow. Until it does, this rule flags it - which is the point of
+# writing the rule down, and is what Hermod lacked while 341 files drifted.
+csharp_style_namespace_declarations = block_scoped:suggestion
