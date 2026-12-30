@@ -364,7 +364,10 @@ wait for it (RFC 5321 §4.5.3.2), what becomes of a message that does not need T
 what the TLS report says of it (RFC 8460 §4.3); its line numbers refer to `69df81a0`, under
 `libs/Hermod/Hermod/SMTP/`. The hundred and sixth (S-97, O-48, O-49, O-50) asks what becomes of the mail
 when the relay cannot write to its queue for a while - a full disk, a file somebody has open (RFC 5321
-§6.1, §4.5.4.1); its line numbers refer to `5579301e`, under `libs/Hermod/Hermod/SMTP/`.
+§6.1, §4.5.4.1); its line numbers refer to `5579301e`, under `libs/Hermod/Hermod/SMTP/`. The hundred and
+seventh (T-14 to T-18) asks which sessions of the relay a TLS report counts, what it says of the MTA-STS
+policy behind them, and what the DKIM signature of the report mail covers (RFC 8460 §3, §4.3.1, §4.4,
+§5.3); its line numbers refer to `493e7078`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -372,7 +375,13 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [T-14](#t-14) | medium | TLS-RPT | The session a TLS report was delivered by was counted in the next report: every report was the reason for another one a day later | 4 |
+| [T-15](#t-15) | low | TLS-RPT | The DKIM signature of a TLS report did not cover TLS-Report-Domain and TLS-Report-Submitter | 2 |
+| [T-16](#t-16) | low | TLS-RPT | The mx-host of an MTA-STS policy was the hosts connected to, not the patterns of the policy | 3 |
+| [T-17](#t-17) | medium | TLS-RPT | A domain whose enforce policy named none of its MX hosts got no mail, and its TLS report did not say so | 2 |
+| [T-18](#t-18) | medium | TLS-RPT | Without a policy, a next hop that offered no STARTTLS, or refused it, was in no TLS report | 3 |
 
 ### Closed
 
@@ -6622,6 +6631,66 @@ reported as one is tested with T-9.
 
 Fixed: such a failure is reported as `validation-failure`, with what the handshake said as its reason, and
 a closed connection is reported as well.
+
+The hundred and seventh round's tests (`OutboundClientTests.TlsRptSessions.cs`) send through the smart
+host "localhost", as those of T-7 to T-10 do; a report is queued by `TlsRptReportService` and delivered by
+the `QueueProcessor`.
+
+### T-14
+**Open.** **The session a TLS report was delivered by is counted in the next one**
+(`SMTPOutboundClient.cs:743`: `RecordTls` records every session, whatever the message). RFC 8460 §3: "When
+sending failure reports via SMTP, Sending MTAs MUST deliver reports despite any TLS-related failures and
+SHOULD NOT include this SMTP session in the next report." A domain with a TLSRPT record that gets one
+message gets a report the next day, which goes to an address of its own as a rule; that session is
+reported the day after, and so on: a report a day about nothing but reports, and with a relay on the other
+side that does the same, in both directions. Nor does it say what happened: MTA-STS and DANE are set aside
+for a report (T-7), and the session is a success under "no-policy-found", for a domain that has a policy.
+Test: `The_session_of_a_TLS_report_is_not_in_the_next_one`, two cases. Guards:
+`The_cleartext_session_of_a_TLS_report_is_not_in_the_next_one`,
+`The_session_of_a_message_that_is_no_TLS_report_is_in_the_next_one`.
+
+### T-15
+**Open.** **The DKIM signature of a TLS report does not cover its own header fields**
+(`DNSVerifications/DkimConfig.cs:34`: the fields signed by default are from, to, subject, date, message-id,
+mime-version and content-type). RFC 8460 §5.3, of TLS-Report-Domain and TLS-Report-Submitter: "These
+additional headers SHOULD be included in the DKIM [RFC6376] signature for the message." Whoever passes the
+report on can change them, and the signature still verifies. Test:
+`The_DKIM_signature_of_a_TLS_report_covers_its_header_fields`. Guard:
+`A_TLS_report_has_a_valid_DKIM_signature_of_the_reporting_domain`, without an `l=` tag (§3).
+
+### T-16
+**Open.** **The mx-host of an MTA-STS policy is not the policy's**
+(`Reporting/TlsRptAggregator.cs:142`, `Reporting/TlsRptReportJson.cs:76`: the hosts the sessions went to).
+RFC 8460 §4.4: "In the case where "policy-type" is "sts", it's the pattern of MX hostnames from the
+applied policy. It is provided as a JSON array of strings". Of a policy for mx.other.test, which the MX
+host localhost fails, the report says that it is one for localhost - and, further down, that localhost is
+not named by it. The policy-string has the patterns as well; the two contradict each other. Test:
+`The_mx_host_of_a_TLS_report_is_the_pattern_of_the_MTA_STS_policy`, two cases. Guard:
+`The_receiving_mx_hostname_of_a_TLS_report_is_the_host_connected_to`.
+
+### T-17
+**Open.** **An enforce policy that names none of the MX hosts is not reported**
+(`SMTPOutboundClient.cs:316`: the message is deferred before a session, and only a session is recorded).
+The mail for the domain waits, and bounces after five days; that the policy is the reason, its TLS report
+does not say - it has fewer sessions than before, or there is none. In testing mode the same is reported,
+as `validation-failure`. No sentence with a SHOULD asks for this one: RFC 8461 §6 lists the failed fetch
+and "a contacted MX", and here none was contacted. But RFC 8460 §1 has the reports cover "policy
+validation errors for both DANE [RFC6698] and MTA-STS [RFC8461]", RFC 8461 §6 wants "to ensure that
+failures that indicate an active attack are discoverable" - forged MX records are that attack -, and the
+pseudocode of its Appendix B reports a host the policy does not match (`E_HOST_MISMATCH`). Not tested: a
+host passed over beside one that is named. Test: `An_enforce_policy_that_names_no_MX_host_is_reported`.
+Guard: `An_enforce_policy_that_names_the_MX_host_is_reported_as_a_success`.
+
+### T-18
+**Open.** **Without a policy, a next hop without STARTTLS is not reported**
+(`SMTPOutboundClient.cs:1042`, `:1065`: `starttls-not-supported` is recorded in testing mode, or where TLS
+is enforced). RFC 8460 §4.3.1: "starttls-not-supported: This indicates that the recipient MX did not
+support STARTTLS." §1 names what the reports are for: an attacker "deleting parts of the SMTP session
+(such as the "250 STARTTLS" response)", which is "not necessarily apparent to the receiving MTA". A domain
+with a TLSRPT record and neither MTA-STS nor DANE is told of every session with TLS, and of none without:
+its report shows no failure while its mail goes in cleartext. A handshake that fails is reported there
+(T-13). Test: `Without_a_policy_a_next_hop_without_STARTTLS_is_reported`, two cases. Guard:
+`A_failed_handshake_and_the_session_without_TLS_after_it_are_one_failure`.
 
 ## Priorities and limits
 
