@@ -362,7 +362,9 @@ whether mail for a domain with a long name (§4.5.3.1.2) gets into the queue; it
 what follows a STARTTLS answered with 220 when no TLS handshake does: how long the relay and the server
 wait for it (RFC 5321 §4.5.3.2), what becomes of a message that does not need TLS (RFC 8689 §4.2.2), and
 what the TLS report says of it (RFC 8460 §4.3); its line numbers refer to `69df81a0`, under
-`libs/Hermod/Hermod/SMTP/`.
+`libs/Hermod/Hermod/SMTP/`. The hundred and sixth (S-97, O-48, O-49, O-50) asks what becomes of the mail
+when the relay cannot write to its queue for a while - a full disk, a file somebody has open (RFC 5321
+§6.1, §4.5.4.1); its line numbers refer to `5579301e`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -370,7 +372,12 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-97](#s-97) | medium | relay queue | On Windows, an entry of the queue could not be changed while somebody read it: what became of the message was not noted | 3 |
+| [O-48](#o-48) | medium | relay queue | A message whose attempt ended while the disk was full was never tried again, nor bounced, until the relay was started anew | 5 |
+| [O-49](#o-49) | medium | relay queue | One failure of the queue at a retry check ended the retries of every message | 4 |
+| [O-50](#o-50) | low | relay queue | A message that had arrived was sent again when the relay could not note that at its first try | 3 |
 
 ### Closed
 
@@ -2714,6 +2721,18 @@ on the implicit-TLS port; after 10 seconds the connection is still open. Guard:
 Fixed: `SessionTimeout` holds for the handshake as well. When it is over, the connection is closed without
 a 421, which would be cleartext in the middle of a handshake.
 
+### S-97
+**Open.** **On Windows, an entry of the queue cannot be changed while somebody reads it**
+(`FileMailQueue.cs:629`: `File.Move` over the entry; `:528`: the reader shares it for writing and deleting,
+"so that the entry can be replaced or moved meanwhile" - on Windows it cannot). RFC 5321 §6.1: "It MUST
+NOT lose the message for frivolous reasons". `GetByIdAsync`, `GetWaitingAsync` and `GetFailedAsync` do not
+take the lock `UpdateAsync` has: an application that shows its operator the queue keeps the relay from
+writing what became of a message, with "Access to the path is denied" - and what follows from that is
+O-48, O-49 and O-50. Any other program that reads the files will do the same. On Linux the entry is
+replaced. Test: `An_entry_can_be_changed_while_somebody_reads_it`, two cases, open on Windows only - a
+message of 500,000 octets, read again and again; in a run with 200 changes, 192 and 187 of them failed. Guard:
+`An_entry_can_be_changed_while_nobody_reads_it`.
+
 ---
 
 ## Submission client (`SMTPSubmissionClient`)
@@ -4115,6 +4134,42 @@ inside TLS - RFC 7435 §4 has a fall back to cleartext for that as "NOT consiste
 Fixed: as O-46. A message still does not go in cleartext when MTA-STS in enforce mode, DANE, REQUIRETLS or
 `RequireStartTls` ask for TLS, when the relay has credentials to send to a smart host, and when it was the
 relay that turned the certificate down.
+
+### O-48
+**Open.** **A message whose attempt ends while the disk is full is never tried again**
+(`QueueProcessor.cs:454`: what became of the attempt is written once more after it could not be, and when
+that fails as well, `:345` logs it). RFC 5321 §6.1: "It MUST NOT lose the message for frivolous reasons,
+such as because the host later crashes or because of a predictable resource shortage"; §4.5.4.1: "mail that
+cannot be transmitted immediately MUST be queued and periodically retried by the sender". On the disk the
+message stays as being delivered (`Processing`), and the retry check takes what is pending or deferred only.
+When the disk has room again, everything else goes on; this message waits until the relay is started anew,
+and its sender hears nothing. The mail store on the same disk makes that likely: it cannot take the
+message, and that cannot be noted. Test: `A_message_is_tried_again_when_the_disk_has_room_again`, two
+cases, and `A_bounce_goes_out_when_the_disk_has_room_again`. Guard:
+`A_message_is_tried_again_after_a_write_that_failed`, two cases.
+
+### O-49
+**Open.** **One failure of the queue at a retry check ends the retries of every message**
+(`QueueProcessor.cs:249`: the loop over the retry checks ends with any exception but the stop's - from the
+look for what is due, `:270`, or from noting that a message is held back, `:827`). RFC 5321 §4.5.4.1: "mail
+that cannot be transmitted immediately MUST be queued and periodically retried by the sender"; "Retries
+continue until the message is transmitted or the sender gives up". Nothing is logged, `IsRunning` stays
+true, and new mail goes out as before; what was deferred is not tried again until the relay is started
+anew. The loop over the new mail ends in the same way (`:185`, from `:211` and `:827`): new messages then go
+with the next retry check, up to a minute later - no requirement of the RFC, but the end of what the class
+is for. By the code, `StopAsync` throws that exception as well, and does not wait for the deliveries under
+way. Test: `The_relay_goes_on_trying_after_a_failure_of_its_queue`, two cases, and
+`A_new_message_goes_at_once_after_a_failure_of_the_queue`. Guard:
+`Messages_that_waited_for_the_next_hop_go_when_it_is_back`.
+
+### O-50
+**Open.** **A message that has arrived is sent again when the relay could not note that**
+(`QueueProcessor.cs:401`: the exception from writing `Delivered`, `:505`, is taken for one of the attempt,
+and the message deferred). RFC 5321 §4.5.4.1: "Retries continue until the message is transmitted or the
+sender gives up" - it was transmitted, and the relay knows. One write that fails, as on Windows by S-97,
+and the recipients get the message a second time after the retry interval. A crash at this moment may do
+that too: there nobody knows (§6.1), here only the note is missing. Test:
+`A_message_that_arrived_is_not_sent_again`, two cases. Guard: `A_message_noted_as_delivered_is_sent_once`.
 
 ---
 

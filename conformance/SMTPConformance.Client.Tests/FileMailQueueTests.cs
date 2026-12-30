@@ -1,7 +1,10 @@
+using System.Diagnostics;
+
 using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
+using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 
 namespace SMTPConformance.Client.Tests;
@@ -156,6 +159,96 @@ public sealed class FileMailQueueTests
             Assert.That(pending.Select(pending => pending.Id),              Is.EqualTo(new[] { mail.Id }));
             Assert.That(pending.Select(pending => pending.MessageContent),  Is.EqualTo(new[] { mail.MessageContent }));
         });
+
+    }
+
+
+    /// <summary>
+    /// Whoever looks into the queue while the relay works. On Windows a file is not replaced while
+    /// somebody has it open, on Linux it is: the finding is one of Windows only.
+    /// </summary>
+    public static IEnumerable<TestCaseData> Readers()
+    {
+
+        static TestCaseData Case(String Name, Func<FileMailQueue, String, Task> Read)
+        {
+
+            var data = new TestCaseData(Read).SetName($"An_entry_can_be_changed_while_somebody_reads_it({Name})");
+
+            return OperatingSystem.IsWindows()
+                       ? data.SetCategory(TestCategories.KnownIssue)
+                       : data;
+
+        }
+
+        yield return Case("the entry",             (queue, id) => queue.GetByIdAsync(id));
+        yield return Case("everything that waits",  (queue, _ ) => queue.GetWaitingAsync());
+
+    }
+
+    [TestCaseSource(nameof(Readers))]
+    [Description("RFC 5321 §6.1: \"It MUST NOT lose the message for frivolous reasons\" - an administrator who looks into the queue does not keep the relay from noting what became of a message")]
+    [Property("Finding", "S-97")]
+    public async Task An_entry_can_be_changed_while_somebody_reads_it(Func<FileMailQueue, String, Task> Read)
+    {
+
+        using var queue   = Open();
+        var       mail    = await Enqueue(queue, new String('x', 500_000));
+        using var enough  = new CancellationTokenSource();
+        var       reads   = 0;
+
+        var reader = Task.Run(async () => {
+                         while (!enough.IsCancellationRequested)
+                         {
+                             await Read(queue, mail.Id);
+                             Interlocked.Increment(ref reads);
+                         }
+                     });
+
+        var failures = new List<String>();
+        var change   = 0;
+        var deadline = Stopwatch.StartNew();
+
+        // On a busy machine the reader may need a while.
+        while (change < 50 || (Volatile.Read(ref reads) < 20 && deadline.Elapsed < TimeSpan.FromSeconds(20)))
+        {
+            change++;
+
+            try
+            {
+                mail.Status = change % 2 == 0 ? QueueItemStatus.Deferred : QueueItemStatus.Processing;
+                await queue.UpdateAsync(mail);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                failures.Add($"change {change}: {e.GetType().Name}: {e.Message}");
+            }
+        }
+
+        enough.Cancel();
+        await reader;
+
+        Assume.That(reads, Is.GreaterThanOrEqualTo(20), "somebody was reading");
+        Assert.That(failures, Is.Empty, $"{failures.Count} of {change} changes were not written, with {reads} reads beside them");
+
+    }
+
+
+    [Test(Description = "RFC 5321 §6.1 (a guard): an entry is changed again and again while nobody reads it")]
+    [Property("Finding", "S-97")]
+    public async Task An_entry_can_be_changed_while_nobody_reads_it()
+    {
+
+        using var queue  = Open();
+        var       mail   = await Enqueue(queue, new String('x', 500_000));
+
+        for (var change = 1; change <= 20; change++)
+        {
+            mail.Status = change % 2 == 0 ? QueueItemStatus.Deferred : QueueItemStatus.Processing;
+            await queue.UpdateAsync(mail);
+        }
+
+        Assert.That((await queue.GetByIdAsync(mail.Id))?.Status, Is.EqualTo(QueueItemStatus.Deferred));
 
     }
 
