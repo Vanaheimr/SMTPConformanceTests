@@ -1017,11 +1017,16 @@ RET is relayed as `RET=FULL` (RFC 3461 leaves the absent case to the server).
 **Closed** in [Vanaheimr/Hermod#117](https://github.com/Vanaheimr/Hermod/pull/117) (`1b9a9a95`).
 **AUTH was accepted during a mail transaction.** RFC 4954 §4: *"An AUTH command
 issued during a mail transaction MUST be rejected with a 503 reply."* Test:
-`AuthTests.Auth_during_a_transaction_is_503`.
+`AuthTests.Auth_during_a_transaction_is_503`. Guard:
+`AuthTests.Auth_after_a_transaction_was_reset_is_accepted`.
 
 It mattered beyond the reply code: completed, the AUTH let the later RCPTs run
 under another identity than the MAIL, so a recipient just refused as relay would
 be accepted into the same transaction. Fixed: 503 and no exchange started.
+
+From the fix of [S-76](#s-76) to the end of round 108 the test gave no result: the server answered its MAIL
+with 530, the transaction it took for granted was not there, and a failed `Assume.That` is counted nowhere.
+It has a server of its own now that takes MAIL before AUTH, and asserts that the transaction is there.
 
 ### S-16
 **Closed** in [Vanaheimr/Hermod#110](https://github.com/Vanaheimr/Hermod/pull/110) (`15ac9f6c`).

@@ -44,6 +44,37 @@ namespace SMTPConformance.Auth.Tests
             return (client, extensions);
         }
 
+        private static String Explain(RawSmtpClient Client, HermodSmtpServerFixture Server)
+            => $"\n--- wire ---\n{Client.Transcript}\n--- server log ---\n{Server.Log}";
+
+        /// <summary>
+        /// A server that takes MAIL on its submission port from a client that has not signed in, and
+        /// offers AUTH there: the one of this fixture answers such a MAIL with 530 (RFC 6409 §4.3),
+        /// and no transaction would be there to send AUTH in.
+        /// </summary>
+        private static Task<HermodSmtpServerFixture> StartWithoutMandatoryAuth()
+            => HermodSmtpServerFixture.StartAsync(new() { EnableTls = true, RequireAuthOnSubmission = false });
+
+        /// <summary>
+        /// Submission port, STARTTLS, EHLO and a MAIL that was accepted. An Assert, not an Assume:
+        /// without the transaction these tests would test nothing, and nobody would see it.
+        /// </summary>
+        private static async Task<RawSmtpClient> TransactionOverTls(HermodSmtpServerFixture Server)
+        {
+
+            var (client, _) = await Server.ConnectSubmissionAsync();
+
+            await client.EhloAsync();
+            await client.StartTlsAsync();
+            await client.EhloAsync();
+
+            var mail = await client.CommandAsync("MAIL FROM:<alice@hermod.test>");
+            Assert.That(mail.Code, Is.EqualTo(250), Explain(client, Server));
+
+            return client;
+
+        }
+
         private async Task<RawSmtpClient> AuthenticatedSubmission()
         {
             var (client, _) = await SubmissionOverTls();
@@ -292,15 +323,31 @@ namespace SMTPConformance.Auth.Tests
         public async Task Auth_during_a_transaction_is_503()
         {
 
-            var (client, _) = await SubmissionOverTls();
-            await using var __ = client;
-
-            var mail  = await client.CommandAsync("MAIL FROM:<alice@hermod.test>");
-            Assume.That(mail.Code, Is.EqualTo(250), Explain(client));
+            await using var server = await StartWithoutMandatoryAuth();
+            await using var client = await TransactionOverTls(server);
 
             var reply = await client.CommandAsync("AUTH PLAIN " + B64($"\0{User}\0{Password}"));
 
-            Assert.That(reply.Code, Is.EqualTo(503), Explain(client));
+            Assert.That(reply.Code, Is.EqualTo(503), Explain(client, server));
+
+        }
+
+
+        [Test(Description = "RFC 4954 §4: \"The AUTH command is not permitted during a mail transaction\" - a guard: after RSET (RFC 5321 §4.1.1.5) there is none, and the same AUTH is accepted")]
+        [Property("Finding", "S-15")]
+        public async Task Auth_after_a_transaction_was_reset_is_accepted()
+        {
+
+            await using var server = await StartWithoutMandatoryAuth();
+            await using var client = await TransactionOverTls(server);
+
+            var reset = await client.CommandAsync("RSET");
+            var reply = await client.CommandAsync("AUTH PLAIN " + B64($"\0{User}\0{Password}"));
+
+            Assert.Multiple(() => {
+                Assert.That(reset.Code, Is.EqualTo(250), Explain(client, server));
+                Assert.That(reply.Code, Is.EqualTo(235), Explain(client, server));
+            });
 
         }
 
