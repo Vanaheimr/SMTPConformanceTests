@@ -51,6 +51,7 @@ jobs:
         run: dotnet build SMTPConformanceTests.slnx --configuration Release
 
       - name: Test (interop against swaks, smtplib, openssl, smtp-sink)
+        id: test
         timeout-minutes: 30
         run: >
           dotnet test SMTPConformanceTests.slnx --configuration Release --no-build
@@ -81,6 +82,13 @@ jobs:
             grep -E "^\s+(Passed|Bestanden) " known.txt | sed 's/^/- now passing: /'
           } >> "$GITHUB_STEP_SUMMARY"
           exit 0
+
+      # Every tool is installed above: a test that skips here has lost its tool, or
+      # its Postfix did not come up.
+      - name: Every test gave a result
+        if: ${{ !cancelled() && steps.test.outcome != 'skipped' }}
+        shell: bash
+        run: bash build/check-results.sh artifacts/interop*.trx
 
       - name: Upload test results
         if: ${{ !cancelled() }}
@@ -116,8 +124,16 @@ jobs:
         run: dotnet build SMTPConformanceTests.slnx --configuration Release
 
       - name: Test (offline gate, against Hermod master)
+        id: test
         timeout-minutes: 25
         run: >
           dotnet test SMTPConformanceTests.slnx --configuration Release --no-build
           --filter "TestCategory!=Online&TestCategory!=WSL&TestCategory!=Docker&TestCategory!=KnownIssue"
           --logger "console;verbosity=normal"
+          --logger "trx;LogFilePrefix=hermod-master"
+          --results-directory artifacts
+
+      - name: Every test gave a result
+        if: ${{ !cancelled() && steps.test.outcome != 'skipped' }}
+        shell: bash
+        run: bash build/check-results.sh artifacts/*.trx

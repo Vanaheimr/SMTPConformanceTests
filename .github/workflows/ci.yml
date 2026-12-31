@@ -63,6 +63,7 @@ jobs:
       # KnownIssue tests assert what the RFC says and are red until Hermod is
       # fixed (see FINDINGS.md); they run in nightly.yml as a report.
       - name: Test (offline gate)
+        id: test
         timeout-minutes: 25
         run: >
           dotnet test SMTPConformanceTests.slnx --configuration Release --no-build
@@ -70,6 +71,13 @@ jobs:
           --logger "console;verbosity=normal"
           --logger "trx;LogFilePrefix=${{ matrix.leg }}"
           --results-directory artifacts
+
+      # A test whose Assume.That does not hold is in no number of the summary, and
+      # leaves the step above green.
+      - name: Every test gave a result
+        if: ${{ !cancelled() && steps.test.outcome != 'skipped' }}
+        shell: bash
+        run: bash build/check-results.sh artifacts/*.trx
 
       - name: Upload test results
         if: ${{ !cancelled() }}

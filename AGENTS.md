@@ -61,7 +61,10 @@ dotnet test SMTPConformanceTests.slnx -c Release --no-build --filter "TestCatego
   right already, and that a fix must not break.
 - **A test that did not run must not look like one that passed.** A failed
   `Assume.That` is counted neither as passed nor as failed. Compare the number
-  of tests with the number expected, not only the failures.
+  of tests with the number expected, not only the failures. CI and the nightly
+  are red when a test gives no result (`build/check-results.sh`); run it on the
+  trx logs of your own runs, too (`--logger trx`). Where only a broken test can
+  break the assumption, use `Assert.That`.
 - **A failure that comes and goes is a finding.** Find out whether the test or
   the stack is at fault before you raise a timeout.
 - **The peers share no code with Hermod.** `RawSmtpClient` and
