@@ -8,9 +8,9 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `efce58c3`**
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `7ea32535`**
 (Styx `a47587d9`, MetrologicalCBOR.NET `b04572d8`, TOTP.NET `e19a7f1c`), which closes every finding of all
-hundred and seven rounds and of the follow-up E-14 to E-16. The second round (S-18 and on,
+hundred and eight rounds and of the follow-up E-14 to E-16. The second round (S-18 and on,
 C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -378,12 +378,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [R-21](#r-21) | medium | DMARC reports | One message with a control character in the d= or s= of its DKIM signature - anybody can write one - and the domain got no aggregate report for the whole period | 7 |
-| [R-22](#r-22) | low | DMARC reports | A failure report on a message with 8-bit header fields, or a U-label in its signature, was 8-bit data labelled 7bit - and lost at a server without 8BITMIME | 6 |
-| [R-23](#r-23) | medium | DMARC reports | A failure report on a message with a header line of more than 998 octets had that line as well - and was lost at a server without BINARYMIME | 3 |
-| [R-24](#r-24) | low | DMARC reports | The header in a failure report was not a copy: octets that are not UTF-8 were U+FFFD | 2 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -646,6 +641,10 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [R-18](#r-18) | low | DMARC reports | A disposition the pct= sampled out gave no reason: quarantine under p=reject, none under p=quarantine, with no `sampled_out` | 2 | [Vanaheimr/Hermod#416](https://github.com/Vanaheimr/Hermod/pull/416) |
 | [R-19](#r-19) | low | DMARC reports | A fo= outside its syntax asked for no failure report at all: fo=ds, fo=2, fo=x - not the default, 0 | 3 | [Vanaheimr/Hermod#421](https://github.com/Vanaheimr/Hermod/pull/421) |
 | [R-20](#r-20) | low | DMARC reports | The reporting period of an aggregate report was not on hour boundaries: it ended when the reporter happened to run, 13:54:17 today | 1 | [Vanaheimr/Hermod#424](https://github.com/Vanaheimr/Hermod/pull/424) |
+| [R-21](#r-21) | medium | DMARC reports | One message with a control character in the d= or s= of its DKIM signature - anybody can write one - and the domain got no aggregate report for the whole period | 7 | [Vanaheimr/Hermod#587](https://github.com/Vanaheimr/Hermod/pull/587) |
+| [R-22](#r-22) | low | DMARC reports | A failure report on a message with 8-bit header fields, or a U-label in its signature, was 8-bit data labelled 7bit - and lost at a server without 8BITMIME | 6 | [Vanaheimr/Hermod#587](https://github.com/Vanaheimr/Hermod/pull/587) |
+| [R-23](#r-23) | medium | DMARC reports | A failure report on a message with a header line of more than 998 octets had that line as well - and was lost at a server without BINARYMIME | 3 | [Vanaheimr/Hermod#587](https://github.com/Vanaheimr/Hermod/pull/587) |
+| [R-24](#r-24) | low | DMARC reports | The header in a failure report was not a copy: octets that are not UTF-8 were U+FFFD | 2 | [Vanaheimr/Hermod#587](https://github.com/Vanaheimr/Hermod/pull/587) |
 | [T-1](#t-1) | medium | TLS-RPT | Two records, a record not beginning with `v=TLSRPTv1;`, or `v=tlsrptv1` still named destinations | 3 | [Vanaheimr/Hermod#262](https://github.com/Vanaheimr/Hermod/pull/262) |
 | [T-2](#t-2) | low | TLS-RPT | No policy-string in the JSON | 1 | [Vanaheimr/Hermod#262](https://github.com/Vanaheimr/Hermod/pull/262) |
 | [T-3](#t-3) | medium | TLS-RPT | Under an MTA-STS policy in testing mode, a certificate that failed the policy was reported as a success | 1 | [Vanaheimr/Hermod#262](https://github.com/Vanaheimr/Hermod/pull/262) |
@@ -807,7 +806,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 1181 tests for these are part of the merge gate now; the observations the first
+The 1191 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -6418,7 +6417,8 @@ evaluation the server hands to its storage. Whether a failure report arrives is 
 (`OutboundClientTests.FailureReports.cs`).
 
 ### R-21
-**Open.** **A character XML has no place for takes the whole aggregate report with it**
+**Closed** in [Vanaheimr/Hermod#587](https://github.com/Vanaheimr/Hermod/pull/587) (`3bda8c29`).
+**A character XML has no place for takes the whole aggregate report with it**
 (`Reporting/DmarcReportXml.cs:81`, `:116`: the d= and s= of every signature go into the document as they
 are, and `XmlWriter` throws; `Reporting/DmarcReportService.cs:113`: the exception is logged, and the
 report, drained already, is gone; `DNSVerifications/DNSVerifier.cs:1182`: a signature is among those
@@ -6432,8 +6432,11 @@ forged ones either, which is what the report is for. Test:
 `A_signature_XML_has_a_place_for_is_in_the_aggregate_report`, three cases - letters, the characters of
 XML's markup, a U-label.
 
+Fixed: in every value of the report a character XML has no place for is U+FFFD (`DmarcReportXml.Text`).
+
 ### R-22
-**Open.** **8-bit data in a part of the failure report that says it is 7-bit** (`Reporting/ArfReport.cs:161`:
+**Closed** in [Vanaheimr/Hermod#587](https://github.com/Vanaheimr/Hermod/pull/587) (`3bda8c29`).
+**8-bit data in a part of the failure report that says it is 7-bit** (`Reporting/ArfReport.cs:161`:
 the text/rfc822-headers part has no Content-Transfer-Encoding, whatever is in it; `:90`: nor has the
 feedback part, and the d=, i= and s= of a signature go into it as they are). RFC 2045 §6.2: "Labelling
 unencoded data containing 8bit characters as "7bit" is not allowed", and §6.1 has a part without the field
@@ -6447,8 +6450,13 @@ Tests: `The_header_in_a_failure_report_is_not_8_bit_data_labelled_7bit`,
 `A_failure_report_reaches_the_server_of_its_ruf_address`. Guards:
 `A_7_bit_header_is_in_the_failure_report_as_it_was`, two cases of the last one.
 
+Fixed: the header block is quoted-printable where it is no 7-bit data, and otherwise as it was. The feedback
+part has domains in A-labels, and any other character outside US-ASCII as `\x{HEXPOINT}`, the form RFC 6533 §3
+has for addresses - the RFCs of the feedback report name none.
+
 ### R-23
-**Open.** **A line of more than 998 octets in the failure report** (`Reporting/ArfReport.cs:162`: the header
+**Closed** in [Vanaheimr/Hermod#587](https://github.com/Vanaheimr/Hermod/pull/587) (`3bda8c29`).
+**A line of more than 998 octets in the failure report** (`Reporting/ArfReport.cs:162`: the header
 of the reported message is copied line by line). RFC 5322 §2.1.1: "Each line of characters MUST be no more
 than 998 characters". The server takes longer lines from others, up to its `MaxTextLineLength`, but the
 report is a message of its own - and one its own relay hands to no server that does not offer BINARYMIME
@@ -6458,14 +6466,21 @@ the failure report on it from the domain owner. Test:
 `A_failure_report_reaches_the_server_of_its_ruf_address`. Guard:
 `A_header_line_of_998_octets_is_in_the_failure_report_as_it_was`.
 
+Fixed: a header block with such a line is quoted-printable. In the feedback part, where a line is folded at
+white space only, a word of more than 450 characters is cut and ends in `...`.
+
 ### R-24
-**Open.** **The header in the failure report is not the header of the message** (`SMTPSession.cs:1732`: it is
+**Closed** in [Vanaheimr/Hermod#587](https://github.com/Vanaheimr/Hermod/pull/587) (`3bda8c29`).
+**The header in the failure report is not the header of the message** (`SMTPSession.cs:1732`: it is
 taken from the message read as UTF-8). RFC 6591 §3.1, of the third part: it "contains a copy of the entire
 header block from the original message". Of a Subject in ISO 8859-1, `47 72 FC DF 65`, the report has
 `47 72 EF BF BD EF BF BD 65`: two octets are gone, and which they were, the domain owner cannot find out -
 nor, with them, why the signature over that field failed. Test:
 `The_header_in_a_failure_report_has_the_octets_of_the_message`. Guard:
 `A_UTF_8_header_in_a_failure_report_has_the_octets_of_the_message`.
+
+Fixed: the header block is taken from the octets that arrived (`SendForensicAsync` and `ArfReport.Build` take
+it as `Byte[]`).
 
 ## TLS reporting
 

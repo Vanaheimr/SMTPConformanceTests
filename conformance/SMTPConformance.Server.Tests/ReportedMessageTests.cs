@@ -7,7 +7,6 @@ using NUnit.Framework;
 using org.GraphDefined.Vanaheimr.Hermod.DNS;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -192,7 +191,6 @@ namespace SMTPConformance.Server.Tests
 
             TestCaseData Case(String Name, String Domain, String Selector)
                 => new TestCaseData(Domain, Selector).SetName($"A signature XML has no place for does not take the aggregate report with it: {Name}")
-                                                     .SetCategory(TestCategories.KnownIssue)
                                                      .SetProperty("Finding", "R-21");
 
             yield return Case("U+0001 in the d=",  "a\u0001b.example",  "s1");
@@ -248,7 +246,6 @@ namespace SMTPConformance.Server.Tests
         // §7.1 for message/feedback-report: ""7bit" encoding is sufficient and MUST be used".
 
         [Test(Description = "RFC 2045 §6.2: \"Labelling unencoded data containing 8bit characters as \"7bit\" is not allowed\" - §6.1: 7BIT \"is assumed if the Content-Transfer-Encoding header field is not present\". The header of the reported message has a Subject in UTF-8: the text/rfc822-headers part is encoded, or says 8bit")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "R-22")]
         public async Task The_header_in_a_failure_report_is_not_8_bit_data_labelled_7bit()
         {
@@ -265,7 +262,6 @@ namespace SMTPConformance.Server.Tests
 
 
         [Test(Description = "RFC 5965 §7.1, of message/feedback-report: \"\"7bit\" encoding is sufficient and MUST be used\" - the DKIM signature that failed has U-labels in its d= (RFC 8616 §5), and DKIM-Domain and DKIM-Identity name it (RFC 6591 §3.2.3)")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "R-22")]
         public async Task The_feedback_part_of_a_failure_report_is_7_bit()
         {
@@ -312,7 +308,6 @@ namespace SMTPConformance.Server.Tests
         // takes a longer one; the report on it is a message of the server's own.
 
         [Test(Description = "RFC 5322 §2.1.1: \"Each line of characters MUST be no more than 998 characters\" - the reported message has a header line of 1210: no line of the failure report has more than 998")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "R-23")]
         public async Task A_failure_report_has_no_line_of_more_than_998_octets()
         {
@@ -355,7 +350,6 @@ namespace SMTPConformance.Server.Tests
         // block from the original message."
 
         [Test(Description = "RFC 6591 §3.1: the third part \"contains a copy of the entire header block from the original message\" - its Subject is in ISO 8859-1, and has the same octets in the report")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "R-24")]
         public async Task The_header_in_a_failure_report_has_the_octets_of_the_message()
         {

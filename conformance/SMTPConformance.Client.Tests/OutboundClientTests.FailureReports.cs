@@ -6,7 +6,6 @@ using NUnit.Framework;
 using org.GraphDefined.Vanaheimr.Hermod.DNS;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.Scripted;
 
@@ -33,24 +32,21 @@ namespace SMTPConformance.Client.Tests
         public static IEnumerable<TestCaseData> FailureReports()
         {
 
-            TestCaseData Case(String Name, String Field, String[] Extensions, String Finding, Boolean Open)
-            {
-                var data = new TestCaseData(Field, Extensions).SetName($"A failure report reaches the server of its ruf address: {Name}")
-                                                              .SetProperty("Finding", Finding);
-                return Open ? data.SetCategory(TestCategories.KnownIssue) : data;
-            }
+            TestCaseData Case(String Name, String Field, String[] Extensions, String Finding)
+                => new TestCaseData(Field, Extensions).SetName($"A failure report reaches the server of its ruf address: {Name}")
+                                                      .SetProperty("Finding", Finding);
 
             yield return Case("a UTF-8 Subject, a server without 8BITMIME",
-                              "Subject: Gr\u00FC\u00DFe",                [ "PIPELINING" ],              "R-22", Open: true);
+                              "Subject: Gr\u00FC\u00DFe",                [ "PIPELINING" ],              "R-22");
 
             yield return Case("a header line of 1210 octets, a server without BINARYMIME",
-                              $"X-Padding: {new String('x', 1199)}",     [ "PIPELINING", "8BITMIME" ],  "R-23", Open: true);
+                              $"X-Padding: {new String('x', 1199)}",     [ "PIPELINING", "8BITMIME" ],  "R-23");
 
             yield return Case("a UTF-8 Subject, a server with 8BITMIME (a guard)",
-                              "Subject: Gr\u00FC\u00DFe",                [ "PIPELINING", "8BITMIME" ],  "R-22", Open: false);
+                              "Subject: Gr\u00FC\u00DFe",                [ "PIPELINING", "8BITMIME" ],  "R-22");
 
             yield return Case("a Subject in US-ASCII, a server with no extension (a guard)",
-                              "Subject: Greetings",                      [ ],                           "R-22", Open: false);
+                              "Subject: Greetings",                      [ ],                           "R-22");
 
         }
 

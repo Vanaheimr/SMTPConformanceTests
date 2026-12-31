@@ -14,13 +14,14 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-31, Hermod `efce58c3`):** 2229 tests, 2219 pass, 10 fail. A hundred
+**State (2026-12-31, Hermod `7ea32535`):** 2229 tests, **all pass**. A hundred
 and eighth round asked what a message writes into the DMARC reports on it - 18 tests, 4 findings: a control
 character in a DKIM signature, which anybody can write, took the domain's aggregate report of the whole
 period with it ([R-21](FINDINGS.md#r-21)); a failure report on a message with a header line of more than 998
 octets ([R-23](FINDINGS.md#r-23)), or with 8-bit header fields ([R-22](FINDINGS.md#r-22)), was one the relay
 did not hand to every server; and the header in it was not the message's where that was not UTF-8
-([R-24](FINDINGS.md#r-24)). The hundred and seventh round asked which sessions of the relay a TLS report counts, and what it says of the policy
+([R-24](FINDINGS.md#r-24)). Fixed in
+[#587](https://github.com/Vanaheimr/Hermod/pull/587). The hundred and seventh round asked which sessions of the relay a TLS report counts, and what it says of the policy
 behind them - 14 tests, 5 findings: the session a report was delivered by was in the next one, so that
 every report was the reason for another ([T-14](FINDINGS.md#t-14)); a domain whose enforce policy named
 none of its MX hosts was not told ([T-17](FINDINGS.md#t-17)), nor one without a policy whose server
@@ -1004,8 +1005,8 @@ vectors, and the four Linux tools.
 | RFC 5321 §6.1, §4.5.4.1: the relay cannot write to its queue for a while - a message refused for now, a bounce, the retries of the others, a message that has arrived; guards - a single write, a next hop that is back | 12 | 0 | ~~O-48, O-49, O-50~~ fixed |
 | RFC 5321 §6.1: an entry of the queue is changed while somebody reads it (failed on Windows only); a guard - nobody reads it | 3 | 0 | ~~S-97~~ fixed |
 | RFC 8460 §3, §4.3.1, §4.4, §5.3, RFC 8461 §6: the sessions a TLS report counts - the one a report went by, a next hop without STARTTLS, an enforce policy that names no MX host -, the mx-host of a policy, the DKIM signature of the report; guards - a message that is no report, a failed handshake, the receiving-mx-hostname | 14 | 0 | ~~T-14 to T-18~~ fixed |
-| RFC 7489 §7.2.1, §7.3, RFC 6591 §3.1, RFC 2045 §6.2, RFC 5965 §7.1, RFC 5322 §2.1.1: what the reported message writes into a DMARC report - a character XML has no place for in d= or s=, 8-bit header fields, a header line of more than 998 octets, a header in ISO 8859-1 -, and whether the failure report arrives; guards - XML's own markup, a U-label, a header line of 998 octets, a header in US-ASCII and in UTF-8 | 18 | 10 | R-21 to R-24 |
-| **Total** | **2229** | **10** | |
+| RFC 7489 §7.2.1, §7.3, RFC 6591 §3.1, RFC 2045 §6.2, RFC 5965 §7.1, RFC 5322 §2.1.1: what the reported message writes into a DMARC report - a character XML has no place for in d= or s=, 8-bit header fields, a header line of more than 998 octets, a header in ISO 8859-1 -, and whether the failure report arrives; guards - XML's own markup, a U-label, a header line of 998 octets, a header in US-ASCII and in UTF-8 | 18 | 0 | ~~R-21 to R-24~~ fixed |
+| **Total** | **2229** | **0** | |
 
 ## External test partners
 
