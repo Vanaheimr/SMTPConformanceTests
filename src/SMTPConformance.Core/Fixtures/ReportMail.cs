@@ -33,7 +33,7 @@ namespace SMTPConformance.Core.Fixtures
     /// <summary>
     /// Just enough MIME (RFC 2045, RFC 2046) to read the report mails a reporter queues - DMARC
     /// aggregate and failure reports, TLS-RPT reports: header fields, one level of multipart,
-    /// base64 and 7bit content.
+    /// base64, quoted-printable and unencoded content.
     /// </summary>
     public static partial class ReportMail
     {
@@ -59,6 +59,15 @@ namespace SMTPConformance.Core.Fixtures
         /// The parts of a multipart message, one level deep.
         /// </summary>
         public static IReadOnlyList<ReportPart> Parts(String Message)
+            => Parts(Message, Encoding.UTF8);
+
+        /// <summary>
+        /// The parts of a multipart message given as its octets - in no charset, or several.
+        /// </summary>
+        public static IReadOnlyList<ReportPart> Parts(Byte[] Message)
+            => Parts(Encoding.Latin1.GetString(Message), Encoding.Latin1);
+
+        private static List<ReportPart> Parts(String Message, Encoding Octets)
         {
 
             var contentType = Headers(Message).GetValueOrDefault("Content-Type") ?? "";
@@ -85,9 +94,11 @@ namespace SMTPConformance.Core.Fixtures
                 if (content.EndsWith("\r\n", StringComparison.Ordinal))
                     content = content[..^2];
 
-                var bytes    = (headers.GetValueOrDefault("Content-Transfer-Encoding") ?? "").Equals("base64", StringComparison.OrdinalIgnoreCase)
-                                   ? Convert.FromBase64String(Regex.Replace(content, @"\s+", ""))
-                                   : Encoding.UTF8.GetBytes(content);
+                var bytes    = (headers.GetValueOrDefault("Content-Transfer-Encoding") ?? "").ToLowerInvariant() switch {
+                                   "base64"            => Convert.FromBase64String(Regex.Replace(content, @"\s+", "")),
+                                   "quoted-printable"  => QuotedPrintable(content),
+                                   _                   => Octets.GetBytes(content)
+                               };
 
                 parts.Add(new ReportPart(headers, bytes));
 
@@ -102,6 +113,21 @@ namespace SMTPConformance.Core.Fixtures
         /// </summary>
         public static ReportPart Part(String Message, String MediaType)
             => Parts(Message).First(part => part.ContentType.Split(';')[0].Trim().Equals(MediaType, StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>
+        /// The first part whose media type is this one, of a message given as its octets.
+        /// </summary>
+        public static ReportPart Part(Byte[] Message, String MediaType)
+            => Parts(Message).First(part => part.ContentType.Split(';')[0].Trim().Equals(MediaType, StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>
+        /// The octets quoted-printable text stands for (RFC 2045 §6.7): a soft line break is
+        /// none, "=" and two hexadecimal digits are one octet.
+        /// </summary>
+        private static Byte[] QuotedPrintable(String Text)
+            => Encoding.Latin1.GetBytes(Regex.Replace(Regex.Replace(Text, @"=[ \t]*\r\n", ""),
+                                                      "=([0-9A-Fa-f]{2})",
+                                                      match => ((Char) Convert.ToByte(match.Groups[1].Value, 16)).ToString()));
 
         /// <summary>
         /// A parameter of a header field value - Content-Type's boundary, Content-Disposition's filename.

@@ -367,7 +367,10 @@ when the relay cannot write to its queue for a while - a full disk, a file someb
 §6.1, §4.5.4.1); its line numbers refer to `5579301e`, under `libs/Hermod/Hermod/SMTP/`. The hundred and
 seventh (T-14 to T-18) asks which sessions of the relay a TLS report counts, what it says of the MTA-STS
 policy behind them, and what the DKIM signature of the report mail covers (RFC 8460 §3, §4.3.1, §4.4,
-§5.3); its line numbers refer to `493e7078`, under `libs/Hermod/Hermod/SMTP/`.
+§5.3); its line numbers refer to `493e7078`, under `libs/Hermod/Hermod/SMTP/`. The hundred and eighth
+(R-21 to R-24) asks what the reported message writes into the report on it - characters XML has no place
+for, 8-bit and overlong header lines, a header in another charset (RFC 7489 §7.2.1, §7.3, RFC 6591 §3.1,
+RFC 2045 §6.2, RFC 5965 §7.1); its line numbers refer to `efce58c3`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -375,7 +378,12 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [R-21](#r-21) | medium | DMARC reports | One message with a control character in the d= or s= of its DKIM signature - anybody can write one - and the domain got no aggregate report for the whole period | 7 |
+| [R-22](#r-22) | low | DMARC reports | A failure report on a message with 8-bit header fields, or a U-label in its signature, was 8-bit data labelled 7bit - and lost at a server without 8BITMIME | 6 |
+| [R-23](#r-23) | medium | DMARC reports | A failure report on a message with a header line of more than 998 octets had that line as well - and was lost at a server without BINARYMIME | 3 |
+| [R-24](#r-24) | low | DMARC reports | The header in a failure report was not a copy: octets that are not UTF-8 were U+FFFD | 2 |
 
 ### Closed
 
@@ -6403,6 +6411,61 @@ Fixed: a window of `DmarcAggregator` is one reporting period of one domain - who
 hour at least, counted from 00:00 UTC; a day by default, the server's `DmarcReportInterval` when
 the server builds it. The scheduled run sends the periods that are over; a report asked for at
 once ends then, and the rest of the period goes on in a window of its own.
+
+The hundred and eighth round's tests send the message over the wire (`ReportedMessageTests`): the failure
+report is the one the server queues, the aggregate report the one `DmarcReportService` makes of the
+evaluation the server hands to its storage. Whether a failure report arrives is asked of the relay
+(`OutboundClientTests.FailureReports.cs`).
+
+### R-21
+**Open.** **A character XML has no place for takes the whole aggregate report with it**
+(`Reporting/DmarcReportXml.cs:81`, `:116`: the d= and s= of every signature go into the document as they
+are, and `XmlWriter` throws; `Reporting/DmarcReportService.cs:113`: the exception is logged, and the
+report, drained already, is gone; `DNSVerifications/DNSVerifier.cs:1182`: a signature is among those
+evaluated whatever its d= and s= are). RFC 7489 §7.2.1: "An attempt MUST be made to deliver an aggregate
+report to every remaining URI, up to the Receiver's limits on supported URIs." XML 1.0 §2.2 has no place
+in a document for most control characters, nor for U+FFFE and U+FFFF, not as a character reference
+either. The signature need not hold, and no key is needed to write it: one message in the name of the
+domain, with `s=s<U+0001>1`, and the domain owner learns nothing of that day's messages - not of the
+forged ones either, which is what the report is for. Test:
+`A_signature_XML_has_no_place_for_does_not_take_the_aggregate_report_with_it`, four cases. Guard:
+`A_signature_XML_has_a_place_for_is_in_the_aggregate_report`, three cases - letters, the characters of
+XML's markup, a U-label.
+
+### R-22
+**Open.** **8-bit data in a part of the failure report that says it is 7-bit** (`Reporting/ArfReport.cs:161`:
+the text/rfc822-headers part has no Content-Transfer-Encoding, whatever is in it; `:90`: nor has the
+feedback part, and the d=, i= and s= of a signature go into it as they are). RFC 2045 §6.2: "Labelling
+unencoded data containing 8bit characters as "7bit" is not allowed", and §6.1 has a part without the field
+labelled so. RFC 5965 §7.1, of message/feedback-report: ""7bit" encoding is sufficient and MUST be used".
+A Subject in raw UTF-8 is common in the mail these reports are about; U-labels in d= are what RFC 8616 §5
+asks for in an internationalized message. The relay sends the report with BODY=8BITMIME where it can, and
+to a server without 8BITMIME not at all: "554 5.6.3 ... does not offer 8BITMIME, and the message has 8-bit
+content" - what D-23 was for the DSN. RFC 6522 §4: such headers "MAY be encoded with quoted-printable".
+Tests: `The_header_in_a_failure_report_is_not_8_bit_data_labelled_7bit`,
+`The_feedback_part_of_a_failure_report_is_7_bit`, and a case of
+`A_failure_report_reaches_the_server_of_its_ruf_address`. Guards:
+`A_7_bit_header_is_in_the_failure_report_as_it_was`, two cases of the last one.
+
+### R-23
+**Open.** **A line of more than 998 octets in the failure report** (`Reporting/ArfReport.cs:162`: the header
+of the reported message is copied line by line). RFC 5322 §2.1.1: "Each line of characters MUST be no more
+than 998 characters". The server takes longer lines from others, up to its `MaxTextLineLength`, but the
+report is a message of its own - and one its own relay hands to no server that does not offer BINARYMIME
+with CHUNKING, which most do not: whoever writes a header line of 999 octets into a forged message keeps
+the failure report on it from the domain owner. Test:
+`A_failure_report_has_no_line_of_more_than_998_octets`, and a case of
+`A_failure_report_reaches_the_server_of_its_ruf_address`. Guard:
+`A_header_line_of_998_octets_is_in_the_failure_report_as_it_was`.
+
+### R-24
+**Open.** **The header in the failure report is not the header of the message** (`SMTPSession.cs:1732`: it is
+taken from the message read as UTF-8). RFC 6591 §3.1, of the third part: it "contains a copy of the entire
+header block from the original message". Of a Subject in ISO 8859-1, `47 72 FC DF 65`, the report has
+`47 72 EF BF BD EF BF BD 65`: two octets are gone, and which they were, the domain owner cannot find out -
+nor, with them, why the signature over that field failed. Test:
+`The_header_in_a_failure_report_has_the_octets_of_the_message`. Guard:
+`A_UTF_8_header_in_a_failure_report_has_the_octets_of_the_message`.
 
 ## TLS reporting
 
