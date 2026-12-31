@@ -37,7 +37,8 @@ namespace SMTPConformance.Server.Tests
             public  DmarcReportService        Service { get; }
 
             /// <param name="State">The aggregator's state file as a restart finds it, if any.</param>
-            public Reporter(String? State = null)
+            /// <param name="Hostname">The name of the server that reports, as it is configured.</param>
+            public Reporter(String? State = null, String Hostname = "mx.hermod.test")
             {
                 if (State is not null)
                     File.WriteAllText(Path.Combine(directory, "state.json"), State);
@@ -45,8 +46,8 @@ namespace SMTPConformance.Server.Tests
                 Service  = new DmarcReportService(new DmarcAggregator(Path.Combine(directory, "state.json"), log),
                                                   Queue,
                                                   new DNSVerifier(Dns, log),
-                                                  new DmarcReportingOptions("Hermod conformance", "DMARC Reports <dmarc-reports@mx.hermod.test>",
-                                                                            "dmarc-reports@mx.hermod.test", "mx.hermod.test", TimeSpan.FromDays(1), EnableForensic: true),
+                                                  new DmarcReportingOptions("Hermod conformance", $"DMARC Reports <dmarc-reports@{Hostname}>",
+                                                                            $"dmarc-reports@{Hostname}", Hostname, TimeSpan.FromDays(1), EnableForensic: true),
                                                   log);
             }
 

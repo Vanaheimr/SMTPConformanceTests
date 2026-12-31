@@ -34,7 +34,8 @@ namespace SMTPConformance.Client.Tests
             public  TlsRptReportService      Service   { get; }
 
             /// <param name="State">The aggregator's state file as a restart finds it, if any.</param>
-            public Reporter(String? State = null)
+            /// <param name="ReportingDomain">The name of the sending MTA, as it is configured.</param>
+            public Reporter(String? State = null, String ReportingDomain = "relay.hermod.test")
             {
                 if (State is not null)
                     File.WriteAllText(Path.Combine(directory, "state.json"), State);
@@ -43,7 +44,7 @@ namespace SMTPConformance.Client.Tests
                                                    new TlsRptResolver(Dns, log),
                                                    Queue,
                                                    new TlsRptReportingOptions("Hermod conformance", "TLS Reports <tls-reports@relay.hermod.test>",
-                                                                              "tls-reports@relay.hermod.test", "relay.hermod.test",
+                                                                              "tls-reports@relay.hermod.test", ReportingDomain,
                                                                               "mailto:postmaster@relay.hermod.test", TimeSpan.FromDays(1)),
                                                    log);
             }

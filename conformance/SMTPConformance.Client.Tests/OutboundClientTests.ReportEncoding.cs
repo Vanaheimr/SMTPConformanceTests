@@ -53,12 +53,13 @@ namespace SMTPConformance.Client.Tests
                                                            String     RcptTo    = GoneRecipient,
                                                            String[]?  Header    = null,
                                                            String[]?  Body      = null,
-                                                           String     Reply     = NoSuchUser)
+                                                           String     Reply     = NoSuchUser,
+                                                           String     Hostname  = "relay.hermod.test")
         {
 
             await using var nextHop = NextHopRefusing(Reply);
 
-            var run     = await RelayThroughHermod(nextHop, MailFrom, [ RcptTo ], Body, Header: Header);
+            var run     = await RelayThroughHermod(nextHop, MailFrom, [ RcptTo ], Body, Header: Header, Hostname: Hostname);
             var report  = run.Reports.SingleOrDefault();
 
             Assume.That(report, Is.Not.Null, "a report is queued" + run.Explain(nextHop));

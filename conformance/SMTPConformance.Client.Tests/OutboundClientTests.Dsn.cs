@@ -63,7 +63,8 @@ namespace SMTPConformance.Client.Tests
                                                                Action<QueuedMail>?    BeforeDelivery   = null,
                                                                QueueProcessorConfig?  Config           = null,
                                                                SMTPOutboundClient?    Client           = null,
-                                                               String[]?              Header           = null)
+                                                               String[]?              Header           = null,
+                                                               String                 Hostname         = "relay.hermod.test")
         {
 
             await using var hermod = await HermodSmtpServerFixture.StartAsync(new() { RequireAuthForRelay = false });
@@ -88,7 +89,7 @@ namespace SMTPConformance.Client.Tests
 
             var reports   = new CapturingMailQueue();
             var logger    = new CapturingLogger();
-            var bounces   = new BounceHandler(new SMTPServerConfig { Hostname = "relay.hermod.test" }, reports, logger);
+            var bounces   = new BounceHandler(new SMTPServerConfig { Hostname = Hostname }, reports, logger);
             var processor = new QueueProcessor(hermod.Queue, Client ?? ClientFor(NextHop), bounces,
                                                Config ?? new QueueProcessorConfig { DomainCooldownSeconds = 0 }, logger);
 

@@ -57,10 +57,11 @@ namespace SMTPConformance.Client.Tests
         /// </summary>
         private static async Task<String> SendSigned(IReadOnlyList<String>       Lines,
                                                      DkimSigner                  Signer,
-                                                     Func<String, DkimSigner?>?  SignerFor = null)
+                                                     Func<String, DkimSigner?>?  SignerFor  = null,
+                                                     String[]?                   Extensions = null)
         {
 
-            var script = new SmtpServerScript();
+            var script = Extensions is null ? new SmtpServerScript() : new SmtpServerScript { Extensions = Extensions };
             await using var server = ScriptedSmtpServer.Start(script);
 
             var client = new SMTPOutboundClient(ConfigFor(server), Signer, new StubDnsClient(), new CapturingLogger(), dkimSignerFor: SignerFor);

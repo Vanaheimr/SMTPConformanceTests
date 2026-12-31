@@ -371,6 +371,10 @@ policy behind them, and what the DKIM signature of the report mail covers (RFC 8
 (R-21 to R-24) asks what the reported message writes into the report on it - characters XML has no place
 for, 8-bit and overlong header lines, a header in another charset (RFC 7489 §7.2.1, §7.3, RFC 6591 §3.1,
 RFC 2045 §6.2, RFC 5965 §7.1); its line numbers refer to `efce58c3`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and ninth (S-98, O-51, D-27, R-25, T-19) asks what a server whose own name is configured in
+U-labels writes into the messages it makes or signs - bounces, DMARC and TLS reports, the Message-ID of a
+submission, its DKIM signature (RFC 5322 §2.2, RFC 6531 §3.2, RFC 6376 §3.5, RFC 8460 §5.1); its line
+numbers refer to `7ea32535`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -378,7 +382,13 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [O-51](#o-51) | medium | DKIM | With a signing domain or a selector configured in U-labels, every message the relay signs has them in its signature - and goes to no server without SMTPUTF8 | 3 |
+| [D-27](#d-27) | medium | DSN | The bounces of a relay named in U-labels are internationalized messages: a sender whose server does not offer SMTPUTF8 gets none | 4 |
+| [R-25](#r-25) | medium | DMARC reports | The DMARC reports of a server named in U-labels are internationalized messages, sent from an internationalized address | 9 |
+| [T-19](#t-19) | low | TLS reports | A TLS report names a sending MTA configured in U-labels by them: in its filename, its Subject, TLS-Report-Submitter and Message-ID | 4 |
+| [S-98](#s-98) | low | submission | The Message-ID a server named in U-labels adds to a submission has a "?" for each letter that is not ASCII | 2 |
 
 ### Closed
 
@@ -2756,6 +2766,16 @@ message of 500,000 octets, read again and again; in a run with 200 changes, 192 
 Fixed: the queue reads under the same lock it writes under. When another program has the file open, a
 change is tried again for about half a second.
 
+### S-98
+**Open.** **The Message-ID a server named in U-labels adds is at a name that is none**
+(`SMTPSession.cs:1639`: `config.Hostname` as it is; `:1649`: written with `Encoding.ASCII`, which has a "?"
+for every other character). RFC 5322 §3.6.4: "it is RECOMMENDED that the right-hand side contain some domain
+identifier (either of the host itself or otherwise) such that the generator of the message identifier can
+guarantee the uniqueness of the left-hand side within the scope of that domain" - no requirement, and the
+left-hand side is a UUID. But `<...@mx.b?cher.test>` is at no domain at all, let alone the server's, in a
+transaction with SMTPUTF8 as in one without. Tests: `A_Message_ID_the_server_adds_has_its_A_labels`,
+`A_Message_ID_the_server_adds_in_an_SMTPUTF8_transaction_has_its_name`.
+
 ---
 
 ## Submission client (`SMTPSubmissionClient`)
@@ -4206,6 +4226,21 @@ that too: there nobody knows (§6.1), here only the note is missing. Test:
 Fixed: a failure to write is not taken for one of the attempt. As O-48: `Delivered` is written later, and
 the message is not sent again.
 
+### O-51
+**Open.** **The relay's DKIM signature has the domain and the selector as they are configured**
+(`DNSVerifications/DkimSigner.cs:196`, `:197`: `d=` and `s=`). RFC 6376 §3.5, of d=: "Internationalized
+domain names MUST be encoded as A-labels", and of s=: "Internationalized selector names MUST be encoded as
+A-labels"; RFC 8616 §5: "This rule is relaxed only for internationalized message header fields". The
+signature is put on before the relay asks whether the message needs SMTPUTF8 (`SMTPOutboundClient.cs:143`,
+`:1136`): a message in ASCII, for a sender and a recipient in ASCII, is an internationalized one then, and a
+next hop that does not offer SMTPUTF8 does not get it - "553 5.6.7 ... does not offer SMTPUTF8, which the
+message needs", a permanent failure of every message signed with that key. Where the next hop offers it, a
+verifier that knows RFC 6376 only finds no key. Tests:
+`A_signature_names_its_domain_and_its_selector_in_A_labels`, two cases,
+`A_signed_message_reaches_a_server_without_SMTPUTF8`, one case. Guards: the other case of each - domain and
+selector configured in A-labels -, and `The_signature_of_an_internationalized_message_holds`, where RFC 8616
+§5 has U-labels as a SHOULD and A-labels "remain valid".
+
 ---
 
 ## DSN reports
@@ -4637,6 +4672,20 @@ writes them before it ends. What that costs: a crash between the two leaves the 
 well, and it is tried once more - those who have it get it twice, and the sender may get a second
 report. §6.1 prefers that to losing one; a queue entry that says which recipients are done would need
 neither.
+
+### D-27
+**Open.** **A bounce of a relay named in U-labels is an internationalized message**
+(`DsnGenerator.cs:206`, `:210`, `:301`: From, Message-ID and Reporting-MTA have `_config.Hostname` as it is).
+RFC 5321 §6.1: "If there is a delivery failure after acceptance of a message, the receiver-SMTP MUST
+formulate and mail a notification message". RFC 6531 §3.2: to a server that does not offer SMTPUTF8, the
+client "MUST NOT transmit a mail message containing internationalized mail headers" - and the relay keeps to
+that with its own bounce: "553 5.6.7 ... does not offer SMTPUTF8, which the message needs". A bounce that
+cannot be delivered is not reported to anybody: the sender of a message in ASCII, from an address in ASCII,
+does not learn that it did not arrive. The status part is message/global-delivery-status for the same reason
+(D-13). "The internationalized domain name in A-label form", §3.2 goes on, is not internationalized: S-36
+and O-18 were the same name in the greeting and in EHLO. Tests:
+`A_bounce_arrives_at_a_server_without_SMTPUTF8`, one case, `A_bounce_names_the_relay_in_A_labels`, three
+cases. Guards: the other cases of both - the relay named in A-labels.
 
 ---
 
@@ -6487,6 +6536,24 @@ nor, with them, why the signature over that field failed. Test:
 Fixed: the header block is taken from the octets that arrived (`SendForensicAsync` and `ArfReport.Build` take
 it as `Byte[]`).
 
+The hundred and ninth round asks for the failure report over the wire
+(`InternationalizedHostnameMessageTests`), and for the aggregate report of a `DmarcReportService` with the
+options `SMTPServer` sets from its `Hostname` (`DmarcReportTests.OwnName.cs`).
+
+### R-25
+**Open.** **The DMARC reports of a server named in U-labels are internationalized messages**
+(`SMTPServer.cs:149` to `:163`: address and domain of the reports are made of `ServerConfig.Hostname` as it
+is, when no `DmarcReportEmail` is set; `Reporting/DmarcReportService.cs:212`, `:222`, `:228`, `:232`, `:235`:
+MAIL FROM, filename, From, Subject and Message-ID have them). RFC 6531 §3.2: to a server that does not offer
+SMTPUTF8, the client "MUST NOT transmit an internationalized email address and MUST NOT transmit a mail
+message containing internationalized mail headers": no such server gets a report, aggregate or failure, as
+with D-27. RFC 7489 §7.2.1: "An attempt MUST be made to deliver an aggregate report to every remaining URI",
+and the domain owner did not choose the name of the reporter. The Authentication-Results of the failure
+report names the server `mx.b\x{FC}cher.test` (`SMTPSession.cs:1733`): the feedback part is 7-bit since
+R-22, but that is no domain name. Tests: `An_aggregate_report_names_its_server_in_A_labels`, five cases,
+`A_failure_report_names_its_server_in_A_labels`, four cases. Guards: the five other cases of the first one -
+the server named in A-labels.
+
 ## TLS reporting
 
 RFC 8460 as `TlsRptReportService` reports (`TlsRptTests`, through the service directly;
@@ -6794,6 +6861,15 @@ its report shows no failure while its mail goes in cleartext. A handshake that f
 
 Fixed: `starttls-not-supported` is recorded with a policy or without. Not with `PreferStartTls` off, where the
 relay does not try TLS.
+
+### T-19
+**Open.** **A TLS report names its sender in U-labels** (`Reporting/TlsRptReportService.cs:156`, `:165`, `:168`,
+`:170`: `options.ReportingDomain` as it is). RFC 8460 §5.1, of the sender in the filename: "In the case of
+Internationalized Domain Names [RFC5891], the domain MUST consist of the Punycode-encoded A-labels [RFC3492]
+and not the U-labels" - the filename itself is RECOMMENDED. The Subject, TLS-Report-Submitter and the
+Message-ID in U-labels make an internationalized message of the report: a server without SMTPUTF8 does not
+get it (D-27). The policy domain is in A-labels already. Test: `A_report_names_its_sender_in_A_labels`, four
+cases. Guards: its four other cases - the sender configured in A-labels.
 
 ## Priorities and limits
 
