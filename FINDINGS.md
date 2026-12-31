@@ -8,9 +8,9 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `493e7078`**
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `efce58c3`**
 (Styx `a47587d9`, MetrologicalCBOR.NET `b04572d8`, TOTP.NET `e19a7f1c`), which closes every finding of all
-hundred and six rounds and of the follow-up E-14 to E-16. The second round (S-18 and on,
+hundred and seven rounds and of the follow-up E-14 to E-16. The second round (S-18 and on,
 C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -375,13 +375,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [T-14](#t-14) | medium | TLS-RPT | The session a TLS report was delivered by was counted in the next report: every report was the reason for another one a day later | 4 |
-| [T-15](#t-15) | low | TLS-RPT | The DKIM signature of a TLS report did not cover TLS-Report-Domain and TLS-Report-Submitter | 2 |
-| [T-16](#t-16) | low | TLS-RPT | The mx-host of an MTA-STS policy was the hosts connected to, not the patterns of the policy | 3 |
-| [T-17](#t-17) | medium | TLS-RPT | A domain whose enforce policy named none of its MX hosts got no mail, and its TLS report did not say so | 2 |
-| [T-18](#t-18) | medium | TLS-RPT | Without a policy, a next hop that offered no STARTTLS, or refused it, was in no TLS report | 3 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -657,6 +651,11 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [T-11](#t-11) | low | TLS-RPT | A secure TLSA RRset none of whose records was usable was reported as a success under no-policy-found, not as tlsa-invalid | 2 | [Vanaheimr/Hermod#424](https://github.com/Vanaheimr/Hermod/pull/424) |
 | [T-12](#t-12) | low | TLS-RPT | A TLS report covered the time since the last one, not a full UTC day: the sessions of yesterday reported up to 13:54:18 today | 1 | [Vanaheimr/Hermod#424](https://github.com/Vanaheimr/Hermod/pull/424) |
 | [T-13](#t-13) | low | TLS-RPT | A failed TLS handshake was reported as a certificate that is not trusted, or not at all when the connection was closed | 3 | [Vanaheimr/Hermod#567](https://github.com/Vanaheimr/Hermod/pull/567) |
+| [T-14](#t-14) | medium | TLS-RPT | The session a TLS report was delivered by was counted in the next report: every report was the reason for another one a day later | 4 | [Vanaheimr/Hermod#585](https://github.com/Vanaheimr/Hermod/pull/585) |
+| [T-15](#t-15) | low | TLS-RPT | The DKIM signature of a TLS report did not cover TLS-Report-Domain and TLS-Report-Submitter | 2 | [Vanaheimr/Hermod#585](https://github.com/Vanaheimr/Hermod/pull/585) |
+| [T-16](#t-16) | low | TLS-RPT | The mx-host of an MTA-STS policy was the hosts connected to, not the patterns of the policy | 3 | [Vanaheimr/Hermod#585](https://github.com/Vanaheimr/Hermod/pull/585) |
+| [T-17](#t-17) | medium | TLS-RPT | A domain whose enforce policy named none of its MX hosts got no mail, and its TLS report did not say so | 2 | [Vanaheimr/Hermod#585](https://github.com/Vanaheimr/Hermod/pull/585) |
+| [T-18](#t-18) | medium | TLS-RPT | Without a policy, a next hop that offered no STARTTLS, or refused it, was in no TLS report | 3 | [Vanaheimr/Hermod#585](https://github.com/Vanaheimr/Hermod/pull/585) |
 | [Q-1](#q-1) | low | MT-PRIORITY | `+3`, `-0`, `05` were taken | 3 | [Vanaheimr/Hermod#263](https://github.com/Vanaheimr/Hermod/pull/263) |
 | [Q-2](#q-2) | low | MT-PRIORITY | MT-PRIORITY twice was taken | 1 | [Vanaheimr/Hermod#263](https://github.com/Vanaheimr/Hermod/pull/263) |
 | [Q-3](#q-3) | medium | MT-PRIORITY | A client nobody vouched for raised its own priority | 1 | [Vanaheimr/Hermod#263](https://github.com/Vanaheimr/Hermod/pull/263) |
@@ -800,7 +799,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 1173 tests for these are part of the merge gate now; the observations the first
+The 1181 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -6637,7 +6636,8 @@ host "localhost", as those of T-7 to T-10 do; a report is queued by `TlsRptRepor
 the `QueueProcessor`.
 
 ### T-14
-**Open.** **The session a TLS report was delivered by is counted in the next one**
+**Closed** in [Vanaheimr/Hermod#585](https://github.com/Vanaheimr/Hermod/pull/585) (`2492e1aa`).
+**The session a TLS report was delivered by is counted in the next one**
 (`SMTPOutboundClient.cs:743`: `RecordTls` records every session, whatever the message). RFC 8460 §3: "When
 sending failure reports via SMTP, Sending MTAs MUST deliver reports despite any TLS-related failures and
 SHOULD NOT include this SMTP session in the next report." A domain with a TLSRPT record that gets one
@@ -6649,8 +6649,12 @@ Test: `The_session_of_a_TLS_report_is_not_in_the_next_one`, two cases. Guards:
 `The_cleartext_session_of_a_TLS_report_is_not_in_the_next_one`,
 `The_session_of_a_message_that_is_no_TLS_report_is_in_the_next_one`.
 
+Fixed: a queued mail says that it is a TLS report (`QueuedMail.IsTlsReport`), also after a restart, and the
+relay records none of its sessions.
+
 ### T-15
-**Open.** **The DKIM signature of a TLS report does not cover its own header fields**
+**Closed** in [Vanaheimr/Hermod#585](https://github.com/Vanaheimr/Hermod/pull/585) (`2492e1aa`).
+**The DKIM signature of a TLS report does not cover its own header fields**
 (`DNSVerifications/DkimConfig.cs:34`: the fields signed by default are from, to, subject, date, message-id,
 mime-version and content-type). RFC 8460 §5.3, of TLS-Report-Domain and TLS-Report-Submitter: "These
 additional headers SHOULD be included in the DKIM [RFC6376] signature for the message." Whoever passes the
@@ -6658,8 +6662,12 @@ report on can change them, and the signature still verifies. Test:
 `The_DKIM_signature_of_a_TLS_report_covers_its_header_fields`. Guard:
 `A_TLS_report_has_a_valid_DKIM_signature_of_the_reporting_domain`, without an `l=` tag (§3).
 
+Fixed: `DkimSigner` signs the two fields in a message that has them, whatever `SignedHeaders` names, as it
+does with From.
+
 ### T-16
-**Open.** **The mx-host of an MTA-STS policy is not the policy's**
+**Closed** in [Vanaheimr/Hermod#585](https://github.com/Vanaheimr/Hermod/pull/585) (`2492e1aa`).
+**The mx-host of an MTA-STS policy is not the policy's**
 (`Reporting/TlsRptAggregator.cs:142`, `Reporting/TlsRptReportJson.cs:76`: the hosts the sessions went to).
 RFC 8460 §4.4: "In the case where "policy-type" is "sts", it's the pattern of MX hostnames from the
 applied policy. It is provided as a JSON array of strings". Of a policy for mx.other.test, which the MX
@@ -6668,8 +6676,12 @@ not named by it. The policy-string has the patterns as well; the two contradict 
 `The_mx_host_of_a_TLS_report_is_the_pattern_of_the_MTA_STS_policy`, two cases. Guard:
 `The_receiving_mx_hostname_of_a_TLS_report_is_the_host_connected_to`.
 
+Fixed: the patterns are taken from the policy-string. Where no policy could be had, mx-host is an empty
+array; for the other policy types, of which the RFC says nothing, it still has the hosts.
+
 ### T-17
-**Open.** **An enforce policy that names none of the MX hosts is not reported**
+**Closed** in [Vanaheimr/Hermod#585](https://github.com/Vanaheimr/Hermod/pull/585) (`2492e1aa`).
+**An enforce policy that names none of the MX hosts is not reported**
 (`SMTPOutboundClient.cs:316`: the message is deferred before a session, and only a session is recorded).
 The mail for the domain waits, and bounces after five days; that the policy is the reason, its TLS report
 does not say - it has fewer sessions than before, or there is none. In testing mode the same is reported,
@@ -6681,8 +6693,13 @@ pseudocode of its Appendix B reports a host the policy does not match (`E_HOST_M
 host passed over beside one that is named. Test: `An_enforce_policy_that_names_no_MX_host_is_reported`.
 Guard: `An_enforce_policy_that_names_the_MX_host_is_reported_as_a_success`.
 
+Fixed: each of the hosts is a `validation-failure`, with the host in the failure-reason-code - in enforce
+mode, and in testing mode for a message with REQUIRETLS, which came back unreported. A host passed over beside
+one that is named is still not reported.
+
 ### T-18
-**Open.** **Without a policy, a next hop without STARTTLS is not reported**
+**Closed** in [Vanaheimr/Hermod#585](https://github.com/Vanaheimr/Hermod/pull/585) (`2492e1aa`).
+**Without a policy, a next hop without STARTTLS is not reported**
 (`SMTPOutboundClient.cs:1042`, `:1065`: `starttls-not-supported` is recorded in testing mode, or where TLS
 is enforced). RFC 8460 §4.3.1: "starttls-not-supported: This indicates that the recipient MX did not
 support STARTTLS." §1 names what the reports are for: an attacker "deleting parts of the SMTP session
@@ -6691,6 +6708,9 @@ with a TLSRPT record and neither MTA-STS nor DANE is told of every session with 
 its report shows no failure while its mail goes in cleartext. A handshake that fails is reported there
 (T-13). Test: `Without_a_policy_a_next_hop_without_STARTTLS_is_reported`, two cases. Guard:
 `A_failed_handshake_and_the_session_without_TLS_after_it_are_one_failure`.
+
+Fixed: `starttls-not-supported` is recorded with a policy or without. Not with `PreferStartTls` off, where the
+relay does not try TLS.
 
 ## Priorities and limits
 

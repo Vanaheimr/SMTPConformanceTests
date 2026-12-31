@@ -14,14 +14,15 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-31, Hermod `493e7078`):** 2211 tests, 2203 pass, 8 fail. A hundred
+**State (2026-12-31, Hermod `efce58c3`):** 2211 tests, **all pass**. A hundred
 and seventh round asked which sessions of the relay a TLS report counts, and what it says of the policy
 behind them - 14 tests, 5 findings: the session a report was delivered by was in the next one, so that
 every report was the reason for another ([T-14](FINDINGS.md#t-14)); a domain whose enforce policy named
 none of its MX hosts was not told ([T-17](FINDINGS.md#t-17)), nor one without a policy whose server
 offered no STARTTLS ([T-18](FINDINGS.md#t-18)); the mx-host was not the policy's
 ([T-16](FINDINGS.md#t-16)); and the DKIM signature left out the two header fields of the report
-([T-15](FINDINGS.md#t-15)). The hundred and sixth round asked what becomes of the mail when the relay cannot write to its queue for a while - 15
+([T-15](FINDINGS.md#t-15)). Fixed in
+[#585](https://github.com/Vanaheimr/Hermod/pull/585). The hundred and sixth round asked what becomes of the mail when the relay cannot write to its queue for a while - 15
 tests, 4 findings: a message whose attempt ended while the disk was full was never tried again
 ([O-48](FINDINGS.md#o-48)); one failure of the queue at a retry check ended the retries of every message
 ([O-49](FINDINGS.md#o-49)); a message that had arrived was sent again when that could not be noted
@@ -997,8 +998,8 @@ vectors, and the four Linux tools.
 | RFC 5321 §4.5.3.2.7: a client that does not go on with the TLS handshake, after STARTTLS and on the implicit-TLS port; guards - one that takes a second | 5 | 0 | ~~S-96~~ fixed |
 | RFC 5321 §6.1, §4.5.4.1: the relay cannot write to its queue for a while - a message refused for now, a bounce, the retries of the others, a message that has arrived; guards - a single write, a next hop that is back | 12 | 0 | ~~O-48, O-49, O-50~~ fixed |
 | RFC 5321 §6.1: an entry of the queue is changed while somebody reads it (failed on Windows only); a guard - nobody reads it | 3 | 0 | ~~S-97~~ fixed |
-| RFC 8460 §3, §4.3.1, §4.4, §5.3, RFC 8461 §6: the sessions a TLS report counts - the one a report went by, a next hop without STARTTLS, an enforce policy that names no MX host -, the mx-host of a policy, the DKIM signature of the report; guards - a message that is no report, a failed handshake, the receiving-mx-hostname | 14 | 8 | T-14 to T-18 |
-| **Total** | **2211** | **8** | |
+| RFC 8460 §3, §4.3.1, §4.4, §5.3, RFC 8461 §6: the sessions a TLS report counts - the one a report went by, a next hop without STARTTLS, an enforce policy that names no MX host -, the mx-host of a policy, the DKIM signature of the report; guards - a message that is no report, a failed handshake, the receiving-mx-hostname | 14 | 0 | ~~T-14 to T-18~~ fixed |
+| **Total** | **2211** | **0** | |
 
 ## External test partners
 

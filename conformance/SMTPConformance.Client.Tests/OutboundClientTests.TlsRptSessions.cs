@@ -6,7 +6,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.Scripted;
 
@@ -124,8 +123,8 @@ namespace SMTPConformance.Client.Tests
 
         #region T-14: the session a TLS report went by (§3)
 
-        [TestCase(false,  TestName = "The_session_of_a_TLS_report_is_not_in_the_next_one(over TLS)",                          Category = TestCategories.KnownIssue)]
-        [TestCase(true,   TestName = "The_session_of_a_TLS_report_is_not_in_the_next_one(over TLS that fails the policy)",    Category = TestCategories.KnownIssue)]
+        [TestCase(false,  TestName = "The_session_of_a_TLS_report_is_not_in_the_next_one(over TLS)")]
+        [TestCase(true,   TestName = "The_session_of_a_TLS_report_is_not_in_the_next_one(over TLS that fails the policy)")]
         [Description("RFC 8460 §3: \"When sending failure reports via SMTP, Sending MTAs MUST deliver reports despite any TLS-related failures and SHOULD NOT include this SMTP session in the next report\" - or every report is the reason for another one, a day later")]
         [Property("Finding", "T-14")]
         public async Task The_session_of_a_TLS_report_is_not_in_the_next_one(Boolean Enforce)
@@ -175,7 +174,6 @@ namespace SMTPConformance.Client.Tests
         #region T-15: the DKIM signature of a TLS report (§3, §5.3)
 
         [Test(Description = "RFC 8460 §5.3, of TLS-Report-Domain and TLS-Report-Submitter: \"These additional headers SHOULD be included in the DKIM [RFC6376] signature for the message\"")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "T-15")]
         public async Task The_DKIM_signature_of_a_TLS_report_covers_its_header_fields()
         {
@@ -211,8 +209,8 @@ namespace SMTPConformance.Client.Tests
 
         #region T-16: the mx-host of an MTA-STS policy (§4.4)
 
-        [TestCase("enforce",  "localhost|*.backup.test",  TestName = "The_mx_host_of_a_TLS_report_is_the_pattern_of_the_MTA_STS_policy(two patterns, one of them met)",  Category = TestCategories.KnownIssue)]
-        [TestCase("testing",  "mx.other.test",            TestName = "The_mx_host_of_a_TLS_report_is_the_pattern_of_the_MTA_STS_policy(a pattern the MX host fails)",    Category = TestCategories.KnownIssue)]
+        [TestCase("enforce",  "localhost|*.backup.test",  TestName = "The_mx_host_of_a_TLS_report_is_the_pattern_of_the_MTA_STS_policy(two patterns, one of them met)")]
+        [TestCase("testing",  "mx.other.test",            TestName = "The_mx_host_of_a_TLS_report_is_the_pattern_of_the_MTA_STS_policy(a pattern the MX host fails)")]
         [Description("RFC 8460 §4.4: \"mx-host-pattern\": \"In the case where \"policy-type\" is \"sts\", it's the pattern of MX hostnames from the applied policy. It is provided as a JSON array of strings\" - not the hosts the relay connected to")]
         [Property("Finding", "T-16")]
         public async Task The_mx_host_of_a_TLS_report_is_the_pattern_of_the_MTA_STS_policy(String Mode, String Patterns)
@@ -256,7 +254,6 @@ namespace SMTPConformance.Client.Tests
         #region T-17: an MTA-STS policy in enforce mode that names no MX host
 
         [Test(Description = "RFC 8460 §1: the reports are there \"to share success and failure statistics with recipient domains\", of \"policy validation errors for both DANE [RFC6698] and MTA-STS [RFC8461]\"; RFC 8461 §6: \"to ensure that failures that indicate an active attack are discoverable\", and its Appendix B reports a host the policy does not match - the message waits, and the domain is told")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "T-17")]
         public async Task An_enforce_policy_that_names_no_MX_host_is_reported()
         {
@@ -291,8 +288,8 @@ namespace SMTPConformance.Client.Tests
 
         #region T-18: a next hop without STARTTLS, and without a policy (§4.3.1)
 
-        [TestCase(false,  TestName = "Without_a_policy_a_next_hop_without_STARTTLS_is_reported(not offered)",  Category = TestCategories.KnownIssue)]
-        [TestCase(true,   TestName = "Without_a_policy_a_next_hop_without_STARTTLS_is_reported(refused)",      Category = TestCategories.KnownIssue)]
+        [TestCase(false,  TestName = "Without_a_policy_a_next_hop_without_STARTTLS_is_reported(not offered)")]
+        [TestCase(true,   TestName = "Without_a_policy_a_next_hop_without_STARTTLS_is_reported(refused)")]
         [Description("RFC 8460 §4.3.1: \"starttls-not-supported: This indicates that the recipient MX did not support STARTTLS\"; §1: an attacker may delete \"parts of the SMTP session (such as the \"250 STARTTLS\" response)\", and \"Because such \"downgrade attacks\" are not necessarily apparent to the receiving MTA, this document defines a mechanism for sending domains to report on failures\" - a domain with a TLSRPT record and no policy is told, too")]
         [Property("Finding", "T-18")]
         public async Task Without_a_policy_a_next_hop_without_STARTTLS_is_reported(Boolean Offered)
