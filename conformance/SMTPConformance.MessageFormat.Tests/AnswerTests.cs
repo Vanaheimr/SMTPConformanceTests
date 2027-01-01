@@ -168,6 +168,28 @@ namespace SMTPConformance.MessageFormat.Tests
 
         #endregion
 
+        #region E-44: a list whose domain is internationalized
+
+        [TestCase("<mailto:list@b%C3%BCcher.test>",   Category = TestCategories.KnownIssue)]
+        [TestCase("<mailto:list@xn--bcher-kva.test>")]
+        [Description("RFC 6068 §2, of an internationalized domain in a mailto URI: \"When the internationalized domain name is used to compose a message, the name MUST be transformed to the Internationalizing Domain Names in Applications (IDNA) encoding [RFC5891] where appropriate\" - and §6.3 has the message: \"To: user@xn--99zt52a.example.org\". An answer to the list goes to its domain in A-labels")]
+        [Property("Finding", "E-44")]
+        public void An_answer_to_a_list_goes_to_its_domain_in_A_labels(String ListPost)
+
+            => Assert.That(Addresses(MailReplies.Addressing(WithListPost(ListPost), ReplyKind.List, [ "me@example.net" ]).To),
+                           Is.EqualTo(new[] { "list@xn--bcher-kva.test" }));
+
+
+        [TestCase("list@b\u00FCcher.test",      Category = TestCategories.KnownIssue)]
+        [TestCase("list@xn--bcher-kva.test")]
+        [Description("RFC 6068 §2: \"URI producers SHOULD provide these domain names in the IDNA encoding, rather than percent-encoded, if they wish to maximize interoperability with legacy 'mailto' URI interpreters\" - a SHOULD; the List-Post every reader of the list's mail has to understand")]
+        [Property("Finding", "E-44")]
+        public void List_Post_is_written_with_its_domain_in_A_labels(String Address)
+
+            => Assert.That(ListPostWritten(Address), Is.EqualTo("<mailto:list@xn--bcher-kva.test>"));
+
+        #endregion
+
         #region E-41: whom an answer goes to - local-parts that differ in case
 
         private static MimeMessage Original(String Header)
@@ -237,6 +259,41 @@ namespace SMTPConformance.MessageFormat.Tests
             });
 
         }
+
+        #endregion
+
+        #region E-45: one mailbox, its domain in U-labels and in A-labels
+
+        private static IEnumerable<TestCaseData> AnswersToMailboxesInEitherForm()
+        {
+
+            TestCaseData Case(String Name, String Header, ReplyKind Kind, String Own, params String[] To)
+                => new TestCaseData(Header, Kind, Own, To).SetName(Name).
+                                                           SetProperty("Finding", "E-45").
+                                                           SetCategory(TestCategories.KnownIssue);
+
+            yield return Case("A reply to all leaves out one's own address, its domain in the other form",
+                              "From: carol@example.org\r\nTo: me@xn--bcher-kva.test, bob@example.org\r\n",
+                              ReplyKind.All, "me@b\u00FCcher.test",
+                              "carol@example.org", "bob@example.org");
+
+            yield return Case("A reply to one's own message, its domain in the other form, goes where the message went",
+                              "From: me@b\u00FCcher.test\r\nTo: bob@example.org\r\n",
+                              ReplyKind.Sender, "me@xn--bcher-kva.test",
+                              "bob@example.org");
+
+            yield return Case("A reply to all goes once to a recipient named twice, its domain in both forms",
+                              "From: carol@example.org\r\nTo: bob@xn--bcher-kva.test, bob@b\u00FCcher.test\r\n",
+                              ReplyKind.All, "me@example.net",
+                              "carol@example.org", "bob@xn--bcher-kva.test");
+
+        }
+
+        [TestCaseSource(nameof(AnswersToMailboxesInEitherForm))]
+        [Description("RFC 5890 §2.3.2.4: \"In IDNA, equivalence of labels is defined in terms of the A-labels. If the A-labels are equal in a case-independent comparison, then the labels are considered equivalent, no matter how they are represented\" - bob@b\u00FCcher.test and bob@xn--bcher-kva.test are one mailbox. RFC 5322 §3.6.3 has no requirement on who is left out of a reply")]
+        public void An_answer_takes_a_domain_in_both_forms_for_one(String Header, ReplyKind Kind, String Own, String[] To)
+
+            => Assert.That(Addresses(MailReplies.Addressing(Original(Header), Kind, [ Own ]).To), Is.EqualTo(To));
 
         #endregion
 

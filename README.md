@@ -14,8 +14,14 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2027-01-01, Hermod `f9e65e71`):** 2269 tests, **all pass**. A hundred
-and ninth round asked what a server whose own name is configured in U-labels writes into the messages it
+**State (2027-01-01, Hermod `f9e65e71`):** 2319 tests, 2300 pass, 19 fail. A hundred
+and tenth round asked where a report goes, and an answer to a list, when the mailto URI that says so names an
+internationalized domain, or several mailboxes - 50 tests, 7 findings: DMARC and TLS reports went to such a
+domain in U-labels, and to no server without SMTPUTF8 ([R-26](FINDINGS.md#r-26), [T-20](FINDINGS.md#t-20)),
+or, where another domain had to consent to them, nowhere ([R-27](FINDINGS.md#r-27)); an answer to the list
+went to the author ([E-44](FINDINGS.md#e-44)); two mailboxes were taken for one
+([R-28](FINDINGS.md#r-28)), and one for two ([E-45](FINDINGS.md#e-45)); and the error report on a domain with
+many destinations had a line too long ([R-29](FINDINGS.md#r-29)). The hundred and ninth round asked what a server whose own name is configured in U-labels writes into the messages it
 makes or signs - 38 tests, 5 findings: its bounces ([D-27](FINDINGS.md#d-27)), its DMARC reports
 ([R-25](FINDINGS.md#r-25)), its TLS reports ([T-19](FINDINGS.md#t-19)) and, with the signing domain or the
 selector in U-labels, every message it signs ([O-51](FINDINGS.md#o-51)) had header fields in UTF-8, and
@@ -1013,7 +1019,8 @@ vectors, and the four Linux tools.
 | RFC 8460 §3, §4.3.1, §4.4, §5.3, RFC 8461 §6: the sessions a TLS report counts - the one a report went by, a next hop without STARTTLS, an enforce policy that names no MX host -, the mx-host of a policy, the DKIM signature of the report; guards - a message that is no report, a failed handshake, the receiving-mx-hostname | 14 | 0 | ~~T-14 to T-18~~ fixed |
 | RFC 7489 §7.2.1, §7.3, RFC 6591 §3.1, RFC 2045 §6.2, RFC 5965 §7.1, RFC 5322 §2.1.1: what the reported message writes into a DMARC report - a character XML has no place for in d= or s=, 8-bit header fields, a header line of more than 998 octets, a header in ISO 8859-1 -, and whether the failure report arrives; guards - XML's own markup, a U-label, a header line of 998 octets, a header in US-ASCII and in UTF-8 | 18 | 0 | ~~R-21 to R-24~~ fixed |
 | RFC 5322 §2.2, §3.6.4, RFC 6531 §3.2, RFC 6376 §3.5, RFC 8616 §5, RFC 8460 §5.1: a server or relay whose own name is configured in U-labels - its bounces, DMARC reports, TLS reports and DKIM signatures name it in A-labels, and arrive at a server without SMTPUTF8; the Message-ID it adds to a submission; guards - the name configured in A-labels, the signature of an internationalized message | 38 | 0 | ~~S-98, O-51, D-27, R-25, T-19~~ fixed |
-| **Total** | **2269** | **0** | |
+| RFC 6068 §2, RFC 8616 §6, RFC 5890 §2.3.2.4, RFC 7489 §7.1, §7.2.1, §7.2.2, RFC 8460 §3: where a DMARC or TLS report, and an answer to a list, goes when the mailto URI names an internationalized domain - in A-labels, with the consent found under them -, the mailboxes of rua, one or two, the lines and the fields of the error report; guards - the domain in A-labels, no consent, an address twice | 50 | 19 | R-26 to R-29, T-20, E-44, E-45 |
+| **Total** | **2319** | **19** | |
 
 ## External test partners
 

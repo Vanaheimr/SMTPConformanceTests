@@ -6,6 +6,7 @@ using NUnit.Framework;
 using org.GraphDefined.Vanaheimr.Hermod.DNS;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
+using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.Scripted;
 
@@ -32,8 +33,8 @@ namespace SMTPConformance.Client.Tests
         public static IEnumerable<TestCaseData> FailureReports()
         {
 
-            TestCaseData Case(String Name, String Field, String[] Extensions, String Finding)
-                => new TestCaseData(Field, Extensions).SetName($"A failure report reaches the server of its ruf address: {Name}")
+            TestCaseData Case(String Name, String Field, String[] Extensions, String Finding, String Domain = "policy.test")
+                => new TestCaseData(Field, Extensions, Domain).SetName($"A failure report reaches the server of its ruf address: {Name}")
                                                       .SetProperty("Finding", Finding);
 
             yield return Case("a UTF-8 Subject, a server without 8BITMIME",
@@ -48,11 +49,21 @@ namespace SMTPConformance.Client.Tests
             yield return Case("a Subject in US-ASCII, a server with no extension (a guard)",
                               "Subject: Greetings",                      [ ],                           "R-22");
 
+            // RFC 6068 §2: "When the internationalized domain name is used to compose a message, the
+            // name MUST be transformed to the Internationalizing Domain Names in Applications (IDNA)
+            // encoding [RFC5891] where appropriate".
+            yield return Case("an internationalized domain, percent-encoded, a server without SMTPUTF8",
+                              "Subject: Greetings",                      [ "PIPELINING", "8BITMIME" ],  "R-26",  "b%C3%BCcher.test").
+                             SetCategory(TestCategories.KnownIssue);
+
+            yield return Case("an internationalized domain, in A-labels, a server without SMTPUTF8 (a guard)",
+                              "Subject: Greetings",                      [ "PIPELINING", "8BITMIME" ],  "R-26",  "xn--bcher-kva.test");
+
         }
 
         [TestCaseSource(nameof(FailureReports))]
         [Description("RFC 7489 §7.3: \"the report generator MUST make an attempt to deliver to each of them\" - the URIs selected to receive failure reports; RFC 6522 §4: headers that \"require encoding to make them legal 7-bit content ... MAY be encoded with quoted-printable\". The report on a message with this header field goes to a server with these extensions, and arrives")]
-        public async Task A_failure_report_reaches_the_server_of_its_ruf_address(String Field, String[] Extensions)
+        public async Task A_failure_report_reaches_the_server_of_its_ruf_address(String Field, String[] Extensions, String Domain)
         {
 
             var script = new SmtpServerScript { Extensions = Extensions };
@@ -61,10 +72,18 @@ namespace SMTPConformance.Client.Tests
             var directory = Directory.CreateTempSubdirectory("dmarc-failure-").FullName;
             var queue     = new CapturingMailQueue();
             var logger    = new CapturingLogger();
+            var dns       = new StubDnsClient();
+
+            // The consent of a destination outside of policy.test (RFC 7489 §7.1), under either name: R-27.
+            foreach (var host in new[] { "xn--bcher-kva.test", "b\u00FCcher.test" })
+            {
+                var name = $"policy.test._report._dmarc.{host}";
+                dns.Answer(name, DNSResourceRecordTypes.TXT, new TXT(DNSServiceName.Parse(name), DNSQueryClasses.IN, TimeSpan.FromHours(1), "v=DMARC1"));
+            }
 
             var reporter  = new DmarcReportService(new DmarcAggregator(Path.Combine(directory, "state.json"), logger),
                                                    queue,
-                                                   new DNSVerifier(new StubDnsClient(), logger),
+                                                   new DNSVerifier(dns, logger),
                                                    new DmarcReportingOptions("Hermod conformance", "DMARC Reports <dmarc-reports@mx.hermod.test>",
                                                                              "dmarc-reports@mx.hermod.test", "mx.hermod.test", TimeSpan.FromDays(1), EnableForensic: true),
                                                    logger);
@@ -77,7 +96,7 @@ namespace SMTPConformance.Client.Tests
             {
 
                 await reporter.SendForensicAsync(new DmarcEvaluation("policy.test", "policy.test", "none", null, "none", 100, false, false,
-                                                                     null, "mailto:ruf@policy.test", null,
+                                                                     null, $"mailto:ruf@{Domain}", null,
                                                                      SPFResult.None, "policy.test", false, DkimResult.None, null, false,
                                                                      DmarcResult.Fail, DmarcDisposition.None),
                                                  IPAddress.Parse("192.0.2.25"),
@@ -97,7 +116,7 @@ namespace SMTPConformance.Client.Tests
                 await processor.StopAsync();
                 await server.WhenIdleAsync();
 
-                Assert.That(script.Transactions.Count(transaction => transaction.RcptToLines.Any(rcpt => rcpt.Contains("ruf@policy.test"))),
+                Assert.That(script.Transactions.Count(transaction => transaction.RcptToLines.Any(rcpt => rcpt.Contains("ruf@" + (Domain == "b%C3%BCcher.test" ? "xn--bcher-kva.test" : Domain)))),
                             Is.EqualTo(1),
                             $"{report.Status}\n--- relay log ---\n{logger}{Explain(server)}");
 

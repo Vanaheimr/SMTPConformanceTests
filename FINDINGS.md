@@ -374,7 +374,10 @@ RFC 2045 §6.2, RFC 5965 §7.1); its line numbers refer to `efce58c3`, under `li
 The hundred and ninth (S-98, O-51, D-27, R-25, T-19) asks what a server whose own name is configured in
 U-labels writes into the messages it makes or signs - bounces, DMARC and TLS reports, the Message-ID of a
 submission, its DKIM signature (RFC 5322 §2.2, RFC 6531 §3.2, RFC 6376 §3.5, RFC 8460 §5.1); its line
-numbers refer to `7ea32535`, under `libs/Hermod/Hermod/SMTP/`.
+numbers refer to `7ea32535`, under `libs/Hermod/Hermod/SMTP/`. The hundred and tenth (R-26 to R-29, T-20,
+E-44, E-45) asks where a report, and an answer to a list, goes when the mailto URI that says so names an
+internationalized domain (RFC 6068 §2, RFC 8616 §6, RFC 5890 §2.3.2.4), or several mailboxes (RFC 7489
+§7.2.1, §7.2.2); its line numbers refer to `f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -382,7 +385,15 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [R-26](#r-26) | medium | DMARC reports | A report for an address whose domain is percent-encoded in rua or ruf goes to it in U-labels - and to no server without SMTPUTF8 | 5 |
+| [R-27](#r-27) | medium | DMARC reports | The consent of a destination whose domain is percent-encoded is asked for under its U-labels, and not found: it gets no report | 3 |
+| [T-20](#t-20) | medium | TLS reports | A TLS report for an address whose domain is percent-encoded in rua goes to it in U-labels - and to no server without SMTPUTF8 | 3 |
+| [R-28](#r-28) | low | DMARC reports | Two mailboxes of rua whose local-parts differ in case get one report; one mailbox whose domain is written in both forms gets two | 2 |
+| [R-29](#r-29) | low | DMARC reports | The error report on a domain with many destinations has a line of more than 998 characters | 1 |
+| [E-44](#e-44) | low | answers | An answer to a list whose List-Post has a percent-encoded domain goes to the author, not to the list | 2 |
+| [E-45](#e-45) | low | answers | In an answer, a mailbox in U-labels and the same one in A-labels are two: one's own address is answered to | 3 |
 
 ### Closed
 
@@ -6569,6 +6580,57 @@ Fixed: both report services have their sender's address and domain in A-labels, 
 that is not ASCII in encoded words (`ReportSender`); the Authentication-Results of the failure report has the
 name the server uses in its trace fields.
 
+The hundred and tenth round asks the `DmarcReportService` directly (`DmarcReportTests.Destinations.cs`), and
+the relay whether the report arrives (`OutboundClientTests.FailureReports.cs`). The addresses in rua and ruf
+"still have to be conventional addresses, not internationalized addresses" (RFC 8616 §6) - and a mailto URI
+is ASCII: RFC 6068 §2 has "Percent-encoding can be used in the <domain> part of an <addr-spec> in order to
+denote an internationalized domain name", `mailto:dmarc@b%C3%BCcher.test`.
+
+### R-26
+**Open.** **A DMARC report goes to an internationalized domain in U-labels** (`MailtoUri.cs:98`: the address
+percent-decoded, and no more; `Reporting/DmarcReportService.cs:183`, `:216`, `:232`, `Reporting/ArfReport.cs:95`:
+To and RCPT TO of the report have it so). RFC 6068 §2: "When the internationalized domain name is used to
+compose a message, the name MUST be transformed to the Internationalizing Domain Names in Applications (IDNA)
+encoding [RFC5891] where appropriate". The report is an internationalized message for an internationalized
+address then, and the relay hands it to no server that does not offer SMTPUTF8: "553 5.6.7 ... does not offer
+SMTPUTF8, which the message needs", for an address the domain owner wrote in ASCII. Tests:
+`A_report_goes_to_an_internationalized_domain_in_A_labels`, four cases - aggregate and failure report, RCPT TO
+and To -, and `A failure report reaches the server of its ruf address`, one case. Guards: the domain in
+A-labels in the URI, the other cases of both.
+
+### R-27
+**Open.** **The consent of an internationalized destination is not found**
+(`Reporting/DmarcReportService.cs:491`, `DNSVerifications/DNSVerifier.cs:1860`: the host of the address as it
+is in `<policy domain>._report._dmarc.<host>`; `DmarcReportService.cs:513`: the host of an overriding URI
+compared as text). RFC 8616 §6: "Section 7.1 of [RFC7489] is similarly updated to say that all U-labels in
+domains being handled are converted to A-labels before further processing". The record is in the DNS under the
+A-labels; asked for with U-labels it is none, and "the URI MUST be ignored": a destination that did publish
+its consent gets no report. A rua in the consent that names the same host in the other form is taken for one
+on another host, and neither address is used. Tests: `The_consent_of_a_destination_is_found_under_its_A_labels`,
+two cases, `The_destinations_own_rua_may_name_its_host_in_either_form`, one case. Guards: the same with
+A-labels; `A_domains_own_address_needs_no_consent`, in either form - the comparison of the Organizational
+Domains takes both already -, and `An_internationalized_destination_without_consent_gets_no_report`.
+
+### R-28
+**Open.** **Two mailboxes get one report, and one mailbox gets two**
+(`Reporting/DmarcReportService.cs:525`: `DistinctBy` the address, without regard to case). RFC 7489 §7.2.1: "An
+attempt MUST be made to deliver an aggregate report to every remaining URI"; RFC 5321 §2.4: "The local-part of
+a mailbox MUST BE treated as case sensitive" - of `mailto:DMARC@policy.test,mailto:dmarc@policy.test` the
+second gets nothing. E-41 was the same in an answer. And `dmarc@b%C3%BCcher.test` and
+`dmarc@xn--bcher-kva.test` are one mailbox (RFC 5890 §2.3.2.4), which gets the report twice - no requirement
+of RFC 7489. Tests: `A report goes to each mailbox of rua`, one case,
+`A_mailbox_named_in_both_forms_gets_one_report`. Guards: an address twice, a domain in another case, two
+addresses. TLS reports take the case of a local-part into account already (`Reporting/TlsRptResolver.cs:134`).
+
+### R-29
+**Open.** **The error report has all its destinations in one line** (`Reporting/DmarcReportService.cs:197`:
+`String.Join(", ", ...)`). RFC 7489 §7.2.2: Submitting-URI has "The URI(s) to which the Mail Receiver tried,
+but failed, to submit the report". RFC 5322 §2.1.1: "Each line of characters MUST be no more than 998
+characters" - 20 destinations of 55 characters are 1154. Such a line needs BINARYMIME, and the relay hands the
+report to no server without it (R-23). Test: `An_error_report_has_no_line_of_more_than_998_characters`, 20
+destinations. Guards: two destinations, and `An_error_report_has_the_fields_it_needs`, six cases - the fields
+of §7.2.2, which no test asked for until now.
+
 ## TLS reporting
 
 RFC 8460 as `TlsRptReportService` reports (`TlsRptTests`, through the service directly;
@@ -6888,6 +6950,17 @@ get it (D-27). The policy domain is in A-labels already. Test: `A_report_names_i
 cases. Guards: its four other cases - the sender configured in A-labels.
 
 Fixed: with R-25, in `ReportSender`.
+
+### T-20
+**Open.** **A TLS report goes to an internationalized domain in U-labels** (`MailtoUri.cs:98`, as R-26;
+`Reporting/TlsRptReportService.cs:141`, `:165`: RCPT TO and To). RFC 8460 §3: "In the case of "mailto", reports
+should be submitted to the specified email address [RFC6068]"; RFC 6068 §2: "When the internationalized domain
+name is used to compose a message, the name MUST be transformed to the Internationalizing Domain Names in
+Applications (IDNA) encoding [RFC5891] where appropriate". A server without SMTPUTF8 does not get the report.
+And an rua that names one mailbox in both forms gets it twice (`Reporting/TlsRptResolver.cs:134`). Tests:
+`A_report_goes_to_an_internationalized_domain_in_A_labels`, two cases,
+`A TLS report goes to each mailbox of rua`, one case. Guards: the domain in A-labels, an address twice, two
+local-parts that differ in case.
 
 ## Priorities and limits
 
@@ -7994,6 +8067,27 @@ Fixed: `ListId.TryParse` takes away the quotes of every word of the description,
 `MailboxAddress.Unquote` - and decodes the encoded words after that, so that a quote one of
 them stands for stays. `"Sales" "EU"`, `Sales "EU"` and `"Sales" EU` are `Sales EU`;
 parentheses outside quotes stay, since RFC 2919 §3 allows no comments around its tokens.
+
+### E-44
+**Open.** **A list whose List-Post has a percent-encoded domain is not answered to**
+(`EMail/Mime/MailReplies.cs:205`: an address that is not ASCII after decoding is none, as this writer writes
+none). The answer to the list goes to the author then, and to the author only (`Addressing`, `ReplyKind.List`).
+RFC 6068 §2: "When the internationalized domain name is used to compose a message, the name MUST be
+transformed to the Internationalizing Domain Names in Applications (IDNA) encoding [RFC5891] where
+appropriate" - in A-labels it is an address this writer writes. And `EMail/Builder.cs:460` writes such a
+List-Post: "URI producers SHOULD provide these domain names in the IDNA encoding, rather than
+percent-encoded" (§2), a SHOULD. Tests: `An_answer_to_a_list_goes_to_its_domain_in_A_labels`,
+`List_Post_is_written_with_its_domain_in_A_labels`, one case each. Guards: their other cases, with the domain
+in A-labels.
+
+### E-45
+**Open.** **In an answer, one mailbox is two when its domain is written in both forms**
+(`EMail/Mime/MailReplies.cs:354`: the domain in lower case, and no more). RFC 5890 §2.3.2.4: "If the A-labels
+are equal in a case-independent comparison, then the labels are considered equivalent, no matter how they are
+represented"; RFC 5322 §3.6.3 has no requirement on who is left out of a reply. A reply to all goes to oneself,
+a reply to one's own message goes to oneself and not to where the message went, and a recipient named twice is
+there twice. `MimeMessageBuilder` and the envelope take the two for one (`Idna.MailboxKey`). Test:
+`An_answer_takes_a_domain_in_both_forms_for_one`, three cases. Guards: those of E-41.
 
 ## Reports that arrive
 
