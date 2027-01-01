@@ -445,8 +445,6 @@ namespace SMTPConformance.MessageFormat.Tests
         }
 
 
-        [TestCase(HashAlgorithmTag.Sha1,      "pgp-sha1")]
-        [TestCase(HashAlgorithmTag.RipeMD160, "pgp-ripemd160")]
         [TestCase(HashAlgorithmTag.Sha224,    "pgp-sha224")]
         [TestCase(HashAlgorithmTag.Sha256,    "pgp-sha256")]
         [TestCase(HashAlgorithmTag.Sha384,    "pgp-sha384")]
@@ -728,10 +726,12 @@ namespace SMTPConformance.MessageFormat.Tests
         }
 
 
-        [TestCase(HashAlgorithmTag.Sha256, "pgp-sha256")]
-        [TestCase(HashAlgorithmTag.Sha384, "pgp-sha384")]
-        [TestCase(HashAlgorithmTag.Sha512, "pgp-sha512")]
-        [TestCase(HashAlgorithmTag.Sha1,   "pgp-sha1")]
+        [TestCase(HashAlgorithmTag.Sha224,    "pgp-sha224")]
+        [TestCase(HashAlgorithmTag.Sha256,    "pgp-sha256")]
+        [TestCase(HashAlgorithmTag.Sha384,    "pgp-sha384")]
+        [TestCase(HashAlgorithmTag.Sha512,    "pgp-sha512")]
+        [TestCase(HashAlgorithmTag.Sha1,      "pgp-sha1")]
+        [TestCase(HashAlgorithmTag.RipeMD160, "pgp-ripemd160")]
         [Test(Description = "RFC 3156 §5: protocol=\"application/pgp-signature\" (quoted), micalg the hash \"used to generate the signature\", exactly two parts, the second application/pgp-signature, the first octet for octet what was signed")]
         public void PgpMime_Signed_wraps_a_signature_made_elsewhere(HashAlgorithmTag Hash, String MicAlg)
         {

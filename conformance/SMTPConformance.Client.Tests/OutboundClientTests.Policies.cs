@@ -71,6 +71,15 @@ namespace SMTPConformance.Client.Tests
                                               (Byte) Usage, (Byte) TLSA_Selector.SubjectPublicKeyInfo, (Byte) TLSA_MatchingType.SHA256,
                                               SHA256.HashData(Certificate.PublicKey.ExportSubjectPublicKeyInfo()))));
 
+            /// <summary>
+            /// The signed TLSA records for the next hop, each with its usage, selector, matching type
+            /// and association data as given.
+            /// </summary>
+            public void Tlsa(UInt16 Port, params (Int32 Usage, Int32 Selector, Int32 MatchingType, Byte[] Data)[] Records)
+                => Dns.Answer($"_{Port}._tcp.localhost", DNSResourceRecordTypes.TLSA,
+                              Signed([ .. Records.Select(record => new TLSA(DomainName.ParseLenient($"_{Port}._tcp.localhost"), DNSQueryClasses.IN, TimeSpan.FromHours(1),
+                                                                            (Byte) record.Usage, (Byte) record.Selector, (Byte) record.MatchingType, record.Data)) ]));
+
             public SMTPOutboundClient ClientFor(ScriptedSmtpServer Server)
 
                 => new (new SmtpOutboundConfig {

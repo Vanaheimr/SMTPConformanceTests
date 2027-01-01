@@ -412,6 +412,42 @@ under `libs/Hermod/Hermod/SMTP/`.
 The hundred and twenty-first (G-7, G-8, G-9, G-10) asks what an OpenPGP key says of itself, and which packets
 may stand around a signature or a ciphertext (RFC 9580 §5.1, §5.2, §5.4, §5.8, §10.4, RFC 3156 §3); its line
 numbers refer to `f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and twenty-second (A-15, A-16, A-17, A-18, A-19, A-20, A-21) asks how an ARC set is read where it
+differs from a DKIM signature, and what the sealer signs (RFC 8617 §3.9, §4.1, RFC 8601 §2.2, RFC 6376 §3.2,
+§3.5, RFC 8301 §3.2); its line numbers refer to `f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and twenty-third (N-11, N-12) asks which of several TLSA records count, and what becomes of one
+whose data is malformed (RFC 7671 §9, RFC 7672 §2.2, §5, RFC 6698 §4.1); its line numbers refer to `f9e65e71`,
+under `libs/Hermod/Hermod/SMTP/`.
+The hundred and twenty-fourth (G-11, G-12, G-13, G-14, G-15) asks which algorithms and keys OpenPGP still
+allows, and what the keys of the recipients ask for (RFC 9580 §5.2.1.8, §5.2.3.7, §9.3, §9.5, §12); its line
+numbers refer to `f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and twenty-fifth (E-71, E-72) asks what `EMail` takes for the Message-ID of a message, and when a
+builder names a sender (RFC 5322 §3.6.2, §3.6.4, §4); its line numbers refer to `f9e65e71`, under
+`libs/Hermod/Hermod/SMTP/`.
+The hundred and twenty-sixth (E-73, E-74) asks what a comment does to a MIME parameter, and in which byte order
+UTF-16 is read (RFC 2045 §1, §5.1, RFC 5322 §3.2.2, RFC 2781 §4.3); its line numbers refer to `f9e65e71`, under
+`libs/Hermod/Hermod/SMTP/`.
+The hundred and twenty-seventh (G-16, G-17) asks in which charset a decrypted text is read, and whether a
+recipient who is not named can read it (RFC 3156 §3, RFC 9580 §5.1.8); its line numbers refer to `f9e65e71`,
+under `libs/Hermod/Hermod/SMTP/`.
+The hundred and twenty-eighth (M-12) asks which name of a certificate counts under an MTA-STS policy (RFC 8461
+§3.3, §4.2, RFC 9525 §2); its line numbers refer to `f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and twenty-ninth (E-75, E-76) asks what becomes of the text of an address, and of a list of them
+(RFC 5322 §3.2.2, §3.2.4, §3.4, §4.4, RFC 2047 §5); its line numbers refer to `f9e65e71`, under
+`libs/Hermod/Hermod/SMTP/`.
+The hundred and thirtieth (E-77, E-78) asks the same of the importance of a message and of the parameters of a
+signed one (RFC 2156 App. E, RFC 5322 §3.2.2, RFC 1847 §2.1, §2.2); its line numbers refer to `f9e65e71`, under
+`libs/Hermod/Hermod/SMTP/`.
+The hundred and thirty-first (L-5) asks in which forms an operator may write the addresses of a list (RFC 5952,
+RFC 4291 §2.2); its line numbers refer to `f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and thirty-second (S-99) asks what is in a mailbox when the storing of a message is broken off (RFC
+5321 §6.1); its line numbers refer to `f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and thirty-third (G-18, G-19, G-20) asks what may be wrong beside an OpenPGP object without harm to
+it: the checksum of its armor, and packets that are not understood (RFC 9580 §4.3, §5.2.5, §5.14, §6.1); its
+line numbers refer to `f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and thirty-fourth (G-21, G-22) asks the same of the session keys of an encrypted message, and of a
+key (RFC 9580 §4.3, §5.2.5, §5.14, §10.3.2.1); its line numbers refer to `f9e65e71`, under
+`libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -427,6 +463,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [I-9](#i-9) | **high** | incoming reports | A TLS report without a valid DKIM signature of its reporter is taken in | 5 |
 | [G-8](#g-8) | **high** | PGP/MIME | A signature of a revoked or an expired key, or one that has expired, is reported as valid | 10 |
 | [G-10](#g-10) | **high** | PGP/MIME | Mail is encrypted to a revoked or an expired key, and signed with a key that only certifies | 5 |
+| [S-99](#s-99) | **high** | server | A message is written where it is read: one that is broken off stays in the mailbox as an empty or a cut one | 2 |
 | [R-26](#r-26) | medium | DMARC reports | A report for an address whose domain is percent-encoded in rua or ruf goes to it in U-labels - and to no server without SMTPUTF8 | 5 |
 | [R-27](#r-27) | medium | DMARC reports | The consent of a destination whose domain is percent-encoded is asked for under its U-labels, and not found: it gets no report | 3 |
 | [T-20](#t-20) | medium | TLS reports | A TLS report for an address whose domain is percent-encoded in rua goes to it in U-labels - and to no server without SMTPUTF8 | 3 |
@@ -450,6 +487,23 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [K-24](#k-24) | medium | MDN | A name of the reading program with a line break in it adds fields to the read receipt | 4 |
 | [G-7](#g-7) | medium | PGP/MIME | A signature or a ciphertext in quoted-printable or base64 is not decoded | 4 |
 | [G-9](#g-9) | medium | PGP/MIME | Of several signatures only the first is looked at, a marker packet hides the signature, and a message a passphrase opens as well cannot be opened | 6 |
+| [A-15](#a-15) | medium | ARC | An ARC chain fails when a hop reports two DKIM signatures: its AAR is read as a tag-list | 5 |
+| [N-12](#n-12) | medium | DANE | A TLSA record with a digest of a wrong length counts as usable: nothing is delivered | 6 |
+| [G-11](#g-11) | medium | PGP/MIME | Signatures in MD5, SHA-1 and RIPEMD-160 are made, and are valid | 6 |
+| [G-12](#g-12) | medium | PGP/MIME | A signing subkey is believed without the signature it has to make on its primary key | 2 |
+| [G-13](#g-13) | medium | PGP/MIME | RSA keys of 1024 bits, DSA and Elgamal keys sign, verify and encrypt | 6 |
+| [G-15](#g-15) | medium | PGP/MIME | A message is encrypted and compressed as the builder says, whatever the keys of the recipients ask for | 11 |
+| [E-71](#e-71) | medium | message format | A Message-ID with a comment or white space around it is none, and an answer names no message | 8 |
+| [E-73](#e-73) | medium | message format | A comment with a quotation mark or a semicolon hides the charset, the boundary or the name of a file | 9 |
+| [E-74](#e-74) | medium | message format | A text in UTF-16 is read in the wrong byte order, or with its byte order mark | 3 |
+| [G-16](#g-16) | medium | PGP/MIME | A decrypted 8-bit text is read as UTF-8, whatever charset it names | 3 |
+| [M-12](#m-12) | medium | MTA-STS | A certificate with the host in its common name alone is valid under a policy | 3 |
+| [E-75](#e-75) | medium | message format | `EMailAddress.Parse` takes quotation marks, comments and encoded words for the name, and fails at an angle bracket in it | 10 |
+| [E-76](#e-76) | medium | message format | A list of addresses is cut at every comma and semicolon, also in a quoted name | 6 |
+| [L-5](#l-5) | medium | limits | An IPv6 address the operator blocks is let in, when it is not written as .NET writes it | 6 |
+| [G-18](#g-18) | medium | PGP/MIME | A wrong CRC24 in the armor makes a signature none, and a key unreadable | 6 |
+| [G-20](#g-20) | medium | PGP/MIME | A signature that cannot be read hides the one that holds | 3 |
+| [G-21](#g-21) | medium | PGP/MIME | A session key of version 6, or a passphrase of an unknown one, makes a message unreadable for the other recipients | 2 |
 | [R-28](#r-28) | low | DMARC reports | Two mailboxes of rua whose local-parts differ in case get one report; one mailbox whose domain is written in both forms gets two | 2 |
 | [R-29](#r-29) | low | DMARC reports | The error report on a domain with many destinations has a line of more than 998 characters | 1 |
 | [E-44](#e-44) | low | answers | An answer to a list whose List-Post has a percent-encoded domain goes to the author, not to the list | 2 |
@@ -467,6 +521,20 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [E-68](#e-68) | low | message format | In-Reply-To and References name what is no msg-id | 2 |
 | [I-10](#i-10) | low | incoming reports | `mx-host` as one string, as in the example of RFC 8460, is not read | 1 |
 | [I-11](#i-11) | low | incoming reports | A TLS report with a comment behind its transfer encoding, or a boundary in two sections, is none | 2 |
+| [A-16](#a-16) | low | ARC | A comment beside the instance of an ARC header field makes the chain fail | 2 |
+| [A-17](#a-17) | low | ARC | The names of ARC tags are read without their case: "B=" is a second "b=", "CV=" is a cv= | 3 |
+| [A-18](#a-18) | low | ARC | A sealer configured in U-labels writes d= and s= in them | 1 |
+| [A-19](#a-19) | low | ARC | The sealer takes an RSA key of less than 1024 bits, and no verifier its seals | 2 |
+| [A-20](#a-20) | low | ARC | The AMS signs Authentication-Results, when the configuration names it | 1 |
+| [A-21](#a-21) | low | ARC | The AMS does not sign the DKIM signatures of the message | 2 |
+| [N-11](#n-11) | low | DANE | A certificate that matches only the SHA-256 record is accepted beside a SHA-512 record it does not match | 3 |
+| [G-14](#g-14) | low | PGP/MIME | A signature with a critical subpacket, or a critical notation, nobody knows is valid | 2 |
+| [E-72](#e-72) | low | message format | A Sender that is the author is written all the same | 2 |
+| [G-17](#g-17) | low | PGP/MIME | A message whose recipient is not named is not decrypted | 1 |
+| [E-77](#e-77) | low | message format | A comment hides the importance of a message | 3 |
+| [E-78](#e-78) | low | message format | `MailContentType.TryParse` loses the protocol and the micalg of a multipart | 2 |
+| [G-19](#g-19) | low | PGP/MIME | A Padding packet or an unknown one before a signature hides it, and inside an encryption the message | 8 |
+| [G-22](#g-22) | low | PGP/MIME | A packet that is not understood behind a key takes it away, and all keys behind it | 4 |
 
 ### Closed
 
@@ -2862,6 +2930,16 @@ transaction with SMTPUTF8 as in one without. Tests: `A_Message_ID_the_server_add
 
 Fixed: the Message-ID has the name the server uses in its trace fields, in A-labels.
 
+### S-99
+**Open.** **`FileMailStorage` writes into the file of the message itself, and does not flush it to the disk**
+(`MailStorage/FileMailStorage.cs:98`). RFC 5321 §6.1: a server that has taken a message "MUST NOT lose the
+message for frivolous reasons, such as because the host later crashes". The queue of Hermod flushes its files;
+here the 250 may be out before the message is on the disk - which no test can show, it is read off the code.
+What the tests show is the other half: a server that is stopped while it stores leaves a part of the message,
+beside the one the client sends again, and who reads the mailbox in that moment reads a part. Tests:
+`A_message_that_was_not_stored_leaves_no_message_behind`,
+`A_message_is_in_the_mailbox_as_a_whole_or_not_at_all`. Guard: `Messages_stored_at_once_have_a_file_each`.
+
 ---
 
 ## Submission client (`SMTPSubmissionClient`)
@@ -4934,6 +5012,15 @@ guards: charset=utf-8, charset=us-ascii, charset=iso-8859-1, format=flowed, `Tex
 Fixed: the policy is read as UTF-8, whatever the charset parameter says - a byte order mark
 skipped, as before; octets that are no UTF-8 are `sts-policy-invalid`, "not UTF-8".
 
+### M-12
+**Open.** **The platform falls back to the common name** (`SMTPOutboundClient.cs:1793`, and the certificate of
+the policy host in `MtaStsResolver.cs`, which no test reaches from outside). RFC 8461 §4.2: "The certificate
+MUST have a subject alternative name (SAN) [RFC5280] with a DNS-ID [RFC6125] matching the hostname"; RFC 9525
+§2: "The Common Name RDN MUST NOT be used to identify a service because it is not strongly typed". Tests:
+`Under_an_enforced_policy_the_subjectAltName_names_the_host`,
+`In_testing_mode_a_certificate_without_subjectAltName_is_reported`, three cases. Guards: certificates that name
+the host in the subjectAltName, and others.
+
 ---
 
 ## DANE
@@ -5200,6 +5287,22 @@ every attempt, until it bounced. An IPv4 literal is passed over, as it should be
 
 Fixed: no host in brackets, and no address, is looked up for TLSA records; DANE does not apply
 to it, and delivery goes on under the TLS policy of the relay.
+
+### N-11
+**Open.** **Every usable record counts** (`SMTPOutboundClient.cs:630`). A SHOULD - RFC 7671 §9: "Clients SHOULD
+use digest algorithm agility when processing the peer's DANE TLSA records", and "the client SHOULD process only
+any usable records with a matching type of Full(0) and the usable records whose digest algorithm is considered
+by the client to be the strongest among usable records with the given usage and selector"; RFC 7672 §5 has SMTP
+comply with that section. Test: `The_weaker_digest_of_a_usage_and_selector_does_not_authenticate`, three cases.
+Guards: `The_strongest_digest_of_each_usage_and_selector_authenticates`, and a malformed SHA-512 record, which
+puts none aside.
+
+### N-12
+**Open.** **The data of a record is not looked at** (`DaneResult.cs:76`). RFC 6698 §4.1: "If the comparison data
+for a certificate is malformed, the certificate association MUST be considered unusable." With unusable records
+alone, mail goes over TLS without authentication (RFC 7672 §2.2); here it is deferred until it expires, since no
+certificate has such a digest. Test: `With_malformed_TLSA_records_alone_mail_goes_over_TLS`, six cases. Guards:
+`With_malformed_TLSA_records_mail_still_needs_TLS`, `A_malformed_TLSA_record_does_not_set_the_others_aside`.
 
 ---
 
@@ -6220,6 +6323,56 @@ Fixed: an instance is digits alone - `+1` and `-1` are none, and the chain fails
 digits are their value, more an instance beyond 50 (`Int32.MaxValue`), whose chain fails at
 once and is sealed no more, as `i=2147483647` was before.
 
+### A-15
+**Open.** **The AAR is read as the AMS and the AS are** (`Arc/ArcChain.cs:192`, which asks `ParseTags` for the
+instance, and that throws at a tag that occurs twice, `:161`). RFC 8617 §4.1.1: `arc-info = instance [CFWS] ";"
+authres-payload`, and "the AAR MUST contain the combined authres-payload with all of the authentication results
+from within the participating ADMD". RFC 8601 has several results of one method in a field; that no tag may
+occur twice (RFC 6376 §3.2) is a rule of tag-lists, and the AAR is none.
+
+A message with two DKIM signatures - of its author and of the service that sent it, which is the ordinary case
+of a newsletter - has a chain that fails from the first hop that reports them, and so has one whose comment
+contains "; i=2". Tests: `An_AAR_may_have_more_than_one_result_of_a_method`,
+`Two_ARC_sets_whose_AARs_have_two_DKIM_results_each_pass`, five cases. Guards: one result of each method,
+"none", and an AAR that was changed after sealing.
+
+### A-16
+**Open.** **The instance is read with the comments around it** (`Arc/ArcChain.cs:192`). RFC 8617 §3.9: `instance
+= [CFWS] %s"i" [CFWS] "=" [CFWS] position`, and §4.1.1 to §4.1.3 have CFWS behind it - comments and folding
+white space (RFC 5322 §3.2.2). Test: `An_instance_may_have_comments_around_it`, two of three cases. Guards: a
+folded line, and `An_instance_in_a_comment_alone_is_none`.
+
+### A-17
+**Open.** **`ParseTags` compares the names of tags without their case** (`Arc/ArcChain.cs:166`). RFC 6376 §3.2:
+"Tags MUST be interpreted in a case-sensitive manner", and "Unrecognized tags MUST be ignored"; RFC 8617 §3.9
+writes `%s"i"` and `%s"cv"`. A set with an unknown tag B= fails as one with two b=, and one with CV=pass and no
+cv= passes. Tests: `Unknown_tags_that_differ_from_known_ones_in_case_are_ignored`,
+`An_ARC_Seal_with_CV_in_capitals_has_no_cv`, `An_instance_tag_in_capitals_is_no_instance`. Guard:
+`Unknown_tags_and_a_version_are_ignored`.
+
+### A-18
+**Open.** **The domain and the selector are written as they are configured** (`Arc/ArcSealer.cs:136`, `:152`).
+RFC 6376 §3.5: "Internationalized domain names MUST be encoded as A-labels", and "Internationalized selector
+names MUST be encoded as A-labels". Test: `A_sealer_configured_in_U_labels_names_its_key_in_A_labels`. Guard:
+one configured in A-labels.
+
+### A-19
+**Open.** **The length of the key is not looked at** (`Arc/ArcSealer.cs:57`). RFC 8301 §3.2: "Signers MUST use
+RSA keys of at least 1024 bits for all keys". Every seal made with a shorter one breaks the chain it is added
+to, this validator's included; the DKIM signer of Hermod refuses it. Test: `A_sealer_takes_no_short_key`, two
+cases. Guard: a key of 1024 bits.
+
+### A-20
+**Open.** **Only the ARC header fields are left out of h=** (`Arc/ArcSealer.cs:124`). RFC 8617 §4.1.2:
+"Authentication-Results header fields MUST NOT be included in AMS signatures as they are likely to be deleted by
+downstream ADMDs". Test: `The_AMS_signs_no_Authentication_Results`.
+
+### A-21
+**Open.** **`DKIM-Signature` is in h= only when it is configured, and then once** (`Arc/ArcSealer.cs:124`). A
+SHOULD - RFC 8617 §4.1.2: "the signature of the AMS header field SHOULD include any DKIM-Signature header fields
+already present in the message". Test: `The_AMS_signs_the_DKIM_signatures_of_the_message`, with one and with two
+of them. Guard: a message without one.
+
 ## DMARC reports
 
 RFC 7489 §7 as `DmarcReportService` writes the aggregate report and the failure report
@@ -7218,6 +7371,14 @@ means the server is closing the transmission channel - the client stops, the ser
 holds a connection it said it would close. Test: `After_421_to_AUTH_the_connection_is_closed`.
 
 Fixed: the session ends, as at every other 421.
+
+### L-5
+**Open.** **`BlacklistedIps` and `WhitelistedIps` are compared as text** (`ConnectionTracker.cs:72`, `:79`,
+`:148`, `:181`). RFC 5952, Abstract: "all implementations must accept and be able to handle any legitimate RFC
+4291 format", and RFC 4291 §2.2 has upper and lower case and leading zeros in it. A blocked client in capitals
+is served, without a word in the log. Tests: `A_blocked_address_is_blocked_in_every_form_of_it`,
+`An_exempted_address_is_exempted_in_every_form_of_it`, six cases. Guards: the canonical form, and clients that
+are in no list.
 
 ## Outbound security
 
@@ -8393,6 +8554,62 @@ characters as "7bit" is not allowed, nor is labelling unencoded non-line-oriente
 of a "message/rfc822" entity." A reader that follows it shows the base64, or nothing. Test:
 `An_attached_message_is_not_encoded`, two cases. Guard: `An_attached_file_is_in_base64`.
 
+### E-71
+**Open.** **`EMail` reads the whole field as the id** (`EMail/EMail.cs:145`). RFC 5322 §3.6.4: `msg-id = [CFWS]
+"<" id-left "@" id-right ">" [CFWS]`, and "the msg-id is what is contained between the two angle bracket
+characters". The obsolete forms of §4 "MUST be accepted and parsed by a conformant receiver". `MimeMessage`
+reads them. Tests: `A_message_id_is_read_without_what_is_around_it`,
+`An_answer_names_the_message_id_it_answers`, four cases each. Guards: ordinary ids, and the MIME reader.
+
+### E-72
+**Open.** **`MimeMessageBuilder` writes the Sender it was given** (`EMail/Mime/MimeMessageBuilder.cs:143`). A
+SHOULD - RFC 5322 §3.6.2: "If the originator of the message can be indicated by a single mailbox and the author
+and transmitter are identical, the "Sender:" field SHOULD NOT be used." Test:
+`The_author_is_not_named_again_as_the_sender`, two of four cases. Guards: another sender.
+
+### E-73
+**Open.** **The parameters are split before the comments are out** (`EMail/Mime/MimeContentType.cs:260`, which
+knows quotation marks but no comments). RFC 2045 §1: comments "have no semantic content and should be ignored
+during MIME processing"; RFC 5322 §3.2.2 allows a quotation mark and a semicolon in one. A multipart whose
+boundary is hidden is one without parts. Tests: `A_comment_does_not_take_the_charset`,
+`A_comment_does_not_take_the_boundary`, `A_comment_does_not_take_the_file_name`, nine cases. Guards: comments
+without such a character, and quoted values with a parenthesis.
+
+### E-74
+**Open.** **The decoder of .NET for "utf-16" is little-endian, whatever the text says**
+(`EMail/Mime/MimeCharsets.cs:139`). RFC 2781 §4.3: "All applications that process text with the "UTF-16" charset
+label MUST be able to interpret both big-endian and little-endian text", by the first two octets, and without
+them it "SHOULD be interpreted as being big-endian". Test: `A_text_in_UTF16_is_read_in_its_byte_order`, three of
+five cases. Guards: UTF-16BE and UTF-16LE, which have no mark.
+
+### E-75
+**Open.** **The address is what is between the first "<" and the first ">"**
+(`EMail/Helpers/EMailAddress.cs:170`). RFC 5322 §3.4: a mailbox is a name-addr or an addr-spec; §3.2.4:
+"Semantically, neither the optional CFWS outside of the quote characters nor the quote characters themselves are
+part of the quoted-string". A name that is read with its quotation marks is written with two pairs of them.
+`MailboxAddress` reads all of it. Tests: `The_text_of_an_address_is_read_as_a_mailbox`,
+`A_name_that_was_read_is_written_as_the_same_name`, ten cases. Guards: plain names and addresses.
+
+### E-76
+**Open.** **`EMailAddressList.Parse` and the builder's split the text**
+(`EMail/Helpers/EMailAddressList.cs:139`, `EMailAddressListBuilder.cs:156`). RFC 5322 §3.4: `address-list =
+(address *("," address)) / obs-addr-list`, and a comma in a quoted-string or a comment separates nothing
+(§3.2.2, §3.2.4). "Doe, Jane" in quotation marks is an exception, or a recipient who is none. Test:
+`The_text_of_a_list_of_addresses_is_read_as_one`, six of nine cases. Guards: plain lists, and a semicolon
+between two addresses, which is no RFC 5322 and was read before.
+
+### E-77
+**Open.** **The whole field is compared** (`EMail/EMail.cs:548`). RFC 2156 Appendix E defines `Importance` in
+the notation of RFC 822, where a comment may stand beside the word; RFC 5322 §3.2.2. Test:
+`A_comment_does_not_hide_the_importance_of_a_message`, three of seven cases. Guards: the words alone, and one
+nobody knows.
+
+### E-78
+**Open.** **Only charset and boundary are kept** (`EMail/Helpers/MailContentType.cs:181`). RFC 1847 §2.1:
+"Required parameters: boundary, protocol, and micalg", and §2.2 the same without micalg. Who reads such a
+Content-Type and writes it has no valid one. Test: `The_parameters_of_a_signed_or_encrypted_multipart_are_read`,
+two of three cases. Guard: multipart/mixed.
+
 ## Reports that arrive
 
 The reading side of the reports: what Hermod does with the reports other systems send it.
@@ -9192,6 +9409,97 @@ on a card that does not decrypt with it; and after a revocation the mail still g
 Tests: `A_message_is_encrypted_to_the_key_for_encryption_in_use`, three of four cases,
 `No_message_is_encrypted_to_a_revoked_key`, `A_message_is_signed_with_the_key_for_signing`, one of two. Guards:
 one key for everything, and a primary key that signs.
+
+### G-11
+**Open.** **The hash of a signature is not looked at** (`../BouncyCastle/OpenPGP.cs:367`, and `:292`, `:605` for
+the one that is made). RFC 9580 §9.5: "Implementations MUST NOT generate signatures with MD5, SHA-1, or
+RIPEMD-160", and "Implementations MUST NOT validate any recent signature that depends on MD5, SHA-1, or
+RIPEMD-160." Tests: `A_recent_signature_with_a_broken_hash_is_not_reported_as_valid`,
+`No_signature_is_made_with_a_broken_hash`, three cases each; to refuse is right as well. Guards: SHA-256,
+SHA-384 and SHA-512.
+
+### G-12
+**Open.** **The back signature of a subkey is not asked for** (`../BouncyCastle/OpenPGP.cs:362`). RFC 9580
+§5.2.1.8: "A signature that binds a signing subkey MUST have an Embedded Signature subpacket in this binding
+signature that contains a 0x19 signature made by the signing subkey on the primary key and subkey." Without it,
+whoever takes the signing key of somebody else for a subkey of their own has the signatures of that somebody
+verify as theirs. Test: `A_signature_of_a_subkey_needs_the_back_signature_of_that_subkey`, two of three cases.
+Guard: a subkey that has it.
+
+### G-13
+**Open.** **The kind and the length of a key are not looked at** (`../BouncyCastle/OpenPGP.cs:252`, `:362`,
+`:795`). RFC 9580 §12.4: "An implementation MUST NOT encrypt, sign, or verify using RSA keys of a size less than
+2048 bits"; §12.5: "An implementation MUST NOT sign or verify using DSA keys"; §12.6: "An implementation MUST
+NOT encrypt using Elgamal keys". Tests: `A_signature_of_a_weak_key_is_not_reported_as_valid`,
+`No_message_is_signed_with_a_weak_key`, `No_message_is_encrypted_to_a_weak_key`, two cases each.
+
+### G-14
+**Open.** **The critical bit is not looked at** (`../BouncyCastle/OpenPGP.cs:367`). A SHOULD - RFC 9580
+§5.2.3.7: "If a subpacket is encountered that is marked critical but is unknown to the evaluating
+implementation, the evaluator SHOULD consider the signature to be in error"; §5.2.3.24 has the same for a
+notation. Tests: `A_critical_subpacket_nobody_knows_makes_a_signature_invalid`,
+`A_critical_notation_nobody_knows_makes_a_signature_invalid`, with the bit. Guards: without it.
+
+### G-15
+**Open.** **The preferences of a key are not read** (`../BouncyCastle/OpenPGP.cs:795`, `:659`). RFC 9580 §12.2:
+"An implementation MUST NOT use a symmetric algorithm that is not in the recipient's preference list"; §12.3.1
+has the same of compression; §9.3: "Implementations MUST NOT encrypt data with IDEA, TripleDES, or CAST5". And a
+builder that is not to compress writes a Compressed Data packet of algorithm 0, which §12.3.1.1 forbids. A
+recipient whose program has AES-128 only cannot read what is sent to them. Tests:
+`A_message_is_encrypted_with_a_cipher_every_recipient_takes`, `No_message_is_encrypted_with_an_old_cipher`,
+`A_message_is_compressed_as_the_recipient_takes_it`, `An_uncompressed_message_has_no_Compressed_Data_packet`,
+eleven cases. Guards: recipients who take what the builder uses.
+
+### G-16
+**Open.** **The plaintext becomes UTF-8 before its header is read** (`EMail/EMail.cs:465`, `:505`). RFC 3156 §3:
+"Data that is ONLY to be encrypted is allowed to contain 8-bit characters and trailing whitespace and therefore
+need not undergo the conversion to a 7bit format". Each octet that is no UTF-8 is U+FFFD, and cannot be had
+back. Test: `An_8bit_text_inside_the_encryption_is_read_in_its_charset`, three of four cases. Guard: UTF-8.
+
+### G-17
+**Open.** **Only a key of the named Key ID is tried** (`../BouncyCastle/OpenPGP.cs:447`). A MAY - RFC 9580
+§5.1.8: "An implementation MAY accept or use a Key ID of all zeros, or an omitted key fingerprint, to hide the
+intended decryption key. In this case, the receiving implementation would try all available private keys,
+checking for a valid decrypted session key." GnuPG writes one for a blind copy. Test:
+`A_message_to_an_anonymous_recipient_is_decrypted(True)`. Guards: a named recipient, and a message to somebody
+else.
+
+### G-18
+**Open.** **BouncyCastle refuses an armor whose checksum is wrong** (`../BouncyCastle/OpenPGP.cs:346`, `:59`,
+`:75`, `:107`, which take its decoder as it is). RFC 9580 §6.1: "An implementation MUST NOT reject an OpenPGP
+object when the CRC24 footer is present, missing, malformed, or disagrees with the computed CRC24 sum". Tests:
+`A_signature_is_verified_whatever_the_checksum_of_its_armor_is`,
+`A_key_is_read_whatever_the_checksum_of_its_armor_is`, three of five cases each. Guards: the right checksum and
+none, and an encrypted message, of which the footer is not read.
+
+### G-19
+**Open.** **The first packet is the signature, or there is none** (`../BouncyCastle/OpenPGP.cs:349`, `:466`,
+`:493`, `:526`). RFC 9580 §4.3: "an unknown non-critical packet MUST be ignored", and §5.14 of a Padding packet:
+"Such a packet MUST be ignored when received." An unknown critical packet has the whole sequence rejected - and
+is not seen when it is behind the signature. Tests: `A_packet_beside_a_signature_is_passed_over`,
+`A_packet_inside_the_encryption_is_passed_over`, eight cases. Guards: padding behind the signature, and
+`A_message_with_an_unknown_critical_packet_is_refused`.
+
+### G-20
+**Open.** **What BouncyCastle throws at one signature ends the reading of all**
+(`../BouncyCastle/OpenPGP.cs:349`, `:526`). RFC 9580 §5.2.5: an implementation "MUST NOT halt processing on the
+packet stream or reject other signatures in the same packet stream just because an unknown or invalid signature
+exists". Tests: `A_signature_that_is_not_understood_does_not_hide_one_that_holds`,
+`A_signature_that_is_not_understood_does_not_hide_an_encrypted_message`, three cases. Guards: a signature of an
+unknown version, which is passed over already, and `A_signature_that_is_not_understood_is_not_valid`.
+
+### G-21
+**Open.** **BouncyCastle throws at the packet, and with it the message is gone**
+(`../BouncyCastle/OpenPGP.cs:432`). RFC 9580 §10.3.2.1: "An implementation processing an Encrypted Message MUST
+discard any preceding ESK packet with a version that does not align with the version of the payload." Test:
+`A_session_key_packet_of_another_version_is_discarded`, two of four cases. Guards: a PKESK packet of version 9,
+and none.
+
+### G-22
+**Open.** **The bundle is read by BouncyCastle as it stands** (`../BouncyCastle/OpenPGP.cs:59`). RFC 9580 §4.3:
+"an unknown non-critical packet MUST be ignored", §5.14 the same of padding, and §5.2.5 has an unknown or
+invalid signature reject nothing else. Test: `A_key_is_read_whatever_follows_it`, four of five cases. Guard: two
+keys without anything between them.
 
 ## Observations without a test yet
 

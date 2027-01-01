@@ -14,7 +14,55 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2027-01-01, Hermod `f9e65e71`):** 2528 tests, 2385 pass, 143 fail. A hundred and twenty-first round asked what an OpenPGP key says of itself, and which packets may stand around a
+**State (2027-01-01, Hermod `f9e65e71`):** 2764 tests, 2488 pass, 276 fail. A hundred and thirty-fourth round asked the same of the session keys of an encrypted message, and of a key - 9
+tests, 2 findings: a session key in a packet of another version makes the message unreadable for everybody
+([G-21](FINDINGS.md#g-21)), and a packet that is not understood takes a key away, and the keys behind it
+([G-22](FINDINGS.md#g-22)).
+The hundred and thirty-third round asked what may be wrong beside an OpenPGP object without harm to it - 37 tests,
+3 findings: a wrong checksum in the armor makes a signature and a key none ([G-18](FINDINGS.md#g-18)); so does a
+packet that is to be passed over ([G-19](FINDINGS.md#g-19)), and a signature that cannot be read hides the one
+that can ([G-20](FINDINGS.md#g-20)).
+The hundred and thirty-second round asked what is in a mailbox when the storing of a message is broken off - 3
+tests, 1 finding: a part of the message, which looks like a whole one ([S-99](FINDINGS.md#s-99)).
+The hundred and thirty-first round asked in which forms an operator may write the addresses of a list - 13 tests,
+1 finding: an IPv6 address in another form than .NET writes it is never found ([L-5](FINDINGS.md#l-5)).
+The hundred and thirtieth round asked the same of the importance of a message and of the parameters of a signed
+one - 10 tests, 2 findings: a comment hides the importance ([E-77](FINDINGS.md#e-77)), and a Content-Type that
+was read has lost its protocol and its micalg ([E-78](FINDINGS.md#e-78)).
+The hundred and twenty-ninth round asked what becomes of the text of an address, and of a list of them - 26 tests,
+2 findings: `EMailAddress.Parse` cuts at the first angle bracket, and keeps quotation marks and encoded words as
+part of a name ([E-75](FINDINGS.md#e-75)); a list is cut at every comma, also in a name
+([E-76](FINDINGS.md#e-76)).
+The hundred and twenty-eighth round asked which name of a certificate counts under an MTA-STS policy - 7 tests, 1
+finding: one that has the name of the host in its common name alone is valid ([M-12](FINDINGS.md#m-12)).
+The hundred and twenty-seventh round asked in which charset a decrypted text is read, and whether a recipient who
+is not named can read it - 7 tests, 2 findings: 8-bit text that is no UTF-8 comes out damaged
+([G-16](FINDINGS.md#g-16)), and a message to an anonymous recipient is not opened ([G-17](FINDINGS.md#g-17)).
+The hundred and twenty-sixth round asked what a comment does to a MIME parameter, and in which byte order UTF-16
+is read - 21 tests, 2 findings: a quotation mark or a semicolon in a comment takes the charset, the boundary or
+the file name away ([E-73](FINDINGS.md#e-73)), and a text in UTF-16 is read in the wrong order
+([E-74](FINDINGS.md#e-74)).
+The hundred and twenty-fifth round asked what `EMail` takes for the Message-ID of a message, and when a builder
+names a sender - 25 tests, 2 findings: a comment or a space in the field and the message has none, and an answer
+to it no thread ([E-71](FINDINGS.md#e-71)); and the author is named again as the sender
+([E-72](FINDINGS.md#e-72)).
+The hundred and twenty-fourth round asked which algorithms and keys OpenPGP still allows, and what the keys of the
+recipients ask for - 36 tests, 5 findings: signatures in MD5, SHA-1 and RIPEMD-160 are made and are valid
+([G-11](FINDINGS.md#g-11)), and those of short RSA and of DSA keys ([G-13](FINDINGS.md#g-13)); a subkey is
+believed without its back signature ([G-12](FINDINGS.md#g-12)), and a signature with a critical subpacket nobody
+knows ([G-14](FINDINGS.md#g-14)); the preferences of the recipients are not asked ([G-15](FINDINGS.md#g-15)).
+The hundred and twenty-third round asked which of several TLSA records count, and what becomes of one whose data
+is malformed - 17 tests, 2 findings: a certificate that matches only the weaker digest is accepted
+([N-11](FINDINGS.md#n-11)), and a digest of a wrong length keeps the mail from being delivered
+([N-12](FINDINGS.md#n-12)).
+The hundred and twenty-second round asked how an ARC set is read where it differs from a DKIM signature, and what
+the sealer signs - 25 tests, 7 findings: an AAR with two DKIM results breaks the chain
+([A-15](FINDINGS.md#a-15)), and so does a comment beside the instance ([A-16](FINDINGS.md#a-16)); the names of
+tags are read without their case ([A-17](FINDINGS.md#a-17)); the sealer writes U-labels
+([A-18](FINDINGS.md#a-18)), takes a key nobody accepts ([A-19](FINDINGS.md#a-19)), signs Authentication-Results
+when told to ([A-20](FINDINGS.md#a-20)), and does not sign the DKIM signatures of the message
+([A-21](FINDINGS.md#a-21)).
+The hundred and twenty-first round asked what an OpenPGP key says of itself, and which packets may stand around a
 signature - 37 tests, 4 findings: a signature of a revoked or an expired key is valid ([G-8](FINDINGS.md#g-8)),
 and mail is encrypted to such keys, or signed with one that is not for it ([G-10](FINDINGS.md#g-10)); only the
 first of several signatures is looked at ([G-9](FINDINGS.md#g-9)); and a signature or a ciphertext in a transfer
@@ -1079,7 +1127,20 @@ vectors, and the four Linux tools.
 | What the e-mail builder writes (RFC 5322 §2.1.1, §2.2, §3.6, §3.6.4, RFC 2045 §6.2, RFC 2046 §5.2.1, RFC 8098 §3.2.1): a field in any case once, a date, values in US-ASCII and in their field, folded; msg-ids; the transfer encoding of a multipart and of an attached message; the Reporting-UA; guards - ordinary values, a file in base64, 7-bit parts | 36 | 21 | [E-65](FINDINGS.md#e-65), [E-66](FINDINGS.md#e-66), [E-67](FINDINGS.md#e-67), [E-68](FINDINGS.md#e-68), [E-69](FINDINGS.md#e-69), [E-70](FINDINGS.md#e-70), [K-24](FINDINGS.md#k-24) |
 | Incoming TLS reports: who signed them, and their form (RFC 8460 §3, §4.4, RFC 2045 §1, RFC 2231 §3): none, or one of another domain, broken, without a key, with l= - ignored; mx-host as one string; comments and sections in the MIME fields; guards - keys for s=tlsrpt, for email, for any, a signature of the organization, mx-host as an array | 14 | 8 | [I-9](FINDINGS.md#i-9), [I-10](FINDINGS.md#i-10), [I-11](FINDINGS.md#i-11) |
 | OpenPGP keys and packets (RFC 9580 §5.1, §5.2.1, §5.2.3, §5.4, §5.8, §10.4, RFC 3156 §3, RFC 2049 §2): signatures of revoked and expired keys, and of keys for encryption, expired signatures; the key to sign with and to encrypt to; several signatures, markers, a passphrase beside the key; transfer encodings; guards - keys not yet expired, superseded or expired since, revoked by somebody else | 37 | 25 | [G-7](FINDINGS.md#g-7), [G-8](FINDINGS.md#g-8), [G-9](FINDINGS.md#g-9), [G-10](FINDINGS.md#g-10) |
-| **Total** | **2528** | **143** | |
+| ARC: how a set is read, and what the sealer writes (RFC 8617 §3.9, §4.1.1 to §4.1.3, RFC 8601 §2.2, RFC 6376 §3.2, §3.5, RFC 8301 §3.2): several results of a method in an AAR, comments around the instance, the case of tags; A-labels, short keys, the header fields of the AMS; guards - an AAR changed after sealing, folding, unknown tags, a key of 1024 bits | 25 | 16 | [A-15](FINDINGS.md#a-15), [A-16](FINDINGS.md#a-16), [A-17](FINDINGS.md#a-17), [A-18](FINDINGS.md#a-18), [A-19](FINDINGS.md#a-19), [A-20](FINDINGS.md#a-20), [A-21](FINDINGS.md#a-21) |
+| TLSA records beside each other, and malformed ones (RFC 7671 §8, §9, RFC 7672 §2.2, §5, RFC 6698 §4.1): the strongest digest of a usage and selector, association data of a wrong length or that is no certificate; guards - Full(0), other usages and selectors, two records of one digest, TLS still required | 17 | 9 | [N-11](FINDINGS.md#n-11), [N-12](FINDINGS.md#n-12) |
+| OpenPGP algorithms, keys and preferences (RFC 9580 §5.2.1.8, §5.2.3.7, §5.2.3.24, §9.3, §9.5, §12.2 to §12.6): broken hashes, weak keys, back signatures, critical subpackets and notations; ciphers and compression the recipients take; guards - SHA-2, subpackets that are not critical, AES-256 for who prefers it | 36 | 27 | [G-11](FINDINGS.md#g-11), [G-12](FINDINGS.md#g-12), [G-13](FINDINGS.md#g-13), [G-14](FINDINGS.md#g-14), [G-15](FINDINGS.md#g-15) |
+| The Message-ID EMail reads, and the Sender (RFC 5322 §3.6.2, §3.6.4, §4, App. A.6.3): comments, folding and obsolete forms around and in a msg-id, the answer that names it; a Sender identical to From; guards - ordinary ids, what MimeMessage reads, a sender who is somebody else | 25 | 10 | [E-71](FINDINGS.md#e-71), [E-72](FINDINGS.md#e-72) |
+| Comments in MIME parameters, and UTF-16 (RFC 2045 §1, §5.1, RFC 2183 §2, RFC 5322 §3.2.2, RFC 2781 §3.2, §4.3): quotation marks, semicolons and parentheses in comments beside charset, boundary and filename; byte order marks; guards - plain comments, UTF-16BE and UTF-16LE | 21 | 12 | [E-73](FINDINGS.md#e-73), [E-74](FINDINGS.md#e-74) |
+| What comes out of the encryption (RFC 3156 §3, RFC 9580 §5.1.8): 8-bit text in the charset of its part; an anonymous recipient; guards - UTF-8, a named recipient, a message to another anonymous one | 7 | 4 | [G-16](FINDINGS.md#g-16), [G-17](FINDINGS.md#g-17) |
+| The name in a certificate under an MTA-STS policy (RFC 8461 §3.3, §4.2, RFC 9525 §2, RFC 8460 §4.3.1): a common name alone, in enforce and in testing mode, and what is reported; guards - the subjectAltName, a wildcard, another name | 7 | 3 | [M-12](FINDINGS.md#m-12) |
+| The text of an address and of a list (RFC 5322 §3.2.2, §3.2.4, §3.4, §4.4, RFC 2047 §5): quoted names, comments, encoded words, obsolete forms, groups, a name read and written again; guards - plain addresses and lists, a semicolon between addresses | 26 | 16 | [E-75](FINDINGS.md#e-75), [E-76](FINDINGS.md#e-76) |
+| The importance of a message, and the Content-Type of a signed one (RFC 2156 App. E, RFC 5322 §3.2.2, RFC 1847 §2.1, §2.2): comments; protocol and micalg read and written again; guards - words without a comment, unknown ones, multipart/mixed | 10 | 5 | [E-77](FINDINGS.md#e-77), [E-78](FINDINGS.md#e-78) |
+| The address lists of the limits (RFC 5952, RFC 4291 §2.2): IPv6 addresses in capitals, with leading zeros, without "::", and IPv4-mapped ones, blocked and exempt; guards - the canonical form, IPv4, other addresses | 13 | 6 | [L-5](FINDINGS.md#l-5) |
+| Storing a message in a file (RFC 5321 §6.1): one broken off, and one looked at while it is written; guard - two messages of one Message-ID at the same moment | 3 | 2 | [S-99](FINDINGS.md#s-99) |
+| The armor of an OpenPGP object, and packets to pass over (RFC 9580 §4.3, §5.2.5, §5.14, §6.1): a CRC24 that is wrong or malformed; padding, unknown packets, critical ones, signatures that cannot be read; guards - no CRC24, such a thing behind the signature, an unknown version | 37 | 17 | [G-18](FINDINGS.md#g-18), [G-19](FINDINGS.md#g-19), [G-20](FINDINGS.md#g-20) |
+| Session keys and keys with packets that are not understood (RFC 9580 §4.3, §5.2.5, §5.14, §10.3.2.1): PKESK and SKESK packets of other versions; padding, unknown packets and signatures behind a key; guards - none of them, a PKESK of an unknown version | 9 | 6 | [G-21](FINDINGS.md#g-21), [G-22](FINDINGS.md#g-22) |
+| **Total** | **2764** | **276** | |
 
 ## External test partners
 

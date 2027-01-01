@@ -18,7 +18,7 @@ namespace SMTPConformance.Server.Tests
     /// sealer (<see cref="TestArc"/>), not by Hermod's.
     /// </summary>
     [TestFixture]
-    public sealed class ArcValidationTests : HermodServerTestBase
+    public sealed partial class ArcValidationTests : HermodServerTestBase
     {
 
         #region Setup
@@ -612,7 +612,7 @@ namespace SMTPConformance.Server.Tests
     /// own validator (<see cref="TestArc.Validate"/>).
     /// </summary>
     [TestFixture]
-    public sealed class ArcSealerTests
+    public sealed partial class ArcSealerTests
     {
 
         private static String Message()
