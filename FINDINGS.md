@@ -483,6 +483,43 @@ The hundred and forty-eighth (E-85) measures how the time to read a header field
 §3.2.2, §3.3); its line numbers refer to `f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
 The hundred and forty-ninth (E-86) reads Appendix A.6.3 of RFC 5322: a line of a folded field that is white
 space alone (§2.1, §4, §4.2); its line numbers refer to `f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and fifty-third (S-101, S-102, S-103, S-104) keeps whole sessions with the server: RSET before EHLO,
+a slow chunk, a name another keyboard writes, the trace field of a submission (RFC 5321 §3.8, §4.1.1.5, RFC 4616
+§2, RFC 8314 §4.3); its line numbers refer to `03b1d961`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and fifty-fourth (V-54) runs the test suite of OpenSPF against the SPF check (RFC 7208 §5.3, §5.4,
+§7.1); its line numbers refer to `03b1d961`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and fifty-fifth (V-55, V-57) sends mail whose From names a domain that is no host name, and
+publishes policies with a tag twice (RFC 9989 §4.7, §4.10.1, §5.3.1, RFC 5322 §3.4.1); its line numbers refer to
+`03b1d961`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and fifty-sixth (S-105, V-56) reads Authentication-Results: what the server says of several
+signatures, and which fields it takes out (RFC 8601 §2.7.1, §5, RFC 6008 §4); its line numbers refer to
+`03b1d961`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and fifty-seventh (V-58) asks which header fields the signature of the relay covers when the
+configuration names none (RFC 8058 §4, RFC 6376 §5.4.1); its line numbers refer to `03b1d961`, under
+`libs/Hermod/Hermod/SMTP/`.
+The hundred and fifty-eighth (C-37) answers EHLO with a parameter behind SMTPUTF8 (RFC 6531 §3.1); its line
+numbers refer to `03b1d961`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and fifty-ninth (O-52, D-28) keeps 400 sessions with a next hop that refuses some recipients, and
+then the message (RFC 5321 §4.2.1, §6.1, RFC 3464 §2.3.4, RFC 3463 §3.1); its line numbers refer to `03b1d961`,
+under `libs/Hermod/Hermod/SMTP/`.
+The hundred and sixtieth (N-13) presents certificates for another purpose under a DANE-TA trust anchor (RFC 6698
+§2.1.1, RFC 5280 §4.2.1.12); its line numbers refer to `03b1d961`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and sixty-first (E-87, E-88, E-89, E-90) writes 314000 dates, addresses, parameters and message ids
+from the grammar, the obsolete one too, and reads them (RFC 5322 §3.2.2, §4.3, §4.4, RFC 2231 §3); its line
+numbers refer to `03b1d961`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and sixty-second (E-91, E-92) writes 3000 messages and has Python read them (RFC 2046 §5.2.1, RFC
+2047 §2); its line numbers refer to `03b1d961`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and sixty-third (E-93) reads texts in every charset IANA has a name for, beside Python (RFC 2046
+§4.1.2); its line numbers refer to `03b1d961`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and sixty-fourth (G-23, G-24, G-25) exchanges signed and encrypted messages with GnuPG, and signs
+messages with signatures of every type (RFC 3156 §4, §5, RFC 9580 §5.2.1, §5.2.3.35); its line numbers refer to
+`03b1d961`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and sixty-fifth (I-13) sends reports with counts as large as a number can be (RFC 8460 §4.4, RFC
+9990 Appendix A); its line numbers refer to `03b1d961`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and sixty-sixth (V-59, V-60, A-22, A-23, E-94) reads what others keep to test their own programs:
+the DKIM messages of Mail::DKIM, the ARC test suite, 115 bounces from flufl.bounce, the messages of MIME-tools
+(RFC 6376 §3.2, §3.5, §6.1.1, RFC 8617 §4.1.2, §4.1.3, RFC 2047 §4.1); its line numbers refer to `03b1d961`,
+under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -490,7 +527,38 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-102](#s-102) | medium | BDAT | A chunk of BDAT that takes longer than the timeout is cut off while it arrives | 1 |
+| [V-57](#v-57) | medium | DMARC | An author domain that is no host name is under no policy: p=reject is passed by | 4 |
+| [S-105](#s-105) | medium | trace | A forged Authentication-Results field of this server stays when it is not well-formed | 4 |
+| [V-58](#v-58) | medium | DKIM signing | The signature of the relay does not cover List-Unsubscribe-Post, Reply-To and Cc | 6 |
+| [O-52](#o-52) | medium | outbound | When the message fails, the replies to the recipients refused before it are forgotten | 3 |
+| [N-13](#n-13) | medium | DANE | Under DANE-TA a certificate for another purpose authenticates a mail server | 2 |
+| [E-91](#e-91) | medium | message format | MimeAttachment writes a message/rfc822 in base64 | 1 |
+| [G-23](#g-23) | medium | PGP/MIME | A message signed with S/MIME has an invalid OpenPGP signature, and one encrypted otherwise is encrypted with OpenPGP | 3 |
+| [G-24](#g-24) | medium | PGP/MIME | A signature of any type counts as the signature of a message | 8 |
+| [V-59](#v-59) | medium | DKIM verifier | A DKIM-Signature or a key record whose tag-list is none is used | 8 |
+| [A-22](#a-22) | medium | ARC | An ARC set whose tag-list is none passes | 6 |
+| [S-101](#s-101) | low | trace | The Received field of a submission over TLS does not name the cipher suite | 1 |
+| [S-103](#s-103) | low | AUTH | PLAIN and LOGIN look for the user name as it was typed, SCRAM for the prepared one | 3 |
+| [S-104](#s-104) | low | server | RSET before EHLO lets MAIL be accepted without EHLO | 2 |
+| [V-54](#v-54) | low | SPF | a: and mx: with a "/" in the name are a permerror | 4 |
+| [V-55](#v-55) | low | DMARC | A DMARC record with a tag twice is a policy: that of the last one | 2 |
+| [V-56](#v-56) | low | DKIM | Authentication-Results has one DKIM result, however many signatures there are | 2 |
+| [C-37](#c-37) | low | client | SMTPUTF8 with a parameter is not recognised by the submission client | 1 |
+| [D-28](#d-28) | low | DSN | A failed delivery is reported with the status 2.0.0 | 2 |
+| [E-87](#e-87) | low | message format | A date without the white space the obsolete syntax leaves out is none, or has no time | 5 |
+| [E-88](#e-88) | low | message format | White space behind an obsolete route is part of the address | 3 |
+| [E-89](#e-89) | low | message format | A section of a parameter without the first one takes the plain parameter away | 2 |
+| [E-90](#e-90) | low | message format | A comment between two words of a display name joins them | 2 |
+| [E-92](#e-92) | low | message format | The comma behind a mailbox makes a line with an encoded word 77 characters long | 1 |
+| [E-93](#e-93) | low | message format | Registered names of charsets that can be read are not known | 6 |
+| [G-25](#g-25) | low | PGP/MIME | A signature does not say the fingerprint of its key | 1 |
+| [I-13](#i-13) | low | incoming reports | A report whose counts add up to more than 2^63 has failed, after it was read and stored | 2 |
+| [V-60](#v-60) | low | DKIM verifier | The i= of a signature is compared without decoding it | 2 |
+| [A-23](#a-23) | low | ARC | An ARC-Message-Signature that covers an ARC-Seal passes | 1 |
+| [E-94](#e-94) | low | message format | An encoded word in base64 whose pad bits are not zero is shown as it is written | 2 |
 
 ### Closed
 
@@ -3021,6 +3089,49 @@ says whose message it is.
 Fixed: the recipients that To and Cc name share one file, and each other one gets a file of their own, which
 names nobody else. `StoreAsync` returns the path of the first.
 
+### S-101
+**Open.** **`BuildReceivedHeaderAsync` has no clause for it** (`SMTPSession.cs:2394`). A SHOULD - RFC 8314 §4.3:
+"This clause SHOULD be included whenever a Submission server generates a Received header field for a message
+received via TLS. The value included in this additional clause SHOULD be the registered ciphersuite name". Test:
+`The_Received_field_of_a_submission_over_TLS_names_the_cipher_suite`. Guard:
+`The_Received_field_of_a_message_in_cleartext_names_none`.
+
+### S-102
+**Open.** **One timeout is set for the whole chunk** (`SMTPSession.cs:1464`), where the lines of DATA have one
+each. RFC 5321 §3.8: "An SMTP server MUST NOT intentionally close the connection under normal operational
+circumstances" but "After a timeout, as specified in Section 4.5.3.2, occurs waiting for the client to send a
+command or data" - while the octets arrive nobody waits. Hermod announces CHUNKING, and a client that takes it
+up sends a message in one chunk: with the five minutes of the default, 25 MB need 83 KB/s, and a slower link
+never gets them through, however often it tries. Test: `A_chunk_that_keeps_arriving_is_not_timed_out`. Guards:
+`A_message_that_keeps_arriving_is_not_timed_out`, `A_chunk_that_stops_arriving_is_timed_out`.
+
+### S-103
+**Open.** **The name goes to the user store as the client sent it** (`PlainAuthHandler.cs:82`,
+`LoginAuthHandler.cs:88`). RFC 4616 §2: "The presented authentication identity and password strings, as well as
+the database authentication identity and password strings, are to be prepared before being used in the
+verification process", with SASLprep RECOMMENDED. The password is, and so is the name of SCRAM-SHA-256: one
+account signs in with one mechanism and not with the other, when its name has an "é" of two code points. Test:
+`The_user_name_is_prepared`, three cases. Guard: `A_user_name_signs_in_as_before`, four cases.
+
+### S-104
+**Open.** **RSET sets the state of a session that has said EHLO** (`SMTPSession.cs:2771`), whatever it was
+before. RFC 5321 §4.1.1.5: RSET "has no effect" when it is issued "before EHLO is issued in the session", and
+§4.1.1.1: "a client MUST issue HELO or EHLO before starting a mail transaction". Behind STARTTLS it is the same
+(RFC 3207 §4.2). The message goes in without a name of its client: SPF of a bounce has nothing to check, and the
+Received field says nothing. Tests: `RSET_does_not_stand_in_for_EHLO`,
+`RSET_does_not_stand_in_for_EHLO_after_STARTTLS`. Guards: `RSET_after_EHLO_leaves_the_session_as_it_is`,
+`MAIL_before_EHLO_is_refused`.
+
+### S-105
+**Open.** **The field is looked at only where ";" or the end is behind the authserv-id**
+(`AuthenticationResultsFields.cs:37`). RFC 8601 §5: "any MTA conforming to this specification MUST delete any
+discovered instance of this header field that claims, by virtue of its authentication service identifier, to
+have been added within its trust boundary" - the identifier is the first thing in it, whatever follows.
+`mx.hermod.test dmarc=pass header.from=bank.example` is delivered beside the field of the server, and a filter
+that looks for "dmarc=pass" behind the name of its server finds it. Test:
+`A_forged_field_of_this_server_is_removed_when_it_is_not_well_formed`, four cases. Guard:
+`A_field_of_another_server_stays`, two cases.
+
 ---
 
 ## Submission client (`SMTPSubmissionClient`)
@@ -3621,6 +3732,13 @@ failure to do so". Of two recipients one gets the message, and the application i
 domain.
 
 Fixed: `SendAsync` throws an `ArgumentException` that names the recipient, before anything is queued.
+
+### C-37
+**Open.** **The line is compared as a whole** (`SMTPSubmissionClient/SMTPSubmissionClient.cs:1353`). RFC 6531
+§3.1: "The SMTPUTF8-aware SMTP client MUST ignore any parameters if they appear for this keyword; that is, the
+SMTPUTF8-aware SMTP client MUST behave as if the parameters do not appear". No server sends one today; the first
+that does gets no internationalized mail. Test: `Parameters_behind_SMTPUTF8_are_ignored`. Guard:
+`Another_keyword_that_begins_the_same_is_another_one`.
 
 ---
 
@@ -4513,6 +4631,18 @@ Fixed: `DkimSigner` writes `d=` and `s=` in A-labels, in an internationalized me
 U-labels there as a SHOULD, but a verifier that knows RFC 6376 only finds no key by them. Whether a message has
 a signature of its domain already is asked without regard to the form of either name.
 
+### O-52
+**Open.** **The outcomes of RCPT are kept only when the message was taken** (`SMTPOutboundClient.cs:1325`), and
+not at all when DATA is refused. RFC 5321 §4.2.1 says of 5yz: "The SMTP client SHOULD NOT repeat the exact
+request (in the same sequence)". A recipient told 550 is tried for days, when the next hop answers 451 to the
+message for the others, and its sender hears of it when the queue gives up; one told 450 is reported as failed,
+with the 554 of a message it was no recipient of, and never tried again; and of two that fail for two reasons
+both have the last one in the report, where the Status is to be "the delivery status of the message to that
+recipient" (RFC 3464 §2.3.4). Tests: `A_recipient_refused_for_good_is_not_tried_again_with_the_others`,
+`Two_recipients_that_fail_differently_are_reported_with_their_own_status`,
+`A_recipient_refused_for_now_is_tried_again_when_the_others_fail`. Guard: `Recipients_are_reported_as_before`,
+two cases.
+
 ---
 
 ## DSN reports
@@ -4961,6 +5091,13 @@ and O-18 were the same name in the greeting and in EHLO. Tests:
 cases. Guards: the other cases of both - the relay named in A-labels.
 
 Fixed: `DsnGenerator` has the relay's name in A-labels, and the next hop's in Remote-MTA and in the text too.
+
+### D-28
+**Open.** **`StatusOf` makes the class of the status from the reply** (`DsnGenerator.cs:360`), also where a 250
+was the failure: to DATA, which only 354 answers. RFC 3463 §3.1, of 2.XXX.XXX: "Success specifies that the DSN
+is reporting a positive delivery action." A report with "Action: failed" and "Status: 2.0.0" is counted by
+software as one or the other. Test: `A_failure_has_no_status_of_a_success`, two cases. Guard:
+`A_failure_has_the_status_of_the_refusal`, two cases.
 
 ---
 
@@ -5418,6 +5555,14 @@ certificate has such a digest. Test: `With_malformed_TLSA_records_alone_mail_goe
 
 Fixed: a record whose data cannot be what it says - a digest of another length, no certificate or key - is
 unusable.
+
+### N-13
+**Open.** **The path under the anchor is built without a purpose** (`DaneAuthenticator.cs:138`). RFC 5280
+§4.2.1.12: "If the extension is present, then the certificate MUST only be used for one of the purposes
+indicated." The errors of the platform, which does look at it, are set aside for DANE. An authority that gives
+its users client certificates with names in the domain, and is the anchor of the mail server as well, makes each
+of them a mail server. Test: `DANE_TA_refuses_a_certificate_for_another_purpose`, two cases. Guard:
+`DANE_TA_accepts_a_certificate_that_is_not_restricted`, two cases.
 
 ---
 
@@ -6317,6 +6462,67 @@ its name fails. Test: `A_key_is_not_saved_over_another_one`, two of three cases.
 Fixed: `SaveKeyPair` throws an `IOException` when a key of that selector is in the directory. The private key is
 readable for its owner alone where the system has such rights.
 
+### V-54
+**Open.** **The prefix length is looked for at the first "/"** (`DNSVerifications/DNSVerifier.cs:573`). RFC 7208
+§7.1 has "/" among the characters of a name (macro-literal = %x21-24 / %x26-7E), and a dual-cidr-length is
+digits at the end. No host has such a name, but the record keeps to the syntax, and a permerror takes away what
+its other mechanisms say. Tests: `A_name_with_a_slash_is_a_name`, three cases, and
+`A_name_with_a_slash_has_the_result_of_the_suite` with the four cases of OpenSPF. Guard:
+`A_prefix_length_is_read_as_before`, five cases.
+
+### V-55
+
+**Open.** **`ParseDmarcRecord` writes one over the other** (`DNSVerifications/DNSVerifier.cs:1982`).
+RFC 9989 §4.7: "DMARC Policy Records follow the extensible "tag-value" syntax for DNS-based key
+records defined in DKIM", and RFC 6376 §3.2: "if a tag name does occur more than once, the entire
+tag-list is invalid". RFC 9989 §4.8 says it otherwise, and comes to the same: "Syntax errors in the
+remainder of the record MUST be discarded in favor of default values (if any) or ignored outright" -
+a p= that is there twice is no p=. Test: `A_record_with_a_tag_twice_asks_for_nothing`, two cases.
+Guard: `A_record_with_every_tag_once_is_the_policy`.
+
+### V-57
+**Open.** **A From whose domain is no name of RFC 5321 counts as one without a domain**, and DMARC is "none".
+RFC 5322 §3.4.1 has domain = dot-atom, and §3.2.3 "_", "-" and "!" in it: `From: <ceo@x_y.author.test>` is a
+valid message, and RFC 9989 §5.3.1 has the receiver take "the domain in the RFC5322.From header field as the
+Author Domain", §4.10.1 look above it. author.test asks for mail in the name of its subdomains to be rejected;
+with an underscore it is delivered, and the reader sees a name under author.test. Test:
+`An_author_domain_of_any_dot_atom_is_under_the_policy`, four cases. Guards:
+`An_author_domain_that_names_a_host_is_under_the_policy`, `An_author_domain_without_a_policy_has_none`.
+
+### V-56
+**Open.** **One clause is written** (`SMTPSession.cs:2357`), without header.b. No requirement: RFC 8601 §2.7.1:
+"The ability to report different DKIM results for a message with multiple signatures is described in [RFC6008]".
+Of a message signed by its author and by a list, what reads the field learns of one, and a broken signature
+beside a valid one is not seen. Tests: `Authentication_Results_has_a_result_for_every_signature`,
+`Authentication_Results_tells_a_broken_signature_from_a_valid_one`. Guard:
+`Authentication_Results_has_one_result_for_one_signature`.
+
+### V-58
+**Open.** **The default names seven fields** (`DNSVerifications/DkimConfig.cs:34`; the same in
+`Arc/ArcConfig.cs:33`). RFC 8058 §4: the List-Unsubscribe and List-Unsubscribe-Post header fields "MUST be
+covered by the signature and included in the "h=" tag of a valid DKIM-Signature header field" - a newsletter
+that leaves through Hermod has no one-click unsubscription anywhere. The others are a recommendation, RFC 6376
+§5.4.1: "select those fields that constitute the "core" of the message content" - a Reply-To that is not signed
+can be put in by anybody on the way, and the signature holds. Tests:
+`A_signature_covers_a_one_click_unsubscription`, `A_signature_covers_the_core_of_a_message`, five cases. Guard:
+`A_signature_covers_the_author_and_the_subject_and_no_trace`.
+
+### V-59
+**Open.** **What is no tag is passed over** (`DNSVerifications/DNSVerifier.cs:1596`): nothing between two
+semicolons, something without "=", a name that is none. RFC 6376 §6.1.1: "Implementers MUST meticulously
+validate the format and values in the DKIM-Signature header field; any inconsistency or unexpected values MUST
+cause the header field to be completely ignored", and §6.1.2 of a record that "does not adhere to the format
+defined in this specification, the Verifier MUST ignore the key record". dkimpy refuses them too. Tests:
+`A_DKIM_Signature_whose_tag_list_is_none_is_ignored`, `A_key_record_whose_tag_list_is_none_is_ignored`, four
+cases each. Guard: `What_is_a_tag_list_stays_one`, four cases.
+
+### V-60
+**Open.** **The domain is taken from the tag as it is written** (`DNSVerifications/DNSVerifier.cs:1328`). RFC
+6376 §3.5 has i= in dkim-quoted-printable; its ABNF has the "@" and the domain in plain, and a signer that
+encodes them anyway is one whose signatures fail here and hold with Mail::DKIM. Test:
+`The_identity_of_a_signature_is_read_as_dkim_quoted_printable`, two cases. Guard:
+`The_domain_of_the_identity_is_compared`, three cases.
+
 ## ARC
 
 RFC 8617 as `ArcValidator` checks the chain of every unauthenticated message and the
@@ -6626,6 +6832,21 @@ already present in the message". Test: `The_AMS_signs_the_DKIM_signatures_of_the
 of them. Guard: a message without one.
 
 Fixed: each DKIM-Signature of the message is signed, and h= names the field once for each.
+
+### A-22
+**Open.** **The same in `ArcChain.ParseTags`** (`Arc/ArcChain.cs:178`). RFC 8617 §4.1.3: arc-as-info = instance
+[CFWS] ";" tag-list, and §4.1.2: "The AMS header field has the same syntax and semantics as the DKIM-Signature
+field". Two cases of the ARC test suite, as_format_inv_tag_key and as_format_tags_sc, want a fail. Test:
+`An_ARC_set_whose_tag_list_is_none_fails`, six cases. Guard: `An_ARC_set_with_an_unknown_tag_passes`, two cases.
+
+### A-23
+**Open.** **h= is asked for From alone** (`Arc/ArcValidator.cs`). RFC 8617 §4.1.2: "ARC-related header fields
+(ARC-Authentication-Results, ARC-Message-Signature, and ARC-Seal) MUST NOT be included in the list of header
+fields covered by the signature of the AMS header field" - a rule for the sealer; what a validator does with
+such a set the RFC does not say. The ARC test suite (ams_fields_h_includes_as) and dkimpy have it fail. All
+three fields cannot be held to it: every set of that suite that is to pass covers an ARC-Authentication-Results.
+Test: `An_AMS_that_covers_an_ARC_Seal_fails`. Guard:
+`An_AMS_that_covers_an_ARC_Authentication_Results_field_still_passes`.
 
 ## DMARC reports
 
@@ -9199,6 +9420,62 @@ subject and the date - are gone. Test: `The_message_of_Appendix_A_6_3_is_read`. 
 
 Fixed: only a line with nothing in it ends the header section.
 
+### E-87
+**Open.** **The pieces are told apart by white space** (`EMail/Mime/MimeDate.cs`; for the submission server
+`MessageFields.cs:51`). RFC 5322 §4.3: obs-day = [CFWS] 1*2DIGIT [CFWS], obs-year = [CFWS] 2*DIGIT [CFWS], and
+no white space before "GMT"; the obsolete forms "MUST be accepted and parsed by a conformant receiver" (§4).
+`21Nov97` is no date, `09:55:06GMT` is midnight, and the server puts the time of the submission in the place of
+the first. Tests: `A_date_time_without_the_white_space_the_obsolete_syntax_leaves_out_is_read`, four of seven
+cases, `A_Date_of_the_obsolete_syntax_is_kept`, one of two. Guards: the other cases.
+
+### E-88
+**Open.** **The address is what is behind the ":"** (`EMail/Mime/MailboxAddress.cs:143`), blanks and all. RFC
+5322 §4.4: obs-route = obs-domain-list ":", and behind it an addr-spec, which may have CFWS around it. An answer
+goes to " joe@example.org". Test: `The_address_behind_a_route_is_the_addr_spec_alone`, three of six cases.
+Guards: a route without white space, none.
+
+### E-89
+**Open.** **What is joined from the sections is written over the plain value**
+(`EMail/Mime/MimeContentType.cs:126`), also when it is empty. RFC 2231 §3: "The count starts at 0 and increments
+by 1 for each subsequent section of the parameter value" - filename*2 alone is no section of anything, and RFC
+2183 §2.8 has unrecognized parameters ignored. An attachment with a `filename=` beside it has no name. Test:
+`Sections_without_the_first_do_not_take_the_file_name_away`, two cases. Guard:
+`Sections_from_the_first_on_are_the_file_name`, three cases.
+
+### E-90
+**Open.** **A comment is taken out and nothing put in its place** (`EMail/Mime/MailboxAddress.cs`). RFC 5322
+§3.2.2: "Runs of FWS, comment, or CFWS that occur between lexical tokens in a structured header field are
+semantically interpreted as a single space character." `Joe(the)Doe` is JoeDoe. Test:
+`A_comment_between_two_words_separates_them`, two cases. Guard: `A_comment_elsewhere_is_read_as_before`, three
+cases.
+
+### E-91
+**Open.** **Every type is** (`EMail/Mime/MimeEntity.cs:327`). RFC 2046 §5.2.1: "No encoding other than "7bit",
+"8bit", or "binary" is permitted for the body of a "message/rfc822" entity", and RFC 2045 §6.4 calls it
+"EXPRESSLY FORBIDDEN". Who attaches an .eml by the type of its file writes what no reader has to decode;
+`MimeAttachedMessage`, which does it right, is another class. Test:
+`A_message_attached_as_a_file_is_not_encoded_as_one`. Guard: `A_file_of_any_other_type_is_base64`, two cases.
+
+### E-92
+**Open.** **`Fold` measures the piece without what is put behind it** (`EMail/Mime/MimeEncoding.cs:223`). RFC
+2047 §2: "each line of a header field that contains one or more 'encoded-word's is limited to 76 characters".
+Test: `A_line_with_an_encoded_word_has_76_characters_with_its_comma`. Guard:
+`A_line_with_an_encoded_word_has_76_characters`.
+
+### E-93
+**Open.** **The platform is asked for the name, and has fewer** (`EMail/Mime/MimeCharsets.cs:85`). No
+requirement: RFC 2049 §2 wants US-ASCII, and of ISO-8859-* its half that is US-ASCII. A text in Windows-31J, a
+name of its own for the Shift_JIS of Windows, or in CP936 is read as if it had no charset. Test:
+`A_text_is_read_by_every_registered_name_of_its_charset`, six cases. Guard:
+`A_text_in_a_charset_named_otherwise_is_read`, four cases.
+
+### E-94
+**Open.** **`Convert.FromBase64String` refuses it** (`EMail/Mime/EncodedWords.cs:146`), where a part in base64
+is read by a decoder that does not. No requirement: RFC 4648 §3.5: "decoders MAY chose to reject an encoding if
+the pad bits have not been set to zero". One of the 115 bounces has such a subject. Test:
+`A_base64_word_a_part_in_base64_would_be_read_as_is_read`, two cases. Guards: `What_is_read_already_stays`,
+`A_part_in_base64_whose_pad_bits_are_not_zero_is_read`.
+
 ## Reports that arrive
 
 The reading side of the reports: what Hermod does with the reports other systems send it.
@@ -9419,6 +9696,12 @@ MAY ignore the presence of a byte order mark rather than treating it as an error
 
 Fixed: a number with a fraction or an exponent is read where it is an integer; one that is none counts nothing,
 and the rest of the report is read. A byte order mark is passed over.
+
+### I-13
+**Open.** **`Sum` throws** (`Reporting/TlsRptReceivedReport.cs:41`, `Reporting/DmarcReportReader.cs:96`), and
+the ingestor asks for the total when everything is done. No requirement; anybody can send such a report, and
+nothing but this report is lost. Tests: `Huge_counts_of_a_TLS_report_have_a_total`,
+`Huge_counts_of_a_DMARC_report_have_a_total`. Guard: `Counts_are_added`.
 
 ## Message disposition notifications
 
@@ -10186,6 +10469,31 @@ invalid signature reject nothing else. Test: `A_key_is_read_whatever_follows_it`
 keys without anything between them.
 
 Fixed: a key goes through `PgpPackets`, too.
+
+### G-23
+**Open.** **The type is looked at, and not the protocol** (`EMail/Helpers/EMailBodypart.cs:69`). RFC 3156 §5:
+OpenPGP signed messages have "a "protocol" parameter which MUST have a value of "application/pgp-signature"",
+and §4 the same for "application/pgp-encrypted". An application warns of a forged message where somebody else's
+mail program has signed with S/MIME. Tests: `A_multipart_signed_of_another_protocol_is_not_signed_with_OpenPGP`,
+two cases, `A_multipart_encrypted_of_another_protocol_is_not_encrypted_with_OpenPGP`. Guard:
+`A_multipart_signed_of_OpenPGP_is_one`, two cases.
+
+### G-24
+**Open.** **The type is not looked at** (`libs/Hermod/Hermod/BouncyCastle/OpenPGP.cs:828`). RFC 9580 §5.2.1: a
+signature of a document says that the signer "owns it, created it, or certifies that it has not been modified";
+a time stamp is "only meaningful for the timestamp contained in it" (§5.2.1.14), and of 0xFF an implementation
+"MUST NOT validate any signature made with this type" (§5.2.1.16). A time stamping service, or a program that
+signs for its key and for something else, signs messages in the eyes of Hermod. Tests:
+`A_signature_of_something_else_does_not_sign_a_message`, six cases,
+`A_signature_of_something_else_does_not_sign_an_encrypted_message`, two. Guard:
+`A_signature_of_a_document_signs_a_message`, two cases.
+
+### G-25
+**Open.** **Only the Key ID is written** (`libs/Hermod/Hermod/BouncyCastle/OpenPGP.cs:1170`). A SHOULD - RFC
+9580 §5.2.3.35: "This subpacket SHOULD be included in all signatures." Two keys can be made that have the same
+Key ID. Test: `A_signature_has_the_fingerprint_of_its_key`. Guards:
+`A_signature_has_the_Key_ID_of_its_key_and_its_time`,
+`A_signature_that_names_its_key_by_the_fingerprint_alone_is_verified`.
 
 ## Observations without a test yet
 

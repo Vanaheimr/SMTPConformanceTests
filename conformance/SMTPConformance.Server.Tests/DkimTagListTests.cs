@@ -21,7 +21,7 @@ namespace SMTPConformance.Server.Tests
     /// mail, against the test's DNS.
     /// </summary>
     [TestFixture]
-    public sealed class DkimTagListTests
+    public sealed partial class DkimTagListTests
     {
 
         #region Setup

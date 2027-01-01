@@ -17,7 +17,7 @@ namespace SMTPConformance.Core
         /// The Debian packages that provide every tool the interop lane drives.
         /// One list, so a skip message and the CI install step cannot drift apart.
         /// </summary>
-        public const String LinuxPackages = "swaks libnet-ssleay-perl libio-socket-ssl-perl libauthen-sasl-perl openssl python3 postfix";
+        public const String LinuxPackages = "swaks libnet-ssleay-perl libio-socket-ssl-perl libauthen-sasl-perl openssl python3 python3-yaml python3-spf gnupg postfix";
 
         #region Network
 

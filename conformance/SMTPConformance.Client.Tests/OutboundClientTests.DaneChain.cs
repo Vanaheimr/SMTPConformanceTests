@@ -50,7 +50,8 @@ namespace SMTPConformance.Client.Tests
             /// A certificate: an authority (basic constraints cA TRUE), an end entity that says it is
             /// none (basic constraints cA FALSE), or a server certificate (serverAuth, no basic
             /// constraints) - issued by <paramref name="Issuer"/>, or self-signed, and signed by
-            /// <paramref name="Signer"/> when given, whatever the issuer named.
+            /// <paramref name="Signer"/> when given, whatever the issuer named; for another purpose
+            /// than serverAuth, or for none named, with <paramref name="Purpose"/>.
             /// </summary>
             public static X509Certificate2 Issue(String             Subject,
                                                  X509Certificate2?  Issuer,
@@ -60,7 +61,8 @@ namespace SMTPConformance.Client.Tests
                                                  IPAddress[]?       IpAddresses    = null,
                                                  DateTimeOffset?    NotBefore      = null,
                                                  DateTimeOffset?    NotAfter       = null,
-                                                 RSA?               Signer         = null)
+                                                 RSA?               Signer         = null,
+                                                 String?            Purpose        = "1.3.6.1.5.5.7.3.1")
             {
 
                 using var key = RSA.Create(2048);
@@ -76,8 +78,8 @@ namespace SMTPConformance.Client.Tests
                     request.CertificateExtensions.Add(new X509BasicConstraintsExtension(false, false, 0, true));
                     request.CertificateExtensions.Add(new X509KeyUsageExtension(X509KeyUsageFlags.DigitalSignature | X509KeyUsageFlags.KeyCertSign, true));
                 }
-                else
-                    request.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension([ new Oid("1.3.6.1.5.5.7.3.1") ], false));
+                else if (Purpose is not null)
+                    request.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension([ new Oid(Purpose) ], false));
 
                 request.CertificateExtensions.Add(new X509SubjectKeyIdentifierExtension(request.PublicKey, false));
 

@@ -14,7 +14,56 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2027-01-01, Hermod `03b1d961`):** 2918 tests, **all pass**. What the hundred and tenth to the hundred and
+**State (2027-01-01, Hermod `03b1d961`):** 3106 tests, 3016 pass, 90 fail. A hundred and sixty-sixth round
+read what others keep to test their own programs: the DKIM messages of Mail::DKIM, the ARC test suite, 115
+bounces from flufl.bounce, the messages of MIME-tools - 33 tests, 5 findings: a tag-list that is none is taken, in DKIM ([V-59](FINDINGS.md#v-59)) and in ARC
+([A-22](FINDINGS.md#a-22)); the i= of a signature is not decoded ([V-60](FINDINGS.md#v-60)), an
+ARC-Message-Signature may cover an ARC-Seal ([A-23](FINDINGS.md#a-23)), and a subject in base64 with a bit too
+much is not ([E-94](FINDINGS.md#e-94)). 700 ARC chains and 1200 signatures of Hermod, compared with dkimpy and
+Mail::DKIM, and 829836 damaged inputs for the parsers found nothing more.
+The hundred and sixty-fifth round sent reports with counts as large as a number can be - 3 tests, 1 finding: their
+total does not fit, and the whole report has failed ([I-13](FINDINGS.md#i-13)).
+The hundred and sixty-fourth round exchanged signed and encrypted messages with GnuPG, 28 tests that found
+nothing, and signed messages with signatures of every type - 18 tests, 3 findings: a certification of a key, or
+a time stamp, counts as the signature of a message ([G-24](FINDINGS.md#g-24)), a message signed with S/MIME has
+an invalid OpenPGP signature ([G-23](FINDINGS.md#g-23)), and Hermod signs without the fingerprint of its key
+([G-25](FINDINGS.md#g-25)).
+The hundred and sixty-third round read texts in every charset IANA has a name for, beside Python - 10 tests, 1
+finding: Windows-31J, CP936 and the ISO-8859-8-E of Hebrew mail are not known, though their octets are
+([E-93](FINDINGS.md#e-93)).
+The hundred and sixty-second round wrote 3000 messages and had Python read them - 5 tests, 2 findings: a message
+attached as a file is in base64, which its type forbids ([E-91](FINDINGS.md#e-91)), and a comma makes a line
+with an encoded word 77 characters long ([E-92](FINDINGS.md#e-92)).
+The hundred and sixty-first round wrote 314000 dates, addresses, parameters and message ids from the grammar, and
+read them - 25 tests, 4 findings: "21Nov97" is no date ([E-87](FINDINGS.md#e-87)), white space behind a route
+stays in the address ([E-88](FINDINGS.md#e-88)), a parameter whose first section is missing takes the file name
+away ([E-89](FINDINGS.md#e-89)), and a comment between two words of a name joins them
+([E-90](FINDINGS.md#e-90)).
+The hundred and sixtieth round presented certificates for another purpose under a DANE-TA trust anchor - 4 tests,
+1 finding: one for clients, or for signing code, makes a mail server ([N-13](FINDINGS.md#n-13)).
+The hundred and fifty-ninth round kept 400 sessions with a next hop that refuses some recipients, and then the
+message - 9 tests, 2 findings: what was said to each recipient is forgotten when the message fails
+([O-52](FINDINGS.md#o-52)), and a failure can be reported with a status of success ([D-28](FINDINGS.md#d-28)).
+The hundred and fifty-eighth round answered EHLO with a parameter behind SMTPUTF8 - 2 tests, 1 finding: the
+submission client takes the extension for not offered ([C-37](FINDINGS.md#c-37)).
+The hundred and fifty-seventh round asked which header fields the signature of the relay covers when the
+configuration names none - 7 tests, 1 finding: not those of the one-click unsubscription, and neither Reply-To
+nor Cc ([V-58](FINDINGS.md#v-58)).
+The hundred and fifty-sixth round read Authentication-Results - 9 tests, 2 findings: a forged field of this server
+stays when it has no semicolon behind the name ([S-105](FINDINGS.md#s-105)), and of several DKIM signatures one
+is told of ([V-56](FINDINGS.md#v-56)).
+The hundred and fifty-fifth round sent mail whose From names a domain that is no host name, and published policies
+with a tag twice - 9 tests, 2 findings: with an underscore in a subdomain the p=reject of the domain above is
+passed by ([V-57](FINDINGS.md#v-57)), and of two p= the last one counts ([V-55](FINDINGS.md#v-55)).
+The hundred and fifty-fourth round ran the test suite of OpenSPF, 203 cases, against the SPF check - 10 tests, 1
+finding: 199 have the result the suite wants, and the other four name a host with a "/" in it
+([V-54](FINDINGS.md#v-54)).
+The hundred and fifty-third round read 10116 replies of the server, in whole sessions - 16 tests, 4 findings: RSET
+stands in for EHLO ([S-104](FINDINGS.md#s-104)), a BDAT chunk has to arrive whole within one timeout
+([S-102](FINDINGS.md#s-102)), PLAIN and LOGIN look for the user name as it was typed
+([S-103](FINDINGS.md#s-103)), and the Received field of a submission does not name the cipher suite
+([S-101](FINDINGS.md#s-101)).
+What the hundred and tenth to the hundred and
 forty-ninth round found is fixed in [#592](https://github.com/Vanaheimr/Hermod/pull/592), [#593](https://github.com/Vanaheimr/Hermod/pull/593) and, what RFC 9989, 9990 and 9991 ask of
 DMARC, [#594](https://github.com/Vanaheimr/Hermod/pull/594); the error report of R-29 went with RFC 7489, and its eight tests. The hundred and
 forty-ninth round read Appendix A.6.3 of RFC 5322 - 3 tests, 1 finding: a line of white space in a
@@ -949,7 +998,7 @@ conformance/                       hermetic: no network, no external tools
                                    MIME (RFC 2045-2047, 2231, 5322), RFC 3156 PGP/MIME, Public Suffix List
 
 interop/                           category WSL: real tools, WSL on Windows, native on Linux
-  SMTPInterop.LinuxTools.Tests     swaks, CPython smtplib, openssl s_client, Postfix smtp-sink
+  SMTPInterop.LinuxTools.Tests     swaks, CPython smtplib, openssl s_client, Postfix, GnuPG, the OpenSPF test suite
 ```
 
 ## Running
@@ -973,7 +1022,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 The interop lane needs the tools inside WSL (Debian 13 here) or on the Linux host:
 
 ```bash
-wsl -u root apt-get install -y swaks libnet-ssleay-perl libio-socket-ssl-perl libauthen-sasl-perl openssl python3 postfix
+wsl -u root apt-get install -y swaks libnet-ssleay-perl libio-socket-ssl-perl libauthen-sasl-perl openssl python3 python3-yaml python3-spf gnupg postfix
 ```
 
 ```bash
@@ -1064,7 +1113,7 @@ vectors, and the four Linux tools.
 | RFC 5321 §4.2.1 reply codes by their first digit, §4.5.3.1.10 552 to RCPT - relay and submission client | 20 | 0 | ~~O-15~~, ~~O-16~~, ~~C-15~~ fixed |
 | RFC 6531 §3.2, §3.7 internationalized domain names: the relay's lookups, local domains, EHLO and the greeting | 9 | 0 | ~~O-17~~, ~~O-18~~, ~~S-35~~, ~~S-36~~, ~~C-16~~ fixed |
 | RFC 8616 SPF, DKIM and DMARC of internationalized domains | 9 | 0 | ~~V-23~~ to ~~V-25~~ fixed |
-| Interop: swaks, smtplib, openssl s_client, smtp-sink, Postfix | 27 | 0 | ~~S-11~~, ~~C-2~~, ~~C-4~~, ~~O-3~~, ~~O-14~~ fixed |
+| Interop: swaks, smtplib, openssl s_client, smtp-sink, Postfix; GnuPG, and the test suite of OpenSPF | 57 | 1 | ~~S-11~~, ~~C-2~~, ~~C-4~~, ~~O-3~~, ~~O-14~~ fixed |
 | RFC 4954 §4 to §6 SMTP AUTH in detail: the length of a response (RFC 4616 §2), base64, the end of an exchange, temporary failures, AUTH=<> to a smart host, the clients' initial response and challenges | 20 | 0 | ~~S-37~~ to ~~S-40~~, ~~O-19~~, ~~O-20~~, ~~C-17~~, ~~C-18~~ fixed |
 | RFC 5321 §3.8 a server that shuts down, §3.1, §5.1, RFC 7504 §3 a next hop that refuses the session; RFC 3461 §4.5, RFC 1870 §6 parameters given twice | 15 | 0 | ~~S-41~~, ~~S-42~~, ~~O-21~~, ~~O-22~~ fixed |
 | RFC 8689 REQUIRETLS: the MX hosts a message that requires TLS goes to, 5.7.30 and 5.7.10, its bounces, "TLS-Required: No", the submission client | 18 | 0 | ~~O-23~~ to ~~O-27~~, ~~D-14~~, ~~D-15~~, ~~C-19~~ fixed |
@@ -1207,7 +1256,21 @@ vectors, and the four Linux tools.
 | RFC 2046 §5.1.2, RFC 5321 §7.8, RFC 9580 §13.14 nesting: 2000 multiparts in each other, read and stored by a server that answers requests for a receipt, layers of compression around a signature; guards - a few levels | 7 | 0 | ~~[E-84](FINDINGS.md#e-84)~~ fixed |
 | RFC 5322 §3.2.2, §3.3 a Date of 600000 opening parentheses; guards - a comment behind the zone, a nested one, none | 4 | 0 | ~~[E-85](FINDINGS.md#e-85)~~ fixed |
 | RFC 5322 §2.1, §4, §4.2, Appendix A.6.3 a folded field with a line of white space alone; guards - in the header of a part, at the begin of the body | 3 | 0 | ~~[E-86](FINDINGS.md#e-86)~~ fixed |
-| **Total** | **2918** | **0** | |
+| RFC 5321 §3.8, §4.1.1.1, §4.1.1.5, RFC 3207 §4.2, RFC 4616 §2, RFC 8314 §4.3 the session: RSET before EHLO and behind STARTTLS, a BDAT chunk that arrives slowly, user names that SASLprep makes the same, the tls clause; guards - MAIL before EHLO, RSET behind it, DATA that arrives slowly, a chunk that stops, a name as it is stored, cleartext | 16 | 7 | [S-101](FINDINGS.md#s-101), [S-102](FINDINGS.md#s-102), [S-103](FINDINGS.md#s-103), [S-104](FINDINGS.md#s-104) |
+| RFC 7208 §5.3, §5.4, §5.6, §7.1 a domain-spec with "/" in it, beside a prefix length; guards - prefix lengths, good and bad; the two tests of the OpenSPF suite are in the row of the interop tests | 8 | 4 | [V-54](FINDINGS.md#v-54) |
+| RFC 9989 §4.7, §4.10.1, §5.3.1, RFC 6376 §3.2, RFC 5322 §3.4.1 the author domain: with "_", "-" and "!" below a domain of p=reject, a record with a tag twice; guards - a host name below it, a domain without a policy, a record with every tag once | 9 | 6 | [V-55](FINDINGS.md#v-55), [V-57](FINDINGS.md#v-57) |
+| RFC 8601 §2.7.1, §5, RFC 6008 §4 Authentication-Results: two signatures of one message, forged fields of this server that are not well-formed; guards - one signature, a field of another server, one whose name only begins the same | 9 | 6 | [S-105](FINDINGS.md#s-105), [V-56](FINDINGS.md#v-56) |
+| RFC 8058 §3.1, §4, RFC 6376 §5.4.1 the header fields of a signature without a configured list: List-Unsubscribe and List-Unsubscribe-Post, Reply-To, Cc, In-Reply-To, References, List-Id; guard - From and Subject are covered, Received is not | 7 | 6 | [V-58](FINDINGS.md#v-58) |
+| RFC 6531 §3.1 a parameter behind SMTPUTF8 in the reply to EHLO; guard - another keyword that begins the same | 2 | 1 | [C-37](FINDINGS.md#c-37) |
+| RFC 5321 §3.3, §4.2.1, §6.1, RFC 3464 §2.3.3, §2.3.4, RFC 3463 §3.1 recipients refused and the message with them: for good, for now, each in its own way; 250 to DATA; guards - both refused alike, one recipient alone, the status of a refusal | 9 | 5 | [O-52](FINDINGS.md#o-52), [D-28](FINDINGS.md#d-28) |
+| RFC 6698 §2.1.1, RFC 5280 §4.2.1.12 DANE-TA and the extended key usage: a certificate for TLS clients, for code signing; guards - none named, anyExtendedKeyUsage | 4 | 2 | [N-13](FINDINGS.md#n-13) |
+| RFC 5322 §3.2.2, §4.3, §4.4, RFC 2231 §3, RFC 2183 §2.8 the obsolete and the rare: dates without white space, read and submitted, white space behind a route, sections of a parameter without the first, a comment between two words; guards - each in its usual form | 25 | 12 | [E-87](FINDINGS.md#e-87), [E-88](FINDINGS.md#e-88), [E-89](FINDINGS.md#e-89), [E-90](FINDINGS.md#e-90) |
+| RFC 2046 §5.2.1, RFC 2045 §6.4, RFC 2047 §2 what is written: a message attached as a file, the line of an encoded word with the comma behind it; guards - files of other types, one mailbox alone | 5 | 2 | [E-91](FINDINGS.md#e-91), [E-92](FINDINGS.md#e-92) |
+| RFC 2046 §4.1.2, RFC 2049 §2 charsets by their registered names: Windows-31J, CP936, windows-936, ISO-8859-6-E, -6-I and -8-E; guards - the same by other names | 10 | 6 | [E-93](FINDINGS.md#e-93) |
+| RFC 3156 §4, §5, RFC 9580 §5.2.1, §5.2.3.35 OpenPGP: multiparts of other protocols, signatures of eight other types under a message and in an encryption, the fingerprint of the key; guards - both types of a document, the Key ID, a signature that names its key by the fingerprint alone; the 28 tests with GnuPG are in the row of the interop tests | 18 | 12 | [G-23](FINDINGS.md#g-23), [G-24](FINDINGS.md#g-24), [G-25](FINDINGS.md#g-25) |
+| RFC 8460 §4.4, RFC 9990 Appendix A the totals of a report that arrived: counts whose sum is above 2^63; guard - counts that are added | 3 | 2 | [I-13](FINDINGS.md#i-13) |
+| RFC 6376 §3.2, §3.5, §6.1.1, §6.1.2, RFC 8617 §4.1.2, §4.1.3, RFC 2047 §4.1, §6.3, RFC 4648 §3.5 the corpora of others: tag-lists with an empty tag, one without "=" and a name that is none, in signatures, key records and ARC sets, i= in dkim-quoted-printable, an AMS over an ARC-Seal, base64 with pad bits; guards - unknown tags, a semicolon at the end, another domain in i=, an AMS over an AAR, base64 without padding | 33 | 19 | [V-59](FINDINGS.md#v-59), [V-60](FINDINGS.md#v-60), [A-22](FINDINGS.md#a-22), [A-23](FINDINGS.md#a-23), [E-94](FINDINGS.md#e-94) |
+| **Total** | **3106** | **90** | |
 
 ## External test partners
 
@@ -1223,6 +1286,8 @@ one can tell us that the others cannot.
 | **OpenSSL `s_client -starttls smtp`** | client → Hermod | the STARTTLS reference most TLS scanners build on; TLS 1.2/1.3 accepted, 1.1 refused |
 | **Postfix `smtp-sink`** | Hermod client → server | a server whose quirks are switches: `-e` (no ESMTP), `-8` (no 8BITMIME), `-Q DATA` (421 mid-transaction), message dumps |
 | **Postfix `smtpd` and `smtp`** | both | a private instance per test (`postfix -c`, its own `main.cf`, queue and log): Postfix delivering to Hermod as next hop - plain, two recipients, SMTPUTF8, enforced STARTTLS - and Hermod's outbound client relaying through a strict Postfix (no bare LFs, FQDN HELO, RFC 821 envelopes) to smtp-sink, whose dump shows the DSN parameters as forwarded |
+| **GnuPG** | both | OpenPGP in PGP/MIME (RFC 3156, RFC 9580): what Hermod signs and encrypts GnuPG verifies and decrypts, and the other way round, with RSA, Ed25519, NIST P-256 and Brainpool keys |
+| **The OpenSPF test suite** | → Hermod's SPF check | 203 cases of RFC 7208 with their zones and expected results, read from the Debian package python3-spf |
 
 ### Recommended next, by value
 

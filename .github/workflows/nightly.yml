@@ -37,7 +37,8 @@ jobs:
           echo 'postfix postfix/main_mailer_type select No configuration' | debconf-set-selections
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             swaks libnet-ssleay-perl libio-socket-ssl-perl libauthen-sasl-perl \
-            openssl python3 postfix procps iproute2
+            openssl python3 python3-yaml python3-spf gnupg \
+            postfix procps iproute2
 
       - uses: actions/checkout@v7
         with:
