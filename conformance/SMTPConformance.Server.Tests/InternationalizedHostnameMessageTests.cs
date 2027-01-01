@@ -5,7 +5,6 @@ using NUnit.Framework;
 using org.GraphDefined.Vanaheimr.Hermod.DNS;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -64,7 +63,6 @@ namespace SMTPConformance.Server.Tests
 
         [Test(Description = "RFC 5322 §3.6.4: \"it is RECOMMENDED that the right-hand side contain some domain identifier (either of the host itself or otherwise)\" - the Message-ID the server adds to a message submitted without SMTPUTF8 has the server's name in A-labels, not a name that is none, \"mx.b?cher.test\"")]
         [Property("Finding", "S-98")]
-        [Category(TestCategories.KnownIssue)]
         public async Task A_Message_ID_the_server_adds_has_its_A_labels()
         {
 
@@ -76,7 +74,6 @@ namespace SMTPConformance.Server.Tests
 
         [Test(Description = "RFC 5322 §3.6.4, RFC 6532 §3.3: \"it is RECOMMENDED that the right-hand side contain some domain identifier\" - the Message-ID the server adds to a message submitted with SMTPUTF8 has the server's name, in A-labels or, as such a message may, in U-labels")]
         [Property("Finding", "S-98")]
-        [Category(TestCategories.KnownIssue)]
         public async Task A_Message_ID_the_server_adds_in_an_SMTPUTF8_transaction_has_its_name()
         {
 
@@ -97,7 +94,6 @@ namespace SMTPConformance.Server.Tests
         [TestCase("Authentication-Results")]
         [Description("RFC 5322 §2.2: \"A field body may be composed of printable US-ASCII characters\"; RFC 6531 §3.2: an \"internationalized email address\", or a message with \"internationalized mail headers\", goes to no server without SMTPUTF8; RFC 5965 §7.1, of the feedback part: \"\"7bit\" encoding is sufficient and MUST be used\" - the failure report on a message in ASCII names the server by its A-labels")]
         [Property("Finding", "R-25")]
-        [Category(TestCategories.KnownIssue)]
         public async Task A_failure_report_names_its_server_in_A_labels(String Where)
         {
 

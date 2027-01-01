@@ -14,13 +14,14 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2026-12-31, Hermod `7ea32535`):** 2269 tests, 2247 pass, 22 fail. A hundred
+**State (2027-01-01, Hermod `f9e65e71`):** 2269 tests, **all pass**. A hundred
 and ninth round asked what a server whose own name is configured in U-labels writes into the messages it
 makes or signs - 38 tests, 5 findings: its bounces ([D-27](FINDINGS.md#d-27)), its DMARC reports
 ([R-25](FINDINGS.md#r-25)), its TLS reports ([T-19](FINDINGS.md#t-19)) and, with the signing domain or the
 selector in U-labels, every message it signs ([O-51](FINDINGS.md#o-51)) had header fields in UTF-8, and
 went to no server that does not offer SMTPUTF8; the Message-ID it adds to a submission was at a name that is
-none ([S-98](FINDINGS.md#s-98)). The hundred and eighth round asked what a message writes into the DMARC reports on it - 18 tests, 4 findings: a control
+none ([S-98](FINDINGS.md#s-98)). Fixed in
+[#590](https://github.com/Vanaheimr/Hermod/pull/590). The hundred and eighth round asked what a message writes into the DMARC reports on it - 18 tests, 4 findings: a control
 character in a DKIM signature, which anybody can write, took the domain's aggregate report of the whole
 period with it ([R-21](FINDINGS.md#r-21)); a failure report on a message with a header line of more than 998
 octets ([R-23](FINDINGS.md#r-23)), or with 8-bit header fields ([R-22](FINDINGS.md#r-22)), was one the relay
@@ -1011,8 +1012,8 @@ vectors, and the four Linux tools.
 | RFC 5321 §6.1: an entry of the queue is changed while somebody reads it (failed on Windows only); a guard - nobody reads it | 3 | 0 | ~~S-97~~ fixed |
 | RFC 8460 §3, §4.3.1, §4.4, §5.3, RFC 8461 §6: the sessions a TLS report counts - the one a report went by, a next hop without STARTTLS, an enforce policy that names no MX host -, the mx-host of a policy, the DKIM signature of the report; guards - a message that is no report, a failed handshake, the receiving-mx-hostname | 14 | 0 | ~~T-14 to T-18~~ fixed |
 | RFC 7489 §7.2.1, §7.3, RFC 6591 §3.1, RFC 2045 §6.2, RFC 5965 §7.1, RFC 5322 §2.1.1: what the reported message writes into a DMARC report - a character XML has no place for in d= or s=, 8-bit header fields, a header line of more than 998 octets, a header in ISO 8859-1 -, and whether the failure report arrives; guards - XML's own markup, a U-label, a header line of 998 octets, a header in US-ASCII and in UTF-8 | 18 | 0 | ~~R-21 to R-24~~ fixed |
-| RFC 5322 §2.2, §3.6.4, RFC 6531 §3.2, RFC 6376 §3.5, RFC 8616 §5, RFC 8460 §5.1: a server or relay whose own name is configured in U-labels - its bounces, DMARC reports, TLS reports and DKIM signatures name it in A-labels, and arrive at a server without SMTPUTF8; the Message-ID it adds to a submission; guards - the name configured in A-labels, the signature of an internationalized message | 38 | 22 | S-98, O-51, D-27, R-25, T-19 |
-| **Total** | **2269** | **22** | |
+| RFC 5322 §2.2, §3.6.4, RFC 6531 §3.2, RFC 6376 §3.5, RFC 8616 §5, RFC 8460 §5.1: a server or relay whose own name is configured in U-labels - its bounces, DMARC reports, TLS reports and DKIM signatures name it in A-labels, and arrive at a server without SMTPUTF8; the Message-ID it adds to a submission; guards - the name configured in A-labels, the signature of an internationalized message | 38 | 0 | ~~S-98, O-51, D-27, R-25, T-19~~ fixed |
+| **Total** | **2269** | **0** | |
 
 ## External test partners
 

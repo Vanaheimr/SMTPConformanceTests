@@ -4,7 +4,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 
 namespace SMTPConformance.Server.Tests
@@ -32,11 +31,11 @@ namespace SMTPConformance.Server.Tests
 
         }
 
-        [TestCase("MAIL FROM",  "mx.bücher.test",        Category = TestCategories.KnownIssue)]
-        [TestCase("From",       "mx.bücher.test",        Category = TestCategories.KnownIssue)]
-        [TestCase("Subject",    "mx.bücher.test",        Category = TestCategories.KnownIssue)]
-        [TestCase("Message-ID", "mx.bücher.test",        Category = TestCategories.KnownIssue)]
-        [TestCase("filename",   "mx.bücher.test",        Category = TestCategories.KnownIssue)]
+        [TestCase("MAIL FROM",  "mx.bücher.test")]
+        [TestCase("From",       "mx.bücher.test")]
+        [TestCase("Subject",    "mx.bücher.test")]
+        [TestCase("Message-ID", "mx.bücher.test")]
+        [TestCase("filename",   "mx.bücher.test")]
         [TestCase("MAIL FROM",  "mx.xn--bcher-kva.test")]
         [TestCase("From",       "mx.xn--bcher-kva.test")]
         [TestCase("Subject",    "mx.xn--bcher-kva.test")]

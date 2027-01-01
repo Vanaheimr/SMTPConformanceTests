@@ -4,7 +4,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 
 namespace SMTPConformance.Client.Tests
@@ -26,7 +25,7 @@ namespace SMTPConformance.Client.Tests
 
         #region D-27: a bounce of a relay named in U-labels
 
-        [TestCase(OwnNameInULabels, Category = TestCategories.KnownIssue)]
+        [TestCase(OwnNameInULabels)]
         [TestCase(OwnNameInALabels)]
         [Description("RFC 5321 §6.1: \"If there is a delivery failure after acceptance of a message, the receiver-SMTP MUST formulate and mail a notification message\" - for a sender and a message in ASCII, whose server does not offer SMTPUTF8, one that arrives there, whichever way the relay's name is written in its configuration")]
         [Property("Finding", "D-27")]
@@ -43,9 +42,9 @@ namespace SMTPConformance.Client.Tests
         }
 
 
-        [TestCase("From",          OwnNameInULabels, Category = TestCategories.KnownIssue)]
-        [TestCase("Message-ID",    OwnNameInULabels, Category = TestCategories.KnownIssue)]
-        [TestCase("Reporting-MTA", OwnNameInULabels, Category = TestCategories.KnownIssue)]
+        [TestCase("From",          OwnNameInULabels)]
+        [TestCase("Message-ID",    OwnNameInULabels)]
+        [TestCase("Reporting-MTA", OwnNameInULabels)]
         [TestCase("From",          OwnNameInALabels)]
         [TestCase("Message-ID",    OwnNameInALabels)]
         [TestCase("Reporting-MTA", OwnNameInALabels)]
@@ -79,8 +78,8 @@ namespace SMTPConformance.Client.Tests
             => new() { [$"{Selector}._domainkey.{SigningDomainInALabels}"] = Key.Record };
 
 
-        [TestCase(SigningDomainInULabels, "rsa",       "rsa",               Category = TestCategories.KnownIssue)]
-        [TestCase(SigningDomainInALabels, "schlüssel", "xn--schlssel-95a",  Category = TestCategories.KnownIssue)]
+        [TestCase(SigningDomainInULabels, "rsa",       "rsa")]
+        [TestCase(SigningDomainInALabels, "schlüssel", "xn--schlssel-95a")]
         [TestCase(SigningDomainInALabels, "rsa",       "rsa")]
         [Description("RFC 6376 §3.5, of d=: \"Internationalized domain names MUST be encoded as A-labels\", and of s=: \"Internationalized selector names MUST be encoded as A-labels\"; RFC 8616 §5: \"This rule is relaxed only for internationalized message header fields\" - the signature of a message in ASCII names its domain and its selector so, and holds")]
         [Property("Finding", "O-51")]
@@ -100,7 +99,7 @@ namespace SMTPConformance.Client.Tests
         }
 
 
-        [TestCase(SigningDomainInULabels, Category = TestCategories.KnownIssue)]
+        [TestCase(SigningDomainInULabels)]
         [TestCase(SigningDomainInALabels)]
         [Description("RFC 6531 §3.2: a client \"MUST NOT transmit a mail message containing internationalized mail headers\" to a server that does not offer SMTPUTF8 - the relay's own signature does not make one of a message in ASCII, which goes to that server signed")]
         [Property("Finding", "O-51")]

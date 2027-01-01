@@ -4,7 +4,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 
 namespace SMTPConformance.Client.Tests
@@ -31,10 +30,10 @@ namespace SMTPConformance.Client.Tests
 
         }
 
-        [TestCase("filename",             "relais.bücher.test",        Category = TestCategories.KnownIssue)]
-        [TestCase("TLS-Report-Submitter", "relais.bücher.test",        Category = TestCategories.KnownIssue)]
-        [TestCase("Subject",              "relais.bücher.test",        Category = TestCategories.KnownIssue)]
-        [TestCase("Message-ID",           "relais.bücher.test",        Category = TestCategories.KnownIssue)]
+        [TestCase("filename",             "relais.bücher.test")]
+        [TestCase("TLS-Report-Submitter", "relais.bücher.test")]
+        [TestCase("Subject",              "relais.bücher.test")]
+        [TestCase("Message-ID",           "relais.bücher.test")]
         [TestCase("filename",             "relais.xn--bcher-kva.test")]
         [TestCase("TLS-Report-Submitter", "relais.xn--bcher-kva.test")]
         [TestCase("Subject",              "relais.xn--bcher-kva.test")]

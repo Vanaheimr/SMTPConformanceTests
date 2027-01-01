@@ -8,9 +8,9 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `7ea32535`**
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `f9e65e71`**
 (Styx `a47587d9`, MetrologicalCBOR.NET `b04572d8`, TOTP.NET `e19a7f1c`), which closes every finding of all
-hundred and eight rounds and of the follow-up E-14 to E-16. The second round (S-18 and on,
+hundred and nine rounds and of the follow-up E-14 to E-16. The second round (S-18 and on,
 C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -382,13 +382,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [O-51](#o-51) | medium | DKIM | With a signing domain or a selector configured in U-labels, every message the relay signs has them in its signature - and goes to no server without SMTPUTF8 | 3 |
-| [D-27](#d-27) | medium | DSN | The bounces of a relay named in U-labels are internationalized messages: a sender whose server does not offer SMTPUTF8 gets none | 4 |
-| [R-25](#r-25) | medium | DMARC reports | The DMARC reports of a server named in U-labels are internationalized messages, sent from an internationalized address | 9 |
-| [T-19](#t-19) | low | TLS reports | A TLS report names a sending MTA configured in U-labels by them: in its filename, its Subject, TLS-Report-Submitter and Message-ID | 4 |
-| [S-98](#s-98) | low | submission | The Message-ID a server named in U-labels adds to a submission has a "?" for each letter that is not ASCII | 2 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -500,6 +494,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [S-95](#s-95) | low | relay queue | A message for a domain with a name of 180 octets or more could not be queued: 451 at every try | 4 | [Vanaheimr/Hermod#552](https://github.com/Vanaheimr/Hermod/pull/552) |
 | [S-96](#s-96) | low | server | A client that asked for TLS and did not go on with the handshake was waited for without end: the session timeout did not hold | 5 | [Vanaheimr/Hermod#567](https://github.com/Vanaheimr/Hermod/pull/567) |
 | [S-97](#s-97) | medium | relay queue | On Windows, an entry of the queue could not be changed while somebody read it: what became of the message was not noted | 3 | [Vanaheimr/Hermod#579](https://github.com/Vanaheimr/Hermod/pull/579) |
+| [S-98](#s-98) | low | submission | The Message-ID a server named in U-labels adds to a submission has a "?" for each letter that is not ASCII | 2 | [Vanaheimr/Hermod#590](https://github.com/Vanaheimr/Hermod/pull/590) |
 | [C-10](#c-10) | low | client | PIPELINING and CHUNKING were never used | 2 | [Vanaheimr/Hermod#127](https://github.com/Vanaheimr/Hermod/pull/127) |
 | [O-1](#o-1) | **high** | outbound | Every reply but EHLO's was read as one line: a multi-line reply shifted all that followed | 5 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
 | [O-2](#o-2) | **high** | outbound | A recipient the next hop refused disappeared: no bounce, no retry | 2 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
@@ -551,6 +546,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [O-48](#o-48) | medium | relay queue | A message whose attempt ended while the disk was full was never tried again, nor bounced, until the relay was started anew | 5 | [Vanaheimr/Hermod#579](https://github.com/Vanaheimr/Hermod/pull/579) |
 | [O-49](#o-49) | medium | relay queue | One failure of the queue at a retry check ended the retries of every message | 4 | [Vanaheimr/Hermod#579](https://github.com/Vanaheimr/Hermod/pull/579) |
 | [O-50](#o-50) | low | relay queue | A message that had arrived was sent again when the relay could not note that at its first try | 3 | [Vanaheimr/Hermod#579](https://github.com/Vanaheimr/Hermod/pull/579) |
+| [O-51](#o-51) | medium | DKIM | With a signing domain or a selector configured in U-labels, every message the relay signs has them in its signature - and goes to no server without SMTPUTF8 | 3 | [Vanaheimr/Hermod#590](https://github.com/Vanaheimr/Hermod/pull/590) |
 | [C-11](#c-11) | low | client | One refused recipient stopped the message for all | 1 | [Vanaheimr/Hermod#131](https://github.com/Vanaheimr/Hermod/pull/131) |
 | [C-12](#c-12) | medium | SCRAM client | A 235 without the server-final-message was taken as success: the server never proved it knows the password | 1 | [Vanaheimr/Hermod#284](https://github.com/Vanaheimr/Hermod/pull/284) |
 | [C-13](#c-13) | low | SCRAM client | The client did not normalize the password (SASLprep) | 1 | [Vanaheimr/Hermod#284](https://github.com/Vanaheimr/Hermod/pull/284) |
@@ -601,6 +597,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [D-24](#d-24) | low | DSN | What the relay found out itself - no 8BITMIME, no STARTTLS, a certificate it does not trust - was reported as an SMTP reply of the next hop, named in Remote-MTA; once of one it had never connected to | 14 | [Vanaheimr/Hermod#545](https://github.com/Vanaheimr/Hermod/pull/545) |
 | [D-25](#d-25) | low | DSN | A reply of several lines to the connection, EHLO or AUTH was put on one line in Diagnostic-Code, its reply codes after the first left out | 5 | [Vanaheimr/Hermod#545](https://github.com/Vanaheimr/Hermod/pull/545) |
 | [D-26](#d-26) | medium | DSN | A bounce, or a "relayed" or "delivered" DSN, was never written when the relay crashed or was stopped right after the attempt: the message counted as done before its report was queued | 11 | [Vanaheimr/Hermod#548](https://github.com/Vanaheimr/Hermod/pull/548) |
+| [D-27](#d-27) | medium | DSN | The bounces of a relay named in U-labels are internationalized messages: a sender whose server does not offer SMTPUTF8 gets none | 4 | [Vanaheimr/Hermod#590](https://github.com/Vanaheimr/Hermod/pull/590) |
 | [M-1](#m-1) | **high** | MTA-STS | `*.example.com` matched `example.com` and `foo.bar.example.com` | 7 | [Vanaheimr/Hermod#135](https://github.com/Vanaheimr/Hermod/pull/135) |
 | [M-2](#m-2) | medium | MTA-STS | Any TXT record containing "v=STSv1" announced a policy | 7 | [Vanaheimr/Hermod#135](https://github.com/Vanaheimr/Hermod/pull/135) |
 | [M-3](#m-3) | medium | MTA-STS | A policy needed only a mode; enforce without mx allowed every MX | 8 | [Vanaheimr/Hermod#135](https://github.com/Vanaheimr/Hermod/pull/135) |
@@ -655,6 +652,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [R-22](#r-22) | low | DMARC reports | A failure report on a message with 8-bit header fields, or a U-label in its signature, was 8-bit data labelled 7bit - and lost at a server without 8BITMIME | 6 | [Vanaheimr/Hermod#587](https://github.com/Vanaheimr/Hermod/pull/587) |
 | [R-23](#r-23) | medium | DMARC reports | A failure report on a message with a header line of more than 998 octets had that line as well - and was lost at a server without BINARYMIME | 3 | [Vanaheimr/Hermod#587](https://github.com/Vanaheimr/Hermod/pull/587) |
 | [R-24](#r-24) | low | DMARC reports | The header in a failure report was not a copy: octets that are not UTF-8 were U+FFFD | 2 | [Vanaheimr/Hermod#587](https://github.com/Vanaheimr/Hermod/pull/587) |
+| [R-25](#r-25) | medium | DMARC reports | The DMARC reports of a server named in U-labels are internationalized messages, sent from an internationalized address | 9 | [Vanaheimr/Hermod#590](https://github.com/Vanaheimr/Hermod/pull/590) |
 | [T-1](#t-1) | medium | TLS-RPT | Two records, a record not beginning with `v=TLSRPTv1;`, or `v=tlsrptv1` still named destinations | 3 | [Vanaheimr/Hermod#262](https://github.com/Vanaheimr/Hermod/pull/262) |
 | [T-2](#t-2) | low | TLS-RPT | No policy-string in the JSON | 1 | [Vanaheimr/Hermod#262](https://github.com/Vanaheimr/Hermod/pull/262) |
 | [T-3](#t-3) | medium | TLS-RPT | Under an MTA-STS policy in testing mode, a certificate that failed the policy was reported as a success | 1 | [Vanaheimr/Hermod#262](https://github.com/Vanaheimr/Hermod/pull/262) |
@@ -673,6 +671,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [T-16](#t-16) | low | TLS-RPT | The mx-host of an MTA-STS policy was the hosts connected to, not the patterns of the policy | 3 | [Vanaheimr/Hermod#585](https://github.com/Vanaheimr/Hermod/pull/585) |
 | [T-17](#t-17) | medium | TLS-RPT | A domain whose enforce policy named none of its MX hosts got no mail, and its TLS report did not say so | 2 | [Vanaheimr/Hermod#585](https://github.com/Vanaheimr/Hermod/pull/585) |
 | [T-18](#t-18) | medium | TLS-RPT | Without a policy, a next hop that offered no STARTTLS, or refused it, was in no TLS report | 3 | [Vanaheimr/Hermod#585](https://github.com/Vanaheimr/Hermod/pull/585) |
+| [T-19](#t-19) | low | TLS reports | A TLS report names a sending MTA configured in U-labels by them: in its filename, its Subject, TLS-Report-Submitter and Message-ID | 4 | [Vanaheimr/Hermod#590](https://github.com/Vanaheimr/Hermod/pull/590) |
 | [Q-1](#q-1) | low | MT-PRIORITY | `+3`, `-0`, `05` were taken | 3 | [Vanaheimr/Hermod#263](https://github.com/Vanaheimr/Hermod/pull/263) |
 | [Q-2](#q-2) | low | MT-PRIORITY | MT-PRIORITY twice was taken | 1 | [Vanaheimr/Hermod#263](https://github.com/Vanaheimr/Hermod/pull/263) |
 | [Q-3](#q-3) | medium | MT-PRIORITY | A client nobody vouched for raised its own priority | 1 | [Vanaheimr/Hermod#263](https://github.com/Vanaheimr/Hermod/pull/263) |
@@ -816,7 +815,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 
-The 1191 tests for these are part of the merge gate now; the observations the first
+The 1213 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -2767,7 +2766,8 @@ Fixed: the queue reads under the same lock it writes under. When another program
 change is tried again for about half a second.
 
 ### S-98
-**Open.** **The Message-ID a server named in U-labels adds is at a name that is none**
+**Closed** in [Vanaheimr/Hermod#590](https://github.com/Vanaheimr/Hermod/pull/590) (`22a63976`).
+**The Message-ID a server named in U-labels adds is at a name that is none**
 (`SMTPSession.cs:1639`: `config.Hostname` as it is; `:1649`: written with `Encoding.ASCII`, which has a "?"
 for every other character). RFC 5322 §3.6.4: "it is RECOMMENDED that the right-hand side contain some domain
 identifier (either of the host itself or otherwise) such that the generator of the message identifier can
@@ -2775,6 +2775,8 @@ guarantee the uniqueness of the left-hand side within the scope of that domain" 
 left-hand side is a UUID. But `<...@mx.b?cher.test>` is at no domain at all, let alone the server's, in a
 transaction with SMTPUTF8 as in one without. Tests: `A_Message_ID_the_server_adds_has_its_A_labels`,
 `A_Message_ID_the_server_adds_in_an_SMTPUTF8_transaction_has_its_name`.
+
+Fixed: the Message-ID has the name the server uses in its trace fields, in A-labels.
 
 ---
 
@@ -4227,7 +4229,8 @@ Fixed: a failure to write is not taken for one of the attempt. As O-48: `Deliver
 the message is not sent again.
 
 ### O-51
-**Open.** **The relay's DKIM signature has the domain and the selector as they are configured**
+**Closed** in [Vanaheimr/Hermod#590](https://github.com/Vanaheimr/Hermod/pull/590) (`22a63976`).
+**The relay's DKIM signature has the domain and the selector as they are configured**
 (`DNSVerifications/DkimSigner.cs:196`, `:197`: `d=` and `s=`). RFC 6376 §3.5, of d=: "Internationalized
 domain names MUST be encoded as A-labels", and of s=: "Internationalized selector names MUST be encoded as
 A-labels"; RFC 8616 §5: "This rule is relaxed only for internationalized message header fields". The
@@ -4240,6 +4243,10 @@ verifier that knows RFC 6376 only finds no key. Tests:
 `A_signed_message_reaches_a_server_without_SMTPUTF8`, one case. Guards: the other case of each - domain and
 selector configured in A-labels -, and `The_signature_of_an_internationalized_message_holds`, where RFC 8616
 §5 has U-labels as a SHOULD and A-labels "remain valid".
+
+Fixed: `DkimSigner` writes `d=` and `s=` in A-labels, in an internationalized message as well: RFC 8616 §5 has
+U-labels there as a SHOULD, but a verifier that knows RFC 6376 only finds no key by them. Whether a message has
+a signature of its domain already is asked without regard to the form of either name.
 
 ---
 
@@ -4674,7 +4681,8 @@ report. §6.1 prefers that to losing one; a queue entry that says which recipien
 neither.
 
 ### D-27
-**Open.** **A bounce of a relay named in U-labels is an internationalized message**
+**Closed** in [Vanaheimr/Hermod#590](https://github.com/Vanaheimr/Hermod/pull/590) (`22a63976`).
+**A bounce of a relay named in U-labels is an internationalized message**
 (`DsnGenerator.cs:206`, `:210`, `:301`: From, Message-ID and Reporting-MTA have `_config.Hostname` as it is).
 RFC 5321 §6.1: "If there is a delivery failure after acceptance of a message, the receiver-SMTP MUST
 formulate and mail a notification message". RFC 6531 §3.2: to a server that does not offer SMTPUTF8, the
@@ -4686,6 +4694,8 @@ does not learn that it did not arrive. The status part is message/global-deliver
 and O-18 were the same name in the greeting and in EHLO. Tests:
 `A_bounce_arrives_at_a_server_without_SMTPUTF8`, one case, `A_bounce_names_the_relay_in_A_labels`, three
 cases. Guards: the other cases of both - the relay named in A-labels.
+
+Fixed: `DsnGenerator` has the relay's name in A-labels, and the next hop's in Remote-MTA and in the text too.
 
 ---
 
@@ -6541,7 +6551,8 @@ The hundred and ninth round asks for the failure report over the wire
 options `SMTPServer` sets from its `Hostname` (`DmarcReportTests.OwnName.cs`).
 
 ### R-25
-**Open.** **The DMARC reports of a server named in U-labels are internationalized messages**
+**Closed** in [Vanaheimr/Hermod#590](https://github.com/Vanaheimr/Hermod/pull/590) (`22a63976`).
+**The DMARC reports of a server named in U-labels are internationalized messages**
 (`SMTPServer.cs:149` to `:163`: address and domain of the reports are made of `ServerConfig.Hostname` as it
 is, when no `DmarcReportEmail` is set; `Reporting/DmarcReportService.cs:212`, `:222`, `:228`, `:232`, `:235`:
 MAIL FROM, filename, From, Subject and Message-ID have them). RFC 6531 §3.2: to a server that does not offer
@@ -6553,6 +6564,10 @@ report names the server `mx.b\x{FC}cher.test` (`SMTPSession.cs:1733`): the feedb
 R-22, but that is no domain name. Tests: `An_aggregate_report_names_its_server_in_A_labels`, five cases,
 `A_failure_report_names_its_server_in_A_labels`, four cases. Guards: the five other cases of the first one -
 the server named in A-labels.
+
+Fixed: both report services have their sender's address and domain in A-labels, and a name beside the address
+that is not ASCII in encoded words (`ReportSender`); the Authentication-Results of the failure report has the
+name the server uses in its trace fields.
 
 ## TLS reporting
 
@@ -6863,13 +6878,16 @@ Fixed: `starttls-not-supported` is recorded with a policy or without. Not with `
 relay does not try TLS.
 
 ### T-19
-**Open.** **A TLS report names its sender in U-labels** (`Reporting/TlsRptReportService.cs:156`, `:165`, `:168`,
+**Closed** in [Vanaheimr/Hermod#590](https://github.com/Vanaheimr/Hermod/pull/590) (`22a63976`).
+**A TLS report names its sender in U-labels** (`Reporting/TlsRptReportService.cs:156`, `:165`, `:168`,
 `:170`: `options.ReportingDomain` as it is). RFC 8460 §5.1, of the sender in the filename: "In the case of
 Internationalized Domain Names [RFC5891], the domain MUST consist of the Punycode-encoded A-labels [RFC3492]
 and not the U-labels" - the filename itself is RECOMMENDED. The Subject, TLS-Report-Submitter and the
 Message-ID in U-labels make an internationalized message of the report: a server without SMTPUTF8 does not
 get it (D-27). The policy domain is in A-labels already. Test: `A_report_names_its_sender_in_A_labels`, four
 cases. Guards: its four other cases - the sender configured in A-labels.
+
+Fixed: with R-25, in `ReportSender`.
 
 ## Priorities and limits
 
