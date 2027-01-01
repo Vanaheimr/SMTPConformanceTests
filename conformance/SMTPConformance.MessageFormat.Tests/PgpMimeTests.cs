@@ -28,7 +28,7 @@ namespace SMTPConformance.MessageFormat.Tests
     /// ciphertexts opened and sealed with BouncyCastle directly, not through Hermod's OpenPGP class.
     /// </summary>
     [TestFixture]
-    public sealed class PgpMimeTests
+    public sealed partial class PgpMimeTests
     {
 
         #region Keys

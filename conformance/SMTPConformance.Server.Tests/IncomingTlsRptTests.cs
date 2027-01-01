@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 
 using NUnit.Framework;
 
+using org.GraphDefined.Vanaheimr.Hermod.DNS;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP.Server;
 
@@ -21,7 +22,8 @@ namespace SMTPConformance.Server.Tests
     /// report-type="tlsrpt", application/tlsrpt+gzip or +json), its MIME (RFC 2045, RFC 2046,
     /// RFC 2049) and the JSON of §4.4. Sent over the wire to the MTA port; what was read shows
     /// in the server's log - "TLS-RPT report ingested from ..." with the counts - and the
-    /// reports it keeps. Hostile input too: a gzip bomb, deep JSON, broken gzip.
+    /// reports it keeps. The reports are signed, as §3 requires it, by the suite's own signer;
+    /// one that is not is to be ignored. Hostile input too: a gzip bomb, deep JSON, broken gzip.
     /// </summary>
     [TestFixture]
     public sealed class IncomingTlsRptTests : HermodServerTestBase
@@ -32,6 +34,24 @@ namespace SMTPConformance.Server.Tests
 
 
         #region Setup
+
+        private const String Reporter = "mail.sender.example";
+
+        private TestDkimKey reporterKey = null!;
+
+        [OneTimeSetUp]
+        public void PublishTheReportersKey()
+        {
+            reporterKey = new TestDkimKey(Reporter, "tlsrpt");
+            Publish(reporterKey, "v=DKIM1; k=rsa; ");
+        }
+
+        [OneTimeTearDown]
+        public void DisposeTheKey()
+            => reporterKey?.Dispose();
+
+        private void Publish(TestDkimKey Key, String TagsBeforeKey)
+            => Server.Dns.Answer(Key.RecordName, DNSResourceRecordTypes.TXT, Key.Record(TagsBeforeKey));
 
         /// <summary>
         /// The JSON of RFC 8460 §4.4, with the values of the example in Appendix B: one MTA-STS
@@ -119,9 +139,13 @@ namespace SMTPConformance.Server.Tests
         }
 
         /// <summary>
-        /// Send the report mail to tlsrpt@hermod.test; the final reply.
+        /// Send the report mail to tlsrpt@hermod.test, signed by its reporter (RFC 8460 §3); the
+        /// final reply.
         /// </summary>
-        private async Task<(SmtpReply Reply, RawSmtpClient Client)> SendAsync(String Message)
+        private Task<(SmtpReply Reply, RawSmtpClient Client)> SendAsync(String Message)
+            => SendAsIsAsync(reporterKey.Sign(Message));
+
+        private async Task<(SmtpReply Reply, RawSmtpClient Client)> SendAsIsAsync(String Message)
         {
             var client = await Server.ConnectAndEhloAsync("mail.sender.example");
             return (await client.SendMailAsync("tlsrpt@mail.sender.example", "tlsrpt@hermod.test", Message), client);
@@ -317,6 +341,134 @@ namespace SMTPConformance.Server.Tests
             {
                 try { Directory.Delete(directory, recursive: true); } catch { }
             }
+
+        }
+
+        #endregion
+
+        #region I-9: the signature of the reporting domain
+
+        private const String RFC8460_3 = "RFC 8460 §3: \"Reports sent via SMTP MUST contain a valid DomainKeys Identified Mail (DKIM) [RFC6376] signature by the reporting domain. Reports lacking such a signature MUST be ignored by the recipient. DKIM signatures MUST NOT use the \"l=\" attribute to limit the body length used in the signature. This ensures attackers cannot append extraneous or misleading data to a report without breaking the signature.\"";
+
+        [TestCase("none",                       Category = TestCategories.KnownIssue)]
+        [TestCase("of another domain",          Category = TestCategories.KnownIssue)]
+        [TestCase("broken on the way",          Category = TestCategories.KnownIssue)]
+        [TestCase("without a key in the DNS",   Category = TestCategories.KnownIssue)]
+        [TestCase("with l=",                    Category = TestCategories.KnownIssue)]
+        [Description(RFC8460_3 + " - it is mail all the same, and delivered; what is ignored is what it reports")]
+        [Property("Finding", "I-9")]
+        public async Task A_report_without_a_valid_signature_of_the_reporting_domain_is_ignored(String Signature)
+        {
+
+            var organization = Marker();
+            var mail         = Mail(GzipPart(Gzip(Json(organization))));
+            var signed       = mail;
+
+            switch (Signature)
+            {
+
+                case "of another domain":
+                    using (var key = new TestDkimKey("attacker.example", "own"))
+                    {
+                        Publish(key, "v=DKIM1; k=rsa; ");
+                        signed = key.Sign(mail);
+                    }
+                    break;
+
+                case "broken on the way":
+                    signed = reporterKey.Sign(mail).Replace("This is an aggregate TLS report", "This is another TLS report");
+                    break;
+
+                case "without a key in the DNS":
+                    using (var key = new TestDkimKey(Reporter, "unpublished"))
+                        signed = key.Sign(mail);
+                    break;
+
+                case "with l=":
+                    signed = reporterKey.Sign(mail, tags => tags + $"; l={TestDkimKey.RelaxedLength(mail)}");
+                    break;
+
+            }
+
+            var (reply, client)       = await SendAsIsAsync(signed);
+            await using var _client   = client;
+            var ingested              = await IngestedAsync(organization, TimeSpan.FromSeconds(1));
+
+            Assert.That(reply.Code, Is.EqualTo(250), Explain(client));
+            Assert.Multiple(() => {
+                Assert.That(ingested, Is.Null);
+                Assert.That(Directory.Exists(ReceivedDirectory)
+                                ? Directory.GetFiles(ReceivedDirectory, $"*{organization}*")
+                                : [],
+                            Is.Empty, "nor is it kept");
+            });
+
+        }
+
+
+        [TestCase(Reporter,          "v=DKIM1; k=rsa; s=email; ")]
+        [TestCase(Reporter,          "v=DKIM1; k=rsa; s=tlsrpt; ")]
+        [TestCase(Reporter,          "v=DKIM1; k=rsa; s=*; ")]
+        [TestCase("sender.example",  "v=DKIM1; k=rsa; ")]
+        [Description("RFC 8460 §3: \"The DKIM TXT record SHOULD contain the appropriate service type declaration, \"s=tlsrpt\". If not present, the receiving system MAY ignore reports lacking that service type.\" - a report signed with such a key is read, and with one for any mail; so is one whose signature names the organization, as the domain of the key")]
+        [Property("Finding", "I-9")]
+        public async Task A_report_with_a_valid_signature_of_the_reporting_domain_is_read(String Domain, String KeyRecord)
+        {
+
+            using var key             = new TestDkimKey(Domain, $"s{Math.Abs(KeyRecord.GetHashCode())}");
+            Publish(key, KeyRecord);
+
+            var organization          = Marker();
+            var (reply, client)       = await SendAsIsAsync(key.Sign(Mail(GzipPart(Gzip(Json(organization))))));
+            await using var _client   = client;
+
+            Assert.That(reply.Code, Is.EqualTo(250), Explain(client));
+            Assert.That(await IngestedAsync(organization) ?? "no report read", Does.Contain(": 5326 successful, 303 failed session(s)"), Explain(client));
+
+        }
+
+        #endregion
+
+        #region I-10, I-11: the form of the report and of its part
+
+        private static TlsRptReceivedReport? Read(String Mail)
+        {
+
+            var directory = Directory.CreateTempSubdirectory("tlsrpt-received-").FullName;
+
+            try
+            {
+                return new TlsRptIngestor(directory, new CapturingLogger()).Ingest(EMailMessage.Parse(Mail));
+            }
+            finally
+            {
+                try { Directory.Delete(directory, recursive: true); } catch { }
+            }
+
+        }
+
+        [TestCase("\"*.mail.company-y.example\"",     Category = TestCategories.KnownIssue)]
+        [TestCase("[\"*.mail.company-y.example\"]")]
+        [Description("RFC 8460 §4.4: mx-host-pattern \"is provided as a JSON array of strings\" - and the example of Appendix B has \"mx-host\": \"*.mail.company-y.example\", one string, as the template of §4.4 reads, too. No requirement: who wrote a report after the example has its pattern read")]
+        [Property("Finding", "I-10")]
+        public void The_mx_host_of_the_example_in_Appendix_B_is_read(String MxHost)
+
+            => Assert.That(Read(Mail(GzipPart(Gzip(Json("Company-X").Replace("\"mx-host\":[\"*.mail.company-y.example\"]", $"\"mx-host\":{MxHost}")))))?.Policies.Single().MxHosts,
+                           Is.EqualTo(new[] { "*.mail.company-y.example" }));
+
+
+        [TestCase("Content-Transfer-Encoding: base64",  "Content-Transfer-Encoding: base64 (gzip inside)",                                 Category = TestCategories.KnownIssue)]
+        [TestCase("boundary=\"----=_NextPart_000_024E_01CC9B0A.AFE54C00\"", "boundary=\"----=_NextPart_000_024E_01CC9B0A.AFE54C00\" (it is)")]
+        [TestCase("boundary=\"----=_NextPart_000_024E_01CC9B0A.AFE54C00\"", "boundary*0=\"----=_NextPart_000_024E_\";\r\n    boundary*1=\"01CC9B0A.AFE54C00\"", Category = TestCategories.KnownIssue)]
+        [Description("RFC 2045 §1: the MIME header fields \"can include RFC 822 comments, which have no semantic content and should be ignored during MIME processing\"; RFC 2231 §3: a parameter in numbered sections is one - Hermod's MimeMessage reads both")]
+        [Property("Finding", "I-11")]
+        public void A_report_is_read_whatever_form_its_MIME_header_fields_have(String Field, String Written)
+        {
+
+            var mail = Mail(GzipPart(Gzip(Json("Company-X"))));
+
+            Assert.That(mail,                                         Does.Contain(Field));
+            Assert.That(Read(mail.Replace(Field, Written))?.OrganizationName,  Is.EqualTo("Company-X"));
 
         }
 

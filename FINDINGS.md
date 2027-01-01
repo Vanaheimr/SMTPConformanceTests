@@ -400,6 +400,18 @@ written (RFC 6854 §2.1, RFC 2046 §5.1, RFC 2045 §8); its line numbers refer t
 The hundred and seventeenth (E-60, E-61) asks what `MimeMessage` gives a mail program to show and to save: the
 texts of a multipart/mixed, and the file name of an attachment (RFC 2049 §2, RFC 2183 §2.3); its line numbers
 refer to `f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and eighteenth (E-62, E-63, E-64) asks whether an `EMail` that was read is written back as it was,
+and what of its blind copies goes with it (RFC 1847 §2.1, RFC 5322 §2.1, §3.6.6); its line numbers refer to
+`f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and nineteenth (E-65, E-66, E-67, E-68, E-69, E-70, K-24) asks what the e-mail builder writes when a
+field is set by its name, a value is unusual, or something is attached (RFC 5322 §2.1.1, §2.2, §3.6, RFC 2045
+§6.2, RFC 2046 §5.2.1, RFC 8098 §3.2.1); its line numbers refer to `f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and twentieth (I-9, I-10, I-11) asks which TLS reports are to be believed, and whether they are read
+in every form MIME allows (RFC 8460 §3, §4.4, RFC 2045 §1, RFC 2231 §3); its line numbers refer to `f9e65e71`,
+under `libs/Hermod/Hermod/SMTP/`.
+The hundred and twenty-first (G-7, G-8, G-9, G-10) asks what an OpenPGP key says of itself, and which packets
+may stand around a signature or a ciphertext (RFC 9580 §5.1, §5.2, §5.4, §5.8, §10.4, RFC 3156 §3); its line
+numbers refer to `f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -409,6 +421,12 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 | ID | Severity | Area | Summary | Tests |
 |---|---|---|---|---|
+| [E-64](#e-64) | **high** | message format | Resent-Bcc is in the message that is sent, for every recipient to read | 2 |
+| [E-65](#e-65) | **high** | message format | A field set by its name in another case is written twice, and "bcc" is sent to everybody | 5 |
+| [E-67](#e-67) | **high** | message format | The value of a header field is written as it is: a line break in it is another field | 5 |
+| [I-9](#i-9) | **high** | incoming reports | A TLS report without a valid DKIM signature of its reporter is taken in | 5 |
+| [G-8](#g-8) | **high** | PGP/MIME | A signature of a revoked or an expired key, or one that has expired, is reported as valid | 10 |
+| [G-10](#g-10) | **high** | PGP/MIME | Mail is encrypted to a revoked or an expired key, and signed with a key that only certifies | 5 |
 | [R-26](#r-26) | medium | DMARC reports | A report for an address whose domain is percent-encoded in rua or ruf goes to it in U-labels - and to no server without SMTPUTF8 | 5 |
 | [R-27](#r-27) | medium | DMARC reports | The consent of a destination whose domain is percent-encoded is asked for under its U-labels, and not found: it gets no report | 3 |
 | [T-20](#t-20) | medium | TLS reports | A TLS report for an address whose domain is percent-encoded in rua goes to it in U-labels - and to no server without SMTPUTF8 | 3 |
@@ -425,6 +443,13 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [E-59](#e-59) | medium | message format | A Content-Description is written raw: in UTF-8, and with a line break that begins a field of its own | 2 |
 | [E-60](#e-60) | medium | message format | The second text of a multipart/mixed is neither in the body nor among the attachments | 5 |
 | [E-61](#e-61) | medium | message format | The file name of an attachment keeps the directories it names: "../../etc/passwd" | 5 |
+| [E-62](#e-62) | medium | message format | A message that was read is written back with other parts: fields are missing, folded lines are unfolded, and its signature is broken | 4 |
+| [E-63](#e-63) | medium | message format | One line without a colon in a header section, and the message has no header field and no body | 2 |
+| [E-69](#e-69) | medium | message format | A multipart with an 8bit or a binary part says 7bit | 2 |
+| [E-70](#e-70) | medium | message format | An attached message/rfc822 is encoded in base64 | 2 |
+| [K-24](#k-24) | medium | MDN | A name of the reading program with a line break in it adds fields to the read receipt | 4 |
+| [G-7](#g-7) | medium | PGP/MIME | A signature or a ciphertext in quoted-printable or base64 is not decoded | 4 |
+| [G-9](#g-9) | medium | PGP/MIME | Of several signatures only the first is looked at, a marker packet hides the signature, and a message a passphrase opens as well cannot be opened | 6 |
 | [R-28](#r-28) | low | DMARC reports | Two mailboxes of rua whose local-parts differ in case get one report; one mailbox whose domain is written in both forms gets two | 2 |
 | [R-29](#r-29) | low | DMARC reports | The error report on a domain with many destinations has a line of more than 998 characters | 1 |
 | [E-44](#e-44) | low | answers | An answer to a list whose List-Post has a percent-encoded domain goes to the author, not to the list | 2 |
@@ -438,6 +463,10 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [K-20](#k-20) | low | read receipts | A request with a required Disposition-Notification-Options parameter is answered, though none is understood | 2 |
 | [K-23](#k-23) | low | read receipts | The receipt of an internationalized reader, or on an internationalized message, has the media types and the address type of a US-ASCII one | 2 |
 | [E-58](#e-58) | low | message format | A part of a multipart/digest without a Content-Type is text/plain for EMail | 1 |
+| [E-66](#e-66) | low | message format | A builder whose Date is null makes a message without one | 1 |
+| [E-68](#e-68) | low | message format | In-Reply-To and References name what is no msg-id | 2 |
+| [I-10](#i-10) | low | incoming reports | `mx-host` as one string, as in the example of RFC 8460, is not read | 1 |
+| [I-11](#i-11) | low | incoming reports | A TLS report with a comment behind its transfer encoding, or a boundary in two sections, is none | 2 |
 
 ### Closed
 
@@ -8290,6 +8319,80 @@ name `Path.Combine` leaves the directory out altogether. Nothing in the document
 Test: `The_file_name_of_an_attachment_is_a_terminal_component`, five of eight cases. Guards: the other three -
 an ordinary name, one that begins with a dot, none.
 
+### E-62
+**Open.** **The parts of a parsed message are written anew** (`EMail/Helpers/EMailBodypart.cs:240`, and
+`Tools.TryParseMail` before it). Of the header of a part only the fields whose names begin with "Content-" are
+kept, in lines of their own, and what follows the last delimiter is gone. RFC 1847 §2.1: "The entire contents of
+the multipart/signed container must be treated as opaque while it is in transit from an originator to a
+recipient."
+
+`MailSender` and `SMTPSubmissionClient` send what `EMail.ToText` writes: a signed message that was read and is
+sent on has a signature that does not verify. Test: `The_parts_of_a_message_are_written_back_as_they_were_read`,
+four of seven cases. Guards: the other three.
+
+### E-63
+**Open.** **A line that is no header field takes the body away** (`EMail/Tools.cs:92`: `Splitted[1]` of a line
+without a colon throws, and the catch around it gives back nothing at all). RFC 5322 §2.1: "The body is simply a
+sequence of characters that follows the header section and is separated from the header section by an empty
+line". How such a line is to be read no RFC says; `MimeMessage` passes over it and has everything else. Test:
+`A_line_that_is_no_header_field_does_not_take_the_body_away`, in the header of the message and of a part. Guard:
+a message without one.
+
+### E-64
+**Open.** **`ToText(IncludeBcc: false)` leaves `Resent-Bcc` in** (`EMail/EMail.cs:782`: `IsBcc` knows one name).
+RFC 5322 §3.6.6: "The "Resent-To:", "Resent-Cc:", and "Resent-Bcc:" fields function identically to the "To:",
+"Cc:", and "Bcc:" fields, respectively, except that they indicate the recipients of the resent message"; and
+Bcc, §3.6.3, "contains addresses of recipients of the message whose addresses are not to be revealed to other
+recipients of the message".
+
+`MailSender` and `SMTPSubmissionClient` send this text to all of them. Test:
+`The_blind_copies_are_not_in_what_is_sent`, two of four cases. Guards: `Bcc` itself, and `Resent-To`.
+
+### E-65
+**Open.** **The names of the builder's header fields are compared with their case** (`EMail/Builder.cs:62`, a
+`ConcurrentDictionary` with the default comparer). RFC 5322 §3.6 has one `Subject`, one `From`, one `Date` and
+one `Message-ID` in a message, and a name is the same one in any case (RFC 5234 §2.3: "ABNF strings are case
+insensitive"). Who sets "subject" by `SetEMailHeader` has a message with two; who sets "bcc" has one that names
+the blind copies to all recipients, since only "Bcc" is taken out (§3.6.3: "not to be revealed to other
+recipients"). Tests: `A_field_set_by_its_name_is_written_once`, `A_Bcc_set_by_its_name_is_taken_out`, five
+cases. Guards: the names as the builder writes them.
+
+### E-66
+**Open.** **Without a date in the builder there is none in the message** (`EMail/Builder.cs:435`). RFC 5322
+§3.6: "The only required header fields are the origination date field and the originator address field(s)".
+`EMail.Date` is the current time then, and the text that is sent has no field for it. Test:
+`A_message_has_a_date(True)`. Guard: a builder that was left alone.
+
+### E-67
+**Open.** **Values set by name are written raw** (`EMail/Builder.cs:371`). RFC 5322 §2.2: "A field body MUST NOT
+include CR and LF except when used in "folding" and "unfolding"", and is "composed of printable US-ASCII
+characters as well as the space (SP, ASCII value 32) and horizontal tab (HTAB, ASCII value 9) characters". A
+value with CRLF or LF in it ends its field, and what follows is a field of its own - a header injection, when
+the value came from a form; one that is not US-ASCII goes out in UTF-8 without SMTPUTF8; one longer than 998
+characters is one line (§2.1.1: "MUST be no more than 998 characters"). `Content-Language`, a property, is
+written the same way. Tests: `The_value_of_a_field_is_written_in_US_ASCII_and_in_its_field`,
+`A_long_value_of_a_field_is_folded`, five cases; to refuse such a value is right as well. Guards: ordinary
+values, and one that is folded already.
+
+### E-68
+**Open.** **The Message-ID of a message answered is copied whatever it is** (`EMail/Builder.cs:442`). RFC 5322
+§3.6.4: `in-reply-to = "In-Reply-To:" 1*msg-id CRLF`. "<a b@example.net>" is none, and "<Jörg@example.net>" is
+one only under SMTPUTF8. `MimeMessageBuilder` leaves such an id out. Test: `An_answer_names_msg_ids_only`, two
+of four cases. Guards: ordinary ids.
+
+### E-69
+**Open.** **The transfer encoding of the multipart/mixed is always 7bit** (`EMail/Builder.cs:572`). RFC 2045
+§6.2: "The proper Content-Transfer-Encoding label must always be used. Labelling unencoded data containing 8bit
+characters as "7bit" is not allowed, nor is labelling unencoded non-line-oriented data as anything other than
+"binary" allowed." A multipart holds the octets of its parts. Test:
+`A_multipart_has_the_transfer_encoding_of_its_parts`, two of four cases. Guards: 7-bit and base64 parts.
+
+### E-70
+**Open.** **`AddAttachment` encodes a message, too** (`EMail/Helpers/EMailBuilderExtentionMethods.cs:80`,
+`:125`, `:167`). RFC 2046 §5.2.1: "No encoding other than "7bit", "8bit", or "binary" is permitted for the body
+of a "message/rfc822" entity." A reader that follows it shows the base64, or nothing. Test:
+`An_attached_message_is_not_encoded`, two cases. Guard: `An_attached_file_is_in_base64`.
+
 ## Reports that arrive
 
 The reading side of the reports: what Hermod does with the reports other systems send it.
@@ -8461,6 +8564,34 @@ class of the reply, as it does for `5.01.1`. Tests:
 
 Fixed: the regex matches `[0-9]`; a code with another digit is none, and the DSN carries
 X.0.0 of the reply's class.
+
+### I-9
+**Open.** **Nobody asks who signed a TLS report** (`SMTPSession.cs:2097`: what looks like one is ingested). RFC
+8460 §3: "Reports sent via SMTP MUST contain a valid DomainKeys Identified Mail (DKIM) [RFC6376] signature by
+the reporting domain. Reports lacking such a signature MUST be ignored by the recipient. DKIM signatures MUST
+NOT use the "l=" attribute to limit the body length used in the signature."
+
+Anybody who can send a mail to the address of the TLSRPT record writes the statistics of the domain, in the name
+of whoever they like. Test: `A_report_without_a_valid_signature_of_the_reporting_domain_is_ignored` - no
+signature, one of another domain, one that is broken, one without a key, one with l=. Guards:
+`A_report_with_a_valid_signature_of_the_reporting_domain_is_read` - also with a key for `s=tlsrpt`, which signs
+no other mail and which the verification of mail therefore refuses, and with a signature of the organizational
+domain.
+
+### I-10
+**Open.** **`mx-host` is read from an array only** (`Reporting/TlsRptIngestor.cs:400`). No requirement: RFC 8460
+§4.4 says that it is "provided as a JSON array of strings", but the template of the same section has `"mx-host":
+mx-host-pattern`, and the example of Appendix B `"mx-host": "*.mail.company-y.example"`. Who wrote a report
+after the example is read without its pattern. Test: `The_mx_host_of_the_example_in_Appendix_B_is_read`, one of
+two cases. Guard: the array.
+
+### I-11
+**Open.** **The ingestor reads the MIME of a report in its own way** (`Reporting/TlsRptIngestor.cs:181`, the
+transfer encoding with everything behind it, and `:328`, the boundary by a regular expression). RFC 2045 §1: the
+MIME header fields "can include RFC 822 comments, which have no semantic content and should be ignored during
+MIME processing"; RFC 2231 §3 has a parameter in numbered sections. `MimeMessage` reads both. Test:
+`A_report_is_read_whatever_form_its_MIME_header_fields_have`, two of three cases. Guard: a comment behind the
+boundary.
 
 ## Message disposition notifications
 
@@ -8860,6 +8991,13 @@ the third part is message/global-headers, "same as for DSNs". message/dispositio
 `The_header_of_an_internationalized_message_is_returned_as_message_global_headers`, one case each. Guards: both
 in US-ASCII.
 
+### K-24
+**Open.** **`Reporting-UA` is written as it is given** (`EMail/EMail.cs:695`,
+`EMail/Mime/DispositionNotification.cs:239`). RFC 8098 §3.2.1: `ua-product = *([FWS] text)`, and text is
+US-ASCII without CR and LF (RFC 5322 §3.5). "Mailer", CRLF, "X-Evil: two" is two fields; "Bürofix 1" is not
+US-ASCII. Test: `The_Reporting_UA_of_a_read_receipt_is_one_field_in_US_ASCII`, four of six cases, for
+`EMail.CreateReadReceipt` and for `DispositionNotification.Build`. Guards: an ordinary name.
+
 ## PGP/MIME and the Public Suffix List
 
 RFC 3156 (MIME Security with OpenPGP) on the framework of RFC 1847, as the e-mail builders
@@ -9004,6 +9142,56 @@ so a reader that takes micalg at its word hashes for an algorithm that does not 
 `The_micalg_of_a_SHA3_signature_is_its_registered_text_name` (SHA3-256, SHA3-512).
 
 Fixed: the new `PgpMime.MicAlg(HashAlgorithmTag)` names hashes as RFC 9580 does.
+
+### G-7
+**Open.** **The OpenPGP parts are read as they stand** (`EMail/EMail.cs:431`, `:526`). RFC 2049 §2: a
+MIME-conformant mail user agent MUST "Recognize the Content-Transfer-Encoding header field and decode all
+received data encoded by either quoted-printable or base64 implementations"; RFC 3156 §3: "it would be wise for
+an implementation to accept messages with any content-transfer-encoding". A gateway that encodes every
+attachment in base64 makes a signed message one without a signature, and an encrypted one cannot be opened.
+Tests: `A_signature_in_a_transfer_encoding_verifies`, `A_ciphertext_in_a_transfer_encoding_is_decrypted`, two
+cases each.
+
+### G-8
+**Open.** **What a key says of itself is not asked** (`../BouncyCastle/OpenPGP.cs:367` and `:483`: the
+mathematics alone decide). RFC 9580 §5.2.1.11: "A revoked key is not to be used", §5.2.1.12 the same of a
+subkey, and §5.2.3.31: "If a key has been revoked because of a compromise, all signatures created by that key
+are suspect. However, if it was merely superseded or retired, old signatures are still valid." §5.2.3.13 and
+§5.2.3.18 have the validity period of a key and of a signature; §5.2.3.29 the flag 0x02, "This key may be used
+to sign data".
+
+Revoking a stolen key is what its owner can do; here its signatures stay `Valid`, and `PgpSignatureVerification`
+says nothing else either. Tests: `A_signature_of_a_key_not_to_be_used_is_not_reported_as_valid`, nine cases, and
+`A_signature_of_a_revoked_key_inside_the_encryption_is_not_reported_as_valid`. Guards:
+`A_signature_made_while_its_key_was_to_be_used_is_valid` - a key that expired or was superseded since, and a
+revocation by somebody else, which counts for nothing.
+
+### G-9
+**Open.** **The packets are expected in one order, one of each** (`../BouncyCastle/OpenPGP.cs:361`, `:445`,
+`:483`). RFC 9580 §10.4: detached signatures "are simply one or more Signature packets"; §5.8: a marker packet
+"MUST be ignored when received"; §5.4: "if a message contains more than one one-pass signature, then the
+Signature packets bracket the message; that is, the first Signature packet after the message corresponds to the
+last One-Pass Signature packet"; §5.1: "Zero or more PKESK packets and/or SKESK packets (Section 5.3) precede an
+encryption container".
+
+The signature of the sender behind somebody else's is `NoMatchingKey`, and before it, inside an encryption,
+`Invalid`: the first one-pass signature is checked against the wrong signature. A passphrase among the session
+keys is an `InvalidCastException`. Tests: `The_senders_signature_is_found_among_the_packets`,
+`The_senders_signature_is_found_among_several_inside_the_encryption`,
+`A_message_with_other_packets_is_decrypted`, two cases each. Guards: one signature, and
+`Several_signatures_of_others_are_not_the_senders`.
+
+### G-10
+**Open.** **The builder takes the first key whose algorithm can** (`EMail/Builder.cs:687`, to encrypt to; `:694`
+and `:773`, to sign with, the first key whatever it is). RFC 9580 §5.2.3.29: the flags 0x04, "This key may be
+used to encrypt communications", and 0x02, "This key may be used to sign data", and "the unstated flags are
+considered to be zero"; §5.2.1.11, §5.2.1.12 and §5.2.3.13 for the revoked and the expired.
+
+An RSA key with a subkey for encryption gets everything encrypted to its primary key, which may be offline, or
+on a card that does not decrypt with it; and after a revocation the mail still goes to the key that was stolen.
+Tests: `A_message_is_encrypted_to_the_key_for_encryption_in_use`, three of four cases,
+`No_message_is_encrypted_to_a_revoked_key`, `A_message_is_signed_with_the_key_for_signing`, one of two. Guards:
+one key for everything, and a primary key that signs.
 
 ## Observations without a test yet
 

@@ -228,6 +228,13 @@ namespace SMTPConformance.Core.Fixtures
             => Name + ":" + Value;
 
         /// <summary>
+        /// The octets of the body of a message as the relaxed canonicalization has it: the l= of a
+        /// signature that covers all of it (RFC 6376 §3.5).
+        /// </summary>
+        public static Int32 RelaxedLength(String Message)
+            => Encoding.UTF8.GetByteCount(RelaxedBody(Split(Message).Body));
+
+        /// <summary>
         /// RFC 6376 §3.4.4: whitespace runs to one space, none at line ends, no empty lines at the
         /// end, and a CRLF after the last line of a body that is not empty.
         /// </summary>

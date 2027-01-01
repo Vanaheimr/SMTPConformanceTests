@@ -14,7 +14,27 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2027-01-01, Hermod `f9e65e71`):** 2427 tests, 2346 pass, 81 fail. A hundred and seventeenth round asked what `MimeMessage` gives a mail program to show and to save - 16 tests, 2
+**State (2027-01-01, Hermod `f9e65e71`):** 2528 tests, 2385 pass, 143 fail. A hundred and twenty-first round asked what an OpenPGP key says of itself, and which packets may stand around a
+signature - 37 tests, 4 findings: a signature of a revoked or an expired key is valid ([G-8](FINDINGS.md#g-8)),
+and mail is encrypted to such keys, or signed with one that is not for it ([G-10](FINDINGS.md#g-10)); only the
+first of several signatures is looked at ([G-9](FINDINGS.md#g-9)); and a signature or a ciphertext in a transfer
+encoding is not decoded ([G-7](FINDINGS.md#g-7)).
+The hundred and twentieth round asked which TLS reports are to be believed - 14 tests, 3 findings: a report nobody
+signed is taken in, although it "MUST be ignored" ([I-9](FINDINGS.md#i-9)); `mx-host` as the example of the RFC
+writes it is not read ([I-10](FINDINGS.md#i-10)); nor is a report with a comment behind its transfer encoding,
+or a boundary in two sections ([I-11](FINDINGS.md#i-11)).
+The hundred and nineteenth round asked what the e-mail builder writes when a field is set by its name, a value is
+unusual, or something is attached - 36 tests, 7 findings: "subject" beside "Subject" gives two of them, and
+"bcc" is sent ([E-65](FINDINGS.md#e-65)); a message may have no Date ([E-66](FINDINGS.md#e-66)); values are
+written as they are, line breaks and all ([E-67](FINDINGS.md#e-67)), in In-Reply-To and References too
+([E-68](FINDINGS.md#e-68)); a multipart around 8-bit data says 7bit ([E-69](FINDINGS.md#e-69)); an attached
+message is encoded in base64 ([E-70](FINDINGS.md#e-70)); and so a name of a program adds a field to a read
+receipt ([K-24](FINDINGS.md#k-24)).
+The hundred and eighteenth round asked whether an `EMail` that was read is written back as it was - 14 tests, 3
+findings: the parts lose fields, folding and the epilogue, and with them a signature ([E-62](FINDINGS.md#e-62));
+one line that is no header field takes the whole body away ([E-63](FINDINGS.md#e-63)); and `Resent-Bcc` is sent
+to everybody ([E-64](FINDINGS.md#e-64)).
+The hundred and seventeenth round asked what `MimeMessage` gives a mail program to show and to save - 16 tests, 2
 findings: the second text of a multipart/mixed, such as the footer of a mailing list, is neither in the body nor
 among the attachments ([E-60](FINDINGS.md#e-60)); and the file name of an attachment comes with the directories
 it names ([E-61](FINDINGS.md#e-61)).
@@ -1055,7 +1075,11 @@ vectors, and the four Linux tools.
 | The header and the parts of a read receipt (RFC 5322 §3.4, RFC 2045 §6.2, RFC 6533 §5): the name of the reader, the encoding the parts name, message/global-disposition-notification and message/global-headers; guards - a plain name, a receipt in US-ASCII | 12 | 7 | [K-21](FINDINGS.md#k-21), [K-22](FINDINGS.md#k-22), [K-23](FINDINGS.md#k-23) |
 | What EMail reads, and its Content-Description (RFC 6854 §2.1, RFC 2046 §5.1.1, §5.1.2, §5.1.5, RFC 2045 §8): a From without a mailbox, a multipart without its end and after it, a digest, a description that is not US-ASCII; guards - the same as they should be | 16 | 8 | [E-55](FINDINGS.md#e-55), [E-56](FINDINGS.md#e-56), [E-57](FINDINGS.md#e-57), [E-58](FINDINGS.md#e-58), [E-59](FINDINGS.md#e-59) |
 | What MimeMessage gives to show and to save (RFC 2049 §2, RFC 2046 §5.1.3, RFC 2183 §2.3): every text of a multipart/mixed, the file name of an attachment without its directories; guards - one text, the versions of one text, a second text with a file name, ordinary file names | 16 | 10 | [E-60](FINDINGS.md#e-60), [E-61](FINDINGS.md#e-61) |
-| **Total** | **2427** | **81** | |
+| An EMail read and written back (RFC 1847 §2.1, RFC 5322 §2.1, §3.6.3, §3.6.6): the parts as they were, signatures and all; a line that is no header field; Bcc and Resent-Bcc left out; guards - plain parts, nested ones, a message without such a line, the other Resent- fields | 14 | 8 | [E-62](FINDINGS.md#e-62), [E-63](FINDINGS.md#e-63), [E-64](FINDINGS.md#e-64) |
+| What the e-mail builder writes (RFC 5322 §2.1.1, §2.2, §3.6, §3.6.4, RFC 2045 §6.2, RFC 2046 §5.2.1, RFC 8098 §3.2.1): a field in any case once, a date, values in US-ASCII and in their field, folded; msg-ids; the transfer encoding of a multipart and of an attached message; the Reporting-UA; guards - ordinary values, a file in base64, 7-bit parts | 36 | 21 | [E-65](FINDINGS.md#e-65), [E-66](FINDINGS.md#e-66), [E-67](FINDINGS.md#e-67), [E-68](FINDINGS.md#e-68), [E-69](FINDINGS.md#e-69), [E-70](FINDINGS.md#e-70), [K-24](FINDINGS.md#k-24) |
+| Incoming TLS reports: who signed them, and their form (RFC 8460 §3, §4.4, RFC 2045 §1, RFC 2231 §3): none, or one of another domain, broken, without a key, with l= - ignored; mx-host as one string; comments and sections in the MIME fields; guards - keys for s=tlsrpt, for email, for any, a signature of the organization, mx-host as an array | 14 | 8 | [I-9](FINDINGS.md#i-9), [I-10](FINDINGS.md#i-10), [I-11](FINDINGS.md#i-11) |
+| OpenPGP keys and packets (RFC 9580 §5.1, §5.2.1, §5.2.3, §5.4, §5.8, §10.4, RFC 3156 §3, RFC 2049 §2): signatures of revoked and expired keys, and of keys for encryption, expired signatures; the key to sign with and to encrypt to; several signatures, markers, a passphrase beside the key; transfer encodings; guards - keys not yet expired, superseded or expired since, revoked by somebody else | 37 | 25 | [G-7](FINDINGS.md#g-7), [G-8](FINDINGS.md#g-8), [G-9](FINDINGS.md#g-9), [G-10](FINDINGS.md#g-10) |
+| **Total** | **2528** | **143** | |
 
 ## External test partners
 
