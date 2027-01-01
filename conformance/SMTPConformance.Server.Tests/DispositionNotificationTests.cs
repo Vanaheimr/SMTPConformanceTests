@@ -932,6 +932,22 @@ namespace SMTPConformance.Server.Tests
 
         }
 
+
+        [TestCase( "utf-8;jörg@example.test",              @"utf-8;j\x{F6}rg@example.test",         Category = TestCategories.KnownIssue, TestName = "A confirmed receipt returns an Original-Recipient in its 7-bit form: one in UTF-8")]
+        [TestCase( "utf-8;jörg+a@example.test",            @"utf-8;j\x{F6}rg\x{2B}a@example.test",  Category = TestCategories.KnownIssue, TestName = "A confirmed receipt returns an Original-Recipient in its 7-bit form: one in UTF-8 with a plus sign")]
+        [TestCase(@"utf-8;j\x{F6}rg@example.test",         @"utf-8;j\x{F6}rg@example.test",                                                TestName = "A confirmed receipt returns an Original-Recipient in its 7-bit form: one that has it")]
+        [TestCase( "rfc822;joerg+a@example.test",           "rfc822;joerg+a@example.test",                                                 TestName = "A confirmed receipt returns an Original-Recipient in its 7-bit form: one of the type rfc822")]
+        [Property("Finding", "K-26")]
+        [Description("RFC 8098 §3.2.3: \"If there is an Original-Recipient header field in the message ... then the Original-Recipient field MUST be included\"; RFC 6533 §3: the utf-8-address form \"MUST NOT be used\" in \"a 7-bit transport environment including a message/delivery-status \"Original-Recipient:\" or \"Final-Recipient:\" field, (utf-8-addr-xtext MUST be used instead)\" - message/disposition-notification is 7-bit as well")]
+        public void A_confirmed_receipt_returns_the_Original_Recipient_in_7_bit(String Field, String Expected)
+        {
+
+            var receipt = Built(Message("bernd@example.net", MoreHeaders: $"Original-Recipient: {Field}\r\n"));
+
+            Assert.That((DispositionNotificationTests.Field(receipt, "Original-Recipient") ?? "(no Original-Recipient field)").Replace(" ", ""), Is.EqualTo(Expected));
+
+        }
+
         #endregion
 
 

@@ -520,6 +520,35 @@ The hundred and sixty-sixth (V-59, V-60, A-22, A-23, E-94) reads what others kee
 the DKIM messages of Mail::DKIM, the ARC test suite, 115 bounces from flufl.bounce, the messages of MIME-tools
 (RFC 6376 §3.2, §3.5, §6.1.1, RFC 8617 §4.1.2, §4.1.3, RFC 2047 §4.1); its line numbers refer to `03b1d961`,
 under `libs/Hermod/Hermod/SMTP/`.
+The hundred and sixty-seventh (D-29, S-106) compares what is taken for a U-label with IDNA2008, and reports in
+which the original recipient is in UTF-8 (RFC 5891 §5.4, RFC 6531 §3.3, RFC 6533 §3); its line numbers refer to
+`03b1d961`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and seventy-fifth (S-107) reads the MUST sentences of the core RFCs that no test names, and what a
+reply may have in it (RFC 6531 §3.7.4.2); its line numbers refer to `03b1d961`, under
+`libs/Hermod/Hermod/SMTP/`.
+The hundred and seventy-sixth (R-36) looks at the address a DMARC report names as its source (RFC 9990
+§3.1.1.8); its line numbers refer to `03b1d961`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and eightieth (S-108, S-109, S-110) signs in with accounts of a user file: names and passwords in
+other forms of Unicode, and the file changed meanwhile (RFC 4616 §2, RFC 4954 §4, §6); its line numbers refer to
+`03b1d961`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and eighty-first (N-14) puts the trust anchor of DANE-TA into the DNS alone (RFC 7671 §5.2.2,
+§5.2.3); its line numbers refer to `03b1d961`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and eighty-fourth (E-95) compares message ids (RFC 5322 §3.6.4); its line numbers refer to
+`03b1d961`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and eighty-fifth (O-53, O-54) has more messages wait than one look at the queue takes, and MX hosts
+with an underscore in their names (RFC 5321 §4.5.4.1, §5.1, RFC 2181 §11); its line numbers refer to `03b1d961`,
+under `libs/Hermod/Hermod/SMTP/`.
+The hundred and eighty-sixth (K-25, K-26) follows the original recipient into the header of a message and into
+its receipt (RFC 6533 §3, §5, RFC 8098 §3.2.3); its line numbers refer to `03b1d961`, under
+`libs/Hermod/Hermod/SMTP/`.
+The hundred and eighty-eighth (O-55, O-56) starts the relay anew while a message waits, and has the first MX
+host refuse EHLO (RFC 3461 §5.2.5, RFC 5321 §5.1); its line numbers refer to `03b1d961`, under
+`libs/Hermod/Hermod/SMTP/`.
+The hundred and eighty-ninth (M-13, V-61) asks a name server on the wire, through the DNS client of the stack,
+and not a stub of it (RFC 1034 §3.6.2, RFC 2181 §11, RFC 8461 §3.1, §8.2); its line numbers refer to `03b1d961`,
+under `libs/Hermod/Hermod/SMTP/`.
+The hundred and ninety-fourth (O-57) has the connection to the next hop lost after the replies to RCPT (RFC 5321
+§3.3, §4.2.1); its line numbers refer to `03b1d961`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -529,6 +558,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 | ID | Severity | Area | Summary | Tests |
 |---|---|---|---|---|
+| [V-61](#v-61) | **high** | DKIM, DMARC | A DKIM key or a DMARC policy behind an alias to a name with an underscore is not found | 4 |
 | [S-102](#s-102) | medium | BDAT | A chunk of BDAT that takes longer than the timeout is cut off while it arrives | 1 |
 | [V-57](#v-57) | medium | DMARC | An author domain that is no host name is under no policy: p=reject is passed by | 4 |
 | [S-105](#s-105) | medium | trace | A forged Authentication-Results field of this server stays when it is not well-formed | 4 |
@@ -540,6 +570,12 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-24](#g-24) | medium | PGP/MIME | A signature of any type counts as the signature of a message | 8 |
 | [V-59](#v-59) | medium | DKIM verifier | A DKIM-Signature or a key record whose tag-list is none is used | 8 |
 | [A-22](#a-22) | medium | ARC | An ARC set whose tag-list is none passes | 6 |
+| [S-109](#s-109) | medium | AUTH | While the user file is read again, its accounts are refused | 1 |
+| [N-14](#n-14) | medium | DANE | A trust anchor that is in the TLSA record, and not in the handshake, is not used | 3 |
+| [O-53](#o-53) | medium | queue | A backlog for one domain keeps the retries for every other one waiting | 1 |
+| [O-54](#o-54) | medium | outbound routing | An MX host with an underscore in its name is not looked up, and the message bounces | 3 |
+| [O-56](#o-56) | medium | outbound | A 554 to EHLO at the first MX host bounces the message: the others are not tried | 2 |
+| [M-13](#m-13) | medium | MTA-STS | A policy that is delegated as RFC 8461 describes it is not found | 2 |
 | [S-101](#s-101) | low | trace | The Received field of a submission over TLS does not name the cipher suite | 1 |
 | [S-103](#s-103) | low | AUTH | PLAIN and LOGIN look for the user name as it was typed, SCRAM for the prepared one | 3 |
 | [S-104](#s-104) | low | server | RSET before EHLO lets MAIL be accepted without EHLO | 2 |
@@ -559,6 +595,17 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [V-60](#v-60) | low | DKIM verifier | The i= of a signature is compared without decoding it | 2 |
 | [A-23](#a-23) | low | ARC | An ARC-Message-Signature that covers an ARC-Seal passes | 1 |
 | [E-94](#e-94) | low | message format | An encoded word in base64 whose pad bits are not zero is shown as it is written | 2 |
+| [D-29](#d-29) | low | DSN | A report on an internationalized message writes the original recipient in escapes | 3 |
+| [S-106](#s-106) | low | IDN | A domain with a symbol or punctuation in it is taken for an internationalized one | 5 |
+| [S-107](#s-107) | low | SMTPUTF8 | Replies have UTF-8 in them | 5 |
+| [R-36](#r-36) | low | DMARC reports | The source_ip of a link-local client has its zone in it | 1 |
+| [S-108](#s-108) | low | AUTH | Names and passwords of a user file are compared as they are written there | 4 |
+| [S-110](#s-110) | low | AUTH | The authorization identity is compared without preparing it | 3 |
+| [E-95](#e-95) | low | message format | Message ids that are equal have different hash codes | 3 |
+| [K-25](#k-25) | low | MDN | The Original-Recipient field of an internationalized message has escapes in it | 2 |
+| [K-26](#k-26) | low | MDN | A receipt leaves out an Original-Recipient that is in UTF-8 | 2 |
+| [O-55](#o-55) | low | queue | A delay is reported again after every start of the relay | 1 |
+| [O-57](#o-57) | low | outbound | A recipient refused for good is tried again when the connection is lost after it | 1 |
 
 ### Closed
 
@@ -3132,6 +3179,45 @@ that looks for "dmarc=pass" behind the name of its server finds it. Test:
 `A_forged_field_of_this_server_is_removed_when_it_is_not_well_formed`, four cases. Guard:
 `A_field_of_another_server_stays`, two cases.
 
+### S-106
+**Open.** **`Idna.IsULabel` asks the mapping of UTS #46** (`Idna.cs:165`), which lets through what IDNA2008 has
+as DISALLOWED. RFC 5891 §5.4 names "prohibited code points, i.e., those that are assigned to the "DISALLOWED"
+category", and a sub-domain of RFC 6531 §3.3 is a U-label. MAIL FROM:<news@10€.example> and an emoji are
+accepted; such a domain is no internationalized one, and a reader may take it for another. Test:
+`A_domain_that_is_no_U_label_is_refused`, five cases. Guard: `A_domain_in_U_labels_or_A_labels_is_taken`.
+
+### S-107
+**Open.** **The address, the parameter or the domain is put into the text as it came** (`SMTPSession.cs:1166`,
+`:1175`, `:1766`, `ESMTPParameters.cs:191`). RFC 6531 §3.7.4.2: "SMTPUTF8-aware SMTP servers MUST NOT include
+non-ASCII characters in replies except in the limited cases specifically permitted in this section" - the
+address of a 251 or 551, and VRFY and EXPN. A parameter in UTF-8 is answered so even to a client that said
+nothing of SMTPUTF8. Tests: `A_reply_is_ASCII`, `The_reply_to_a_message_refused_by_policy_is_ASCII`.
+
+### S-108
+**Open.** **`FileUserStore` prepares neither** (`FileUserStore.cs:84`). RFC 4616 §2: "The presented
+authentication identity and password strings, as well as the database authentication identity and password
+strings, are to be prepared before being used in the verification process". Who wrote the file with an editor
+that decomposes an "é" has an account nobody can sign in to who types it on another system; a password against a
+SHA-256 hash is hashed as it came. Fixing [S-103](#s-103) alone makes it worse: an account whose name is
+decomposed on both sides signs in today, and would not any more. One case fails for S-103 itself: a name in
+another form with the columns of SCRAM. Test: `A_name_and_a_password_of_the_user_file_sign_in`, four of its
+seven cases. Guard: `Another_password_does_not_sign_in`.
+
+### S-109
+**Open.** **`LoadUsers` empties the table and fills it again** (`FileUserStore.cs:93`) while other sessions read
+it, without a lock. RFC 4954 §6: 535 is an authentication that "failed due to invalid or insufficient
+authentication credentials", and "the client SHOULD ask the user to supply new credentials". A client that signs
+in just then gets it for a name and a password that are right, or its session ends with an exception of the
+dictionary. Test: `An_account_is_known_while_the_user_file_is_read_again`. Guard:
+`A_change_of_the_user_file_takes_effect`.
+
+### S-110
+**Open.** **It is compared with the name as both came** (`PlainAuthHandler.cs:71`, `ExternalAuthHandler.cs:89`).
+A SHOULD - RFC 4954 §4: "both client and server SHOULD (*) use the [SASLprep] profile of the [StringPrep]
+algorithm to prepare these names for transmission or comparison". A client that names its own account as
+authorization identity, in another form, is refused as one that asks for somebody else's. Test:
+`The_authorization_identity_is_prepared`, three of its seven cases.
+
 ---
 
 ## Submission client (`SMTPSubmissionClient`)
@@ -4643,6 +4729,44 @@ recipient" (RFC 3464 §2.3.4). Tests: `A_recipient_refused_for_good_is_not_tried
 `A_recipient_refused_for_now_is_tried_again_when_the_others_fail`. Guard: `Recipients_are_reported_as_before`,
 two cases.
 
+### O-53
+**Open.** **A look at the queue takes the 50 that are due for longest** (`QueueProcessor.cs:273`), and leaves
+each where it is when its domain has to wait. By default that is every one but one a minute. RFC 5321 §4.5.4.1:
+"mail that cannot be transmitted immediately MUST be queued and periodically retried by the sender". With more
+than 50 messages due for one domain - a newsletter to one that greylists - nothing else is retried until they
+are gone, one a minute. Test: `A_backlog_for_one_destination_does_not_keep_another_from_its_retry`, one of its
+three cases.
+
+### O-54
+**Open.** **What is no host name has no address** (`DNS/Client/NameResolution.cs:156`,
+`SMTPOutboundClient.cs:1611`): 550 5.4.4, "No MX host of ... has an address", and nobody asked the DNS. RFC 5321
+§5.1 has the client try "each of the relevant addresses in this list"; RFC 2181 §11: "Implementations of the DNS
+protocols must not place any restrictions on the labels that can be used". An application may (the same
+section), and to take such a name is no requirement; but what the sender is told is not so, and the host would
+take the message. Tests: `The_address_of_an_MX_host_is_asked_for`,
+`An_MX_host_with_an_underscore_that_could_not_be_looked_up_does_not_bounce_the_message`.
+
+### O-55
+**Open.** **Which messages were reported is kept in memory** (`QueueProcessor.cs:52`), by their ids: a start
+forgets it, and so does the copy for the recipients that are left, which has an id of its own. RFC 3461 §5.2.5
+lets an MTA issue a "delayed" DSN when it could not deliver "for an extended length of time"; that it is one
+only is no requirement, but the relay keeps to it as long as it runs. Test: `A_delay_is_reported_once`, one of
+its two cases.
+
+### O-56
+**Open.** **A refused EHLO is the answer to the message** (`SMTPOutboundClient.cs:904`, `:1104`), where a
+refused greeting is that of the host alone since [O-21](#o-21). RFC 5321 §5.1: "the SMTP client MUST be able to
+try (and retry) each of the relevant addresses in this list in order, until a delivery attempt succeeds". A
+server refuses a client by its name, or by a list, at EHLO as well as before it, and knows of no message then.
+Test: `EHLO_refused_by_the_first_MX_host_goes_to_the_next`, two of its three cases.
+
+### O-57
+**Open.** **With the connection the replies to RCPT are lost** (`SMTPOutboundClient.cs:1334`): the exception
+knows nothing of them. What [O-52](#o-52) is for a message that is refused, this is for one that is not
+answered. A SHOULD - RFC 5321 §4.2.1 of 5yz: "The SMTP client SHOULD NOT repeat the exact request (in the same
+sequence)". A next hop that breaks down over a message does so each time, and the sender hears of the wrong
+address when the queue gives up. Test: `The_reply_to_RCPT_outlives_the_connection`, one of its three cases.
+
 ---
 
 ## DSN reports
@@ -5099,6 +5223,13 @@ is reporting a positive delivery action." A report with "Action: failed" and "St
 software as one or the other. Test: `A_failure_has_no_status_of_a_success`, two cases. Guard:
 `A_failure_has_the_status_of_the_refusal`, two cases.
 
+### D-29
+**Open.** **An ORCPT of the type utf-8 goes into `Original-Recipient` as it came** (`DsnGenerator.cs:322`), also
+in a message/global-delivery-status. A SHOULD - RFC 6533 §3: "When the ORCPT parameter is placed in a
+message/global-delivery-status "Original-Recipient:" field, the utf-8-addr-xtext form of the UTF-8 address type
+SHOULD be converted to the utf-8-address form". Test: `The_original_recipient_of_a_UTF_8_address_is_in_UTF_8`,
+three of its five cases.
+
 ---
 
 ## MTA-STS
@@ -5264,6 +5395,12 @@ the host in the subjectAltName, and others.
 
 Fixed: where an MTA-STS policy applies, the certificate needs a DNS name in its subjectAltName that matches the
 host (`MtaStsResolver.NamesHost`), and so does the one of the policy host.
+
+### M-13
+**Open.** **The same as [V-61](#v-61)**. RFC 8461 §3.1: "The "_mta-sts" record MAY return a CNAME that points
+(directly or via other CNAMEs) to a TXT record, in which case senders MUST follow the CNAME pointers", and the
+example of §8.2 is an alias to the "_mta-sts" of a provider. The policy is "none", and mail goes to whoever
+answers. Test: `A_delegated_policy_is_followed`, two of its four cases.
 
 ---
 
@@ -5563,6 +5700,16 @@ indicated." The errors of the platform, which does look at it, are set aside for
 its users client certificates with names in the domain, and is the anchor of the mail server as well, makes each
 of them a mail server. Test: `DANE_TA_refuses_a_certificate_for_another_purpose`, two cases. Guard:
 `DANE_TA_accepts_a_certificate_that_is_not_restricted`, two cases.
+
+### N-14
+**Open.** **Only the certificates the server sent are compared with the record** (`DaneAuthenticator.cs:123`).
+RFC 7671 §5.2.2 of "DANE-TA(2) Cert(0) Full(0)": "This is also the only type of DANE-TA(2) record for which the
+client MUST be able to verify the server's certificate chain even if the TA certificate appears only in DNS and
+is absent from the TLS handshake server certificate message"; §5.2.3 has the same RECOMMENDED for SPKI(1)
+Full(0). The message waits and is given up in the end. Rare: RFC 7672 §3.1.2 advises against such records.
+Tests: `DANE_TA_takes_the_trust_anchor_from_the_record`,
+`DANE_TA_takes_the_key_of_the_trust_anchor_from_the_record`. Guard:
+`DANE_TA_with_the_anchor_in_the_DNS_refuses`.
 
 ---
 
@@ -6523,6 +6670,17 @@ encodes them anyway is one whose signatures fail here and hold with Mail::DKIM. 
 `The_identity_of_a_signature_is_read_as_dkim_quoted_printable`, two cases. Guard:
 `The_domain_of_the_identity_is_compared`, three cases.
 
+### V-61
+**Open.** **The target of a CNAME is read as a host name** (`DNS/ResourceRecords/CNAME.cs:107`, not below
+SMTP/), and what is none makes the whole answer unreadable: a temporary error. RFC 2181 §11: "any binary string
+whatever can be used as the label of any resource record", and "any binary string can serve as the value of any
+record that includes a domain name as some or all of its value (SOA, NS, MX, PTR, CNAME, and any others that may
+be added)". Who has mail sent by a provider points `selector._domainkey` and `_dmarc` at names of the provider
+that begin the same way. No signature of such a domain holds; and with its policy not found, DMARC is a
+temporary error and p=reject refuses nothing. The tests before had a stub in the place of the DNS client, and
+could not see it. Hermod has it right since `cfcb2c3c`, which is not in this pin. Tests:
+`A_DKIM_key_behind_an_alias_verifies`, `A_DMARC_policy_behind_an_alias_is_the_policy`, two cases each.
+
 ## ARC
 
 RFC 8617 as `ArcValidator` checks the chain of every unauthenticated message and the
@@ -7425,6 +7583,13 @@ message in it, addresses and subject. Test: `The_ruf_of_a_public_suffix_gets_no_
 and no psd.
 
 Fixed: where the record has psd=y, no failure report is sent.
+
+### R-36
+**Open.** **The address is written as .NET writes it** (`Reporting/DmarcAggregator.cs:162`): fe80::1%3. RFC 9990
+§3.1.1.8 has source_ip as "IPv4address or IPv6address as defined in Section 3.2.2 of [RFC3986]", and neither has
+a zone. A report with one such row is not valid against the schema. The Received field has the zone in its
+address literal, too (RFC 5321 §4.1.3) - seen by hand, no test. Test:
+`The_source_ip_of_an_aggregate_report_is_an_address`, one of its four cases.
 
 ## TLS reporting
 
@@ -9476,6 +9641,14 @@ the pad bits have not been set to zero". One of the 115 bounces has such a subje
 `A_base64_word_a_part_in_base64_would_be_read_as_is_read`, two cases. Guards: `What_is_read_already_stays`,
 `A_part_in_base64_whose_pad_bits_are_not_zero_is_read`.
 
+### E-95
+**Open.** **`Equals` takes capitals and small letters for the same, by the rules of the current culture, and
+`GetHashCode` does not** (`EMail/Helpers/Message_Id.cs:485`). No requirement of an RFC on the comparison; RFC
+5322 §3.6.4: "A message identifier pertains to exactly one version of a particular message". A set of the ids
+that were seen knows one or does not, as it happens, and two messages whose ids differ in a capital - ids in
+Base64 do - are one. Tests: `Two_ids_that_differ_in_a_capital_are_two_ids`, `Equal_ids_have_one_hash`. Guard:
+`An_id_is_itself_under_the_Turkish_culture`.
+
 ## Reports that arrive
 
 The reading side of the reports: what Hermod does with the reports other systems send it.
@@ -10130,6 +10303,19 @@ US-ASCII. Test: `The_Reporting_UA_of_a_read_receipt_is_one_field_in_US_ASCII`, f
 
 Fixed: a control character is written as a space, and what is not US-ASCII as a question mark: the field has no
 encoding for it.
+
+### K-25
+**Open.** **`OriginalRecipientField` decodes xtext alone** (`SMTPSession.cs:2237`). A SHOULD - RFC 6533 §5: "a
+delivery agent writing a UTF-8 header message in native format SHOULD convert the utf-8-addr-xtext or the
+utf-8-addr-unitext form of a UTF-8 address type in the ORCPT parameter to the corresponding utf-8-address form".
+Test: `The_Original_Recipient_is_the_address_of_the_ORCPT`, two of its five cases.
+
+### K-26
+**Open.** **`DispositionNotification.Build` takes it only when it is ASCII**
+(`EMail/Mime/DispositionNotification.cs:303`). RFC 8098 §3.2.3: "If there is an Original-Recipient header field
+in the message", then "the Original-Recipient field MUST be included" in the receipt; RFC 6533 §3 has the form
+for it: "utf-8-addr-xtext MUST be used instead". Other servers write the field in UTF-8 today, and this one will
+with K-25 fixed. Test: `A_confirmed_receipt_returns_the_Original_Recipient_in_7_bit`, two of its four cases.
 
 ## PGP/MIME and the Public Suffix List
 

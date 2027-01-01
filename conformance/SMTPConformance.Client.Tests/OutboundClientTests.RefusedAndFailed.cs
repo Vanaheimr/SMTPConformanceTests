@@ -124,6 +124,38 @@ namespace SMTPConformance.Client.Tests
 
         #endregion
 
+
+        #region O-57: what the next hop said of a recipient, when the connection is lost after it
+
+        [TestCase("550 5.1.1 No such user",  "5.1.1", false,  Category = TestCategories.KnownIssue,  TestName = "The connection is lost after the message: a recipient refused for good is reported, and not tried again")]
+        [TestCase("450 4.2.1 Mailbox busy",  null,    true,   TestName = "The connection is lost after the message: a recipient refused for now is tried again (a guard)")]
+        [TestCase("250 2.1.5 ok",            null,    true,   TestName = "The connection is lost after the message: a recipient accepted is tried again (a guard)")]
+        [Property("Finding", "O-57")]
+        [Description("RFC 5321 §4.2.1, 5yz: \"The SMTP client SHOULD NOT repeat the exact request (in the same sequence)\" - a SHOULD; §3.3: every RCPT has its own reply, and a connection that is lost after it does not take back what it said")]
+        public async Task The_reply_to_RCPT_outlives_the_connection(String ToTheOne, String? Status, Boolean TriedAgain)
+        {
+
+            var script = new SmtpServerScript {
+                             RcptReply              = rcpt => rcpt.StartsWith("refused") ? ToTheOne : "250 2.1.5 ok",
+                             HangUpAfterTheMessage  = true
+                         };
+
+            await using var server = ScriptedSmtpServer.Start(script);
+
+            var (queue, _) = await Relay(server, RefusedRecipient, AcceptedRecipient);
+
+            Assert.Multiple(() => {
+                Assert.That(script.Transactions,                         Is.Not.Empty,            "the message was sent"                 + Explain(server));
+                Assert.That(ReportedStatusOf(queue, RefusedRecipient),   Is.EqualTo(Status),      "the one is reported, or not"          + Explain(server));
+                Assert.That(IsToBeTriedAgain(queue, RefusedRecipient),   Is.EqualTo(TriedAgain),  "the one is tried again, or not"       + Explain(server));
+                Assert.That(ReportedStatusOf(queue, AcceptedRecipient),  Is.Null,                 "the accepted one is not reported yet" + Explain(server));
+                Assert.That(IsToBeTriedAgain(queue, AcceptedRecipient),  Is.True,                 "the accepted one is tried again"      + Explain(server));
+            });
+
+        }
+
+        #endregion
+
     }
 
 }

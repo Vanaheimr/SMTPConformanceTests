@@ -14,7 +14,46 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2027-01-01, Hermod `03b1d961`):** 3106 tests, 3016 pass, 90 fail. A hundred and sixty-sixth round
+**State (2027-01-01, Hermod `03b1d961`):** 3214 tests, 3078 pass, 136 fail. A hundred and ninety-fourth round had
+the connection to the next hop lost after the replies to RCPT - 3 tests, 1 finding: a recipient refused for good
+is tried again with the others ([O-57](FINDINGS.md#o-57)). The four rounds before it found nothing: MTA-STS
+policies over real HTTPS, 26 answers of their server; what is optional in TLS-RPT; messages without an empty line;
+and this suite under five other cultures.
+The hundred and eighty-ninth round asked a name server on the wire, and no stub of the DNS client - 13 tests, 2
+findings: an alias to a name with an underscore in it is no answer at all. So are the DKIM keys and the DMARC
+policy of every domain that has them with its provider ([V-61](FINDINGS.md#v-61)), and a delegated MTA-STS
+policy ([M-13](FINDINGS.md#m-13)).
+The hundred and eighty-eighth round and the one before started the relay anew while a message waits, and had the
+first MX host refuse EHLO - 5 tests, 2 findings: after every start the sender is told of the delay once more
+([O-55](FINDINGS.md#o-55)), and a 554 to EHLO bounces the message, though there is a second MX host
+([O-56](FINDINGS.md#o-56)).
+The hundred and eighty-sixth round and the hundred and eighty-second followed the original recipient into the
+header of a message and into its receipt - 9 tests, 2 findings: the header has it in escapes where it may be in
+UTF-8 ([K-25](FINDINGS.md#k-25)), and a receipt leaves it out when it is ([K-26](FINDINGS.md#k-26)).
+The hundred and eighty-fifth round and the hundred and eighty-third let the relay wait and look up - 7 tests, 2
+findings: 50 messages that wait for one domain keep the retries of all others from being sent
+([O-53](FINDINGS.md#o-53)), and an MX host with an underscore in its name is said to have no address, without
+asking ([O-54](FINDINGS.md#o-54)).
+The hundred and eighty-fourth round compared message ids - 6 tests, 1 finding: two that are equal have two hash
+codes ([E-95](FINDINGS.md#e-95)).
+The hundred and eighty-first round put the trust anchor of DANE-TA into the DNS alone - 12 tests, 1 finding: it is
+not used from there ([N-14](FINDINGS.md#n-14)).
+The hundred and eightieth round was, with the three before, about signing in - 18 tests, 3 findings: names and
+passwords of a user file are compared as they are written ([S-108](FINDINGS.md#s-108)), an account is unknown
+while the file is read again ([S-109](FINDINGS.md#s-109)), and the authorization identity is compared unprepared
+([S-110](FINDINGS.md#s-110)). Some 40 odd inputs for PLAIN and SCRAM found nothing.
+The hundred and seventy-sixth round looked at the address a DMARC report names - 4 tests, 1 finding: a link-local
+one has its zone with it ([R-36](FINDINGS.md#r-36)).
+The hundred and seventy-fifth round went through the MUST sentences of the core RFCs that no test named - 12
+tests, 1 finding: replies have UTF-8 in them where they must not ([S-107](FINDINGS.md#s-107)). The seven rounds
+before it found nothing: SASLprep; curl, msmtp, Net::SMTP and gsasl as clients; the DMARC reports against the
+schema of RFC 9990, and the samples of parsedmarc; 7953 random messages of the builders, read by Python; some 35
+hostile inputs of up to 400 KB for 17 parsers; Exim 4.98 in both directions.
+The hundred and sixty-seventh round compared what is taken for a U-label with IDNA2008, in 3.3 million labels, and
+read reports on messages with UTF-8 addresses - 19 tests, 2 findings: symbols and punctuation are taken
+([S-106](FINDINGS.md#s-106)), and a report on an internationalized message writes the original recipient in
+escapes ([D-29](FINDINGS.md#d-29)).
+The hundred and sixty-sixth round
 read what others keep to test their own programs: the DKIM messages of Mail::DKIM, the ARC test suite, 115
 bounces from flufl.bounce, the messages of MIME-tools - 33 tests, 5 findings: a tag-list that is none is taken, in DKIM ([V-59](FINDINGS.md#v-59)) and in ARC
 ([A-22](FINDINGS.md#a-22)); the i= of a signature is not decoded ([V-60](FINDINGS.md#v-60)), an
@@ -984,6 +1023,7 @@ src/SMTPConformance.Core/          shared infrastructure, no tests
   RawSmtp/SmtpReply.cs             RFC 5321 §4.2 reply grammar, RFC 3463 enhanced codes
   Scripted/ScriptedSmtpServer.cs   loopback server running a script per connection
   Scripted/SmtpServerScript.cs     configurable well-behaved server dialogue (client tests)
+  Scripted/ScriptedDnsServer.cs    loopback name server (UDP) with TXT and CNAME records
   Fixtures/HermodSmtpServerFixture real SMTPServer on port 0 (asks where it landed), in-memory
                                    storage/queue/users, stub DNS, self-signed cert
   Wsl.cs, TestEnvironment.cs       WSL / native-Linux bridge and capability gating
@@ -1270,7 +1310,18 @@ vectors, and the four Linux tools.
 | RFC 3156 §4, §5, RFC 9580 §5.2.1, §5.2.3.35 OpenPGP: multiparts of other protocols, signatures of eight other types under a message and in an encryption, the fingerprint of the key; guards - both types of a document, the Key ID, a signature that names its key by the fingerprint alone; the 28 tests with GnuPG are in the row of the interop tests | 18 | 12 | [G-23](FINDINGS.md#g-23), [G-24](FINDINGS.md#g-24), [G-25](FINDINGS.md#g-25) |
 | RFC 8460 §4.4, RFC 9990 Appendix A the totals of a report that arrived: counts whose sum is above 2^63; guard - counts that are added | 3 | 2 | [I-13](FINDINGS.md#i-13) |
 | RFC 6376 §3.2, §3.5, §6.1.1, §6.1.2, RFC 8617 §4.1.2, §4.1.3, RFC 2047 §4.1, §6.3, RFC 4648 §3.5 the corpora of others: tag-lists with an empty tag, one without "=" and a name that is none, in signatures, key records and ARC sets, i= in dkim-quoted-printable, an AMS over an ARC-Seal, base64 with pad bits; guards - unknown tags, a semicolon at the end, another domain in i=, an AMS over an AAR, base64 without padding | 33 | 19 | [V-59](FINDINGS.md#v-59), [V-60](FINDINGS.md#v-60), [A-22](FINDINGS.md#a-22), [A-23](FINDINGS.md#a-23), [E-94](FINDINGS.md#e-94) |
-| **Total** | **3106** | **90** | |
+| RFC 5891 §5.4, RFC 5892, RFC 6531 §3.3 U-labels with characters that are DISALLOWED, RFC 6533 §3 ORCPT in unitext in an internationalized report; guards - letters, digits and marks of many scripts, A-labels, an ORCPT in ASCII | 19 | 8 | [D-29](FINDINGS.md#d-29), [S-106](FINDINGS.md#s-106) |
+| RFC 6531 §3.7.4.2, RFC 5321 §4.2 replies to a mailbox, a parameter and a domain in UTF-8; guards - ASCII ones, VRFY, relaying refused, a policy of DMARC | 12 | 5 | [S-107](FINDINGS.md#s-107) |
+| RFC 9990 §3.1.1.8 source_ip of a link-local client; guards - IPv4, IPv6, IPv4 mapped into IPv6 | 4 | 1 | [R-36](FINDINGS.md#r-36) |
+| RFC 4616 §2, RFC 4954 §4, §6 `FileUserStore`: names and passwords in decomposed form, a file that changes; the authorization identity; guards - the forms of the file, another password, an account added and one removed | 18 | 8 | [S-108](FINDINGS.md#s-108), [S-109](FINDINGS.md#s-109), [S-110](FINDINGS.md#s-110) |
+| RFC 7671 §5.2.2, §5.2.3 DANE-TA(2) Cert(0) Full(0) and SPKI(1) Full(0) with a server that does not send the anchor; guards - one that does, another anchor, an expired certificate, a digest | 12 | 3 | [N-14](FINDINGS.md#n-14) |
+| `Message_Id`: equality and hash code, under the Turkish culture too - no requirement of an RFC but that an id is that of one message (RFC 5322 §3.6.4) | 6 | 3 | [E-95](FINDINGS.md#e-95) |
+| RFC 5321 §4.5.4.1, §5.1, RFC 2181 §11 a backlog for one destination beside a message for another; MX hosts with an underscore; guards - a small backlog, an MX host with a host name | 7 | 4 | [O-53](FINDINGS.md#o-53), [O-54](FINDINGS.md#o-54) |
+| RFC 6533 §3, §5, RFC 8098 §3.2.3 Original-Recipient in the header of an SMTPUTF8 message, and in the receipt for one; guards - a message without SMTPUTF8, an address in ASCII, in escapes | 9 | 4 | [K-25](FINDINGS.md#k-25), [K-26](FINDINGS.md#k-26) |
+| RFC 3461 §5.2.5 a delay is reported once, over restarts; RFC 5321 §5.1 EHLO refused by the first MX host; guards - a relay that keeps running, a 421 | 5 | 3 | [O-55](FINDINGS.md#o-55), [O-56](FINDINGS.md#o-56) |
+| RFC 1034 §3.6.2, RFC 2181 §11, RFC 6376, RFC 9989 §4.10.1, RFC 8461 §3.1, §8.2 DKIM keys, DMARC and MTA-STS records behind a CNAME, through the real DNS client; guards - behind a host name, behind no alias | 13 | 6 | [M-13](FINDINGS.md#m-13), [V-61](FINDINGS.md#v-61) |
+| RFC 5321 §3.3, §4.2.1 the connection lost after the message, one recipient refused; guards - refused for now, accepted | 3 | 1 | [O-57](FINDINGS.md#o-57) |
+| **Total** | **3214** | **136** | |
 
 ## External test partners
 

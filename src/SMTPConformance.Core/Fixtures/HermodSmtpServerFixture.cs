@@ -96,6 +96,13 @@ namespace SMTPConformance.Core.Fixtures
         public DnsBlocklistConfig?                        DnsBlocklists            { get; init; }
 
         /// <summary>
+        /// Whether a message that fails DMARC under p=reject is refused, though nothing else speaks
+        /// against it (RFC 9989 §5.4 leaves that to the receiver). By default it is delivered as
+        /// suspicious.
+        /// </summary>
+        public Boolean                                    RejectOnDmarcPolicy      { get; init; } = false;
+
+        /// <summary>
         /// The SASL mechanisms offered and taken; null for the server's own choice.
         /// </summary>
         public IReadOnlyList<String>?                     AuthMechanisms           { get; init; }
@@ -268,6 +275,7 @@ namespace SMTPConformance.Core.Fixtures
                               LocalDomains             = [.. Options.LocalDomains],
                               RequireAuthForRelay      = Options.RequireAuthForRelay,
                               RequireAuthOnSubmission  = Options.RequireAuthOnSubmission,
+                              RejectOnDmarcPolicy      = Options.RejectOnDmarcPolicy ? (_, _) => true : null,
                               DnsBlocklists            = Options.DnsBlocklists,
                               AuthMechanisms           = Options.AuthMechanisms,
                               AuthOnMtaPort            = Options.AuthOnMtaPort,

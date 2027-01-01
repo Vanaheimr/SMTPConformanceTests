@@ -291,6 +291,27 @@ namespace SMTPConformance.Server.Tests
             yield return Case("MAIL FROM:<news@\uFF43\uFF4C\uFF49\uFF45\uFF4E\uFF54.example> SMTPUTF8", "fullwidth letters, DISALLOWED");
             yield return Case("MAIL FROM:<news@client\u3002example> SMTPUTF8",            "an IDEOGRAPHIC FULL STOP in a label, DISALLOWED");
 
+            // S-106: what the mapping leaves as it is, and is DISALLOWED all the same.
+            static TestCaseData Disallowed(String Command, String Why)
+                => new TestCaseData(Command).SetName($"\"{Command}\" ({Why})")
+                                            .SetCategory(TestCategories.KnownIssue)
+                                            .SetProperty("Finding", "S-106");
+
+            yield return Disallowed("MAIL FROM:<news@i\u2665.example> SMTPUTF8",              "a BLACK HEART SUIT, a symbol - DISALLOWED");
+            yield return Disallowed("MAIL FROM:<news@client.\U0001F600.example> SMTPUTF8",    "an emoji, a symbol - DISALLOWED");
+            yield return Disallowed("MAIL FROM:<news@client\u2014mail.example> SMTPUTF8",     "an EM DASH, punctuation - DISALLOWED");
+            yield return Disallowed("MAIL FROM:<news@client\u2019s.example> SMTPUTF8",        "a RIGHT SINGLE QUOTATION MARK, punctuation - DISALLOWED");
+            yield return Disallowed("MAIL FROM:<news@10\u20AC.example> SMTPUTF8",             "a EURO SIGN, a currency symbol - DISALLOWED");
+
+            // The neighbours a mapping refuses, and always did.
+            static TestCaseData Refused(String Command, String Why)
+                => new TestCaseData(Command).SetName($"\"{Command}\" ({Why}, a guard)")
+                                            .SetProperty("Finding", "S-106");
+
+            yield return Refused("MAIL FROM:<news@\u0301client.example> SMTPUTF8",  "a label that begins with a combining mark");
+            yield return Refused("MAIL FROM:<news@cli\u200Dent.example> SMTPUTF8",  "a ZERO WIDTH JOINER outside its context");
+            yield return Refused("MAIL FROM:<news@ab--\u00FC.example> SMTPUTF8",    "hyphens in the third and fourth place");
+
         }
 
         private static IEnumerable<TestCaseData> ULabels()
@@ -305,6 +326,17 @@ namespace SMTPConformance.Server.Tests
             yield return Case("RCPT TO:<alice@xn--bcher-kva.test>",     "A-labels, a guard");
             yield return Case("RCPT TO:<alice@HERMOD.TEST>",            "LDH labels in capitals, a guard");
             yield return Case("MAIL FROM:<news@b\u00FCcher.example> SMTPUTF8", "U-labels, a guard");
+
+            static TestCaseData Valid(String Command, String Why)
+                => new TestCaseData(Command).SetName($"\"{Command}\" ({Why}, a guard)")
+                                            .SetProperty("Finding", "S-106");
+
+            yield return Valid("MAIL FROM:<news@\u03B2\u03CC\u03BB\u03BF\u03C2.example> SMTPUTF8",        "Greek, with a FINAL SIGMA");
+            yield return Valid("MAIL FROM:<news@\u0646\u0627\u0645\u0647\u200C\u0627\u06CC.example> SMTPUTF8",  "a ZERO WIDTH NON-JOINER in its context");
+            yield return Valid("MAIL FROM:<news@l\u00B7l.example> SMTPUTF8",                          "a MIDDLE DOT between two l");
+            yield return Valid("MAIL FROM:<news@\u30CF\u30FC\u30C8.example> SMTPUTF8",                "Katakana");
+            yield return Valid("MAIL FROM:<news@\u4F8B\u3048.example> SMTPUTF8",                      "a Han character and Hiragana");
+            yield return Valid("MAIL FROM:<news@\u0909\u0926\u093E\u0939\u0930\u0923.example> SMTPUTF8",  "Devanagari, with a vowel sign");
 
         }
 

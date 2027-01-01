@@ -116,6 +116,45 @@ namespace SMTPConformance.Client.Tests
         #endregion
 
 
+        #region O-56: a session refused at EHLO
+
+        [TestCase("554 5.7.1 mx1.route.test: no SMTP service for you", Category = TestCategories.KnownIssue, TestName = "The first MX host refuses EHLO with 554: the second gets the message")]
+        [TestCase("550 5.7.1 mx1.route.test: your name is on a list",  Category = TestCategories.KnownIssue, TestName = "The first MX host refuses EHLO and HELO with 550: the second gets the message")]
+        [TestCase("421 4.3.2 mx1.route.test busy, try again later",                                          TestName = "The first MX host refuses EHLO with 421: the second gets the message")]
+        [Property("Finding", "O-56")]
+        [Description("RFC 5321 §5.1: \"the SMTP client MUST be able to try (and retry) each of the relevant addresses in this list in order, until a delivery attempt succeeds\". A server that refuses EHLO refuses this client, at this host, before it knows of a message: no more than a 554 greeting does it say anything of the message, or of the other MX hosts of the domain")]
+        public async Task EHLO_refused_by_the_first_MX_host_goes_to_the_next(String Reply)
+        {
+
+            var first   = new SmtpServerScript { EhloReply = [ Reply ], HeloReply = Reply };
+            var second  = new SmtpServerScript();
+
+            await using var mx1 = ScriptedSmtpServer.Start(first,  IPAddress.Loopback);
+            await using var mx2 = ScriptedSmtpServer.Start(second, SecondLoopback, mx1.Port);
+
+            var dns = new StubDnsClient();
+            dns.Answer("route.test",     DNSResourceRecordTypes.MX, MxRecord("route.test", 10, "mx1.route.test"),
+                                                                    MxRecord("route.test", 20, "mx2.route.test"));
+            dns.Answer("mx1.route.test", DNSResourceRecordTypes.A,  Address("mx1.route.test", "127.0.0.1"));
+            dns.Answer("mx2.route.test", DNSResourceRecordTypes.A,  Address("mx2.route.test", "127.0.0.2"));
+
+            var result = await SendWith(MxClient(dns, mx1.Port), Envelope([ "you@route.test" ]));
+
+            await mx1.WhenIdleAsync();
+            await mx2.WhenIdleAsync();
+
+            Assert.That(CommandLines(first).Any(line => line.StartsWith("EHLO ", StringComparison.Ordinal)), Is.True, "the first MX host was asked first" + Explain(mx1));
+
+            Assert.Multiple(() => {
+                Assert.That(result.Status,     Is.EqualTo(SendStatus.Success), $"{result.ResponseCode} {result.ResponseText}{Explain(mx1)}{Explain(mx2)}");
+                Assert.That(Delivered(second), Is.True,                        "the second MX host has the message" + Explain(mx2));
+            });
+
+        }
+
+        #endregion
+
+
         #region O-22: the addresses of a multihomed next hop
 
         public static IEnumerable<TestCaseData> GreetingsOfTheFirstAddress()

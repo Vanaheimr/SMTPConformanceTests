@@ -191,7 +191,7 @@ namespace SMTPConformance.Server.Tests
         public async Task The_delivered_DSN_has_the_priority_of_the_message(Int32 Priority)
         {
 
-            var (report, client)     = await DeliveredDsnAsync($" MT-PRIORITY={Priority}");
+            var (report, client)     = await DeliveredDsnAsync(FormattableString.Invariant($" MT-PRIORITY={Priority}"));
             await using var _client  = client;
 
             Assume.That(report, Is.Not.Null, "a delivered DSN for NOTIFY=SUCCESS" + Explain(client));
@@ -241,7 +241,7 @@ namespace SMTPConformance.Server.Tests
 
             await using var client = await Server.ConnectSignedInAsync();
 
-            await client.CommandAsync($"MAIL FROM:<alice@hermod.test> MT-PRIORITY={Priority}");
+            await client.CommandAsync(FormattableString.Invariant($"MAIL FROM:<alice@hermod.test> MT-PRIORITY={Priority}"));
             await client.CommandAsync("RCPT TO:<bob@remote.example>");
             var (_, final) = await client.DataAsync($"From: <alice@hermod.test>\r\nSubject: {marker}\r\n\r\nhello\r\n");
 

@@ -94,6 +94,11 @@ namespace SMTPConformance.Core.Scripted
         public String[]?                EhloReplyInTls     { get; init; }
 
         /// <summary>
+        /// The reply to HELO.
+        /// </summary>
+        public String                   HeloReply          { get; init; } = "250 scripted.test";
+
+        /// <summary>
         /// Offer STARTTLS with this certificate. Null: STARTTLS is neither advertised nor accepted.
         /// </summary>
         public X509Certificate2?        Certificate        { get; init; }
@@ -175,6 +180,11 @@ namespace SMTPConformance.Core.Scripted
         public String                   DataReply          { get; init; } = "354 End data with <CR><LF>.<CR><LF>";
 
         public String                   EndOfDataReply     { get; init; } = "250 2.0.0 Ok: queued";
+
+        /// <summary>
+        /// Close the connection after the message, and say nothing to it.
+        /// </summary>
+        public Boolean                  HangUpAfterTheMessage  { get; init; }
 
         /// <summary>
         /// How long the server takes to answer the end of data - delivering the message, as RFC 5321
@@ -259,7 +269,7 @@ namespace SMTPConformance.Core.Scripted
                         break;
 
                     case "HELO":
-                        await s.ReplyAsync("250 scripted.test");
+                        await s.ReplyAsync(HeloReply);
                         break;
 
                     case "STARTTLS":
@@ -320,6 +330,8 @@ namespace SMTPConformance.Core.Scripted
                         }
                         if (EndOfDataDelay > TimeSpan.Zero)
                             await Task.Delay(EndOfDataDelay);
+                        if (HangUpAfterTheMessage)
+                            return;
                         await s.ReplyAsync(EndOfDataReply);
                         break;
 
