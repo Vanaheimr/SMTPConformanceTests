@@ -378,6 +378,28 @@ numbers refer to `7ea32535`, under `libs/Hermod/Hermod/SMTP/`. The hundred and t
 E-44, E-45) asks where a report, and an answer to a list, goes when the mailto URI that says so names an
 internationalized domain (RFC 6068 §2, RFC 8616 §6, RFC 5890 §2.3.2.4), or several mailboxes (RFC 7489
 §7.2.1, §7.2.2); its line numbers refer to `f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and eleventh (E-46, E-47, E-48) asks what the message builder writes when the text it is given is
+unusual: text that looks like an encoded word (RFC 2047 §7), white space where a line is folded (RFC 5322
+§3.2.2, §4.2), an address that is no addr-spec (§3.4.1); its line numbers refer to `f9e65e71`, under
+`libs/Hermod/Hermod/SMTP/`.
+The hundred and twelfth (E-49, E-50) asks what a comment does to the address list it stands in (RFC 5322
+§3.2.2); its line numbers refer to `f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and thirteenth (E-51, E-52, E-53, E-54) asks what becomes of a message that is not quite right when
+it is answered or attached: a Message-ID that is no msg-id (RFC 5322 §3.6.4), a zone of more than 14 hours
+(§3.3), 8-bit data (RFC 2045 §6.2, RFC 6532 §3.7); its line numbers refer to `f9e65e71`, under
+`libs/Hermod/Hermod/SMTP/`.
+The hundred and fourteenth (K-18, K-19, K-20) asks when a read receipt is made, and when it must not be (RFC
+8098 §2.1, §2.2, §3.2.5); its line numbers refer to `f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and fifteenth (K-21, K-22, K-23) asks what `EMail.CreateReadReceipt`, which the server's automatic
+receipts are made with, too, writes when the reader or the message is not US-ASCII (RFC 5322 §3.4, RFC 2045
+§6.2, RFC 6533 §5); its line numbers refer to `f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and sixteenth (E-55, E-56, E-57, E-58, E-59) asks what `EMail.Parse` and `EMailBodypart`, which the
+mail storages read a message with, make of one that is not as it should be, and how a Content-Description is
+written (RFC 6854 §2.1, RFC 2046 §5.1, RFC 2045 §8); its line numbers refer to `f9e65e71`, under
+`libs/Hermod/Hermod/SMTP/`.
+The hundred and seventeenth (E-60, E-61) asks what `MimeMessage` gives a mail program to show and to save: the
+texts of a multipart/mixed, and the file name of an attachment (RFC 2049 §2, RFC 2183 §2.3); its line numbers
+refer to `f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -390,10 +412,32 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [R-26](#r-26) | medium | DMARC reports | A report for an address whose domain is percent-encoded in rua or ruf goes to it in U-labels - and to no server without SMTPUTF8 | 5 |
 | [R-27](#r-27) | medium | DMARC reports | The consent of a destination whose domain is percent-encoded is asked for under its U-labels, and not found: it gets no report | 3 |
 | [T-20](#t-20) | medium | TLS reports | A TLS report for an address whose domain is percent-encoded in rua goes to it in U-labels - and to no server without SMTPUTF8 | 3 |
+| [E-46](#e-46) | medium | message format | A Subject or a display name that looks like an encoded word is written as it is, and read as another text | 5 |
+| [E-49](#e-49) | medium | message format | A quotation mark or `\(` in a comment of an address list swallows the next mailbox | 4 |
+| [E-51](#e-51) | medium | answers | A message whose Message-ID, or an id in References, is no msg-id cannot be answered: the builder throws | 5 |
+| [E-53](#e-53) | medium | message format | A multipart that holds an attached 8-bit or binary message has no Content-Transfer-Encoding, and so says it is 7bit | 3 |
+| [K-18](#k-18) | medium | read receipts | No read receipt can be made for a message whose Message-ID is no msg-id: the builder throws | 3 |
+| [K-21](#k-21) | medium | read receipts | The name of the reader is written raw into the From of a read receipt: a comma makes two mailboxes of it, and a name that is not US-ASCII a header that is not | 3 |
+| [K-22](#k-22) | medium | read receipts | A read receipt with UTF-8 in one of its parts has no Content-Transfer-Encoding, and so says it is 7bit | 2 |
+| [E-55](#e-55) | medium | message format | EMail.Parse throws for a message whose From names no mailbox, as an empty group does | 2 |
+| [E-56](#e-56) | medium | message format | EMail loses the last part of a multipart that is not closed, an inner one too | 2 |
+| [E-57](#e-57) | medium | message format | EMail reads what comes after the closing delimiter of a multipart as further parts | 1 |
+| [E-59](#e-59) | medium | message format | A Content-Description is written raw: in UTF-8, and with a line break that begins a field of its own | 2 |
+| [E-60](#e-60) | medium | message format | The second text of a multipart/mixed is neither in the body nor among the attachments | 5 |
+| [E-61](#e-61) | medium | message format | The file name of an attachment keeps the directories it names: "../../etc/passwd" | 5 |
 | [R-28](#r-28) | low | DMARC reports | Two mailboxes of rua whose local-parts differ in case get one report; one mailbox whose domain is written in both forms gets two | 2 |
 | [R-29](#r-29) | low | DMARC reports | The error report on a domain with many destinations has a line of more than 998 characters | 1 |
 | [E-44](#e-44) | low | answers | An answer to a list whose List-Post has a percent-encoded domain goes to the author, not to the list | 2 |
 | [E-45](#e-45) | low | answers | In an answer, a mailbox in U-labels and the same one in A-labels are two: one's own address is answered to | 3 |
+| [E-47](#e-47) | low | message format | Two spaces, or one at the end, where a line of the Subject is folded make a line of white space alone | 3 |
+| [E-48](#e-48) | low | message format | An address whose local-part has a dot at its begin or end, or two in a row, or whose domain has an empty label, is written as it is | 4 |
+| [E-50](#e-50) | low | message format | The name in a comment, "joe@example.org (Joe)", loses its quotation marks and is cut at a quoted-pair; parentheses in a quoted local-part are taken for one | 4 |
+| [E-52](#e-52) | low | message format | A Date with a zone of more than 14 hours is no date | 2 |
+| [E-54](#e-54) | low | message format | A message with ISO-8859-1 in its header is attached as message/global | 1 |
+| [K-19](#k-19) | low | read receipts | DispositionNotification.RequestedBy has the reader asked for a receipt for a read receipt | 1 |
+| [K-20](#k-20) | low | read receipts | A request with a required Disposition-Notification-Options parameter is answered, though none is understood | 2 |
+| [K-23](#k-23) | low | read receipts | The receipt of an internationalized reader, or on an internationalized message, has the media types and the address type of a US-ASCII one | 2 |
+| [E-58](#e-58) | low | message format | A part of a multipart/digest without a Content-Type is text/plain for EMail | 1 |
 
 ### Closed
 
@@ -8089,6 +8133,163 @@ a reply to one's own message goes to oneself and not to where the message went, 
 there twice. `MimeMessageBuilder` and the envelope take the two for one (`Idna.MailboxKey`). Test:
 `An_answer_takes_a_domain_in_both_forms_for_one`, three cases. Guards: those of E-41.
 
+### E-46
+**Open.** **Text that looks like an encoded word is written as it is** (`EMail/Mime/MimeEncoding.cs:286`, the
+Subject, and `:387`, a display name: what is US-ASCII is written raw). RFC 2047 §7: a program that composes mail
+"MUST ensure that any string of non-white-space printable ASCII characters within a '*text' or '*ctext' that
+begins with "=?" and ends with "?=" be a valid 'encoded-word'", and "any 'word' within a 'phrase' that begins
+with "=?" and ends with "?=" must be a valid 'encoded-word'".
+
+A subject about encoded words, "How to write =?UTF-8?Q?=C3=A4?= in a subject", is "How to write ä in a subject"
+for who reads it, and "=?foo?=" is an encoded word that is none. Written in encoded words, the text is read as
+it was given. Tests: `A_subject_that_looks_like_an_encoded_word_is_read_as_it_was_written`, three cases,
+`A_display_name_that_looks_like_an_encoded_word_is_read_as_it_was_written`, two. Guards: text with "=?" or "?="
+alone.
+
+### E-47
+**Open.** **A folded header may have a line of white space and nothing else** (`EMail/Mime/MimeEncoding.cs:286`:
+the text is split at every space, so two spaces in a row have an empty word between them; `:244` breaks the line
+before it). RFC 5322 §3.2.2: FWS = ([*WSP CRLF] 1*WSP) / obs-FWS - a line of white space between two others is
+obs-FWS = 1*WSP *(CRLF 1*WSP) (§4.2), and §4 has obsolete forms that "MUST NOT be generated". A reader that
+trims its lines takes such a line for the end of the header, and the fields after it for text.
+
+It takes a Subject with a space at its end that does not fit the line, two spaces at the fold, or many. Test:
+`No_line_of_a_folded_subject_is_white_space_alone`, three cases. Guards: two spaces in a short line, one space
+between two long words.
+
+### E-48
+**Open.** **An address that is no addr-spec is written** (`EMail/Mime/MimeEncoding.cs:85`: the pattern takes any
+dots, in the local-part and in the domain). RFC 5322 §3.4.1: addr-spec = local-part "@" domain, local-part =
+dot-atom / quoted-string / obs-local-part; §3.2.3: dot-atom-text = 1*atext *("." 1*atext) - "john..doe" is no
+dot-atom and no obs-local-part. There are such mailboxes: in quotes, "john..doe"@example.org, the address is
+right, and names the same one. For john@example..org there is no right form.
+
+The builder refuses other addresses that are none, with an exception. Test:
+`An_address_is_written_as_an_addr_spec_or_refused`, four cases. Guards: john.doe@example.org and one with all
+kinds of atext.
+
+### E-49
+**Open.** **A quotation mark in a comment swallows the mailbox after it** (`MailAddressParser.cs:199`,
+`SplitTopLevel`: a quotation mark opens a quoted-string in a comment, too, and "\(" a comment in the comment;
+`MailboxAddress.ParseList` splits with it). RFC 5322 §3.2.2: ctext = %d33-39 / %d42-91 / %d93-126, the quotation
+mark, %d34, among it, and ccontent = ctext / quoted-pair / comment.
+
+`To: joe@example.org (6'2" tall), bob@example.org` names one recipient for `MimeMessage`, "joe@example.org ,
+bob@example.org", and none for `EMail` - a reply to all reaches neither. `MailAddressParser.ParseAddressList`
+takes the comments out first and has both, so a From of two mailboxes is two for the DMARC check and one for
+whoever reads the message. Tests: `Two_recipients_are_two_whatever_a_comment_holds`, three cases,
+`A_From_of_two_mailboxes_is_two_for_the_reader_too`. Guards: the other cases - "\)", two quotation marks, a
+comma, a comment and an address in the comment.
+
+### E-50
+**Open.** **The name in a comment is not what the comment holds** (`EMail/Mime/MailboxAddress.cs:285`,
+`FirstComment`, knows neither quoted-strings nor quoted-pairs, and `:150` reads the comment as a phrase, whose
+quotation marks go). RFC 5322 §3.2.2: "the comment is what is contained between the two parentheses", and "the
+"\" in any quoted-pair" is not part of it. "joe@example.org (Joe \(JM\) Doe)" is named "Joe \", "(6'2" tall)" is
+"6'2 tall" - and "a(b)c"@example.org, an address in quotes without any comment, is named "b".
+
+RFC 5322 §3.4 has the name in the comment as an old convention, no requirement: what is asked here is only that
+the comment is read right. Test: `The_name_in_a_comment_is_what_the_parentheses_enclose`, four cases. Guards: a
+plain name, and one in an encoded word.
+
+### E-51
+**Open.** **An answer to a message with an unusual Message-ID cannot be written**
+(`EMail/Mime/MailReplies.cs:146` takes the id as it is, `EMail/Mime/MimeMessageBuilder.cs:213` throws for it).
+RFC 5322 §3.6.4: "The "In-Reply-To:" field will contain the contents of the "Message-ID:" field of the message
+to which this one is a reply" - and msg-id = [CFWS] "<" id-left "@" id-right ">" [CFWS]. An id without an "@",
+with a space or in UTF-8 is none, and programs write such ids.
+
+The builder is right not to write it. But with it the whole answer is refused, and one id in References, from
+some message long ago in the thread, is enough. Test: `A_message_can_be_answered_whatever_its_Message_ID_is`,
+five cases. Guards: ordinary ids, and no Message-ID.
+
+### E-52
+**Open.** **A zone beyond +1400 makes the date unreadable** (`EMail/Mime/MimeDate.cs:149`: a `DateTimeOffset`
+has no offset of more than 14 hours, and the exception is taken for a date that is none). RFC 5322 §3.3: zone =
+(FWS ( "+" / "-" ) 4DIGIT) / obs-zone, and of the digits "the last two digits of the zone MUST be within the
+range 00 through 59", no more. There is no such place on earth, but the time is as clear as any other. Test:
+`A_date_with_a_zone_of_more_than_14_hours_is_a_date`, two cases. Guards: +1400 and -1200.
+
+### E-53
+**Open.** **A multipart with 8-bit data in it says it is 7bit** (`EMail/Mime/MimeEntity.cs:374`: a multipart
+writes its Content-Type and nothing else). RFC 2045 §6.1: ""Content-Transfer-Encoding: 7BIT" is assumed if the
+Content-Transfer-Encoding header field is not present", §6.2: "Labelling unencoded data containing 8bit
+characters as "7bit" is not allowed, nor is labelling unencoded non-line-oriented data as anything other than
+"binary" allowed". The attached message is labelled right; the multipart it is in, and the message itself, are
+not.
+
+Test: `A_multipart_is_labelled_as_what_is_in_it`, three cases: an 8-bit message, the same in a multipart of the
+multipart, a message with a line of 1200 characters. Guard: a 7-bit one.
+
+### E-54
+**Open.** **Any octet above 127 in the header makes an attached message message/global**
+(`EMail/Mime/MimeEntity.cs:504`). RFC 6532 §3.7 has the type for a message that "contains 8-bit UTF-8 header
+values as specified in this document". A subject in ISO-8859-1 is wrong in every kind of message, and no UTF-8.
+A server without SMTPUTF8 is not given the message that carries it, for no reason. `DsnGenerator` and the
+outbound client make the difference already (`MimeMessage.HasUtf8InPartHeaders`). Test:
+`A_message_with_a_header_in_ISO_8859_1_is_no_message_global`, one case. Guard: the same in UTF-8.
+
+### E-55
+**Open.** **A From without a mailbox makes the message unreadable** (`EMail/EMail.cs:137`: where
+`MailboxAddress` finds none, `EMailAddress.Parse` reads the value again and throws). RFC 6854 §2.1 has From as
+"a comma-separated list of one or more addresses (either mailbox or group syntax)", and a group may be empty:
+`From: The automatic system:;`. The property `From` may be null, and says so. Who calls `EMail.Parse` gets an
+exception for the whole message; the server's automatic read receipts catch it, and send none. Test:
+`A_message_is_read_when_its_From_names_no_mailbox`, two cases, the other a From that is none at all. Guards: an
+empty From, a mailbox, a group with one.
+
+### E-56
+**Open.** **The last part of a multipart that is not closed is lost** (`EMail/Helpers/EMailBodypart.cs:196`: a
+part is kept when the delimiter line after it is read, and not without one). RFC 2046 §5.1.2: "an improperly
+truncated "multipart" entity may not have any terminating boundary marker. It is essential that such entities be
+handled correctly when they are themselves imbedded inside of another "multipart" structure. MIME
+implementations are therefore required to recognize outer level boundary markers at ANY level of inner nesting."
+For the outermost multipart there is no such requirement; `MimeMessage` reads the last part of both. Tests:
+`The_last_part_of_an_inner_multipart_that_is_not_closed_is_read`,
+`The_last_part_of_a_truncated_message_is_read`, one case. Guard: the same, closed.
+
+### E-57
+**Open.** **What comes after the end of a multipart is read as parts of it**
+(`EMail/Helpers/EMailBodypart.cs:194`: the closing delimiter line ends a part as any other does). RFC 2046
+§5.1.1: it is "a distinguished delimiter that indicates that no further body parts will follow", and
+"implementations must ignore anything that appears before the first boundary delimiter line or after the last
+one". A part after the end is there for `EMail` and for no other reader - a scanner that reads the message as
+the RFC has it never saw it. Test: `Nothing_after_the_closing_delimiter_is_a_part`, one case. Guards: an
+epilogue without a delimiter line, and none.
+
+### E-58
+**Open.** **The parts of a digest are text** (`EMail/Helpers/EMailBodypart.cs:171`, which also writes
+"text/plain" into the header of the part). RFC 2046 §5.1.5: "in a digest, the default Content-Type value for a
+body part is changed from "text/plain" to "message/rfc822"". `MimeMessage` has it. Test:
+`A_part_of_a_digest_is_a_message_by_default`, one case. Guard: a part that says it is text/plain.
+
+### E-59
+**Open.** **A Content-Description is written as it is given** (`EMail/AbstractEMail.cs:154`). RFC 2045 §8: "The
+description is presumed to be given in the US-ASCII character set, although the mechanism specified in RFC 2047
+may be used for non-US-ASCII Content-Description values"; RFC 5322 §2.2: "A field body MUST NOT include CR and
+LF except when used in "folding" and "unfolding"". A description that comes from a file name or a form can add
+fields to the part. `MimeMessageBuilder` encodes the one, and refuses the other. Test:
+`A_Content_Description_is_written_in_US_ASCII_and_in_its_field`, two cases. Guard: one in US-ASCII.
+
+### E-60
+**Open.** **A second text of a multipart/mixed is offered to nobody** (`EMail/Mime/MimeMessage.cs:450`: a text
+without a file name is no attachment, and the body is the first one). RFC 2049 §2 (6), of a mail user agent that
+is MIME-conformant: "Recognize the mixed subtype. Display all relevant information on the message level and the
+body part header level and then display or offer to display each of the body parts individually." RFC 2046
+§5.1.3: its "body parts are independent". The footer a mailing list puts after a message is such a text, and so
+is what somebody wrote below a picture. With a file name it is listed. Test:
+`Every_text_of_a_multipart_mixed_is_shown_or_listed`, five of seven cases. Guards: the other two, and
+`The_versions_of_one_text_are_not_listed_beside_it`.
+
+### E-61
+**Open.** **The file name of an attachment comes with its directories** (`EMail/Mime/MimeMessage.cs:102`). RFC
+2183 §2.3: "The receiving MUA SHOULD NOT respect any directory path information that may seem to be present in
+the filename parameter. The filename should be treated as a terminal component only." A SHOULD NOT, and §5 names
+the hazard: who joins the name with a directory writes `../../etc/passwd` somewhere else, and with an absolute
+name `Path.Combine` leaves the directory out altogether. Nothing in the documentation of `FileName` warns of it.
+Test: `The_file_name_of_an_attachment_is_a_terminal_component`, five of eight cases. Guards: the other three -
+an ordinary name, one that begins with a dot, none.
+
 ## Reports that arrive
 
 The reading side of the reports: what Hermod does with the reports other systems send it.
@@ -8602,6 +8803,62 @@ quote, as `SmtpPath.LocalPartOf` and `SmtpPath.DomainOf` read it; `MdnGenerating
 skips a recipient that is no address - with a line in the log - and goes on with the next; and
 `CreateReadReceipt` takes the domain of the Message-ID and the Reporting-UA from the parsed
 address: the MDN of `"a@b"@hermod.test` has a Message-ID `<mdn.…@hermod.test>`.
+
+### K-18
+**Open.** **A Message-ID that is no msg-id leaves the sender without the read receipt**
+(`EMail/Mime/DispositionNotification.cs:234` names it in References, and the builder throws, as in E-51). RFC
+8098 §3.2.5: the Original-Message-ID field "MUST be present if and only if the original message contained a
+Message-ID header field". The reader agreed to the receipt, and gets an exception. `EMail.CreateReadReceipt`
+makes one, with the id as it was written. Test: `A_read_receipt_is_made_whatever_the_Message_ID_is`, three
+cases. Guards: an ordinary id, and none.
+
+### K-19
+**Open.** **A read receipt that asks for a read receipt is offered one**
+(`EMail/Mime/DispositionNotification.cs:60` looks at Disposition-Notification-To, and at nothing else). RFC 8098
+§2.1: "An MDN MUST NOT itself have a Disposition-Notification-To header field. An MDN MUST NOT be generated in
+response to an MDN." `EMail.CreateReadReceipt` makes none (K-10). Test:
+`A_read_receipt_asks_for_no_read_receipt`, one case. Guards: a DSN and an ordinary message.
+
+### K-20
+**Open.** **A required parameter of the request is passed over** (`EMail/Mime/DispositionNotification.cs:60` and
+`EMail/EMail.cs:628`: nobody reads Disposition-Notification-Options). RFC 8098 §2.2: "An importance of
+"required" indicates that interpretation of the disposition-notification-parameter is necessary for proper
+generation of an MDN in response to this request." For "optional" it goes on that a program that does not
+understand the parameter "MAY generate an MDN in response anyway"; for "required" there is no such MAY. That is
+how the requirement reads, not a MUST NOT of its own. Hermod understands no parameter, and
+`MdnGeneratingMailStorage` sends such receipts on its own. Test:
+`A_request_with_a_required_parameter_nobody_understands_is_not_answered`, two cases. Guards: an optional
+parameter, and "required" as a value of one.
+
+### K-21
+**Open.** **The From of a read receipt has the name of the reader as it is** (`EMail/EMail.cs:671`, the text of
+the `EMailAddress`). RFC 5322 §3.4: name-addr = [display-name] angle-addr, display-name = phrase - and a phrase
+with a comma is a quoted-string (§3.2.4), one that is not US-ASCII encoded words (RFC 2047 §5 (3)). `From: Doe,
+John <john@example.org>` is a From of two, the first of them no mailbox; "John (Sales)" is John with a comment;
+"Jörg Müller" makes the receipt an internationalized message, which goes to no server without SMTPUTF8.
+
+The server's automatic receipts have no name in From, and are not affected. Test:
+`The_From_of_a_read_receipt_names_its_reader`, three cases. Guards: "John Doe", and a name with angle brackets,
+which is read right as it is.
+
+### K-22
+**Open.** **The parts of a read receipt say they are 7bit when they are not** (`EMail/EMail.cs:685`, `:709`,
+`:728`: no part has a Content-Transfer-Encoding, and neither has the multipart). RFC 2045 §6.1:
+""Content-Transfer-Encoding: 7BIT" is assumed if the Content-Transfer-Encoding header field is not present",
+§6.2: "Labelling unencoded data containing 8bit characters as "7bit" is not allowed". The header of the message
+comes back as it was, in UTF-8 where it was, and the address of an internationalized reader is in all three
+parts. The server's automatic receipts are made this way, too. Test:
+`The_parts_of_a_read_receipt_are_what_they_say`, two cases. Guard: a receipt in US-ASCII.
+
+### K-23
+**Open.** **An internationalized read receipt is none** (`EMail/EMail.cs:709`, `:728`). RFC 6533 §5: "The second
+part of the multipart/report uses a new media type, message/global-disposition-notification", systems that write
+it "SHOULD use the UTF-8 address type for all addresses containing characters outside the ASCII repertoire", and
+the third part is message/global-headers, "same as for DSNs". message/disposition-notification is US-ASCII (RFC
+8098 §3.1), and so is an address of the type rfc822. Hermod's DSNs have it right. Tests:
+`A_reader_with_an_internationalized_address_is_named_with_the_address_type_utf_8`,
+`The_header_of_an_internationalized_message_is_returned_as_message_global_headers`, one case each. Guards: both
+in US-ASCII.
 
 ## PGP/MIME and the Public Suffix List
 

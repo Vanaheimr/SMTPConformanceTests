@@ -14,8 +14,36 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2027-01-01, Hermod `f9e65e71`):** 2319 tests, 2300 pass, 19 fail. A hundred
-and tenth round asked where a report goes, and an answer to a list, when the mailto URI that says so names an
+**State (2027-01-01, Hermod `f9e65e71`):** 2427 tests, 2346 pass, 81 fail. A hundred and seventeenth round asked what `MimeMessage` gives a mail program to show and to save - 16 tests, 2
+findings: the second text of a multipart/mixed, such as the footer of a mailing list, is neither in the body nor
+among the attachments ([E-60](FINDINGS.md#e-60)); and the file name of an attachment comes with the directories
+it names ([E-61](FINDINGS.md#e-61)).
+The hundred and sixteenth round asked what `EMail.Parse` makes of a message that is not as it should be - 16
+tests, 5 findings: a From without a mailbox makes the whole message unreadable ([E-55](FINDINGS.md#e-55)); the
+last part of a multipart that is not closed is lost ([E-56](FINDINGS.md#e-56)), and what comes after the end of
+one is read as parts ([E-57](FINDINGS.md#e-57)); the parts of a digest are text ([E-58](FINDINGS.md#e-58)); and
+a Content-Description is written raw, line breaks and all ([E-59](FINDINGS.md#e-59)).
+The hundred and fifteenth round asked what a read receipt says when the reader or the message is not US-ASCII - 12
+tests, 3 findings: the name of the reader is written raw, a comma and all ([K-21](FINDINGS.md#k-21)); the parts
+say they are 7bit and are not ([K-22](FINDINGS.md#k-22)); and an internationalized reader is reported as if the
+address were US-ASCII ([K-23](FINDINGS.md#k-23)).
+The hundred and fourteenth round asked when a read receipt is made, and when it must not be - 12 tests, 3
+findings: none can be made for a message whose Message-ID is no msg-id ([K-18](FINDINGS.md#k-18)), one is
+offered for a read receipt ([K-19](FINDINGS.md#k-19)), and a request with a required parameter nobody
+understands is answered ([K-20](FINDINGS.md#k-20)).
+The hundred and thirteenth round asked what becomes of an unusual message when it is answered, or attached to
+another - 17 tests, 4 findings: one whose Message-ID is no msg-id cannot be answered ([E-51](FINDINGS.md#e-51));
+a date with a zone of more than 14 hours is none ([E-52](FINDINGS.md#e-52)); a multipart with an 8-bit message
+in it says it is 7bit ([E-53](FINDINGS.md#e-53)), and a header in ISO-8859-1 makes a message message/global
+([E-54](FINDINGS.md#e-54)).
+The hundred and twelfth round asked what a comment does to the address list it stands in - 14 tests, 2 findings: a
+quotation mark in a comment, (6'2" tall), swallows the recipient after it ([E-49](FINDINGS.md#e-49)), and the
+name in a comment loses its quotation marks and keeps its backslashes ([E-50](FINDINGS.md#e-50)).
+The hundred and eleventh round asked what the message builder writes when the text it is given is unusual - 21
+tests, 3 findings: a subject or a name that looks like an encoded word is read as another one
+([E-46](FINDINGS.md#e-46)); a folded header line may be white space alone ([E-47](FINDINGS.md#e-47)); and
+"john..doe@example.org" is written as it is, which is no address ([E-48](FINDINGS.md#e-48)).
+The hundred and tenth round asked where a report goes, and an answer to a list, when the mailto URI that says so names an
 internationalized domain, or several mailboxes - 50 tests, 7 findings: DMARC and TLS reports went to such a
 domain in U-labels, and to no server without SMTPUTF8 ([R-26](FINDINGS.md#r-26), [T-20](FINDINGS.md#t-20)),
 or, where another domain had to consent to them, nowhere ([R-27](FINDINGS.md#r-27)); an answer to the list
@@ -1020,7 +1048,14 @@ vectors, and the four Linux tools.
 | RFC 7489 §7.2.1, §7.3, RFC 6591 §3.1, RFC 2045 §6.2, RFC 5965 §7.1, RFC 5322 §2.1.1: what the reported message writes into a DMARC report - a character XML has no place for in d= or s=, 8-bit header fields, a header line of more than 998 octets, a header in ISO 8859-1 -, and whether the failure report arrives; guards - XML's own markup, a U-label, a header line of 998 octets, a header in US-ASCII and in UTF-8 | 18 | 0 | ~~R-21 to R-24~~ fixed |
 | RFC 5322 §2.2, §3.6.4, RFC 6531 §3.2, RFC 6376 §3.5, RFC 8616 §5, RFC 8460 §5.1: a server or relay whose own name is configured in U-labels - its bounces, DMARC reports, TLS reports and DKIM signatures name it in A-labels, and arrive at a server without SMTPUTF8; the Message-ID it adds to a submission; guards - the name configured in A-labels, the signature of an internationalized message | 38 | 0 | ~~S-98, O-51, D-27, R-25, T-19~~ fixed |
 | RFC 6068 §2, RFC 8616 §6, RFC 5890 §2.3.2.4, RFC 7489 §7.1, §7.2.1, §7.2.2, RFC 8460 §3: where a DMARC or TLS report, and an answer to a list, goes when the mailto URI names an internationalized domain - in A-labels, with the consent found under them -, the mailboxes of rua, one or two, the lines and the fields of the error report; guards - the domain in A-labels, no consent, an address twice | 50 | 19 | R-26 to R-29, T-20, E-44, E-45 |
-| **Total** | **2319** | **19** | |
+| Header fields written from unusual text (RFC 2047 §7, RFC 5322 §3.2.2, §3.4.1): text that looks like an encoded word, in the Subject and a display name; no folded line of white space alone; addresses whose dots are no dot-atom; guards - ordinary text, double spaces in a short line, a dot-atom | 21 | 12 | [E-46](FINDINGS.md#e-46), [E-47](FINDINGS.md#e-47), [E-48](FINDINGS.md#e-48) |
+| Comments in an address list (RFC 5322 §3.2.2): a quotation mark or a quoted-pair in one, To and From, the name in a comment; guards - a comma, an address or a comment in the comment | 14 | 8 | [E-49](FINDINGS.md#e-49), [E-50](FINDINGS.md#e-50) |
+| Answering and attaching unusual messages (RFC 5322 §3.6.4, §3.3, RFC 2045 §6.2, RFC 6532 §3.7): ids that are no msg-id, zones beyond 14 hours, the encoding a multipart names, message/global; guards - ordinary ids, zones and messages | 17 | 11 | [E-51](FINDINGS.md#e-51), [E-52](FINDINGS.md#e-52), [E-53](FINDINGS.md#e-53), [E-54](FINDINGS.md#e-54) |
+| When a read receipt is made (RFC 8098 §2.1, §2.2, §3.2.5): for a Message-ID that is no msg-id, for a read receipt, for a request with a required parameter; guards - ordinary ids, a DSN, an optional parameter | 12 | 6 | [K-18](FINDINGS.md#k-18), [K-19](FINDINGS.md#k-19), [K-20](FINDINGS.md#k-20) |
+| The header and the parts of a read receipt (RFC 5322 §3.4, RFC 2045 §6.2, RFC 6533 §5): the name of the reader, the encoding the parts name, message/global-disposition-notification and message/global-headers; guards - a plain name, a receipt in US-ASCII | 12 | 7 | [K-21](FINDINGS.md#k-21), [K-22](FINDINGS.md#k-22), [K-23](FINDINGS.md#k-23) |
+| What EMail reads, and its Content-Description (RFC 6854 §2.1, RFC 2046 §5.1.1, §5.1.2, §5.1.5, RFC 2045 §8): a From without a mailbox, a multipart without its end and after it, a digest, a description that is not US-ASCII; guards - the same as they should be | 16 | 8 | [E-55](FINDINGS.md#e-55), [E-56](FINDINGS.md#e-56), [E-57](FINDINGS.md#e-57), [E-58](FINDINGS.md#e-58), [E-59](FINDINGS.md#e-59) |
+| What MimeMessage gives to show and to save (RFC 2049 §2, RFC 2046 §5.1.3, RFC 2183 §2.3): every text of a multipart/mixed, the file name of an attachment without its directories; guards - one text, the versions of one text, a second text with a file name, ordinary file names | 16 | 10 | [E-60](FINDINGS.md#e-60), [E-61](FINDINGS.md#e-61) |
+| **Total** | **2427** | **81** | |
 
 ## External test partners
 
