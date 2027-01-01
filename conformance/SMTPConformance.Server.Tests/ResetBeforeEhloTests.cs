@@ -1,6 +1,5 @@
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -22,7 +21,6 @@ namespace SMTPConformance.Server.Tests
         #region S-104: RSET in the place of EHLO
 
         [Test(Description = "RFC 5321 §4.1.1.5: RSET \"has no effect\" \"before EHLO is issued in the session\"; §4.1.1.1: \"a client MUST issue HELO or EHLO before starting a mail transaction\" - MAIL is refused (503) after it as it is without it")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "S-104")]
         public async Task RSET_does_not_stand_in_for_EHLO()
         {
@@ -42,7 +40,6 @@ namespace SMTPConformance.Server.Tests
 
 
         [Test(Description = "RFC 3207 §4.2: \"Upon completion of the TLS handshake, the SMTP protocol is reset to the initial state (the state in SMTP after a server issues a 220 service ready greeting)\" - and RSET has no effect in it")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "S-104")]
         public async Task RSET_does_not_stand_in_for_EHLO_after_STARTTLS()
         {

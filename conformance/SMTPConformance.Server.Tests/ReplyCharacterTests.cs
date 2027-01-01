@@ -3,7 +3,6 @@ using NUnit.Framework;
 using org.GraphDefined.Vanaheimr.Hermod.DNS;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP.Server;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -48,10 +47,10 @@ namespace SMTPConformance.Server.Tests
 
         #region S-107: a reply with UTF-8 in it
 
-        [TestCase("MAIL FROM:<sender@client.example> SMTPUTF8", "RCPT TO:<jürgen@hermod.test>",        550, Category = TestCategories.KnownIssue, TestName = "A reply is ASCII: an unknown mailbox in UTF-8")]
-        [TestCase("MAIL FROM:<sender@client.example> SMTPUTF8", "RCPT TO:<größe@hermod.test>",         452, Category = TestCategories.KnownIssue, TestName = "A reply is ASCII: a full mailbox in UTF-8")]
-        [TestCase("MAIL FROM:<sender@client.example>",          "RCPT TO:<alice@hermod.test> GRÖßE=1", 501, Category = TestCategories.KnownIssue, TestName = "A reply is ASCII: a parameter of RCPT in UTF-8")]
-        [TestCase("RSET",                                       "MAIL FROM:<a@client.example> GRÖßE=1", 501, Category = TestCategories.KnownIssue, TestName = "A reply is ASCII: a parameter of MAIL in UTF-8")]
+        [TestCase("MAIL FROM:<sender@client.example> SMTPUTF8", "RCPT TO:<jürgen@hermod.test>",        550, TestName = "A reply is ASCII: an unknown mailbox in UTF-8")]
+        [TestCase("MAIL FROM:<sender@client.example> SMTPUTF8", "RCPT TO:<größe@hermod.test>",         452, TestName = "A reply is ASCII: a full mailbox in UTF-8")]
+        [TestCase("MAIL FROM:<sender@client.example>",          "RCPT TO:<alice@hermod.test> GRÖßE=1", 501, TestName = "A reply is ASCII: a parameter of RCPT in UTF-8")]
+        [TestCase("RSET",                                       "MAIL FROM:<a@client.example> GRÖßE=1", 501, TestName = "A reply is ASCII: a parameter of MAIL in UTF-8")]
         [TestCase("MAIL FROM:<sender@client.example> SMTPUTF8", "RCPT TO:<voll@hermod.test>",          550, TestName = "A reply is ASCII: an unknown mailbox in ASCII")]
         [TestCase("MAIL FROM:<sender@client.example> SMTPUTF8", "RCPT TO:<jörg@elsewhere.example>",    550, TestName = "A reply is ASCII: relaying to UTF-8 refused")]
         [TestCase("MAIL FROM:<sender@client.example>",          "RCPT TO:<jörg@hermod.test>",          0,   TestName = "A reply is ASCII: a recipient in UTF-8 without SMTPUTF8")]
@@ -76,7 +75,7 @@ namespace SMTPConformance.Server.Tests
         }
 
 
-        [TestCase("spf",   Category = TestCategories.KnownIssue, TestName = "A reply is ASCII: a message refused by SPF, of a sender domain in U-labels")]
+        [TestCase("spf", TestName = "A reply is ASCII: a message refused by SPF, of a sender domain in U-labels")]
         [TestCase("dmarc",                                       TestName = "A reply is ASCII: a message refused by DMARC, of an author domain in U-labels")]
         [Property("Finding", "S-107")]
         [Description("RFC 6531 §3.7.4.2: \"SMTPUTF8-aware SMTP servers MUST NOT include non-ASCII characters in replies except in the limited cases specifically permitted in this section\"")]

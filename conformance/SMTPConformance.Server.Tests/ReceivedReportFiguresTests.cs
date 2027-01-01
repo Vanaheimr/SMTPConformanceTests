@@ -5,7 +5,6 @@ using NUnit.Framework;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP.Server;
 
-using SMTPConformance.Core;
 
 namespace SMTPConformance.Server.Tests
 {
@@ -45,7 +44,6 @@ namespace SMTPConformance.Server.Tests
 
 
         [Test(Description = "RFC 8460 §4.4: \"total-successful-session-count\" is \"The aggregate count (an integer, encoded as a JSON number)\" - of any size, and there may be several policies. No limit is a requirement: that the report is lost with it, after it was read, is what is pinned here")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "I-13")]
         public void Huge_counts_of_a_TLS_report_have_a_total()
         {
@@ -59,7 +57,6 @@ namespace SMTPConformance.Server.Tests
 
 
         [Test(Description = "RFC 9990 Appendix A: the count of a row is an xs:integer, and there may be any number of records - as above, for a DMARC aggregate report")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "I-13")]
         public void Huge_counts_of_a_DMARC_report_have_a_total()
         {

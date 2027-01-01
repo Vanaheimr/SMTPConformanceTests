@@ -1,6 +1,5 @@
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -99,7 +98,6 @@ namespace SMTPConformance.Server.Tests
 
 
         [Test(Description = "RFC 5321 §3.8: \"An SMTP server MUST NOT intentionally close the connection under normal operational circumstances (see Section 7.8) except: [...] After a timeout, as specified in Section 4.5.3.2, occurs waiting for the client to send a command or data\" - while a chunk of a BDAT (RFC 3030 §2) arrives, however slowly, nobody is waiting: the timeout is for the next octets, not for the whole chunk")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "S-102")]
         public async Task A_chunk_that_keeps_arriving_is_not_timed_out()
         {

@@ -8,9 +8,9 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `03b1d961`**
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `6a22bd33`**
 (Styx `a47587d9`, MetrologicalCBOR.NET `b04572d8`, TOTP.NET `e19a7f1c`), which closes every finding of all
-hundred and forty-nine rounds and of the follow-up E-14 to E-16. The second round (S-18 and on,
+hundred and ninety-four rounds and of the follow-up E-14 to E-16. The second round (S-18 and on,
 C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -556,56 +556,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [V-61](#v-61) | **high** | DKIM, DMARC | A DKIM key or a DMARC policy behind an alias to a name with an underscore is not found | 4 |
-| [S-102](#s-102) | medium | BDAT | A chunk of BDAT that takes longer than the timeout is cut off while it arrives | 1 |
-| [V-57](#v-57) | medium | DMARC | An author domain that is no host name is under no policy: p=reject is passed by | 4 |
-| [S-105](#s-105) | medium | trace | A forged Authentication-Results field of this server stays when it is not well-formed | 4 |
-| [V-58](#v-58) | medium | DKIM signing | The signature of the relay does not cover List-Unsubscribe-Post, Reply-To and Cc | 6 |
-| [O-52](#o-52) | medium | outbound | When the message fails, the replies to the recipients refused before it are forgotten | 3 |
-| [N-13](#n-13) | medium | DANE | Under DANE-TA a certificate for another purpose authenticates a mail server | 2 |
-| [E-91](#e-91) | medium | message format | MimeAttachment writes a message/rfc822 in base64 | 1 |
-| [G-23](#g-23) | medium | PGP/MIME | A message signed with S/MIME has an invalid OpenPGP signature, and one encrypted otherwise is encrypted with OpenPGP | 3 |
-| [G-24](#g-24) | medium | PGP/MIME | A signature of any type counts as the signature of a message | 8 |
-| [V-59](#v-59) | medium | DKIM verifier | A DKIM-Signature or a key record whose tag-list is none is used | 8 |
-| [A-22](#a-22) | medium | ARC | An ARC set whose tag-list is none passes | 6 |
-| [S-109](#s-109) | medium | AUTH | While the user file is read again, its accounts are refused | 1 |
-| [N-14](#n-14) | medium | DANE | A trust anchor that is in the TLSA record, and not in the handshake, is not used | 3 |
-| [O-53](#o-53) | medium | queue | A backlog for one domain keeps the retries for every other one waiting | 1 |
-| [O-54](#o-54) | medium | outbound routing | An MX host with an underscore in its name is not looked up, and the message bounces | 3 |
-| [O-56](#o-56) | medium | outbound | A 554 to EHLO at the first MX host bounces the message: the others are not tried | 2 |
-| [M-13](#m-13) | medium | MTA-STS | A policy that is delegated as RFC 8461 describes it is not found | 2 |
-| [S-101](#s-101) | low | trace | The Received field of a submission over TLS does not name the cipher suite | 1 |
-| [S-103](#s-103) | low | AUTH | PLAIN and LOGIN look for the user name as it was typed, SCRAM for the prepared one | 3 |
-| [S-104](#s-104) | low | server | RSET before EHLO lets MAIL be accepted without EHLO | 2 |
-| [V-54](#v-54) | low | SPF | a: and mx: with a "/" in the name are a permerror | 4 |
-| [V-55](#v-55) | low | DMARC | A DMARC record with a tag twice is a policy: that of the last one | 2 |
-| [V-56](#v-56) | low | DKIM | Authentication-Results has one DKIM result, however many signatures there are | 2 |
-| [C-37](#c-37) | low | client | SMTPUTF8 with a parameter is not recognised by the submission client | 1 |
-| [D-28](#d-28) | low | DSN | A failed delivery is reported with the status 2.0.0 | 2 |
-| [E-87](#e-87) | low | message format | A date without the white space the obsolete syntax leaves out is none, or has no time | 5 |
-| [E-88](#e-88) | low | message format | White space behind an obsolete route is part of the address | 3 |
-| [E-89](#e-89) | low | message format | A section of a parameter without the first one takes the plain parameter away | 2 |
-| [E-90](#e-90) | low | message format | A comment between two words of a display name joins them | 2 |
-| [E-92](#e-92) | low | message format | The comma behind a mailbox makes a line with an encoded word 77 characters long | 1 |
-| [E-93](#e-93) | low | message format | Registered names of charsets that can be read are not known | 6 |
-| [G-25](#g-25) | low | PGP/MIME | A signature does not say the fingerprint of its key | 1 |
-| [I-13](#i-13) | low | incoming reports | A report whose counts add up to more than 2^63 has failed, after it was read and stored | 2 |
-| [V-60](#v-60) | low | DKIM verifier | The i= of a signature is compared without decoding it | 2 |
-| [A-23](#a-23) | low | ARC | An ARC-Message-Signature that covers an ARC-Seal passes | 1 |
-| [E-94](#e-94) | low | message format | An encoded word in base64 whose pad bits are not zero is shown as it is written | 2 |
-| [D-29](#d-29) | low | DSN | A report on an internationalized message writes the original recipient in escapes | 3 |
-| [S-106](#s-106) | low | IDN | A domain with a symbol or punctuation in it is taken for an internationalized one | 5 |
-| [S-107](#s-107) | low | SMTPUTF8 | Replies have UTF-8 in them | 5 |
-| [R-36](#r-36) | low | DMARC reports | The source_ip of a link-local client has its zone in it | 1 |
-| [S-108](#s-108) | low | AUTH | Names and passwords of a user file are compared as they are written there | 4 |
-| [S-110](#s-110) | low | AUTH | The authorization identity is compared without preparing it | 3 |
-| [E-95](#e-95) | low | message format | Message ids that are equal have different hash codes | 3 |
-| [K-25](#k-25) | low | MDN | The Original-Recipient field of an internationalized message has escapes in it | 2 |
-| [K-26](#k-26) | low | MDN | A receipt leaves out an Original-Recipient that is in UTF-8 | 2 |
-| [O-55](#o-55) | low | queue | A delay is reported again after every start of the relay | 1 |
-| [O-57](#o-57) | low | outbound | A recipient refused for good is tried again when the connection is lost after it | 1 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -720,6 +671,16 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [S-98](#s-98) | low | submission | The Message-ID a server named in U-labels adds to a submission has a "?" for each letter that is not ASCII | 2 | [Vanaheimr/Hermod#590](https://github.com/Vanaheimr/Hermod/pull/590) |
 | [S-99](#s-99) | **high** | server | A message is written where it is read: one that is broken off stays in the mailbox as an empty or a cut one | 2 | [Vanaheimr/Hermod#593](https://github.com/Vanaheimr/Hermod/pull/593) |
 | [S-100](#s-100) | medium | server | The stored message names its blind recipients to everybody it is for | 2 | [Vanaheimr/Hermod#593](https://github.com/Vanaheimr/Hermod/pull/593) |
+| [S-101](#s-101) | low | trace | The Received field of a submission over TLS does not name the cipher suite | 1 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [S-102](#s-102) | medium | BDAT | A chunk of BDAT that takes longer than the timeout is cut off while it arrives | 1 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [S-103](#s-103) | low | AUTH | PLAIN and LOGIN look for the user name as it was typed, SCRAM for the prepared one | 3 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [S-104](#s-104) | low | server | RSET before EHLO lets MAIL be accepted without EHLO | 2 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [S-105](#s-105) | medium | trace | A forged Authentication-Results field of this server stays when it is not well-formed | 4 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [S-106](#s-106) | low | IDN | A domain with a symbol or punctuation in it is taken for an internationalized one | 5 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [S-107](#s-107) | low | SMTPUTF8 | Replies have UTF-8 in them | 5 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [S-108](#s-108) | low | AUTH | Names and passwords of a user file are compared as they are written there | 4 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [S-109](#s-109) | medium | AUTH | While the user file is read again, its accounts are refused | 1 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [S-110](#s-110) | low | AUTH | The authorization identity is compared without preparing it | 3 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
 | [C-10](#c-10) | low | client | PIPELINING and CHUNKING were never used | 2 | [Vanaheimr/Hermod#127](https://github.com/Vanaheimr/Hermod/pull/127) |
 | [O-1](#o-1) | **high** | outbound | Every reply but EHLO's was read as one line: a multi-line reply shifted all that followed | 5 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
 | [O-2](#o-2) | **high** | outbound | A recipient the next hop refused disappeared: no bounce, no retry | 2 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
@@ -772,6 +733,12 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [O-49](#o-49) | medium | relay queue | One failure of the queue at a retry check ended the retries of every message | 4 | [Vanaheimr/Hermod#579](https://github.com/Vanaheimr/Hermod/pull/579) |
 | [O-50](#o-50) | low | relay queue | A message that had arrived was sent again when the relay could not note that at its first try | 3 | [Vanaheimr/Hermod#579](https://github.com/Vanaheimr/Hermod/pull/579) |
 | [O-51](#o-51) | medium | DKIM | With a signing domain or a selector configured in U-labels, every message the relay signs has them in its signature - and goes to no server without SMTPUTF8 | 3 | [Vanaheimr/Hermod#590](https://github.com/Vanaheimr/Hermod/pull/590) |
+| [O-52](#o-52) | medium | outbound | When the message fails, the replies to the recipients refused before it are forgotten | 3 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [O-53](#o-53) | medium | queue | A backlog for one domain keeps the retries for every other one waiting | 1 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [O-54](#o-54) | medium | outbound routing | An MX host with an underscore in its name is not looked up, and the message bounces | 3 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [O-55](#o-55) | low | queue | A delay is reported again after every start of the relay | 1 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [O-56](#o-56) | medium | outbound | A 554 to EHLO at the first MX host bounces the message: the others are not tried | 2 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [O-57](#o-57) | low | outbound | A recipient refused for good is tried again when the connection is lost after it | 1 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
 | [C-11](#c-11) | low | client | One refused recipient stopped the message for all | 1 | [Vanaheimr/Hermod#131](https://github.com/Vanaheimr/Hermod/pull/131) |
 | [C-12](#c-12) | medium | SCRAM client | A 235 without the server-final-message was taken as success: the server never proved it knows the password | 1 | [Vanaheimr/Hermod#284](https://github.com/Vanaheimr/Hermod/pull/284) |
 | [C-13](#c-13) | low | SCRAM client | The client did not normalize the password (SASLprep) | 1 | [Vanaheimr/Hermod#284](https://github.com/Vanaheimr/Hermod/pull/284) |
@@ -798,6 +765,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [C-34](#c-34) | medium | client | A message sent by BDAT had to be sent whole within one timer, however large it was: 5 minutes on Linux, 10 on Windows | 4 | [Vanaheimr/Hermod#552](https://github.com/Vanaheimr/Hermod/pull/552) |
 | [C-35](#c-35) | low | client | A message is sent with the Return-Path it was received with | 10 | [Vanaheimr/Hermod#593](https://github.com/Vanaheimr/Hermod/pull/593) |
 | [C-36](#c-36) | low | client | MailSender passes over a recipient without a domain, and reports nothing | 2 | [Vanaheimr/Hermod#593](https://github.com/Vanaheimr/Hermod/pull/593) |
+| [C-37](#c-37) | low | client | SMTPUTF8 with a parameter is not recognised by the submission client | 1 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
 | [D-1](#d-1) | **high** | reports | Bounces had CR CR LF line ends | 1 | [Vanaheimr/Hermod#134](https://github.com/Vanaheimr/Hermod/pull/134) |
 | [D-4](#d-4) | **high** | reports | A message that mentions "multipart/report" or quotes a bounce failed without a bounce | 3 | [Vanaheimr/Hermod#134](https://github.com/Vanaheimr/Hermod/pull/134) |
 | [D-2](#d-2) | medium | reports | Every bounce had the same Message-ID, `System.Func`1[System.Guid]`, and an invalid boundary | 1 | [Vanaheimr/Hermod#134](https://github.com/Vanaheimr/Hermod/pull/134) |
@@ -825,6 +793,8 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [D-25](#d-25) | low | DSN | A reply of several lines to the connection, EHLO or AUTH was put on one line in Diagnostic-Code, its reply codes after the first left out | 5 | [Vanaheimr/Hermod#545](https://github.com/Vanaheimr/Hermod/pull/545) |
 | [D-26](#d-26) | medium | DSN | A bounce, or a "relayed" or "delivered" DSN, was never written when the relay crashed or was stopped right after the attempt: the message counted as done before its report was queued | 11 | [Vanaheimr/Hermod#548](https://github.com/Vanaheimr/Hermod/pull/548) |
 | [D-27](#d-27) | medium | DSN | The bounces of a relay named in U-labels are internationalized messages: a sender whose server does not offer SMTPUTF8 gets none | 4 | [Vanaheimr/Hermod#590](https://github.com/Vanaheimr/Hermod/pull/590) |
+| [D-28](#d-28) | low | DSN | A failed delivery is reported with the status 2.0.0 | 2 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [D-29](#d-29) | low | DSN | A report on an internationalized message writes the original recipient in escapes | 3 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
 | [M-1](#m-1) | **high** | MTA-STS | `*.example.com` matched `example.com` and `foo.bar.example.com` | 7 | [Vanaheimr/Hermod#135](https://github.com/Vanaheimr/Hermod/pull/135) |
 | [M-2](#m-2) | medium | MTA-STS | Any TXT record containing "v=STSv1" announced a policy | 7 | [Vanaheimr/Hermod#135](https://github.com/Vanaheimr/Hermod/pull/135) |
 | [M-3](#m-3) | medium | MTA-STS | A policy needed only a mode; enforce without mx allowed every MX | 8 | [Vanaheimr/Hermod#135](https://github.com/Vanaheimr/Hermod/pull/135) |
@@ -837,6 +807,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [M-10](#m-10) | low | MTA-STS | A policy without a media type counted | 1 | [Vanaheimr/Hermod#376](https://github.com/Vanaheimr/Hermod/pull/376) |
 | [M-11](#m-11) | low | MTA-STS | A policy whose charset parameter was not UTF-8 or US-ASCII was read in that charset - and did not count | 2 | [Vanaheimr/Hermod#376](https://github.com/Vanaheimr/Hermod/pull/376) |
 | [M-12](#m-12) | medium | MTA-STS | A certificate with the host in its common name alone is valid under a policy | 3 | [Vanaheimr/Hermod#593](https://github.com/Vanaheimr/Hermod/pull/593) |
+| [M-13](#m-13) | medium | MTA-STS | A policy that is delegated as RFC 8461 describes it is not found | 2 | [Vanaheimr/Hermod@cfcb2c3c](https://github.com/Vanaheimr/Hermod/commit/cfcb2c3c) |
 | [N-3](#n-3) | **high** | DANE | DANE-TA accepted any certificate of the trust anchor, whatever its name | 3 | [Vanaheimr/Hermod#136](https://github.com/Vanaheimr/Hermod/pull/136) |
 | [N-4](#n-4) | medium | DANE | Secure but unusable TLSA records made delivery impossible | 2 | [Vanaheimr/Hermod#136](https://github.com/Vanaheimr/Hermod/pull/136) |
 | [N-1](#n-1) | **high** | DANE | A failed TLSA lookup was taken as "no TLSA records" | 4 | [Vanaheimr/Hermod#144](https://github.com/Vanaheimr/Hermod/pull/144) |
@@ -849,6 +820,8 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [N-10](#n-10) | medium | DANE | With DANE on, an IPv6 address literal was looked up for TLSA records as a domain name: the lookup failed, and the message was delayed at every attempt | 1 | [Vanaheimr/Hermod#372](https://github.com/Vanaheimr/Hermod/pull/372) |
 | [N-11](#n-11) | low | DANE | A certificate that matches only the SHA-256 record is accepted beside a SHA-512 record it does not match | 3 | [Vanaheimr/Hermod#593](https://github.com/Vanaheimr/Hermod/pull/593) |
 | [N-12](#n-12) | medium | DANE | A TLSA record with a digest of a wrong length counts as usable: nothing is delivered | 6 | [Vanaheimr/Hermod#593](https://github.com/Vanaheimr/Hermod/pull/593) |
+| [N-13](#n-13) | medium | DANE | Under DANE-TA a certificate for another purpose authenticates a mail server | 2 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [N-14](#n-14) | medium | DANE | A trust anchor that is in the TLSA record, and not in the handshake, is not used | 3 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
 | [V-1](#v-1) | medium | inbound | A DKIM key record without its optional `v=DKIM1` was not found: the signature failed | 1 | [Vanaheimr/Hermod#258](https://github.com/Vanaheimr/Hermod/pull/258) |
 | [V-2](#v-2) | low | inbound | Authentication-Results of a null sender: `smtp.mailfrom=<>`, not the HELO identity SPF checked | 1 | [Vanaheimr/Hermod#259](https://github.com/Vanaheimr/Hermod/pull/259) |
 | [P-1](#p-1) | low | outbound | `PublicAddressesOnly` took the IPv4 documentation ranges (RFC 5737) for public | 3 | [Vanaheimr/Hermod#257](https://github.com/Vanaheimr/Hermod/pull/257) |
@@ -893,6 +866,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [R-33](#r-33) | low | DMARC reports | A report larger than the size behind its address is not sent, and an error report in its place | 2 | [Vanaheimr/Hermod#594](https://github.com/Vanaheimr/Hermod/pull/594) |
 | [R-34](#r-34) | medium | DMARC reports | A customer of a registry has the reports on it sent to another customer, who was not asked | 2 | [Vanaheimr/Hermod#594](https://github.com/Vanaheimr/Hermod/pull/594) |
 | [R-35](#r-35) | medium | DMARC reports | The ruf= of a public suffix gets the failure reports of its customers | 1 | [Vanaheimr/Hermod#594](https://github.com/Vanaheimr/Hermod/pull/594) |
+| [R-36](#r-36) | low | DMARC reports | The source_ip of a link-local client has its zone in it | 1 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
 | [T-1](#t-1) | medium | TLS-RPT | Two records, a record not beginning with `v=TLSRPTv1;`, or `v=tlsrptv1` still named destinations | 3 | [Vanaheimr/Hermod#262](https://github.com/Vanaheimr/Hermod/pull/262) |
 | [T-2](#t-2) | low | TLS-RPT | No policy-string in the JSON | 1 | [Vanaheimr/Hermod#262](https://github.com/Vanaheimr/Hermod/pull/262) |
 | [T-3](#t-3) | medium | TLS-RPT | Under an MTA-STS policy in testing mode, a certificate that failed the policy was reported as a success | 1 | [Vanaheimr/Hermod#262](https://github.com/Vanaheimr/Hermod/pull/262) |
@@ -950,6 +924,8 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [A-19](#a-19) | low | ARC | The sealer takes an RSA key of less than 1024 bits, and no verifier its seals | 2 | [Vanaheimr/Hermod#593](https://github.com/Vanaheimr/Hermod/pull/593) |
 | [A-20](#a-20) | low | ARC | The AMS signs Authentication-Results, when the configuration names it | 1 | [Vanaheimr/Hermod#593](https://github.com/Vanaheimr/Hermod/pull/593) |
 | [A-21](#a-21) | low | ARC | The AMS does not sign the DKIM signatures of the message | 2 | [Vanaheimr/Hermod#593](https://github.com/Vanaheimr/Hermod/pull/593) |
+| [A-22](#a-22) | medium | ARC | An ARC set whose tag-list is none passes | 6 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [A-23](#a-23) | low | ARC | An ARC-Message-Signature that covers an ARC-Seal passes | 1 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
 | [V-3](#v-3) | medium | DKIM, ARC | rsa-sha1 signatures verified | 2 | [Vanaheimr/Hermod#260](https://github.com/Vanaheimr/Hermod/pull/260) |
 | [V-4](#v-4) | medium | DKIM, ARC | A signature whose b= tag came first never verified | 2 | [Vanaheimr/Hermod#260](https://github.com/Vanaheimr/Hermod/pull/260) |
 | [V-5](#v-5) | medium | SPF | A DNS error - SERVFAIL, a timeout - was taken for no record or no match: `none`, or `fail` under `-all`, never `temperror` | 6 | [Vanaheimr/Hermod#277](https://github.com/Vanaheimr/Hermod/pull/277) |
@@ -1001,6 +977,14 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [V-51](#v-51) | low | DMARC | Authentication-Results does not name the policy by policy.dmarc | 3 | [Vanaheimr/Hermod#594](https://github.com/Vanaheimr/Hermod/pull/594) |
 | [V-52](#v-52) | low | DKIM | The key record DkimKeyGenerator writes has its name in U-labels | 2 | [Vanaheimr/Hermod#593](https://github.com/Vanaheimr/Hermod/pull/593) |
 | [V-53](#v-53) | low | DKIM | A new DKIM key is saved over the private key that is there | 2 | [Vanaheimr/Hermod#593](https://github.com/Vanaheimr/Hermod/pull/593) |
+| [V-54](#v-54) | low | SPF | a: and mx: with a "/" in the name are a permerror | 4 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [V-55](#v-55) | low | DMARC | A DMARC record with a tag twice is a policy: that of the last one | 2 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [V-56](#v-56) | low | DKIM | Authentication-Results has one DKIM result, however many signatures there are | 2 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [V-57](#v-57) | medium | DMARC | An author domain that is no host name is under no policy: p=reject is passed by | 4 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [V-58](#v-58) | medium | DKIM signing | The signature of the relay does not cover List-Unsubscribe-Post, Reply-To and Cc | 6 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [V-59](#v-59) | medium | DKIM verifier | A DKIM-Signature or a key record whose tag-list is none is used | 8 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [V-60](#v-60) | low | DKIM verifier | The i= of a signature is compared without decoding it | 2 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [V-61](#v-61) | **high** | DKIM, DMARC | A DKIM key or a DMARC policy behind an alias to a name with an underscore is not found | 4 | [Vanaheimr/Hermod@cfcb2c3c](https://github.com/Vanaheimr/Hermod/commit/cfcb2c3c) |
 | [E-1](#e-1) | **high** | message format | A comment after the address named the mailbox: `From: mallory@evil.example (<ceo@company.example>)` read as ceo@company.example, and was DKIM-signed for company.example | 7 | [Vanaheimr/Hermod#269](https://github.com/Vanaheimr/Hermod/pull/269) |
 | [I-1](#i-1) | **high** | TLS-RPT ingest | A gzip bomb was inflated whole, in memory and onto disk, before the reply to DATA | 1 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
 | [I-2](#i-2) | **high** | DMARC reader | Deeply nested XML overflowed the stack and ended the process | 1 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
@@ -1099,6 +1083,15 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [E-84](#e-84) | **high** | message format | A message of multiparts in each other ends the process, on a server with EnableAutoMdn by mail from anybody | 2 | [Vanaheimr/Hermod#593](https://github.com/Vanaheimr/Hermod/pull/593) |
 | [E-85](#e-85) | medium | message format | A Date of opening parentheses takes a time that grows with the square of their number | 1 | [Vanaheimr/Hermod#593](https://github.com/Vanaheimr/Hermod/pull/593) |
 | [E-86](#e-86) | medium | message format | A line of white space in a folded field ends the header section | 1 | [Vanaheimr/Hermod#593](https://github.com/Vanaheimr/Hermod/pull/593) |
+| [E-87](#e-87) | low | message format | A date without the white space the obsolete syntax leaves out is none, or has no time | 5 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [E-88](#e-88) | low | message format | White space behind an obsolete route is part of the address | 3 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [E-89](#e-89) | low | message format | A section of a parameter without the first one takes the plain parameter away | 2 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [E-90](#e-90) | low | message format | A comment between two words of a display name joins them | 2 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [E-91](#e-91) | medium | message format | MimeAttachment writes a message/rfc822 in base64 | 1 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [E-92](#e-92) | low | message format | The comma behind a mailbox makes a line with an encoded word 77 characters long | 1 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [E-93](#e-93) | low | message format | Registered names of charsets that can be read are not known | 6 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [E-94](#e-94) | low | message format | An encoded word in base64 whose pad bits are not zero is shown as it is written | 2 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [E-95](#e-95) | low | message format | Message ids that are equal have different hash codes | 3 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
 | [I-5](#i-5) | low | DMARC reader | A date_range outside years 1 to 9999 threw `ArgumentOutOfRangeException` | 2 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
 | [I-6](#i-6) | low | DSN | A next hop's status code with leading zeros went into the DSN as it was | 3 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
 | [I-7](#i-7) | low | TLS-RPT ingest | The preamble of the multipart was read as a report part | 1 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
@@ -1107,6 +1100,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [I-10](#i-10) | low | incoming reports | `mx-host` as one string, as in the example of RFC 8460, is not read | 1 | [Vanaheimr/Hermod#593](https://github.com/Vanaheimr/Hermod/pull/593) |
 | [I-11](#i-11) | low | incoming reports | A TLS report with a comment behind its transfer encoding, or a boundary in two sections, is none | 2 | [Vanaheimr/Hermod#593](https://github.com/Vanaheimr/Hermod/pull/593) |
 | [I-12](#i-12) | low | incoming reports | A TLS report with a count as 5326.0, or with a byte order mark, is none | 3 | [Vanaheimr/Hermod#593](https://github.com/Vanaheimr/Hermod/pull/593) |
+| [I-13](#i-13) | low | incoming reports | A report whose counts add up to more than 2^63 has failed, after it was read and stored | 2 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
 | [K-6](#k-6) | low | MDN | `Build` addressed the receipt to the first of several requesters only | 1 | [Vanaheimr/Hermod#272](https://github.com/Vanaheimr/Hermod/pull/272) |
 | [K-7](#k-7) | low | MDN | `GoesElsewhere` compared the local-part without case and saw nothing to confirm without a Return-Path, with a null one, or with several requesters | 4 | [Vanaheimr/Hermod#272](https://github.com/Vanaheimr/Hermod/pull/272) |
 | [K-8](#k-8) | low | MDN | `CreateReadReceipt` defaulted to automatic-action/MDN-sent-automatically | 1 | [Vanaheimr/Hermod#272](https://github.com/Vanaheimr/Hermod/pull/272) |
@@ -1126,6 +1120,8 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [K-22](#k-22) | medium | read receipts | A read receipt with UTF-8 in one of its parts has no Content-Transfer-Encoding, and so says it is 7bit | 2 | [Vanaheimr/Hermod#593](https://github.com/Vanaheimr/Hermod/pull/593) |
 | [K-23](#k-23) | low | read receipts | The receipt of an internationalized reader, or on an internationalized message, has the media types and the address type of a US-ASCII one | 2 | [Vanaheimr/Hermod#593](https://github.com/Vanaheimr/Hermod/pull/593) |
 | [K-24](#k-24) | medium | MDN | A name of the reading program with a line break in it adds fields to the read receipt | 4 | [Vanaheimr/Hermod#593](https://github.com/Vanaheimr/Hermod/pull/593) |
+| [K-25](#k-25) | low | MDN | The Original-Recipient field of an internationalized message has escapes in it | 2 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [K-26](#k-26) | low | MDN | A receipt leaves out an Original-Recipient that is in UTF-8 | 2 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
 | [G-4](#g-4) | low | PGP/MIME | A broken signature part threw out of `VerifyPgpSignature` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
@@ -1145,8 +1141,11 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-20](#g-20) | medium | PGP/MIME | A signature that cannot be read hides the one that holds | 3 | [Vanaheimr/Hermod#593](https://github.com/Vanaheimr/Hermod/pull/593) |
 | [G-21](#g-21) | medium | PGP/MIME | A session key of version 6, or a passphrase of an unknown one, makes a message unreadable for the other recipients | 2 | [Vanaheimr/Hermod#593](https://github.com/Vanaheimr/Hermod/pull/593) |
 | [G-22](#g-22) | low | PGP/MIME | A packet that is not understood behind a key takes it away, and all keys behind it | 4 | [Vanaheimr/Hermod#593](https://github.com/Vanaheimr/Hermod/pull/593) |
+| [G-23](#g-23) | medium | PGP/MIME | A message signed with S/MIME has an invalid OpenPGP signature, and one encrypted otherwise is encrypted with OpenPGP | 3 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [G-24](#g-24) | medium | PGP/MIME | A signature of any type counts as the signature of a message | 8 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [G-25](#g-25) | low | PGP/MIME | A signature does not say the fingerprint of its key | 1 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
 
-The 1583 tests for these are part of the merge gate now; the observations the first
+The 1719 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -3137,14 +3136,18 @@ Fixed: the recipients that To and Cc name share one file, and each other one get
 names nobody else. `StoreAsync` returns the path of the first.
 
 ### S-101
-**Open.** **`BuildReceivedHeaderAsync` has no clause for it** (`SMTPSession.cs:2394`). A SHOULD - RFC 8314 §4.3:
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**`BuildReceivedHeaderAsync` has no clause for it** (`SMTPSession.cs:2394`). A SHOULD - RFC 8314 §4.3:
 "This clause SHOULD be included whenever a Submission server generates a Received header field for a message
 received via TLS. The value included in this additional clause SHOULD be the registered ciphersuite name". Test:
 `The_Received_field_of_a_submission_over_TLS_names_the_cipher_suite`. Guard:
 `The_Received_field_of_a_message_in_cleartext_names_none`.
 
+Fixed: the field ends with the clause of RFC 8314 §4.3, "tls TLS_AES_256_GCM_SHA384", when the session is over TLS.
+
 ### S-102
-**Open.** **One timeout is set for the whole chunk** (`SMTPSession.cs:1464`), where the lines of DATA have one
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**One timeout is set for the whole chunk** (`SMTPSession.cs:1464`), where the lines of DATA have one
 each. RFC 5321 §3.8: "An SMTP server MUST NOT intentionally close the connection under normal operational
 circumstances" but "After a timeout, as specified in Section 4.5.3.2, occurs waiting for the client to send a
 command or data" - while the octets arrive nobody waits. Hermod announces CHUNKING, and a client that takes it
@@ -3152,16 +3155,24 @@ up sends a message in one chunk: with the five minutes of the default, 25 MB nee
 never gets them through, however often it tries. Test: `A_chunk_that_keeps_arriving_is_not_timed_out`. Guards:
 `A_message_that_keeps_arriving_is_not_timed_out`, `A_chunk_that_stops_arriving_is_timed_out`.
 
+Fixed: the timeout starts anew with every octet that arrives. A chunk that stops arriving is timed out as before.
+
 ### S-103
-**Open.** **The name goes to the user store as the client sent it** (`PlainAuthHandler.cs:82`,
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**The name goes to the user store as the client sent it** (`PlainAuthHandler.cs:82`,
 `LoginAuthHandler.cs:88`). RFC 4616 §2: "The presented authentication identity and password strings, as well as
 the database authentication identity and password strings, are to be prepared before being used in the
 verification process", with SASLprep RECOMMENDED. The password is, and so is the name of SCRAM-SHA-256: one
 account signs in with one mechanism and not with the other, when its name has an "é" of two code points. Test:
 `The_user_name_is_prepared`, three cases. Guard: `A_user_name_signs_in_as_before`, four cases.
 
+Fixed: PLAIN and LOGIN prepare the name before they look for it, and a name that cannot be prepared is answered
+with 535. A user store of one's own has to keep its names as SASLprep has them; `FileUserStore` does
+([S-108](#s-108)).
+
 ### S-104
-**Open.** **RSET sets the state of a session that has said EHLO** (`SMTPSession.cs:2771`), whatever it was
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**RSET sets the state of a session that has said EHLO** (`SMTPSession.cs:2771`), whatever it was
 before. RFC 5321 §4.1.1.5: RSET "has no effect" when it is issued "before EHLO is issued in the session", and
 §4.1.1.1: "a client MUST issue HELO or EHLO before starting a mail transaction". Behind STARTTLS it is the same
 (RFC 3207 §4.2). The message goes in without a name of its client: SPF of a bounce has nothing to check, and the
@@ -3169,8 +3180,11 @@ Received field says nothing. Tests: `RSET_does_not_stand_in_for_EHLO`,
 `RSET_does_not_stand_in_for_EHLO_after_STARTTLS`. Guards: `RSET_after_EHLO_leaves_the_session_as_it_is`,
 `MAIL_before_EHLO_is_refused`.
 
+Fixed: RSET takes back a transaction, and leaves a session before EHLO as it is, behind STARTTLS as well.
+
 ### S-105
-**Open.** **The field is looked at only where ";" or the end is behind the authserv-id**
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**The field is looked at only where ";" or the end is behind the authserv-id**
 (`AuthenticationResultsFields.cs:37`). RFC 8601 §5: "any MTA conforming to this specification MUST delete any
 discovered instance of this header field that claims, by virtue of its authentication service identifier, to
 have been added within its trust boundary" - the identifier is the first thing in it, whatever follows.
@@ -3179,22 +3193,33 @@ that looks for "dmarc=pass" behind the name of its server finds it. Test:
 `A_forged_field_of_this_server_is_removed_when_it_is_not_well_formed`, four cases. Guard:
 `A_field_of_another_server_stays`, two cases.
 
+Fixed: the authserv-id is read as the token or the quoted-string at the beginning, and what follows is not asked.
+
 ### S-106
-**Open.** **`Idna.IsULabel` asks the mapping of UTS #46** (`Idna.cs:165`), which lets through what IDNA2008 has
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**`Idna.IsULabel` asks the mapping of UTS #46** (`Idna.cs:165`), which lets through what IDNA2008 has
 as DISALLOWED. RFC 5891 §5.4 names "prohibited code points, i.e., those that are assigned to the "DISALLOWED"
 category", and a sub-domain of RFC 6531 §3.3 is a U-label. MAIL FROM:<news@10€.example> and an emoji are
 accepted; such a domain is no internationalized one, and a reader may take it for another. Test:
 `A_domain_that_is_no_U_label_is_refused`, five cases. Guard: `A_domain_in_U_labels_or_A_labels_is_taken`.
 
+Fixed: `Idna.IsULabel` asks RFC 5892 as well: letters, digits and marks are in a U-label, and the exceptions of
+its §2.6; symbols, punctuation and emoji are not.
+
 ### S-107
-**Open.** **The address, the parameter or the domain is put into the text as it came** (`SMTPSession.cs:1166`,
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**The address, the parameter or the domain is put into the text as it came** (`SMTPSession.cs:1166`,
 `:1175`, `:1766`, `ESMTPParameters.cs:191`). RFC 6531 §3.7.4.2: "SMTPUTF8-aware SMTP servers MUST NOT include
 non-ASCII characters in replies except in the limited cases specifically permitted in this section" - the
 address of a 251 or 551, and VRFY and EXPN. A parameter in UTF-8 is answered so even to a client that said
 nothing of SMTPUTF8. Tests: `A_reply_is_ASCII`, `The_reply_to_a_message_refused_by_policy_is_ASCII`.
 
+Fixed: every character of a reply that is not ASCII is a "?". None of the replies RFC 6531 makes an exception for
+has an address in it here.
+
 ### S-108
-**Open.** **`FileUserStore` prepares neither** (`FileUserStore.cs:84`). RFC 4616 §2: "The presented
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**`FileUserStore` prepares neither** (`FileUserStore.cs:84`). RFC 4616 §2: "The presented
 authentication identity and password strings, as well as the database authentication identity and password
 strings, are to be prepared before being used in the verification process". Who wrote the file with an editor
 that decomposes an "é" has an account nobody can sign in to who types it on another system; a password against a
@@ -3203,20 +3228,30 @@ decomposed on both sides signs in today, and would not any more. One case fails 
 another form with the columns of SCRAM. Test: `A_name_and_a_password_of_the_user_file_sign_in`, four of its
 seven cases. Guard: `Another_password_does_not_sign_in`.
 
+Fixed: `FileUserStore` prepares the names of the file and the one it is asked for, and the password before it is
+hashed. A hash that was made of a password as it was typed still takes that password.
+
 ### S-109
-**Open.** **`LoadUsers` empties the table and fills it again** (`FileUserStore.cs:93`) while other sessions read
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**`LoadUsers` empties the table and fills it again** (`FileUserStore.cs:93`) while other sessions read
 it, without a lock. RFC 4954 §6: 535 is an authentication that "failed due to invalid or insufficient
 authentication credentials", and "the client SHOULD ask the user to supply new credentials". A client that signs
 in just then gets it for a name and a password that are right, or its session ends with an exception of the
 dictionary. Test: `An_account_is_known_while_the_user_file_is_read_again`. Guard:
 `A_change_of_the_user_file_takes_effect`.
 
+Fixed: the file is read into a new table, which then takes the place of the old one in one piece. It is read
+again when its time is another one, not only when it is later: a file put back from a copy counts.
+
 ### S-110
-**Open.** **It is compared with the name as both came** (`PlainAuthHandler.cs:71`, `ExternalAuthHandler.cs:89`).
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**It is compared with the name as both came** (`PlainAuthHandler.cs:71`, `ExternalAuthHandler.cs:89`).
 A SHOULD - RFC 4954 §4: "both client and server SHOULD (*) use the [SASLprep] profile of the [StringPrep]
 algorithm to prepare these names for transmission or comparison". A client that names its own account as
 authorization identity, in another form, is refused as one that asks for somebody else's. Test:
 `The_authorization_identity_is_prepared`, three of its seven cases.
+
+Fixed: PLAIN and EXTERNAL prepare both names before they compare them.
 
 ---
 
@@ -3820,11 +3855,14 @@ domain.
 Fixed: `SendAsync` throws an `ArgumentException` that names the recipient, before anything is queued.
 
 ### C-37
-**Open.** **The line is compared as a whole** (`SMTPSubmissionClient/SMTPSubmissionClient.cs:1353`). RFC 6531
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**The line is compared as a whole** (`SMTPSubmissionClient/SMTPSubmissionClient.cs:1353`). RFC 6531
 §3.1: "The SMTPUTF8-aware SMTP client MUST ignore any parameters if they appear for this keyword; that is, the
 SMTPUTF8-aware SMTP client MUST behave as if the parameters do not appear". No server sends one today; the first
 that does gets no internationalized mail. Test: `Parameters_behind_SMTPUTF8_are_ignored`. Guard:
 `Another_keyword_that_begins_the_same_is_another_one`.
+
+Fixed: what follows the keyword is ignored.
 
 ---
 
@@ -4718,7 +4756,8 @@ U-labels there as a SHOULD, but a verifier that knows RFC 6376 only finds no key
 a signature of its domain already is asked without regard to the form of either name.
 
 ### O-52
-**Open.** **The outcomes of RCPT are kept only when the message was taken** (`SMTPOutboundClient.cs:1325`), and
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**The outcomes of RCPT are kept only when the message was taken** (`SMTPOutboundClient.cs:1325`), and
 not at all when DATA is refused. RFC 5321 §4.2.1 says of 5yz: "The SMTP client SHOULD NOT repeat the exact
 request (in the same sequence)". A recipient told 550 is tried for days, when the next hop answers 451 to the
 message for the others, and its sender hears of it when the queue gives up; one told 450 is reported as failed,
@@ -4729,16 +4768,23 @@ recipient" (RFC 3464 §2.3.4). Tests: `A_recipient_refused_for_good_is_not_tried
 `A_recipient_refused_for_now_is_tried_again_when_the_others_fail`. Guard: `Recipients_are_reported_as_before`,
 two cases.
 
+Fixed: the reply to DATA, or to the message, goes with those to RCPT (`SendResult.After`). Who was refused before
+keeps that answer, and the others have that of the message.
+
 ### O-53
-**Open.** **A look at the queue takes the 50 that are due for longest** (`QueueProcessor.cs:273`), and leaves
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**A look at the queue takes the 50 that are due for longest** (`QueueProcessor.cs:273`), and leaves
 each where it is when its domain has to wait. By default that is every one but one a minute. RFC 5321 §4.5.4.1:
 "mail that cannot be transmitted immediately MUST be queued and periodically retried by the sender". With more
 than 50 messages due for one domain - a newsletter to one that greylists - nothing else is retried until they
 are gone, one a minute. Test: `A_backlog_for_one_destination_does_not_keep_another_from_its_retry`, one of its
 three cases.
 
+Fixed: a message whose domain has to wait is passed over, and the 50 are those that are sent.
+
 ### O-54
-**Open.** **What is no host name has no address** (`DNS/Client/NameResolution.cs:156`,
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**What is no host name has no address** (`DNS/Client/NameResolution.cs:156`,
 `SMTPOutboundClient.cs:1611`): 550 5.4.4, "No MX host of ... has an address", and nobody asked the DNS. RFC 5321
 §5.1 has the client try "each of the relevant addresses in this list"; RFC 2181 §11: "Implementations of the DNS
 protocols must not place any restrictions on the labels that can be used". An application may (the same
@@ -4746,26 +4792,39 @@ section), and to take such a name is no requirement; but what the sender is told
 take the message. Tests: `The_address_of_an_MX_host_is_asked_for`,
 `An_MX_host_with_an_underscore_that_could_not_be_looked_up_does_not_bounce_the_message`.
 
+Fixed: the name an MX record has is looked up as the DNS has it, host name or not.
+
 ### O-55
-**Open.** **Which messages were reported is kept in memory** (`QueueProcessor.cs:52`), by their ids: a start
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**Which messages were reported is kept in memory** (`QueueProcessor.cs:52`), by their ids: a start
 forgets it, and so does the copy for the recipients that are left, which has an id of its own. RFC 3461 §5.2.5
 lets an MTA issue a "delayed" DSN when it could not deliver "for an extended length of time"; that it is one
 only is no requirement, but the relay keeps to it as long as it runs. Test: `A_delay_is_reported_once`, one of
 its two cases.
 
+Fixed: the time of the report is kept with the message, `QueuedMail.DelayReportedAt`, and goes with the copy for
+the recipients that are left.
+
 ### O-56
-**Open.** **A refused EHLO is the answer to the message** (`SMTPOutboundClient.cs:904`, `:1104`), where a
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**A refused EHLO is the answer to the message** (`SMTPOutboundClient.cs:904`, `:1104`), where a
 refused greeting is that of the host alone since [O-21](#o-21). RFC 5321 §5.1: "the SMTP client MUST be able to
 try (and retry) each of the relevant addresses in this list in order, until a delivery attempt succeeds". A
 server refuses a client by its name, or by a list, at EHLO as well as before it, and knows of no message then.
 Test: `EHLO_refused_by_the_first_MX_host_goes_to_the_next`, two of its three cases.
 
+Fixed: a refused EHLO, or HELO after it, is the refusal of that host, as its greeting is. The next one is tried.
+
 ### O-57
-**Open.** **With the connection the replies to RCPT are lost** (`SMTPOutboundClient.cs:1334`): the exception
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**With the connection the replies to RCPT are lost** (`SMTPOutboundClient.cs:1334`): the exception
 knows nothing of them. What [O-52](#o-52) is for a message that is refused, this is for one that is not
 answered. A SHOULD - RFC 5321 §4.2.1 of 5yz: "The SMTP client SHOULD NOT repeat the exact request (in the same
 sequence)". A next hop that breaks down over a message does so each time, and the sender hears of the wrong
 address when the queue gives up. Test: `The_reply_to_RCPT_outlives_the_connection`, one of its three cases.
+
+Fixed: the exception has the replies with it. When no other MX host takes the message, the recipient that was
+refused is reported, and the others are tried again.
 
 ---
 
@@ -5217,18 +5276,26 @@ cases. Guards: the other cases of both - the relay named in A-labels.
 Fixed: `DsnGenerator` has the relay's name in A-labels, and the next hop's in Remote-MTA and in the text too.
 
 ### D-28
-**Open.** **`StatusOf` makes the class of the status from the reply** (`DsnGenerator.cs:360`), also where a 250
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**`StatusOf` makes the class of the status from the reply** (`DsnGenerator.cs:360`), also where a 250
 was the failure: to DATA, which only 354 answers. RFC 3463 §3.1, of 2.XXX.XXX: "Success specifies that the DSN
 is reporting a positive delivery action." A report with "Action: failed" and "Status: 2.0.0" is counted by
 software as one or the other. Test: `A_failure_has_no_status_of_a_success`, two cases. Guard:
 `A_failure_has_the_status_of_the_refusal`, two cases.
 
+Fixed: a reply of the class 2 is no failure, and its class is not used: the status is 5.0.0 or 4.0.0, by what
+became of the message.
+
 ### D-29
-**Open.** **An ORCPT of the type utf-8 goes into `Original-Recipient` as it came** (`DsnGenerator.cs:322`), also
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**An ORCPT of the type utf-8 goes into `Original-Recipient` as it came** (`DsnGenerator.cs:322`), also
 in a message/global-delivery-status. A SHOULD - RFC 6533 §3: "When the ORCPT parameter is placed in a
 message/global-delivery-status "Original-Recipient:" field, the utf-8-addr-xtext form of the UTF-8 address type
 SHOULD be converted to the utf-8-address form". Test: `The_original_recipient_of_a_UTF_8_address_is_in_UTF_8`,
 three of its five cases.
+
+Fixed: in a message/global-delivery-status the address is in UTF-8. In a message/delivery-status it stays in its
+7-bit form.
 
 ---
 
@@ -5397,10 +5464,13 @@ Fixed: where an MTA-STS policy applies, the certificate needs a DNS name in its 
 host (`MtaStsResolver.NamesHost`), and so does the one of the policy host.
 
 ### M-13
-**Open.** **The same as [V-61](#v-61)**. RFC 8461 §3.1: "The "_mta-sts" record MAY return a CNAME that points
+**Closed** in [Vanaheimr/Hermod@cfcb2c3c](https://github.com/Vanaheimr/Hermod/commit/cfcb2c3c).
+**The same as [V-61](#v-61)**. RFC 8461 §3.1: "The "_mta-sts" record MAY return a CNAME that points
 (directly or via other CNAMEs) to a TXT record, in which case senders MUST follow the CNAME pointers", and the
 example of §8.2 is an alias to the "_mta-sts" of a provider. The policy is "none", and mail goes to whoever
 answers. Test: `A_delegated_policy_is_followed`, two of its four cases.
+
+Fixed with [V-61](#v-61).
 
 ---
 
@@ -5694,15 +5764,20 @@ Fixed: a record whose data cannot be what it says - a digest of another length, 
 unusable.
 
 ### N-13
-**Open.** **The path under the anchor is built without a purpose** (`DaneAuthenticator.cs:138`). RFC 5280
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**The path under the anchor is built without a purpose** (`DaneAuthenticator.cs:138`). RFC 5280
 §4.2.1.12: "If the extension is present, then the certificate MUST only be used for one of the purposes
 indicated." The errors of the platform, which does look at it, are set aside for DANE. An authority that gives
 its users client certificates with names in the domain, and is the anchor of the mail server as well, makes each
 of them a mail server. Test: `DANE_TA_refuses_a_certificate_for_another_purpose`, two cases. Guard:
 `DANE_TA_accepts_a_certificate_that_is_not_restricted`, two cases.
 
+Fixed: a certificate with an extended key usage that names neither serverAuth nor anyExtendedKeyUsage does not
+authenticate the host.
+
 ### N-14
-**Open.** **Only the certificates the server sent are compared with the record** (`DaneAuthenticator.cs:123`).
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**Only the certificates the server sent are compared with the record** (`DaneAuthenticator.cs:123`).
 RFC 7671 §5.2.2 of "DANE-TA(2) Cert(0) Full(0)": "This is also the only type of DANE-TA(2) record for which the
 client MUST be able to verify the server's certificate chain even if the TA certificate appears only in DNS and
 is absent from the TLS handshake server certificate message"; §5.2.3 has the same RECOMMENDED for SPKI(1)
@@ -5710,6 +5785,9 @@ Full(0). The message waits and is given up in the end. Rare: RFC 7672 §3.1.2 ad
 Tests: `DANE_TA_takes_the_trust_anchor_from_the_record`,
 `DANE_TA_takes_the_key_of_the_trust_anchor_from_the_record`. Guard:
 `DANE_TA_with_the_anchor_in_the_DNS_refuses`.
+
+Fixed: when no certificate of the handshake matches, the one in the record is the anchor; of an SPKI(1) Full(0)
+record its key is, for the topmost certificate the server sent.
 
 ---
 
@@ -6610,16 +6688,19 @@ Fixed: `SaveKeyPair` throws an `IOException` when a key of that selector is in t
 readable for its owner alone where the system has such rights.
 
 ### V-54
-**Open.** **The prefix length is looked for at the first "/"** (`DNSVerifications/DNSVerifier.cs:573`). RFC 7208
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**The prefix length is looked for at the first "/"** (`DNSVerifications/DNSVerifier.cs:573`). RFC 7208
 §7.1 has "/" among the characters of a name (macro-literal = %x21-24 / %x26-7E), and a dual-cidr-length is
 digits at the end. No host has such a name, but the record keeps to the syntax, and a permerror takes away what
 its other mechanisms say. Tests: `A_name_with_a_slash_is_a_name`, three cases, and
 `A_name_with_a_slash_has_the_result_of_the_suite` with the four cases of OpenSPF. Guard:
 `A_prefix_length_is_read_as_before`, five cases.
 
-### V-55
+Fixed: a prefix length is "/" and digits at the end of the argument, and every "/" before that is one of the name.
 
-**Open.** **`ParseDmarcRecord` writes one over the other** (`DNSVerifications/DNSVerifier.cs:1982`).
+### V-55
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**`ParseDmarcRecord` writes one over the other** (`DNSVerifications/DNSVerifier.cs:1982`).
 RFC 9989 §4.7: "DMARC Policy Records follow the extensible "tag-value" syntax for DNS-based key
 records defined in DKIM", and RFC 6376 §3.2: "if a tag name does occur more than once, the entire
 tag-list is invalid". RFC 9989 §4.8 says it otherwise, and comes to the same: "Syntax errors in the
@@ -6627,8 +6708,12 @@ remainder of the record MUST be discarded in favor of default values (if any) or
 a p= that is there twice is no p=. Test: `A_record_with_a_tag_twice_asks_for_nothing`, two cases.
 Guard: `A_record_with_every_tag_once_is_the_policy`.
 
+Fixed: a tag that is there twice says nothing, neither its first value nor its last. With p= twice the record asks
+for nothing.
+
 ### V-57
-**Open.** **A From whose domain is no name of RFC 5321 counts as one without a domain**, and DMARC is "none".
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**A From whose domain is no name of RFC 5321 counts as one without a domain**, and DMARC is "none".
 RFC 5322 §3.4.1 has domain = dot-atom, and §3.2.3 "_", "-" and "!" in it: `From: <ceo@x_y.author.test>` is a
 valid message, and RFC 9989 §5.3.1 has the receiver take "the domain in the RFC5322.From header field as the
 Author Domain", §4.10.1 look above it. author.test asks for mail in the name of its subdomains to be rejected;
@@ -6636,16 +6721,24 @@ with an underscore it is delivered, and the reader sees a name under author.test
 `An_author_domain_of_any_dot_atom_is_under_the_policy`, four cases. Guards:
 `An_author_domain_that_names_a_host_is_under_the_policy`, `An_author_domain_without_a_policy_has_none`.
 
+Fixed: the domain of a mailbox in a message is any dot-atom, so the walk up the DNS begins at it. A name the DNS
+has no room for does not exist, and np= is for it. What an envelope may have has not changed.
+
 ### V-56
-**Open.** **One clause is written** (`SMTPSession.cs:2357`), without header.b. No requirement: RFC 8601 §2.7.1:
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**One clause is written** (`SMTPSession.cs:2357`), without header.b. No requirement: RFC 8601 §2.7.1:
 "The ability to report different DKIM results for a message with multiple signatures is described in [RFC6008]".
 Of a message signed by its author and by a list, what reads the field learns of one, and a broken signature
 beside a valid one is not seen. Tests: `Authentication_Results_has_a_result_for_every_signature`,
 `Authentication_Results_tells_a_broken_signature_from_a_valid_one`. Guard:
 `Authentication_Results_has_one_result_for_one_signature`.
 
+Fixed: with more than one signature each has its result, with header.d and header.b: eight characters of b=, and
+more where two begin the same. `DnsVerificationResult.DkimSignatures` has them for a program.
+
 ### V-58
-**Open.** **The default names seven fields** (`DNSVerifications/DkimConfig.cs:34`; the same in
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**The default names seven fields** (`DNSVerifications/DkimConfig.cs:34`; the same in
 `Arc/ArcConfig.cs:33`). RFC 8058 §4: the List-Unsubscribe and List-Unsubscribe-Post header fields "MUST be
 covered by the signature and included in the "h=" tag of a valid DKIM-Signature header field" - a newsletter
 that leaves through Hermod has no one-click unsubscription anywhere. The others are a recommendation, RFC 6376
@@ -6654,8 +6747,12 @@ can be put in by anybody on the way, and the signature holds. Tests:
 `A_signature_covers_a_one_click_unsubscription`, `A_signature_covers_the_core_of_a_message`, five cases. Guard:
 `A_signature_covers_the_author_and_the_subject_and_no_trace`.
 
+Fixed: the default of `SignedHeaders`, of DKIM and ARC, is the core RFC 6376 §5.4.1 names: Reply-To, Cc,
+In-Reply-To, References, the Resent- and the List- fields as well. Who has set it keeps what they set.
+
 ### V-59
-**Open.** **What is no tag is passed over** (`DNSVerifications/DNSVerifier.cs:1596`): nothing between two
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**What is no tag is passed over** (`DNSVerifications/DNSVerifier.cs:1596`): nothing between two
 semicolons, something without "=", a name that is none. RFC 6376 §6.1.1: "Implementers MUST meticulously
 validate the format and values in the DKIM-Signature header field; any inconsistency or unexpected values MUST
 cause the header field to be completely ignored", and §6.1.2 of a record that "does not adhere to the format
@@ -6663,23 +6760,32 @@ defined in this specification, the Verifier MUST ignore the key record". dkimpy 
 `A_DKIM_Signature_whose_tag_list_is_none_is_ignored`, `A_key_record_whose_tag_list_is_none_is_ignored`, four
 cases each. Guard: `What_is_a_tag_list_stays_one`, four cases.
 
+Fixed: `DNSVerifier.TagListError` reads the whole list. An empty tag, one without "=" and one whose name is none
+make the signature, or the key record, a permerror.
+
 ### V-60
-**Open.** **The domain is taken from the tag as it is written** (`DNSVerifications/DNSVerifier.cs:1328`). RFC
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**The domain is taken from the tag as it is written** (`DNSVerifications/DNSVerifier.cs:1328`). RFC
 6376 §3.5 has i= in dkim-quoted-printable; its ABNF has the "@" and the domain in plain, and a signer that
 encodes them anyway is one whose signatures fail here and hold with Mail::DKIM. Test:
 `The_identity_of_a_signature_is_read_as_dkim_quoted_printable`, two cases. Guard:
 `The_domain_of_the_identity_is_compared`, three cases.
 
+Fixed: i= is decoded before its domain is compared.
+
 ### V-61
-**Open.** **The target of a CNAME is read as a host name** (`DNS/ResourceRecords/CNAME.cs:107`, not below
+**Closed** in [Vanaheimr/Hermod@cfcb2c3c](https://github.com/Vanaheimr/Hermod/commit/cfcb2c3c).
+**The target of a CNAME is read as a host name** (`DNS/ResourceRecords/CNAME.cs:107`, not below
 SMTP/), and what is none makes the whole answer unreadable: a temporary error. RFC 2181 §11: "any binary string
 whatever can be used as the label of any resource record", and "any binary string can serve as the value of any
 record that includes a domain name as some or all of its value (SOA, NS, MX, PTR, CNAME, and any others that may
 be added)". Who has mail sent by a provider points `selector._domainkey` and `_dmarc` at names of the provider
 that begin the same way. No signature of such a domain holds; and with its policy not found, DMARC is a
 temporary error and p=reject refuses nothing. The tests before had a stub in the place of the DNS client, and
-could not see it. Hermod has it right since `cfcb2c3c`, which is not in this pin. Tests:
-`A_DKIM_key_behind_an_alias_verifies`, `A_DMARC_policy_behind_an_alias_is_the_policy`, two cases each.
+could not see it. Tests: `A_DKIM_key_behind_an_alias_verifies`,
+`A_DMARC_policy_behind_an_alias_is_the_policy`, two cases each.
+
+Fixed: a name in a record is the octets it came as, with the escapes of RFC 1035 §5.1 where it is written.
 
 ## ARC
 
@@ -6992,19 +7098,25 @@ of them. Guard: a message without one.
 Fixed: each DKIM-Signature of the message is signed, and h= names the field once for each.
 
 ### A-22
-**Open.** **The same in `ArcChain.ParseTags`** (`Arc/ArcChain.cs:178`). RFC 8617 §4.1.3: arc-as-info = instance
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**The same in `ArcChain.ParseTags`** (`Arc/ArcChain.cs:178`). RFC 8617 §4.1.3: arc-as-info = instance
 [CFWS] ";" tag-list, and §4.1.2: "The AMS header field has the same syntax and semantics as the DKIM-Signature
 field". Two cases of the ARC test suite, as_format_inv_tag_key and as_format_tags_sc, want a fail. Test:
 `An_ARC_set_whose_tag_list_is_none_fails`, six cases. Guard: `An_ARC_set_with_an_unknown_tag_passes`, two cases.
 
+Fixed: `ArcChain.ParseTags` refuses what [V-59](#v-59) refuses.
+
 ### A-23
-**Open.** **h= is asked for From alone** (`Arc/ArcValidator.cs`). RFC 8617 §4.1.2: "ARC-related header fields
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**h= is asked for From alone** (`Arc/ArcValidator.cs`). RFC 8617 §4.1.2: "ARC-related header fields
 (ARC-Authentication-Results, ARC-Message-Signature, and ARC-Seal) MUST NOT be included in the list of header
 fields covered by the signature of the AMS header field" - a rule for the sealer; what a validator does with
 such a set the RFC does not say. The ARC test suite (ams_fields_h_includes_as) and dkimpy have it fail. All
 three fields cannot be held to it: every set of that suite that is to pass covers an ARC-Authentication-Results.
 Test: `An_AMS_that_covers_an_ARC_Seal_fails`. Guard:
 `An_AMS_that_covers_an_ARC_Authentication_Results_field_still_passes`.
+
+Fixed: `ArcValidator` fails an AMS whose h= has ARC-Seal. One that has ARC-Authentication-Results passes still.
 
 ## DMARC reports
 
@@ -7585,11 +7697,14 @@ and no psd.
 Fixed: where the record has psd=y, no failure report is sent.
 
 ### R-36
-**Open.** **The address is written as .NET writes it** (`Reporting/DmarcAggregator.cs:162`): fe80::1%3. RFC 9990
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**The address is written as .NET writes it** (`Reporting/DmarcAggregator.cs:162`): fe80::1%3. RFC 9990
 §3.1.1.8 has source_ip as "IPv4address or IPv6address as defined in Section 3.2.2 of [RFC3986]", and neither has
 a zone. A report with one such row is not valid against the schema. The Received field has the zone in its
 address literal, too (RFC 5321 §4.1.3) - seen by hand, no test. Test:
 `The_source_ip_of_an_aggregate_report_is_an_address`, one of its four cases.
+
+Fixed: the address is written without its zone, and so is the address literal of the Received field.
 
 ## TLS reporting
 
@@ -9586,68 +9701,97 @@ subject and the date - are gone. Test: `The_message_of_Appendix_A_6_3_is_read`. 
 Fixed: only a line with nothing in it ends the header section.
 
 ### E-87
-**Open.** **The pieces are told apart by white space** (`EMail/Mime/MimeDate.cs`; for the submission server
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**The pieces are told apart by white space** (`EMail/Mime/MimeDate.cs`; for the submission server
 `MessageFields.cs:51`). RFC 5322 §4.3: obs-day = [CFWS] 1*2DIGIT [CFWS], obs-year = [CFWS] 2*DIGIT [CFWS], and
 no white space before "GMT"; the obsolete forms "MUST be accepted and parsed by a conformant receiver" (§4).
 `21Nov97` is no date, `09:55:06GMT` is midnight, and the server puts the time of the submission in the place of
 the first. Tests: `A_date_time_without_the_white_space_the_obsolete_syntax_leaves_out_is_read`, four of seven
 cases, `A_Date_of_the_obsolete_syntax_is_kept`, one of two. Guards: the other cases.
 
+Fixed: a letter behind a digit, and a digit behind a letter, begin another word. The submission server takes such
+a date as well.
+
 ### E-88
-**Open.** **The address is what is behind the ":"** (`EMail/Mime/MailboxAddress.cs:143`), blanks and all. RFC
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**The address is what is behind the ":"** (`EMail/Mime/MailboxAddress.cs:143`), blanks and all. RFC
 5322 §4.4: obs-route = obs-domain-list ":", and behind it an addr-spec, which may have CFWS around it. An answer
 goes to " joe@example.org". Test: `The_address_behind_a_route_is_the_addr_spec_alone`, three of six cases.
 Guards: a route without white space, none.
 
+Fixed: the white space around the address is taken off.
+
 ### E-89
-**Open.** **What is joined from the sections is written over the plain value**
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**What is joined from the sections is written over the plain value**
 (`EMail/Mime/MimeContentType.cs:126`), also when it is empty. RFC 2231 §3: "The count starts at 0 and increments
 by 1 for each subsequent section of the parameter value" - filename*2 alone is no section of anything, and RFC
 2183 §2.8 has unrecognized parameters ignored. An attachment with a `filename=` beside it has no name. Test:
 `Sections_without_the_first_do_not_take_the_file_name_away`, two cases. Guard:
 `Sections_from_the_first_on_are_the_file_name`, three cases.
 
+Fixed: sections are joined when there is one with the number 0. Without it they are no value.
+
 ### E-90
-**Open.** **A comment is taken out and nothing put in its place** (`EMail/Mime/MailboxAddress.cs`). RFC 5322
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**A comment is taken out and nothing put in its place** (`EMail/Mime/MailboxAddress.cs`). RFC 5322
 §3.2.2: "Runs of FWS, comment, or CFWS that occur between lexical tokens in a structured header field are
 semantically interpreted as a single space character." `Joe(the)Doe` is JoeDoe. Test:
 `A_comment_between_two_words_separates_them`, two cases. Guard: `A_comment_elsewhere_is_read_as_before`, three
 cases.
 
+Fixed: a comment leaves a space.
+
 ### E-91
-**Open.** **Every type is** (`EMail/Mime/MimeEntity.cs:327`). RFC 2046 §5.2.1: "No encoding other than "7bit",
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**Every type is** (`EMail/Mime/MimeEntity.cs:327`). RFC 2046 §5.2.1: "No encoding other than "7bit",
 "8bit", or "binary" is permitted for the body of a "message/rfc822" entity", and RFC 2045 §6.4 calls it
 "EXPRESSLY FORBIDDEN". Who attaches an .eml by the type of its file writes what no reader has to decode;
 `MimeAttachedMessage`, which does it right, is another class. Test:
 `A_message_attached_as_a_file_is_not_encoded_as_one`. Guard: `A_file_of_any_other_type_is_base64`, two cases.
 
+Fixed: a message attached as a file is written as it is, in 7bit or 8bit. Where that cannot be - a line of more
+than 998 octets - it is an application/octet-stream, and so is a multipart.
+
 ### E-92
-**Open.** **`Fold` measures the piece without what is put behind it** (`EMail/Mime/MimeEncoding.cs:223`). RFC
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**`Fold` measures the piece without what is put behind it** (`EMail/Mime/MimeEncoding.cs:223`). RFC
 2047 §2: "each line of a header field that contains one or more 'encoded-word's is limited to 76 characters".
 Test: `A_line_with_an_encoded_word_has_76_characters_with_its_comma`. Guard:
 `A_line_with_an_encoded_word_has_76_characters`.
 
+Fixed: the comma behind a piece is counted with it.
+
 ### E-93
-**Open.** **The platform is asked for the name, and has fewer** (`EMail/Mime/MimeCharsets.cs:85`). No
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**The platform is asked for the name, and has fewer** (`EMail/Mime/MimeCharsets.cs:85`). No
 requirement: RFC 2049 §2 wants US-ASCII, and of ISO-8859-* its half that is US-ASCII. A text in Windows-31J, a
 name of its own for the Shift_JIS of Windows, or in CP936 is read as if it had no charset. Test:
 `A_text_is_read_by_every_registered_name_of_its_charset`, six cases. Guard:
 `A_text_in_a_charset_named_otherwise_is_read`, four cases.
 
+Fixed: `MimeCharsets` has the names, each with the charset of the platform that has the same characters.
+
 ### E-94
-**Open.** **`Convert.FromBase64String` refuses it** (`EMail/Mime/EncodedWords.cs:146`), where a part in base64
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**`Convert.FromBase64String` refuses it** (`EMail/Mime/EncodedWords.cs:146`), where a part in base64
 is read by a decoder that does not. No requirement: RFC 4648 §3.5: "decoders MAY chose to reject an encoding if
 the pad bits have not been set to zero". One of the 115 bounces has such a subject. Test:
 `A_base64_word_a_part_in_base64_would_be_read_as_is_read`, two cases. Guards: `What_is_read_already_stays`,
 `A_part_in_base64_whose_pad_bits_are_not_zero_is_read`.
 
+Fixed: the pad bits are set to zero before the word is decoded.
+
 ### E-95
-**Open.** **`Equals` takes capitals and small letters for the same, by the rules of the current culture, and
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**`Equals` takes capitals and small letters for the same, by the rules of the current culture, and
 `GetHashCode` does not** (`EMail/Helpers/Message_Id.cs:485`). No requirement of an RFC on the comparison; RFC
 5322 §3.6.4: "A message identifier pertains to exactly one version of a particular message". A set of the ids
 that were seen knows one or does not, as it happens, and two messages whose ids differ in a capital - ids in
 Base64 do - are one. Tests: `Two_ids_that_differ_in_a_capital_are_two_ids`, `Equal_ids_have_one_hash`. Guard:
 `An_id_is_itself_under_the_Turkish_culture`.
+
+Fixed: both compare the characters as they are. Two ids that differ in a capital are two.
 
 ## Reports that arrive
 
@@ -9871,10 +10015,13 @@ Fixed: a number with a fraction or an exponent is read where it is an integer; o
 and the rest of the report is read. A byte order mark is passed over.
 
 ### I-13
-**Open.** **`Sum` throws** (`Reporting/TlsRptReceivedReport.cs:41`, `Reporting/DmarcReportReader.cs:96`), and
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**`Sum` throws** (`Reporting/TlsRptReceivedReport.cs:41`, `Reporting/DmarcReportReader.cs:96`), and
 the ingestor asks for the total when everything is done. No requirement; anybody can send such a report, and
 nothing but this report is lost. Tests: `Huge_counts_of_a_TLS_report_have_a_total`,
 `Huge_counts_of_a_DMARC_report_have_a_total`. Guard: `Counts_are_added`.
+
+Fixed: the total is counted in 128 bits, and ends at the largest Int64 (`Reporting/ReportedCounts.cs`).
 
 ## Message disposition notifications
 
@@ -10305,17 +10452,23 @@ Fixed: a control character is written as a space, and what is not US-ASCII as a 
 encoding for it.
 
 ### K-25
-**Open.** **`OriginalRecipientField` decodes xtext alone** (`SMTPSession.cs:2237`). A SHOULD - RFC 6533 §5: "a
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**`OriginalRecipientField` decodes xtext alone** (`SMTPSession.cs:2237`). A SHOULD - RFC 6533 §5: "a
 delivery agent writing a UTF-8 header message in native format SHOULD convert the utf-8-addr-xtext or the
 utf-8-addr-unitext form of a UTF-8 address type in the ORCPT parameter to the corresponding utf-8-address form".
 Test: `The_Original_Recipient_is_the_address_of_the_ORCPT`, two of its five cases.
 
+Fixed: in a message with SMTPUTF8 the address is written in UTF-8, and in any other in its 7-bit form.
+
 ### K-26
-**Open.** **`DispositionNotification.Build` takes it only when it is ASCII**
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**`DispositionNotification.Build` takes it only when it is ASCII**
 (`EMail/Mime/DispositionNotification.cs:303`). RFC 8098 §3.2.3: "If there is an Original-Recipient header field
 in the message", then "the Original-Recipient field MUST be included" in the receipt; RFC 6533 §3 has the form
 for it: "utf-8-addr-xtext MUST be used instead". Other servers write the field in UTF-8 today, and this one will
 with K-25 fixed. Test: `A_confirmed_receipt_returns_the_Original_Recipient_in_7_bit`, two of its four cases.
+
+Fixed: an address of the type utf-8 is written with the escapes of RFC 6533, whichever form the field has.
 
 ## PGP/MIME and the Public Suffix List
 
@@ -10657,15 +10810,19 @@ keys without anything between them.
 Fixed: a key goes through `PgpPackets`, too.
 
 ### G-23
-**Open.** **The type is looked at, and not the protocol** (`EMail/Helpers/EMailBodypart.cs:69`). RFC 3156 §5:
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**The type is looked at, and not the protocol** (`EMail/Helpers/EMailBodypart.cs:69`). RFC 3156 §5:
 OpenPGP signed messages have "a "protocol" parameter which MUST have a value of "application/pgp-signature"",
 and §4 the same for "application/pgp-encrypted". An application warns of a forged message where somebody else's
 mail program has signed with S/MIME. Tests: `A_multipart_signed_of_another_protocol_is_not_signed_with_OpenPGP`,
 two cases, `A_multipart_encrypted_of_another_protocol_is_not_encrypted_with_OpenPGP`. Guard:
 `A_multipart_signed_of_OpenPGP_is_one`, two cases.
 
+Fixed: `EMailBodypart` asks for the protocol as well. Another one is a multipart as any other.
+
 ### G-24
-**Open.** **The type is not looked at** (`libs/Hermod/Hermod/BouncyCastle/OpenPGP.cs:828`). RFC 9580 §5.2.1: a
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**The type is not looked at** (`libs/Hermod/Hermod/BouncyCastle/OpenPGP.cs:828`). RFC 9580 §5.2.1: a
 signature of a document says that the signer "owns it, created it, or certifies that it has not been modified";
 a time stamp is "only meaningful for the timestamp contained in it" (§5.2.1.14), and of 0xFF an implementation
 "MUST NOT validate any signature made with this type" (§5.2.1.16). A time stamping service, or a program that
@@ -10674,12 +10831,17 @@ signs for its key and for something else, signs messages in the eyes of Hermod. 
 `A_signature_of_something_else_does_not_sign_an_encrypted_message`, two. Guard:
 `A_signature_of_a_document_signs_a_message`, two cases.
 
+Fixed: a signature counts when it is of the type 0x00 or 0x01, a document's. Any other is invalid for a message.
+
 ### G-25
-**Open.** **Only the Key ID is written** (`libs/Hermod/Hermod/BouncyCastle/OpenPGP.cs:1170`). A SHOULD - RFC
+**Closed** in [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) (`6a22bd33`).
+**Only the Key ID is written** (`libs/Hermod/Hermod/BouncyCastle/OpenPGP.cs:1170`). A SHOULD - RFC
 9580 §5.2.3.35: "This subpacket SHOULD be included in all signatures." Two keys can be made that have the same
 Key ID. Test: `A_signature_has_the_fingerprint_of_its_key`. Guards:
 `A_signature_has_the_Key_ID_of_its_key_and_its_time`,
 `A_signature_that_names_its_key_by_the_fingerprint_alone_is_verified`.
+
+Fixed: each signature has the subpacket with the fingerprint, of a subkey too.
 
 ## Observations without a test yet
 

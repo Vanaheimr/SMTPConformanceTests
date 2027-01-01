@@ -2,7 +2,6 @@ using System.Net;
 
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 
 namespace SMTPConformance.Server.Tests
 {
@@ -18,7 +17,7 @@ namespace SMTPConformance.Server.Tests
 
         #region R-36: an address without the zone of this host
 
-        [TestCase("fe80::1%3",                 "fe80::1", Category = TestCategories.KnownIssue, TestName = "The source_ip of an aggregate report is an address: a link-local one with a zone")]
+        [TestCase("fe80::1%3",                 "fe80::1", TestName = "The source_ip of an aggregate report is an address: a link-local one with a zone")]
         [TestCase("fe80::1",                   "fe80::1",                                       TestName = "The source_ip of an aggregate report is an address: a link-local one without")]
         [TestCase("2001:db8::25",              "2001:db8::25",                                  TestName = "The source_ip of an aggregate report is an address: IPv6")]
         [TestCase("192.0.2.25",                "192.0.2.25",                                    TestName = "The source_ip of an aggregate report is an address: IPv4")]

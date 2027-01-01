@@ -1,6 +1,5 @@
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 
@@ -20,7 +19,6 @@ namespace SMTPConformance.MessageFormat.Tests
 
         [TestCase("Pete(A nice \\) chap)Smith <pete@silly.test>",   TestName = "A comment between two words separates them: Pete(A nice chap)Smith")]
         [TestCase("\"Pete\"(nice)\"Smith\" <pete@silly.test>",        TestName = "A comment between two words separates them: two quoted strings")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "E-90")]
         [Description("RFC 5322 §3.2.2: \"Runs of FWS, comment, or CFWS that occur between lexical tokens in a structured header field are semantically interpreted as a single space character\" - a comment is such a run, and the phrase has two words")]
         public void A_comment_between_two_words_separates_them(String Value)

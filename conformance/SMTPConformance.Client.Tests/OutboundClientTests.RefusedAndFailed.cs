@@ -4,7 +4,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.Scripted;
 
@@ -48,7 +47,6 @@ namespace SMTPConformance.Client.Tests
 
 
         [Test(Description = "RFC 5321 §4.2.1, 5yz: \"The SMTP client SHOULD NOT repeat the exact request (in the same sequence)\"; §6.1: a message that cannot be delivered is reported - 550 5.1.1 to RCPT is the answer for this recipient, whatever became of the message for the others: a 451 after it has them tried again, not this one")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "O-52")]
         public async Task A_recipient_refused_for_good_is_not_tried_again_with_the_others()
         {
@@ -68,7 +66,6 @@ namespace SMTPConformance.Client.Tests
 
 
         [Test(Description = "RFC 3464 §2.3.4: the Status field \"indicates the delivery status of the message to that recipient\"; RFC 5321 §3.3: every RCPT has its own reply - of two recipients that fail for two reasons each is reported with its own")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "O-52")]
         public async Task Two_recipients_that_fail_differently_are_reported_with_their_own_status()
         {
@@ -86,7 +83,6 @@ namespace SMTPConformance.Client.Tests
 
 
         [Test(Description = "RFC 5321 §4.2.1, 4yz: \"the SMTP client SHOULD try again\" - a recipient refused for now was no recipient of the message the next hop then refused, and is tried again")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "O-52")]
         public async Task A_recipient_refused_for_now_is_tried_again_when_the_others_fail()
         {
@@ -127,7 +123,7 @@ namespace SMTPConformance.Client.Tests
 
         #region O-57: what the next hop said of a recipient, when the connection is lost after it
 
-        [TestCase("550 5.1.1 No such user",  "5.1.1", false,  Category = TestCategories.KnownIssue,  TestName = "The connection is lost after the message: a recipient refused for good is reported, and not tried again")]
+        [TestCase("550 5.1.1 No such user",  "5.1.1", false,  TestName = "The connection is lost after the message: a recipient refused for good is reported, and not tried again")]
         [TestCase("450 4.2.1 Mailbox busy",  null,    true,   TestName = "The connection is lost after the message: a recipient refused for now is tried again (a guard)")]
         [TestCase("250 2.1.5 ok",            null,    true,   TestName = "The connection is lost after the message: a recipient accepted is tried again (a guard)")]
         [Property("Finding", "O-57")]

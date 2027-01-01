@@ -5,7 +5,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.SMTP.Server;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -90,13 +89,13 @@ namespace SMTPConformance.Auth.Tests
 
         #region S-108: the strings of the file are prepared as well
 
-        [TestCase(Decomposed, PasswordComposed,   true,  Composed,   PasswordComposed,   Category = TestCategories.KnownIssue, TestName = "A name and a password of the user file sign in: the name decomposed in the file, composed by the client")]
+        [TestCase(Decomposed, PasswordComposed,   true,  Composed,   PasswordComposed, TestName = "A name and a password of the user file sign in: the name decomposed in the file, composed by the client")]
         [TestCase(Decomposed, PasswordComposed,   true,  Decomposed, PasswordComposed,   TestName = "A name and a password of the user file sign in: the name decomposed in the file and by the client")]
-        [TestCase(Composed,   PasswordComposed,   false, Composed,   PasswordDecomposed, Category = TestCategories.KnownIssue, TestName = "A name and a password of the user file sign in: SHA-256, the password decomposed by the client")]
-        [TestCase(Composed,   PasswordComposed,   false, Composed,   PasswordNoBreak,    Category = TestCategories.KnownIssue, TestName = "A name and a password of the user file sign in: SHA-256, the password with a no-break space")]
+        [TestCase(Composed,   PasswordComposed,   false, Composed,   PasswordDecomposed, TestName = "A name and a password of the user file sign in: SHA-256, the password decomposed by the client")]
+        [TestCase(Composed,   PasswordComposed,   false, Composed,   PasswordNoBreak, TestName = "A name and a password of the user file sign in: SHA-256, the password with a no-break space")]
         [TestCase(Composed,   PasswordComposed,   false, Composed,   PasswordComposed,   TestName = "A name and a password of the user file sign in: SHA-256, both as the file has them")]
         [TestCase(Composed,   PasswordComposed,   true,  Composed,   PasswordDecomposed, TestName = "A name and a password of the user file sign in: SCRAM columns, the password decomposed by the client")]
-        [TestCase(Composed,   PasswordComposed,   true,  Decomposed, PasswordNoBreak,    Category = TestCategories.KnownIssue, TestName = "A name and a password of the user file sign in: SCRAM columns, name and password in other forms")]
+        [TestCase(Composed,   PasswordComposed,   true,  Decomposed, PasswordNoBreak, TestName = "A name and a password of the user file sign in: SCRAM columns, name and password in other forms")]
         [Property("Finding", "S-108")]
         [Description("RFC 4616 §2: \"The presented authentication identity and password strings, as well as the database authentication identity and password strings, are to be prepared before being used in the verification process\", and \"if the output of a non-invertible function (e.g., hash) of the expected string is stored, the string MUST be prepared before input to that function\"; SASLprep is the RECOMMENDED preparation")]
         public async Task A_name_and_a_password_of_the_user_file_sign_in(String NameInFile, String PasswordInFile, Boolean Scram, String Name, String Password)
@@ -130,7 +129,6 @@ namespace SMTPConformance.Auth.Tests
 
         [Test(Description = "RFC 4954 §6: 535 says that \"the authentication failed due to invalid or insufficient authentication credentials\", and \"the client SHOULD ask the user to supply new credentials\"; what fails \"due to a temporary server failure\" is 454. An account that is in the user file before and after a change of it is never one the server does not know")]
         [Property("Finding", "S-109")]
-        [Category(TestCategories.KnownIssue)]
         public async Task An_account_is_known_while_the_user_file_is_read_again()
         {
 

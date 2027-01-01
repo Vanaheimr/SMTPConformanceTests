@@ -84,7 +84,8 @@ namespace SMTPConformance.Client.Tests
 
         /// <summary>
         /// A server that reads the message - by BDAT with CHUNKING, by DATA without - a buffer at a
-        /// time, with a pause before each of them; with no pause at all, it stops reading.
+        /// time, with a pause before each of them; with no pause at all, it stops reading, and keeps
+        /// the connection until the client has given up.
         /// </summary>
         private sealed class SlowReader(Boolean Chunking, TimeSpan? Pause)
         {
@@ -93,6 +94,14 @@ namespace SMTPConformance.Client.Tests
             public Int64    Octets      { get; private set; }
             public Boolean  Complete    { get; private set; }
             public String?  Command     { get; private set; }
+
+            private readonly TaskCompletionSource givenUp = new (TaskCreationOptions.RunContinuationsAsynchronously);
+
+            /// <summary>
+            /// The client has given up: a server that only keeps the connection may close it.
+            /// </summary>
+            public void GivenUp()
+                => givenUp.TrySetResult();
 
             public async Task RunAsync(ScriptedSmtpSession Session)
             {
@@ -126,7 +135,9 @@ namespace SMTPConformance.Client.Tests
                                 await Session.ReplyAsync("354 End data with <CR><LF>.<CR><LF>");
                             if (Pause is null)
                             {
-                                await Task.Delay(TimeSpan.FromSeconds(12));
+                                // Not for a time that only has to be longer than the timer: on a
+                                // machine that is busy the server was the first to end it.
+                                await Task.WhenAny(givenUp.Task, Task.Delay(TimeSpan.FromMinutes(3)));
                                 return;
                             }
                             while (Octets < size)
@@ -204,7 +215,10 @@ namespace SMTPConformance.Client.Tests
             await using var server = ScriptedSmtpServer.Start(script.RunAsync);
             using var client = ClientWithTimers(server, TimeSpan.FromSeconds(3));
 
-            Assert.That(await client.Send(LargeMessage(), NumberOfRetries: 0), Is.EqualTo(MailSentStatus.Timeout));
+            var result = await client.Send(LargeMessage(), NumberOfRetries: 0);
+            script.GivenUp();
+
+            Assert.That(result, Is.EqualTo(MailSentStatus.Timeout));
 
         }
 

@@ -2,7 +2,6 @@ using System.Text;
 
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 
@@ -26,21 +25,20 @@ namespace SMTPConformance.MessageFormat.Tests
         public static IEnumerable<TestCaseData> WithoutWhiteSpace()
         {
 
-            static TestCaseData Case(String Date, Boolean Open = true)
+            static TestCaseData Case(String Date)
             {
-                var test = new TestCaseData(Date).SetName($"A date-time without the white space the obsolete syntax leaves out is read: {Date}{(Open ? "" : " (a guard for E-87)")}").
-                                                  SetProperty("Finding", "E-87");
-                return Open ? test.SetCategory(TestCategories.KnownIssue) : test;
+                return new TestCaseData(Date).SetName($"A date-time without the white space the obsolete syntax leaves out is read: {Date}").
+                                              SetProperty("Finding", "E-87");
             }
 
             yield return Case("Fri, 21 Nov 1997 09:55:06GMT");
             yield return Case("21 Nov 97 04:55:06EST");
-            yield return Case("21 Nov 97 09:55:06(comment)GMT",  Open: false);
+            yield return Case("21 Nov 97 09:55:06(comment)GMT");
             yield return Case("Fri, 21Nov1997 09:55:06 +0000");
             yield return Case("21Nov97 09:55:06 GMT");
 
-            yield return Case("Fri, 21 Nov 1997 09:55:06 GMT",   Open: false);
-            yield return Case("Fri,21 Nov 1997 04:55:06 -0500",  Open: false);
+            yield return Case("Fri, 21 Nov 1997 09:55:06 GMT");
+            yield return Case("Fri,21 Nov 1997 04:55:06 -0500");
 
         }
 

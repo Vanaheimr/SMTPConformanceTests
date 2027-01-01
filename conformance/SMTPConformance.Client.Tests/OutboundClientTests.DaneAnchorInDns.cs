@@ -44,8 +44,8 @@ namespace SMTPConformance.Client.Tests
         }
 
 
-        [TestCase(0, 0, false, false, Category = TestCategories.KnownIssue, TestName = "DANE-TA with the anchor in the DNS: 2 0 0, which the server does not send")]
-        [TestCase(0, 0, false, true,  Category = TestCategories.KnownIssue, TestName = "DANE-TA with the anchor in the DNS: 2 0 0, and the server sends an authority under it alone")]
+        [TestCase(0, 0, false, false, TestName = "DANE-TA with the anchor in the DNS: 2 0 0, which the server does not send")]
+        [TestCase(0, 0, false, true, TestName = "DANE-TA with the anchor in the DNS: 2 0 0, and the server sends an authority under it alone")]
         [TestCase(0, 0, true,  false, TestName = "DANE-TA with the anchor in the DNS: 2 0 0, which the server sends as well")]
         [TestCase(1, 0, true,  false, TestName = "DANE-TA with the anchor in the DNS: 2 1 0, which the server sends as well")]
         [Property("Finding", "N-14")]
@@ -65,7 +65,6 @@ namespace SMTPConformance.Client.Tests
 
         [Test(Description = "RFC 7671 §5.2.3: \"If none of the server's certificate chain elements match a public key specified in a TLSA record, and at least one \"DANE-TA(2) SPKI(1) Full(0)\" TLSA record is available, it is RECOMMENDED that clients check to see whether or not the topmost certificate in the chain is signed by the provided public key and has not expired, and in that case consider the server authenticated\" - a recommendation")]
         [Property("Finding", "N-14")]
-        [Category(TestCategories.KnownIssue)]
         public async Task DANE_TA_takes_the_key_of_the_trust_anchor_from_the_record()
         {
 

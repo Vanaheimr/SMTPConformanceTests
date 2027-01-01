@@ -2,7 +2,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 
-using SMTPConformance.Core;
 
 namespace SMTPConformance.MessageFormat.Tests
 {
@@ -17,8 +16,8 @@ namespace SMTPConformance.MessageFormat.Tests
     public sealed class EncodedWordBase64Tests
     {
 
-        [TestCase("=?utf-8?B?RGVsaXZlcnkgZmFpbHVyZSBub3RpZmljYXRpb25=?=", "Delivery failure notification", TestName = "A subject in base64 whose pad bits are not zero is read: one octet of padding",  Category = TestCategories.KnownIssue)]
-        [TestCase("=?utf-8?B?TWFpbB==?=",                                   "Mail",                         TestName = "A subject in base64 whose pad bits are not zero is read: two octets of padding", Category = TestCategories.KnownIssue)]
+        [TestCase("=?utf-8?B?RGVsaXZlcnkgZmFpbHVyZSBub3RpZmljYXRpb25=?=", "Delivery failure notification", TestName = "A subject in base64 whose pad bits are not zero is read: one octet of padding")]
+        [TestCase("=?utf-8?B?TWFpbB==?=",                                   "Mail",                         TestName = "A subject in base64 whose pad bits are not zero is read: two octets of padding")]
         [Property("Finding", "E-94")]
         [Description("RFC 2047 §4.1: \"The \"B\" encoding is identical to the \"BASE64\" encoding defined by RFC 2045\"; RFC 4648 §3.5: \"decoders MAY chose to reject an encoding if the pad bits have not been set to zero\" - no requirement; the first subject is that of a report a mail server sent")]
         public void A_base64_word_a_part_in_base64_would_be_read_as_is_read(String Subject, String Text)

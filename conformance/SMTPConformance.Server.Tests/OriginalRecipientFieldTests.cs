@@ -1,6 +1,5 @@
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -18,8 +17,8 @@ namespace SMTPConformance.Server.Tests
 
         #region K-25: the address in UTF-8
 
-        [TestCase(" SMTPUTF8", @"utf-8;j\x{F6}rg@example.net",         "utf-8;jörg@example.net",          Category = TestCategories.KnownIssue, TestName = "The Original-Recipient of an SMTPUTF8 message is in UTF-8: one in unitext encoding")]
-        [TestCase(" SMTPUTF8", @"utf-8;\x{5F20}\x{4E09}@example.net",  "utf-8;张三@example.net",           Category = TestCategories.KnownIssue, TestName = "The Original-Recipient of an SMTPUTF8 message is in UTF-8: characters beyond Latin-1")]
+        [TestCase(" SMTPUTF8", @"utf-8;j\x{F6}rg@example.net",         "utf-8;jörg@example.net", TestName = "The Original-Recipient of an SMTPUTF8 message is in UTF-8: one in unitext encoding")]
+        [TestCase(" SMTPUTF8", @"utf-8;\x{5F20}\x{4E09}@example.net",  "utf-8;张三@example.net", TestName = "The Original-Recipient of an SMTPUTF8 message is in UTF-8: characters beyond Latin-1")]
         [TestCase(" SMTPUTF8",  "utf-8;jörg@example.net",              "utf-8;jörg@example.net",                                                TestName = "The Original-Recipient of an SMTPUTF8 message is in UTF-8: one that came in UTF-8")]
         [TestCase("",          @"utf-8;j\x{F6}rg@example.net",        @"utf-8;j\x{F6}rg@example.net",                                          TestName = "The Original-Recipient of a message without SMTPUTF8 stays in its 7-bit form")]
         [TestCase(" SMTPUTF8",  "rfc822;joerg+2Ba@example.net",        "rfc822;joerg+a@example.net",                                            TestName = "The Original-Recipient of an SMTPUTF8 message: the type rfc822 is xtext")]

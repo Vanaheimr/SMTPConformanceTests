@@ -2,7 +2,6 @@ using System.Text.RegularExpressions;
 
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 
 namespace SMTPConformance.Server.Tests
 {
@@ -18,7 +17,6 @@ namespace SMTPConformance.Server.Tests
         #region V-56: one result for several signatures
 
         [Test(Description = "RFC 8601 §2.7.1: \"The ability to report different DKIM results for a message with multiple signatures is described in [RFC6008]\"; RFC 6008 §4: header.b \"MUST be at least the first eight characters of the digital signature\" - no requirement to report every signature: what reads the field learns of one of them, and not that there was another")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "V-56")]
         public async Task Authentication_Results_has_a_result_for_every_signature()
         {
@@ -43,7 +41,6 @@ namespace SMTPConformance.Server.Tests
 
 
         [Test(Description = "RFC 8601 §2.7.1: a broken signature beside a valid one is a result of its own - as above, no requirement")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "V-56")]
         public async Task Authentication_Results_tells_a_broken_signature_from_a_valid_one()
         {

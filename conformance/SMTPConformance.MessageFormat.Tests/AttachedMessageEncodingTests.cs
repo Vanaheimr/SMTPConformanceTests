@@ -3,7 +3,6 @@ using System.Text.RegularExpressions;
 
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 
@@ -35,7 +34,6 @@ namespace SMTPConformance.MessageFormat.Tests
 
 
         [Test(Description = "RFC 2046 §5.2.1: \"No encoding other than \"7bit\", \"8bit\", or \"binary\" is permitted for the body of a \"message/rfc822\" entity\"; RFC 2045 §6.4: it is \"EXPRESSLY FORBIDDEN to use any encodings other than \"7bit\", \"8bit\", or \"binary\" with any composite media type\" - whether it goes out as a message, or as a file of another type, is the builder's choice")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "E-91")]
         public void A_message_attached_as_a_file_is_not_encoded_as_one()
         {

@@ -1,6 +1,5 @@
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 
@@ -21,20 +20,19 @@ namespace SMTPConformance.MessageFormat.Tests
         public static IEnumerable<TestCaseData> Routes()
         {
 
-            static TestCaseData Case(String Value, Boolean Open = true)
+            static TestCaseData Case(String Value)
             {
-                var test = new TestCaseData(Value).SetName($"The address behind a route is the addr-spec alone: {Value}{(Open ? "" : " (a guard for E-88)")}").
-                                                   SetProperty("Finding", "E-88");
-                return Open ? test.SetCategory(TestCategories.KnownIssue) : test;
+                return new TestCaseData(Value).SetName($"The address behind a route is the addr-spec alone: {Value}").
+                                               SetProperty("Finding", "E-88");
             }
 
             yield return Case("Mary Smith <@two.example.com: mary@example.net>");
             yield return Case("<@one.example.com, @two.example.com: mary@example.net>");
             yield return Case("Mary Smith <@two.example.com:(behind the route) mary@example.net>");
 
-            yield return Case("Mary Smith <@two.example.com:mary@example.net>",                  Open: false);
-            yield return Case("Mary Smith <@machine.tld:mary@example.net>, , jdoe@test.example", Open: false);
-            yield return Case("Mary Smith < mary@example.net >",                                 Open: false);
+            yield return Case("Mary Smith <@two.example.com:mary@example.net>");
+            yield return Case("Mary Smith <@machine.tld:mary@example.net>, , jdoe@test.example");
+            yield return Case("Mary Smith < mary@example.net >");
 
         }
 

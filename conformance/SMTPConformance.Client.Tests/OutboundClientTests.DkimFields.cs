@@ -4,7 +4,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 
 namespace SMTPConformance.Client.Tests
@@ -41,7 +40,6 @@ namespace SMTPConformance.Client.Tests
 
 
         [Test(Description = "RFC 8058 §4: the List-Unsubscribe and List-Unsubscribe-Post header fields \"MUST be covered by the signature and included in the \"h=\" tag of a valid DKIM-Signature header field\" - without that, nobody offers the one-click unsubscription")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "V-58")]
         public async Task A_signature_covers_a_one_click_unsubscription()
         {
@@ -59,7 +57,6 @@ namespace SMTPConformance.Client.Tests
         [TestCase("In-Reply-To: <1@outbound.test>",        TestName = "A signature covers the core of a message: In-Reply-To")]
         [TestCase("References: <1@outbound.test>",         TestName = "A signature covers the core of a message: References")]
         [TestCase("List-Id: News <news.hermod.test>",      TestName = "A signature covers the core of a message: List-Id")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "V-58")]
         [Description(RFC6376_5_4_1 + " - and the common examples are these. A recommendation, no requirement")]
         public async Task A_signature_covers_the_core_of_a_message(String Field)

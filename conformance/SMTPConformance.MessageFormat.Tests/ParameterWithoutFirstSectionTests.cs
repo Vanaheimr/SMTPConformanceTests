@@ -1,6 +1,5 @@
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 
@@ -20,7 +19,6 @@ namespace SMTPConformance.MessageFormat.Tests
 
         [TestCase("attachment; filename=report.pdf; filename*2*=iso-8859-1''x; filename*3=y",  TestName = "Sections without section 0 do not take the file name away: behind it")]
         [TestCase("attachment; filename*1=x; filename=report.pdf",                              TestName = "Sections without section 0 do not take the file name away: before it")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "E-89")]
         [Description("RFC 2231 §3: \"The count starts at 0 and increments by 1 for each subsequent section of the parameter value\", \"neither leading zeroes nor gaps in the sequence are allowed\"; RFC 2183 §2.8: \"Unrecognized parameters should be ignored\" - filename*2 without a filename*0 is no section of a file name, and the filename= beside it is one")]
         public void Sections_without_the_first_do_not_take_the_file_name_away(String Value)

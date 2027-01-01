@@ -1,6 +1,5 @@
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Scripted;
 
 namespace SMTPConformance.Client.Tests
@@ -15,9 +14,9 @@ namespace SMTPConformance.Client.Tests
 
         #region D-29: the Original-Recipient of an SMTPUTF8 message
 
-        [TestCase(@"utf-8;j\x{F6}rg@outbound.test",         "utf-8;jörg@outbound.test",        Category = TestCategories.KnownIssue, TestName = "An ORCPT in unitext encoding is written in UTF-8: one character")]
-        [TestCase(@"utf-8;\x{5F20}\x{4E09}@outbound.test",  "utf-8;张三@outbound.test",         Category = TestCategories.KnownIssue, TestName = "An ORCPT in unitext encoding is written in UTF-8: every character")]
-        [TestCase(@"utf-8;j\x{F6}rg\x{2B}a@outbound.test",  "utf-8;jörg+a@outbound.test",      Category = TestCategories.KnownIssue, TestName = "An ORCPT in unitext encoding is written in UTF-8: a plus sign")]
+        [TestCase(@"utf-8;j\x{F6}rg@outbound.test",         "utf-8;jörg@outbound.test", TestName = "An ORCPT in unitext encoding is written in UTF-8: one character")]
+        [TestCase(@"utf-8;\x{5F20}\x{4E09}@outbound.test",  "utf-8;张三@outbound.test", TestName = "An ORCPT in unitext encoding is written in UTF-8: every character")]
+        [TestCase(@"utf-8;j\x{F6}rg\x{2B}a@outbound.test",  "utf-8;jörg+a@outbound.test", TestName = "An ORCPT in unitext encoding is written in UTF-8: a plus sign")]
         [TestCase( "utf-8;jörg@outbound.test",              "utf-8;jörg@outbound.test",                                              TestName = "An ORCPT in UTF-8 is written as it came")]
         [TestCase( "rfc822;joerg+2Ba@outbound.test",        "rfc822;joerg+a@outbound.test",                                          TestName = "An ORCPT of the type rfc822 in the same report is xtext and is decoded")]
         [Property("Finding", "D-29")]

@@ -3,7 +3,6 @@ using NUnit.Framework;
 using org.GraphDefined.Vanaheimr.Hermod;
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 
-using SMTPConformance.Core;
 
 namespace SMTPConformance.MessageFormat.Tests
 {
@@ -41,7 +40,6 @@ namespace SMTPConformance.MessageFormat.Tests
 
         [TestCase("application/pkcs7-signature",    TestName = "A multipart/signed of another protocol is not signed with OpenPGP: S/MIME")]
         [TestCase("application/x-pkcs7-signature",  TestName = "A multipart/signed of another protocol is not signed with OpenPGP: S/MIME by its old name")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "G-23")]
         [Description("RFC 3156 §5: \"OpenPGP signed messages are denoted by the \"multipart/signed\" content type, described in [2], with a \"protocol\" parameter which MUST have a value of \"application/pgp-signature\"\" - a message signed with S/MIME (RFC 8551 §3.5.3.2) has no OpenPGP signature, where an invalid one reads as a message somebody changed")]
         public void A_multipart_signed_of_another_protocol_is_not_signed_with_OpenPGP(String Protocol)
@@ -58,7 +56,6 @@ namespace SMTPConformance.MessageFormat.Tests
 
 
         [Test(Description = "RFC 3156 §4: \"OpenPGP encrypted data is denoted by the \"multipart/encrypted\" content type, described in [2], and MUST have a \"protocol\" parameter value of \"application/pgp-encrypted\"\"")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "G-23")]
         public void A_multipart_encrypted_of_another_protocol_is_not_encrypted_with_OpenPGP()
         {

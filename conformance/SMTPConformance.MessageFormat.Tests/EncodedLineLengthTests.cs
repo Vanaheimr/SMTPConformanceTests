@@ -2,7 +2,6 @@ using System.Text;
 
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 
@@ -39,7 +38,6 @@ namespace SMTPConformance.MessageFormat.Tests
 
 
         [Test(Description = "RFC 2047 §2: \"each line of a header field that contains one or more 'encoded-word's is limited to 76 characters\" - with the comma that separates this mailbox from the next")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "E-92")]
         public void A_line_with_an_encoded_word_has_76_characters_with_its_comma()
         {

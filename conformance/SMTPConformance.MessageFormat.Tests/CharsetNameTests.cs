@@ -4,7 +4,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 
-using SMTPConformance.Core;
 
 namespace SMTPConformance.MessageFormat.Tests
 {
@@ -44,7 +43,6 @@ namespace SMTPConformance.MessageFormat.Tests
         [TestCase("ISO-8859-8-E",  28598, Hebrew,    TestName = "A text is read by every registered name of its charset: ISO-8859-8-E")]
         [TestCase("ISO-8859-6-E",  28596, Arabic,    TestName = "A text is read by every registered name of its charset: ISO-8859-6-E")]
         [TestCase("ISO-8859-6-I",  28596, Arabic,    TestName = "A text is read by every registered name of its charset: ISO-8859-6-I")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "E-93")]
         [Description("No requirement: RFC 2049 §2 wants ISO-8859-* recognized for its US-ASCII half alone. The names are IANA's - CP936 and windows-936 are aliases of GBK, Windows-31J is a charset of its own -, and the \"-e\" and \"-i\" are RFC 1556's: the same octets for the same letters, with another order of display. Each of them is a charset the reader has by another name")]
         public void A_text_is_read_by_every_registered_name_of_its_charset(String Charset, Int32 CodePage, String Text)

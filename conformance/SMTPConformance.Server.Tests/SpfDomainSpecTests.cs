@@ -45,7 +45,6 @@ namespace SMTPConformance.Server.Tests
         [TestCase("v=spf1 a:foo:bar/baz.spec.test -all",       "foo:bar/baz.spec.test",  "192.0.2.77",   TestName = "A name with a slash in an SPF mechanism is a name: a:foo:bar/baz.spec.test")]
         [TestCase("v=spf1 mx:foo:bar/baz.spec.test -all",      "foo:bar/baz.spec.test",  "192.0.2.77",   TestName = "A name with a slash in an SPF mechanism is a name: mx:foo:bar/baz.spec.test")]
         [TestCase("v=spf1 a:0/26.2.0.192.spec.test/24 -all",   "0/26.2.0.192.spec.test", ClientAddress,  TestName = "A name with a slash in an SPF mechanism is a name: with a prefix length behind it")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "V-54")]
         [Description("RFC 7208 §5.3: a = \"a\" [ \":\" domain-spec ] [ dual-cidr-length ]; §7.1: domain-spec = macro-string domain-end, macro-literal = %x21-24 / %x26-7E - \"/\" is %x2F; a dual-cidr-length is \"/\" and digits at the end of the directive. A record that keeps to the syntax is evaluated, not a permerror")]
         public async Task A_name_with_a_slash_is_a_name(String Record, String Name, String Client)

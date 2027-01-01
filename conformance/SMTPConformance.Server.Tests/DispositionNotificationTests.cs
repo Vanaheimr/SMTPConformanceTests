@@ -6,7 +6,6 @@ using NUnit.Framework;
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -933,8 +932,8 @@ namespace SMTPConformance.Server.Tests
         }
 
 
-        [TestCase( "utf-8;jörg@example.test",              @"utf-8;j\x{F6}rg@example.test",         Category = TestCategories.KnownIssue, TestName = "A confirmed receipt returns an Original-Recipient in its 7-bit form: one in UTF-8")]
-        [TestCase( "utf-8;jörg+a@example.test",            @"utf-8;j\x{F6}rg\x{2B}a@example.test",  Category = TestCategories.KnownIssue, TestName = "A confirmed receipt returns an Original-Recipient in its 7-bit form: one in UTF-8 with a plus sign")]
+        [TestCase( "utf-8;jörg@example.test",              @"utf-8;j\x{F6}rg@example.test", TestName = "A confirmed receipt returns an Original-Recipient in its 7-bit form: one in UTF-8")]
+        [TestCase( "utf-8;jörg+a@example.test",            @"utf-8;j\x{F6}rg\x{2B}a@example.test", TestName = "A confirmed receipt returns an Original-Recipient in its 7-bit form: one in UTF-8 with a plus sign")]
         [TestCase(@"utf-8;j\x{F6}rg@example.test",         @"utf-8;j\x{F6}rg@example.test",                                                TestName = "A confirmed receipt returns an Original-Recipient in its 7-bit form: one that has it")]
         [TestCase( "rfc822;joerg+a@example.test",           "rfc822;joerg+a@example.test",                                                 TestName = "A confirmed receipt returns an Original-Recipient in its 7-bit form: one of the type rfc822")]
         [Property("Finding", "K-26")]

@@ -1,6 +1,5 @@
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 
 namespace SMTPConformance.Server.Tests
@@ -21,8 +20,7 @@ namespace SMTPConformance.Server.Tests
 
             static TestCaseData Case(String Name, TestArcSealOptions Options)
                 => new TestCaseData(Options).SetName($"An ARC set whose tag-list is none fails: {Name}").
-                                             SetProperty("Finding", "A-22").
-                                             SetCategory(TestCategories.KnownIssue);
+                                             SetProperty("Finding", "A-22");
 
             foreach (var (name, tags) in new[] { ("an empty tag-spec", ";"), ("a tag-spec without \"=\"", "; x"), ("a tag-name that is no name", "; _=1") })
             {
@@ -66,7 +64,6 @@ namespace SMTPConformance.Server.Tests
         #region A-23: an ARC-Message-Signature that covers an ARC-Seal
 
         [Test(Description = "RFC 8617 §4.1.2: \"ARC-related header fields (ARC-Authentication-Results, ARC-Message-Signature, and ARC-Seal) MUST NOT be included in the list of header fields covered by the signature of the AMS header field\" - a rule for the sealer; what a validator does with such a set the RFC does not say, and the ARC test suite has it fail. A second set whose AMS covers the ARC-Seal of the first")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "A-23")]
         public async Task An_AMS_that_covers_an_ARC_Seal_fails()
         {

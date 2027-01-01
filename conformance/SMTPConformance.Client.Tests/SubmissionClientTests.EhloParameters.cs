@@ -5,7 +5,6 @@ using org.GraphDefined.Vanaheimr.Hermod.Mail;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 using org.GraphDefined.Vanaheimr.Hermod.TLS;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Scripted;
 
 namespace SMTPConformance.Client.Tests
@@ -21,7 +20,6 @@ namespace SMTPConformance.Client.Tests
         #region C-37: parameters behind SMTPUTF8
 
         [Test(Description = "RFC 6531 §3.1, 3: \"The SMTPUTF8-aware SMTP client MUST ignore any parameters if they appear for this keyword; that is, the SMTPUTF8-aware SMTP client MUST behave as if the parameters do not appear\" - an internationalized message goes to a server that answers \"250-SMTPUTF8 FUTURE=1\"")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "C-37")]
         public async Task Parameters_behind_SMTPUTF8_are_ignored()
         {

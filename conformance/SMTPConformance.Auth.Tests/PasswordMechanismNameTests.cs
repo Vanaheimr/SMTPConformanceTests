@@ -2,7 +2,6 @@ using System.Text;
 
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -52,7 +51,6 @@ namespace SMTPConformance.Auth.Tests
         [TestCase("PLAIN", "ju\u0308rgen",  TestName = "The user name of PLAIN is prepared: u and a COMBINING DIAERESIS are the account jürgen")]
         [TestCase("PLAIN", "I\u00ADX",      TestName = "The user name of PLAIN is prepared: RFC 4013 §3, I SOFT HYPHEN X is the account IX")]
         [TestCase("LOGIN", "ju\u0308rgen",  TestName = "The user name of LOGIN is prepared: u and a COMBINING DIAERESIS are the account jürgen")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "S-103")]
         [Description("RFC 4616 §2: \"The presented authentication identity and password strings, as well as the database authentication identity and password strings, are to be prepared before being used in the verification process. The [SASLPrep] profile of the [StringPrep] algorithm is the RECOMMENDED preparation algorithm\" - the password is, and so is the name of SCRAM (RFC 5802 §5.1); LOGIN has no RFC, and the same accounts")]
         public async Task The_user_name_is_prepared(String Mechanism, String Name)
@@ -84,9 +82,9 @@ namespace SMTPConformance.Auth.Tests
 
         #region S-110: who one asks to act as, prepared as who one is
 
-        [TestCase("ju\u0308rgen", Juergen,         235, Category = TestCategories.KnownIssue, TestName = "The authorization identity of PLAIN is prepared: decomposed, and the name composed")]
-        [TestCase(Juergen,        "ju\u0308rgen",  235, Category = TestCategories.KnownIssue, TestName = "The authorization identity of PLAIN is prepared: composed, and the name decomposed")]
-        [TestCase("I\u00ADX",     IX,              235, Category = TestCategories.KnownIssue, TestName = "The authorization identity of PLAIN is prepared: I SOFT HYPHEN X is the account IX")]
+        [TestCase("ju\u0308rgen", Juergen,         235, TestName = "The authorization identity of PLAIN is prepared: decomposed, and the name composed")]
+        [TestCase(Juergen,        "ju\u0308rgen",  235, TestName = "The authorization identity of PLAIN is prepared: composed, and the name decomposed")]
+        [TestCase("I\u00ADX",     IX,              235, TestName = "The authorization identity of PLAIN is prepared: I SOFT HYPHEN X is the account IX")]
         [TestCase(Juergen,        Juergen,         235, TestName = "The authorization identity of PLAIN, the name as it is, signs in")]
         [TestCase(IX,             Juergen,         535, TestName = "The authorization identity of PLAIN is another account: refused")]
         [TestCase("\u00AD",       Juergen,         535, TestName = "The authorization identity of PLAIN is empty when it is prepared: refused")]

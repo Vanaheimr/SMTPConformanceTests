@@ -4,7 +4,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 
-using SMTPConformance.Core;
 
 namespace SMTPConformance.MessageFormat.Tests
 {
@@ -20,14 +19,13 @@ namespace SMTPConformance.MessageFormat.Tests
 
         [Test(Description = "RFC 5322 §3.6.4: \"A message identifier pertains to exactly one version of a particular message\" - two ids whose left-hand sides differ, in the case of a letter only, are of two messages; no requirement says so of the comparison itself")]
         [Property("Finding", "E-95")]
-        [Category(TestCategories.KnownIssue)]
         public void Two_ids_that_differ_in_a_capital_are_two_ids()
 
             => Assert.That(Message_Id.Parse("CAF0aBcD@mail.example") == Message_Id.Parse("CAF0AbCd@mail.example"),  Is.False);
 
 
-        [TestCase("CAF0aBcD@mail.example",   "CAF0AbCd@mail.example",  Category = TestCategories.KnownIssue, TestName = "Equal message ids have one hash: the left-hand side in other capitals")]
-        [TestCase("1.2@mail.example",        "1.2@MAIL.example",       Category = TestCategories.KnownIssue, TestName = "Equal message ids have one hash: the domain in other capitals")]
+        [TestCase("CAF0aBcD@mail.example",   "CAF0AbCd@mail.example", TestName = "Equal message ids have one hash: the left-hand side in other capitals")]
+        [TestCase("1.2@mail.example",        "1.2@MAIL.example", TestName = "Equal message ids have one hash: the domain in other capitals")]
         [TestCase("1.2@mail.example",        "1.2@mail.example",                                             TestName = "Equal message ids have one hash: the same id")]
         [TestCase("1.2@mail.example",        "1.3@mail.example",                                             TestName = "Equal message ids have one hash: another id")]
         [Property("Finding", "E-95")]

@@ -1,6 +1,5 @@
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 
 namespace SMTPConformance.Server.Tests
 {
@@ -31,10 +30,10 @@ namespace SMTPConformance.Server.Tests
         }
 
 
-        [TestCase("mx.hermod.test dmarc=pass header.from=bank.example",    TestName = "A forged Authentication-Results field of this server is removed: no semicolon behind the authserv-id", Category = TestCategories.KnownIssue)]
-        [TestCase("mx.hermod.test 1 dmarc=pass header.from=bank.example",  TestName = "A forged Authentication-Results field of this server is removed: no semicolon behind the version",      Category = TestCategories.KnownIssue)]
-        [TestCase("mx.hermod.test v1; dmarc=pass header.from=bank.example", TestName = "A forged Authentication-Results field of this server is removed: a version that is no number",       Category = TestCategories.KnownIssue)]
-        [TestCase("mx.hermod.test, dmarc=pass header.from=bank.example",   TestName = "A forged Authentication-Results field of this server is removed: a comma for the semicolon",         Category = TestCategories.KnownIssue)]
+        [TestCase("mx.hermod.test dmarc=pass header.from=bank.example",    TestName = "A forged Authentication-Results field of this server is removed: no semicolon behind the authserv-id")]
+        [TestCase("mx.hermod.test 1 dmarc=pass header.from=bank.example",  TestName = "A forged Authentication-Results field of this server is removed: no semicolon behind the version")]
+        [TestCase("mx.hermod.test v1; dmarc=pass header.from=bank.example", TestName = "A forged Authentication-Results field of this server is removed: a version that is no number")]
+        [TestCase("mx.hermod.test, dmarc=pass header.from=bank.example",   TestName = "A forged Authentication-Results field of this server is removed: a comma for the semicolon")]
         [Property("Finding", "S-105")]
         [Description("RFC 8601 §5: \"any MTA conforming to this specification MUST delete any discovered instance of this header field that claims, by virtue of its authentication service identifier, to have been added within its trust boundary but that did not come directly from another trusted MTA\" - a field that begins with the identifier of this server and goes on in another way than §2.2 has it")]
         public async Task A_forged_field_of_this_server_is_removed_when_it_is_not_well_formed(String Forged)

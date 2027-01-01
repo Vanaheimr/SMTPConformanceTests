@@ -24,7 +24,10 @@ namespace SMTPConformance.Server.Tests
         /// </summary>
         private static readonly Byte[] BeginningOfAClientHello = [ 0x16, 0x03, 0x01, 0x02, 0x00, 0x01, 0x00, 0x01, 0xFC, 0x03, 0x03 ];
 
-        private async Task<RawSmtpClient> AskedForTls(Boolean ImplicitTls)
+        private Task<RawSmtpClient> AskedForTls(Boolean ImplicitTls)
+            => AskedForTls(Server, ImplicitTls);
+
+        private async Task<RawSmtpClient> AskedForTls(HermodSmtpServerFixture Server, Boolean ImplicitTls)
         {
 
             if (ImplicitTls)
@@ -66,15 +69,18 @@ namespace SMTPConformance.Server.Tests
         public async Task A_client_that_begins_the_TLS_handshake_in_time_is_served(Boolean ImplicitTls)
         {
 
-            await using var client = await AskedForTls(ImplicitTls);
+            // Not the two seconds of the other tests: the handshake has to be over within them, and on a
+            // machine that is busy the second that is left is not enough for one.
+            await using var server = await HermodSmtpServerFixture.StartAsync(new() { EnableTls = true, SessionTimeout = TimeSpan.FromSeconds(20) });
+            await using var client = await AskedForTls(server, ImplicitTls);
 
             await Task.Delay(TimeSpan.FromSeconds(1));
             await client.UpgradeToTlsAsClientAsync("localhost");
 
             if (ImplicitTls)
-                Assert.That((await client.ReadReplyAsync()).Code, Is.EqualTo(220), "the greeting" + Explain(client));
+                Assert.That((await client.ReadReplyAsync()).Code, Is.EqualTo(220), "the greeting" + $"\n{client.Transcript}\n{server.Log}");
 
-            Assert.That((await client.CommandAsync("EHLO client.example")).Code, Is.EqualTo(250), Explain(client));
+            Assert.That((await client.CommandAsync("EHLO client.example")).Code, Is.EqualTo(250), $"\n{client.Transcript}\n{server.Log}");
 
         }
 

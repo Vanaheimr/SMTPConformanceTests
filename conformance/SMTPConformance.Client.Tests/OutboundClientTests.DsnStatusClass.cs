@@ -5,7 +5,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.Scripted;
 
@@ -52,7 +51,6 @@ namespace SMTPConformance.Client.Tests
 
         [TestCase("250 2.0.0 Ok",  TestName = "A failure has no status of a success: DATA answered with 250 2.0.0")]
         [TestCase("250 Ok",        TestName = "A failure has no status of a success: DATA answered with 250")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "D-28")]
         [Description("RFC 3463 §3.1, 2.XXX.XXX: \"Success specifies that the DSN is reporting a positive delivery action\"; RFC 3464 §2.3.3: \"failed\" indicates that the message could not be delivered to the recipient - a next hop that answers DATA with 250, where RFC 5321 §4.3.2 has 354, has not taken the message, and the report of that says so in both fields")]
         public async Task A_failure_has_no_status_of_a_success(String DataReply)

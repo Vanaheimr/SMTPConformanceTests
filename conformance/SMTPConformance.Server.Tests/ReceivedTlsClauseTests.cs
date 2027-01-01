@@ -2,7 +2,6 @@ using System.Text.RegularExpressions;
 
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -39,7 +38,6 @@ namespace SMTPConformance.Server.Tests
         #region S-101: the cipher suite of a submission
 
         [Test(Description = "RFC 8314 §4.3: \"This clause SHOULD be included whenever a Submission server generates a Received header field for a message received via TLS. The value included in this additional clause SHOULD be the registered ciphersuite name (e.g., TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256)\"")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "S-101")]
         public async Task The_Received_field_of_a_submission_over_TLS_names_the_cipher_suite()
         {

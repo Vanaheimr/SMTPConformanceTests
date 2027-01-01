@@ -4,7 +4,6 @@ using org.GraphDefined.Vanaheimr.Hermod;
 using org.GraphDefined.Vanaheimr.Hermod.DNS;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.Scripted;
 
@@ -22,8 +21,8 @@ namespace SMTPConformance.Client.Tests
 
         private const String Domain = "user.test";
 
-        [TestCase("_mta-sts.provider.test", true,  Category = TestCategories.KnownIssue, TestName = "A delegated MTA-STS policy: _mta-sts of the provider, CNAME and TXT in one answer")]
-        [TestCase("_mta-sts.provider.test", false, Category = TestCategories.KnownIssue, TestName = "A delegated MTA-STS policy: _mta-sts of the provider, the CNAME alone")]
+        [TestCase("_mta-sts.provider.test", true, TestName = "A delegated MTA-STS policy: _mta-sts of the provider, CNAME and TXT in one answer")]
+        [TestCase("_mta-sts.provider.test", false, TestName = "A delegated MTA-STS policy: _mta-sts of the provider, the CNAME alone")]
         [TestCase("mta-sts.provider.test",  true,                                        TestName = "A delegated MTA-STS policy: a host name of the provider")]
         [TestCase(null,                     true,                                        TestName = "An MTA-STS policy that is not delegated")]
         [Property("Finding", "M-13")]

@@ -4,7 +4,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.Scripted;
 
@@ -33,6 +32,8 @@ namespace SMTPConformance.Client.Tests
                 var logger  = new CapturingLogger();
                 var mails   = new List<QueuedMail>();
 
+                var queuing = Stopwatch.StartNew();
+
                 // Queued, tried once and deferred - and then the relay was started anew.
                 using (var before = new FileMailQueue(directory, logger))
                 {
@@ -42,7 +43,9 @@ namespace SMTPConformance.Client.Tests
                                        (await new MailSender(before, logger).SendAsync(Envelope([ i < Backlog ? $"user{i}@busy.test" : "user@other.test" ]))).Single()
                                    ))!);
 
-                    var first = DateTimeOffset.UtcNow.AddSeconds(3);
+                    // None may be due before the relay has started: on a machine that is busy, writing
+                    // them once more and reading them takes longer than three seconds.
+                    var first = DateTimeOffset.UtcNow.AddSeconds(3) + 3 * queuing.Elapsed;
 
                     for (var i = 0; i <= Backlog; i++)
                     {
@@ -107,7 +110,7 @@ namespace SMTPConformance.Client.Tests
 
         [TestCase( 5,                                       TestName = "A message that is due is retried beside a backlog for another destination: 5 messages")]
         [TestCase(40,                                       TestName = "A message that is due is retried beside a backlog for another destination: 40 messages")]
-        [TestCase(60, Category = TestCategories.KnownIssue, TestName = "A message that is due is retried beside a backlog for another destination: 60 messages")]
+        [TestCase(60,                                       TestName = "A message that is due is retried beside a backlog for another destination: 60 messages")]
         [Property("Finding", "O-53")]
         [Description("RFC 5321 §4.5.4.1: \"mail that cannot be transmitted immediately MUST be queued and periodically retried by the sender\" - also when more messages than one look at the queue takes are due for a destination that is sent one a minute")]
         public async Task A_backlog_for_one_destination_does_not_keep_another_from_its_retry(Int32 Backlog)

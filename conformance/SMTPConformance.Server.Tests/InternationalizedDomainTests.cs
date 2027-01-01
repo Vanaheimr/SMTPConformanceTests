@@ -294,7 +294,6 @@ namespace SMTPConformance.Server.Tests
             // S-106: what the mapping leaves as it is, and is DISALLOWED all the same.
             static TestCaseData Disallowed(String Command, String Why)
                 => new TestCaseData(Command).SetName($"\"{Command}\" ({Why})")
-                                            .SetCategory(TestCategories.KnownIssue)
                                             .SetProperty("Finding", "S-106");
 
             yield return Disallowed("MAIL FROM:<news@i\u2665.example> SMTPUTF8",              "a BLACK HEART SUIT, a symbol - DISALLOWED");

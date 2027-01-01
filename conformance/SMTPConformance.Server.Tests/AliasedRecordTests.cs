@@ -4,7 +4,6 @@ using org.GraphDefined.Vanaheimr.Hermod;
 using org.GraphDefined.Vanaheimr.Hermod.DNS;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.Scripted;
 
@@ -48,8 +47,8 @@ namespace SMTPConformance.Server.Tests
                "Hello.\r\n";
 
 
-        [TestCase("test-author._domainkey.provider.test", true,  Category = TestCategories.KnownIssue, TestName = "A DKIM key behind an alias to a name with an underscore: CNAME and TXT in one answer")]
-        [TestCase("test-author._domainkey.provider.test", false, Category = TestCategories.KnownIssue, TestName = "A DKIM key behind an alias to a name with an underscore: the CNAME alone")]
+        [TestCase("test-author._domainkey.provider.test", true, TestName = "A DKIM key behind an alias to a name with an underscore: CNAME and TXT in one answer")]
+        [TestCase("test-author._domainkey.provider.test", false, TestName = "A DKIM key behind an alias to a name with an underscore: the CNAME alone")]
         [TestCase("test.dkim.provider.test",              true,                                        TestName = "A DKIM key behind an alias to a host name: CNAME and TXT in one answer")]
         [TestCase("test.dkim.provider.test",              false,                                       TestName = "A DKIM key behind an alias to a host name: the CNAME alone")]
         [TestCase(null,                                   true,                                        TestName = "A DKIM key behind no alias")]
@@ -74,8 +73,8 @@ namespace SMTPConformance.Server.Tests
         }
 
 
-        [TestCase("_dmarc.provider.test", true,  Category = TestCategories.KnownIssue, TestName = "A DMARC policy behind an alias to a name with an underscore: CNAME and TXT in one answer")]
-        [TestCase("_dmarc.provider.test", false, Category = TestCategories.KnownIssue, TestName = "A DMARC policy behind an alias to a name with an underscore: the CNAME alone")]
+        [TestCase("_dmarc.provider.test", true, TestName = "A DMARC policy behind an alias to a name with an underscore: CNAME and TXT in one answer")]
+        [TestCase("_dmarc.provider.test", false, TestName = "A DMARC policy behind an alias to a name with an underscore: the CNAME alone")]
         [TestCase("dmarc.provider.test",  true,                                        TestName = "A DMARC policy behind an alias to a host name: CNAME and TXT in one answer")]
         [TestCase(null,                   true,                                        TestName = "A DMARC policy behind no alias")]
         [Property("Finding", "V-61")]

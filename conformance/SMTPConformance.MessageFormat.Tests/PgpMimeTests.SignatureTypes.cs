@@ -8,7 +8,6 @@ using Org.BouncyCastle.Bcpg.OpenPgp;
 using org.GraphDefined.Vanaheimr.Hermod;
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 
-using SMTPConformance.Core;
 
 namespace SMTPConformance.MessageFormat.Tests
 {
@@ -31,7 +30,6 @@ namespace SMTPConformance.MessageFormat.Tests
         [TestCase(0x1F,  TestName = "A signature of something else does not sign a message: a Direct Key Signature (0x1F)")]
         [TestCase(0x40,  TestName = "A signature of something else does not sign a message: a Timestamp Signature (0x40)")]
         [TestCase(0xFF,  TestName = "A signature of something else does not sign a message: the reserved type (0xFF)")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "G-24")]
         [Description(RFC9580_5_2_1 + "; §5.2.1.14, of a Timestamp Signature: \"This signature is only meaningful for the timestamp contained in it\"; §5.2.1.16, of the type 0xFF: \"An implementation MUST NOT create any signature with this type and MUST NOT validate any signature made with this type\"")]
         public void A_signature_of_something_else_does_not_sign_a_message(Int32 Type)
@@ -46,7 +44,6 @@ namespace SMTPConformance.MessageFormat.Tests
 
         [TestCase(0x40,  TestName = "A signature of something else does not sign an encrypted message: a Timestamp Signature (0x40)")]
         [TestCase(0xFF,  TestName = "A signature of something else does not sign an encrypted message: the reserved type (0xFF)")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "G-24")]
         [Description(RFC9580_5_2_1 + " - inside an encryption as outside of one")]
         public void A_signature_of_something_else_does_not_sign_an_encrypted_message(Int32 Type)
@@ -95,7 +92,6 @@ namespace SMTPConformance.MessageFormat.Tests
 
 
         [Test(Description = "RFC 9580 §5.2.3.35: \"The OpenPGP Key fingerprint of the key issuing the signature. This subpacket SHOULD be included in all signatures\" - of version 4, here in the area that is signed or in the other")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "G-25")]
         public void A_signature_has_the_fingerprint_of_its_key()
         {

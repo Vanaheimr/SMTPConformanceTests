@@ -225,7 +225,6 @@ namespace SMTPInterop.LinuxTools.Tests
 
 
         [Test(Description = "RFC 7208 §5.3, §5.4, §7.1: a:foo:bar/baz.example.com and mx:foo:bar/baz.example.com name a domain, and no prefix length")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "V-54")]
         public Task A_name_with_a_slash_has_the_result_of_the_suite()
             => HaveTheResultOfTheSuite(4, test => NamesWithASlash.Contains(test.Name));

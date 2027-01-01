@@ -3,7 +3,6 @@ using NUnit.Framework;
 using org.GraphDefined.Vanaheimr.Hermod.DNS;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 
 namespace SMTPConformance.Client.Tests
@@ -220,8 +219,8 @@ namespace SMTPConformance.Client.Tests
         // which every other relay connects to. That they are connected to here is no requirement; that what
         // is said of them is true, and that a message does not bounce for it, is what the findings are about.
 
-        [TestCase("mx_1.route.test",  Category = TestCategories.KnownIssue,  TestName = "The address of an MX host is asked for: one with an underscore in its name")]
-        [TestCase("_mx.route.test",   Category = TestCategories.KnownIssue,  TestName = "The address of an MX host is asked for: one whose name begins with an underscore")]
+        [TestCase("mx_1.route.test",  TestName = "The address of an MX host is asked for: one with an underscore in its name")]
+        [TestCase("_mx.route.test",  TestName = "The address of an MX host is asked for: one whose name begins with an underscore")]
         [TestCase("mx-1.route.test",                                         TestName = "The address of an MX host is asked for: one with a hyphen in its name")]
         [Property("Finding", "O-54")]
         [Description("RFC 5321 §5.1: \"When the lookup succeeds, the mapping can result in a list of alternative delivery addresses rather than a single address\", and \"the SMTP client MUST be able to try (and retry) each of the relevant addresses in this list in order, until a delivery attempt succeeds\"; RFC 2181 §11: \"Implementations of the DNS protocols must not place any restrictions on the labels that can be used\" - a name with an underscore has its address in the DNS as any other")]
@@ -240,7 +239,6 @@ namespace SMTPConformance.Client.Tests
 
         [Test(Description = "RFC 5321 §5.1: \"If MX records are present, but none of them are usable [...] this situation MUST be reported as an error\" - an MX host whose address could not be looked up for now is none of them: the message waits, whatever the name of the host")]
         [Property("Finding", "O-54")]
-        [Category(TestCategories.KnownIssue)]
         public async Task An_MX_host_with_an_underscore_that_could_not_be_looked_up_does_not_bounce_the_message()
         {
 

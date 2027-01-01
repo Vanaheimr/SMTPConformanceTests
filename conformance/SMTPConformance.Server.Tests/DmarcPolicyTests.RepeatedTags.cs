@@ -2,7 +2,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 
 namespace SMTPConformance.Server.Tests
 {
@@ -18,7 +17,6 @@ namespace SMTPConformance.Server.Tests
 
         [TestCase("v=DMARC1; p=none; p=reject",        TestName = "A DMARC record with a tag twice asks for nothing: p=none; p=reject")]
         [TestCase("v=DMARC1; p=quarantine; p=reject",  TestName = "A DMARC record with a tag twice asks for nothing: p=quarantine; p=reject")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "V-55")]
         [Description("RFC 6376 §3.2: \"Tags with duplicate names MUST NOT occur within a single tag-list; if a tag name does occur more than once, the entire tag-list is invalid\"; RFC 9989 §4.7 has DMARC records follow that syntax - of two policies the record asks for neither, and the stronger one is not applied because it is written last")]
         public async Task A_record_with_a_tag_twice_asks_for_nothing(String Record)

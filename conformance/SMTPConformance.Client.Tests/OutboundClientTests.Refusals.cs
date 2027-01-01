@@ -6,7 +6,6 @@ using NUnit.Framework;
 using org.GraphDefined.Vanaheimr.Hermod.DNS;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.Scripted;
 
@@ -118,8 +117,8 @@ namespace SMTPConformance.Client.Tests
 
         #region O-56: a session refused at EHLO
 
-        [TestCase("554 5.7.1 mx1.route.test: no SMTP service for you", Category = TestCategories.KnownIssue, TestName = "The first MX host refuses EHLO with 554: the second gets the message")]
-        [TestCase("550 5.7.1 mx1.route.test: your name is on a list",  Category = TestCategories.KnownIssue, TestName = "The first MX host refuses EHLO and HELO with 550: the second gets the message")]
+        [TestCase("554 5.7.1 mx1.route.test: no SMTP service for you", TestName = "The first MX host refuses EHLO with 554: the second gets the message")]
+        [TestCase("550 5.7.1 mx1.route.test: your name is on a list", TestName = "The first MX host refuses EHLO and HELO with 550: the second gets the message")]
         [TestCase("421 4.3.2 mx1.route.test busy, try again later",                                          TestName = "The first MX host refuses EHLO with 421: the second gets the message")]
         [Property("Finding", "O-56")]
         [Description("RFC 5321 §5.1: \"the SMTP client MUST be able to try (and retry) each of the relevant addresses in this list in order, until a delivery attempt succeeds\". A server that refuses EHLO refuses this client, at this host, before it knows of a message: no more than a 554 greeting does it say anything of the message, or of the other MX hosts of the domain")]

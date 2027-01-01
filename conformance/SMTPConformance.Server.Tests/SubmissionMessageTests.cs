@@ -2,7 +2,6 @@ using System.Text.RegularExpressions;
 
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -325,7 +324,7 @@ namespace SMTPConformance.Server.Tests
         }
 
 
-        [TestCase("Thu, 26Nov2026 11:00:00 +0100",  TestName = "A Date of the obsolete syntax is kept by the submission server: no white space around the month", Category = TestCategories.KnownIssue)]
+        [TestCase("Thu, 26Nov2026 11:00:00 +0100",  TestName = "A Date of the obsolete syntax is kept by the submission server: no white space around the month")]
         [TestCase("Thu, 26 Nov 2026 10:00:00GMT",   TestName = "A Date of the obsolete syntax is kept by the submission server: no white space before the zone")]
         [Property("Finding", "E-87")]
         [Description("RFC 5322 §4.3: obs-day = [CFWS] 1*2DIGIT [CFWS], obs-year = [CFWS] 2*DIGIT [CFWS], and a zone of letters has no white space before it that must be there; §4: the obsolete forms \"MUST be accepted and parsed by a conformant receiver\"; RFC 6409 §8.2: the MSA may \"correct the 'Date' field if it does not conform to [MESSAGE-FORMAT] syntax\" - this one does; the second case is a guard for E-87")]

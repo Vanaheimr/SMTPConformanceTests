@@ -2,7 +2,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 
 namespace SMTPConformance.Server.Tests
 {
@@ -22,7 +21,6 @@ namespace SMTPConformance.Server.Tests
         [TestCase("_x."  + Author,   TestName = "An author domain of any dot-atom is under the policy: _x.author.test")]
         [TestCase("-x."  + Author,   TestName = "An author domain of any dot-atom is under the policy: -x.author.test")]
         [TestCase("x!y." + Author,   TestName = "An author domain of any dot-atom is under the policy: x!y.author.test")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "V-57")]
         [Description("RFC 5322 §3.4.1: domain = dot-atom / domain-literal / obs-domain, §3.2.3: atext holds \"_\", \"-\", \"!\" - the message is valid, and RFC 9989 §4.10.1 looks for the record of its author domain, then of the domains above it. Somebody else's mail from ceo@x_y.author.test is no less from author.test, which asks for it to be rejected, than that from ceo@xy.author.test")]
         public async Task An_author_domain_of_any_dot_atom_is_under_the_policy(String Domain)

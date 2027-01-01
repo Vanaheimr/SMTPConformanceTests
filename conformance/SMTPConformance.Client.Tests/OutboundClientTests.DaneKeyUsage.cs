@@ -1,6 +1,5 @@
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 
 namespace SMTPConformance.Client.Tests
 {
@@ -16,8 +15,8 @@ namespace SMTPConformance.Client.Tests
 
         #region Extended key usage under DANE-TA (RFC 5280 §4.2.1.12)
 
-        [TestCase("1.3.6.1.5.5.7.3.2", TestName = "DANE-TA refuses a certificate for TLS clients only",  Category = TestCategories.KnownIssue)]
-        [TestCase("1.3.6.1.5.5.7.3.3", TestName = "DANE-TA refuses a certificate for code signing only", Category = TestCategories.KnownIssue)]
+        [TestCase("1.3.6.1.5.5.7.3.2", TestName = "DANE-TA refuses a certificate for TLS clients only")]
+        [TestCase("1.3.6.1.5.5.7.3.3", TestName = "DANE-TA refuses a certificate for code signing only")]
         [Property("Finding", "N-13")]
         [Description("RFC 5280 §4.2.1.12: \"If the extension is present, then the certificate MUST only be used for one of the purposes indicated\" - a certificate with the right name, issued by the trust anchor, whose extended key usage does not have id-kp-serverAuth, presented by the server")]
         public async Task DANE_TA_refuses_a_certificate_for_another_purpose(String Purpose)

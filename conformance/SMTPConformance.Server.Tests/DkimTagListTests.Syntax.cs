@@ -24,8 +24,7 @@ namespace SMTPConformance.Server.Tests
 
             TestCaseData Case(String Name, String Tags)
                 => new TestCaseData(Tags).SetName($"{What} whose tag-list is none is not used: {Name}").
-                                          SetProperty("Finding", "V-59").
-                                          SetCategory(TestCategories.KnownIssue);
+                                          SetProperty("Finding", "V-59");
 
             yield return Case("an empty tag-spec",              "; ");
             yield return Case("a tag-spec without \"=\"",       "x; ");
@@ -111,8 +110,8 @@ namespace SMTPConformance.Server.Tests
         }
 
 
-        [TestCase("news@author=2Etest",     TestName = "The i= of a DKIM-Signature is read as dkim-quoted-printable: a dot of the domain",   Category = TestCategories.KnownIssue)]
-        [TestCase("news=40author.test",     TestName = "The i= of a DKIM-Signature is read as dkim-quoted-printable: the at sign",           Category = TestCategories.KnownIssue)]
+        [TestCase("news@author=2Etest",     TestName = "The i= of a DKIM-Signature is read as dkim-quoted-printable: a dot of the domain")]
+        [TestCase("news=40author.test",     TestName = "The i= of a DKIM-Signature is read as dkim-quoted-printable: the at sign")]
         [Property("Finding", "V-60")]
         [Description("RFC 6376 §3.5: i= \"The Agent or User Identifier (AUID) on behalf of which the SDID is taking responsibility (dkim-quoted-printable; OPTIONAL ...)\", and §2.11: an octet \"=\" 2HEXDIG stands for itself - its domain is that of d=")]
         public async Task The_identity_of_a_signature_is_read_as_dkim_quoted_printable(String Identity)

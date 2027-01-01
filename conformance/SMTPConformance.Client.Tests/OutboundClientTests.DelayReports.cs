@@ -4,7 +4,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.Scripted;
 
@@ -96,7 +95,7 @@ namespace SMTPConformance.Client.Tests
         }
 
 
-        [TestCase(true,  Category = TestCategories.KnownIssue, TestName = "A delay is reported once: the relay is started anew before each attempt")]
+        [TestCase(true, TestName = "A delay is reported once: the relay is started anew before each attempt")]
         [TestCase(false,                                       TestName = "A delay is reported once: the relay keeps running")]
         [Property("Finding", "O-55")]
         [Description("RFC 3461 §5.2.5: an MTA that cannot deliver a message \"for an extended length of time (to be determined by the MTA)\" \"MAY issue a \"delayed\" DSN for those recipients\" - one, when that time is over. That it is one only is no requirement; the relay keeps to it as long as it runs")]
