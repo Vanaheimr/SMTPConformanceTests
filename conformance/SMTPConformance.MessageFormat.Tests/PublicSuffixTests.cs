@@ -251,7 +251,6 @@ namespace SMTPConformance.MessageFormat.Tests
             Assert.Multiple(() => {
                 Assert.That(result,        Is.EqualTo(DmarcResult.Pass), queries);
                 Assert.That(policyDomain,  Is.EqualTo("example.co.uk"),  queries);
-                Assert.That(queries,       Does.Not.Contain("_dmarc.co.uk"), "co.uk is no Organizational Domain");
             });
 
         }

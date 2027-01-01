@@ -14,7 +14,35 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2027-01-01, Hermod `f9e65e71`):** 2854 tests, 2526 pass, 328 fail. A hundred and thirty-ninth round asked who may receive a DMARC report, by RFC 9990 and [RFC
+**State (2027-01-01, Hermod `f9e65e71`):** 2926 tests, 2555 pass, 371 fail. A hundred and forty-ninth round read Appendix A.6.3 of RFC 5322 - 3 tests, 1 finding: a line of white space in a
+folded field ends the header section, and the rest of it is text ([E-86](FINDINGS.md#e-86)). Comparing address
+lists, dates, parameters and multiparts that were made at random with what they were made of, SPF with pyspf,
+and DKIM and ARC with dkimpy, found nothing more.
+The hundred and forty-eighth round measured how the time to read a header field grows with its length - 4 tests, 1
+finding: with the square of it, for a Date of opening parentheses ([E-85](FINDINGS.md#e-85)). Nineteen pieces
+repeated in 23 header fields, sent to a server, found no other.
+The hundred and forty-seventh round nested multiparts in multiparts, and compression in compression - 7 tests, 1
+finding: EMail.Parse ends the process at some thousand levels, and on a server with EnableAutoMdn a stranger can
+send them ([E-84](FINDINGS.md#e-84)).
+The hundred and forty-sixth round built a message with nothing but what a message needs - 4 tests, 1 finding:
+without a To, or without a Subject, the builder throws ([E-83](FINDINGS.md#e-83)).
+The hundred and forty-fifth round read a TLS report whose JSON is written in another way - 4 tests, 1 finding: a
+count as 5326.0, or a byte order mark, and the report is lost ([I-12](FINDINGS.md#i-12)).
+The hundred and forty-fourth round attached files without naming their type - 9 tests, 2 findings: a PDF is a text
+in UTF-8 ([E-81](FINDINGS.md#e-81)), and what the library has no name for has the media type "unknown", which is
+none ([E-82](FINDINGS.md#e-82)).
+The hundred and forty-third round read messages with a field that is there twice - 10 tests, 2 findings: EMail has
+the recipients of the last To, Cc or Bcc alone, and the others are sent nothing ([E-79](FINDINGS.md#e-79)), and
+of two From the last, where everything else takes the first ([E-80](FINDINGS.md#e-80)).
+The hundred and forty-second round read a stored message with the eyes of its other recipients - 5 tests, 1
+finding: X-Envelope-To names the blind copies to all of them ([S-100](FINDINGS.md#s-100)).
+The hundred and forty-first round sent what was received before, and to a recipient without a domain - 19 tests, 2
+findings: the Return-Path of the first delivery goes along ([C-35](FINDINGS.md#c-35)), and MailSender leaves out
+a recipient without a domain and says nothing ([C-36](FINDINGS.md#c-36)).
+The hundred and fortieth round looked at the keys DkimKeyGenerator makes - 7 tests, 2 findings: the key record has
+its name in U-labels ([V-52](FINDINGS.md#v-52)), and a new key is saved over the one that is there
+([V-53](FINDINGS.md#v-53)).
+The hundred and thirty-ninth round asked who may receive a DMARC report, by RFC 9990 and [RFC
 9991](https://www.rfc-editor.org/rfc/rfc9991.html) - 7 tests, 2 findings: one customer of a registry can send
 its reports to another one that did not ask for them ([R-34](FINDINGS.md#r-34)), and a registry gets the failure
 reports of its customers ([R-35](FINDINGS.md#r-35)).
@@ -1166,7 +1194,17 @@ vectors, and the four Linux tools.
 | RFC 9989 §5.4, §7.4, §9.1: a message that fails under p=reject with nothing else against it, policy.dmarc in Authentication-Results; guards - an SPF record with -all, p=none, a domain without a record | 7 | 4 | [V-50](FINDINGS.md#v-50), [V-51](FINDINGS.md#v-51) |
 | RFC 9990 §3.1, §3.5, Appendix A the DMARC aggregate report: valid by its schema, policy_test_mode, np, testing and discovery_method, the disposition pass, fo without ruf; a size behind the address; guards - the sample report of the RFC, p=none, fo with ruf | 24 | 16 | [R-30](FINDINGS.md#r-30), [R-31](FINDINGS.md#r-31), [R-32](FINDINGS.md#r-32), [R-33](FINDINGS.md#r-33) |
 | RFC 9990 §4, RFC 9991 §2, §5 the destinations of a DMARC report: the consent of another customer of a registry, the ruf of a record with psd=y; guards - one organization, psd=n, no psd | 7 | 3 | [R-34](FINDINGS.md#r-34), [R-35](FINDINGS.md#r-35) |
-| **Total** | **2854** | **328** | |
+| RFC 6376 §3.1, §3.5 the generated DKIM key: a domain and a selector in U-labels, a selector used twice; guards - A-labels, a selector with a dot, two selectors | 7 | 4 | [V-52](FINDINGS.md#v-52), [V-53](FINDINGS.md#v-53) |
+| RFC 5321 §2.1, §4.4 sending by MailSender and SMTPSubmissionClient: a message with a Return-Path, folded, twice, in other case, a recipient without a domain among others and alone; guards - a message without one, "Return-Path" in the body, a recipient with a domain | 19 | 12 | [C-35](FINDINGS.md#c-35), [C-36](FINDINGS.md#c-36) |
+| RFC 5321 §7.2 blind copies in a stored message: one and two beside a named recipient; guards - the recipient of To, a blind one alone, both are to be found | 5 | 2 | [S-100](FINDINGS.md#s-100) |
+| RFC 5322 §3.6, §4.5, §4.5.3 repeated header fields: To, Cc, Bcc and their envelope, From, Subject, Date, Sender; guards - one field of each, MimeMessage | 10 | 8 | [E-79](FINDINGS.md#e-79), [E-80](FINDINGS.md#e-80) |
+| RFC 2045 §5.1, RFC 2046 §4.1.1, §4.5.1 the media type of an attachment: a PDF, a picture, a text in Latin-1 without a type given, a type the library does not know, written and read; guards - a text in UTF-8, a type it knows | 9 | 7 | [E-81](FINDINGS.md#e-81), [E-82](FINDINGS.md#e-82) |
+| RFC 8460 §4.4, RFC 7159 §6, §8.1 the JSON of a TLS report: a count with a fraction of zero or an exponent, a byte order mark; guard - white space | 4 | 3 | [I-12](FINDINGS.md#i-12) |
+| RFC 5322 §3.6 a built message without To, with blind copies or a Cc alone, without Subject; guard - all of them | 4 | 3 | [E-83](FINDINGS.md#e-83) |
+| RFC 2046 §5.1.2, RFC 5321 §7.8, RFC 9580 §13.14 nesting: 2000 multiparts in each other, read and stored by a server that answers requests for a receipt, layers of compression around a signature; guards - a few levels | 7 | 2 | [E-84](FINDINGS.md#e-84) |
+| RFC 5322 §3.2.2, §3.3 a Date of 600000 opening parentheses; guards - a comment behind the zone, a nested one, none | 4 | 1 | [E-85](FINDINGS.md#e-85) |
+| RFC 5322 §2.1, §4, §4.2, Appendix A.6.3 a folded field with a line of white space alone; guards - in the header of a part, at the begin of the body | 3 | 1 | [E-86](FINDINGS.md#e-86) |
+| **Total** | **2926** | **371** | |
 
 ## External test partners
 

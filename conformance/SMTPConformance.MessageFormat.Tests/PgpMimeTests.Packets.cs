@@ -377,6 +377,45 @@ namespace SMTPConformance.MessageFormat.Tests
 
         #endregion
 
+        #region G-20: compressed in compressed in compressed ... (a guard)
+
+        private static Byte[] Compressed(Byte[] Packets, Int32 Layers)
+        {
+
+            for (var layer = 0; layer < Layers; layer++)
+            {
+
+                using var output = new MemoryStream();
+
+                var compression = new PgpCompressedDataGenerator(CompressionAlgorithmTag.Zip);
+                using (var compressed = compression.Open(output))
+                    compressed.Write(Packets);
+
+                Packets = output.ToArray();
+
+            }
+
+            return Packets;
+
+        }
+
+        [TestCase(0,      true)]
+        [TestCase(1,      true)]
+        [TestCase(1_000,  false)]
+        [Description("RFC 9580 §13.14: \"It is possible to form a compression quine that produces itself upon decompression, leading to infinite regress in any implementation willing to parse arbitrary numbers of layers of compression\", \"An OpenPGP implementation SHOULD limit the number of layers of compression it is willing to decompress in a single message\" - a SHOULD, and a guard for G-20: to look at every signature is not to unpack every layer")]
+        [Property("Finding", "G-20")]
+        public void The_layers_of_compression_around_a_signature_are_limited(Int32 Layers, Boolean IsValid)
+        {
+
+            var signature = Dearmored(Sign(Encoding.ASCII.GetBytes(ForeignSignedPart), alice));
+
+            Assert.That(Parse(SignedMessage(ForeignSignedPart, SignaturePart(Armor(Compressed(signature, Layers))))).VerifyPgpSignature(alicePub).Status,
+                        IsValid ? Is.EqualTo(PgpVerificationStatus.Valid) : Is.Not.EqualTo(PgpVerificationStatus.Valid));
+
+        }
+
+        #endregion
+
     }
 
 }

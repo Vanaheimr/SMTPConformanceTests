@@ -143,7 +143,7 @@ namespace SMTPConformance.Client.Tests
         /// A next hop whose TLS fails its policy - an MTA-STS policy in enforce mode and a certificate
         /// nobody vouches for, or a DANE-EE record of another certificate - and a client for it.
         /// </summary>
-        private static (SMTPOutboundClient Client, IDisposable? Zone, CapturingLogger Log) PolicyFailing(String Policy, ScriptedSmtpServer Server)
+        private static (SMTPOutboundClient Client, IDisposable? Zone, CapturingLogger Log) PolicyFailing(String Policy, ScriptedSmtpServer Server, DkimSigner? Signer = null)
         {
 
             var log = new CapturingLogger();
@@ -159,7 +159,7 @@ namespace SMTPConformance.Client.Tests
                                                    RemoteCertificateValidator  = null,
                                                    MtaStsHttpHandler           = new MtaStsPolicyHost("localhost") { Policy = StsPolicy("enforce") }
                                                },
-                                               null, dns, log),
+                                               Signer, dns, log),
                         null,
                         log);
 
@@ -168,7 +168,7 @@ namespace SMTPConformance.Client.Tests
             var zone = new SignedLocalhost();
             zone.Tlsa(Server.Port, TLSA_CertificateUsage.DANE_EE, TestCertificate.CreateServerCertificate("another.test"));
 
-            return (zone.ClientFor(Server), zone, zone.Log);
+            return (zone.ClientFor(Server, Signer), zone, zone.Log);
 
         }
 
@@ -187,7 +187,7 @@ namespace SMTPConformance.Client.Tests
             var script = new SmtpServerScript { Certificate = TestCertificate.CreateServerCertificate("localhost") };
             await using var server = ScriptedSmtpServer.Start(script);
 
-            var (client, zone, log) = PolicyFailing(Policy, server);
+            var (client, zone, log) = PolicyFailing(Policy, server, SignerOf("relay.hermod.test"));
             using var _ = zone;
 
             var queue  = new CapturingMailQueue();

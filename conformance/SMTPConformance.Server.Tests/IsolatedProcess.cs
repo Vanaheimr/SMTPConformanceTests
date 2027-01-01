@@ -1,6 +1,10 @@
 using System.Diagnostics;
 
+using org.GraphDefined.Vanaheimr.Hermod.Mail;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
+using org.GraphDefined.Vanaheimr.Hermod.SMTP.Server;
+
+using SMTPConformance.Core.Fixtures;
 
 namespace SMTPConformance.Server.Tests
 {
@@ -28,8 +32,25 @@ namespace SMTPConformance.Server.Tests
                                                       var report = DmarcReportReader.Parse(File.ReadAllText(path));
                                                       Console.WriteLine(report is null ? "parsed: none" : $"parsed: {report.Domain.Length}");
                                                   }),
+                   [ "mail-parse", var path ]  => OnThread(() => {
+                                                      var mail   = EMail.Parse(File.ReadAllLines(path));
+                                                      Console.WriteLine($"parsed: {mail.From}");
+                                                  }),
+                   [ "mail-store", var path ]  => OnThread(() => {
+                                                      var queue  = new CapturingMailQueue();
+                                                      var store  = new MdnGeneratingMailStorage(new NoStore(), queue, new CapturingLogger());
+                                                      store.StoreAsync(EMailMessage.Parse(File.ReadAllBytes(path)), "mary@example.net", [ "john@hermod.test" ]).GetAwaiter().GetResult();
+                                                      Console.WriteLine($"stored: {queue.Queued.Count} read receipt(s)");
+                                                  }),
                    _                           => 0
                };
+
+        /// <summary>A mail store that keeps nothing.</summary>
+        private sealed class NoStore : IMailStorage
+        {
+            public Task<String> StoreAsync(EMailMessage Message, String EnvelopeFrom, IEnumerable<String> EnvelopeTo, CancellationToken CancellationToken = default)
+                => Task.FromResult("nowhere");
+        }
 
         private static Int32 OnThread(Action Call)
         {

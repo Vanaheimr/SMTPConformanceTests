@@ -80,7 +80,7 @@ namespace SMTPConformance.Client.Tests
                               Signed([ .. Records.Select(record => new TLSA(DomainName.ParseLenient($"_{Port}._tcp.localhost"), DNSQueryClasses.IN, TimeSpan.FromHours(1),
                                                                             (Byte) record.Usage, (Byte) record.Selector, (Byte) record.MatchingType, record.Data)) ]));
 
-            public SMTPOutboundClient ClientFor(ScriptedSmtpServer Server)
+            public SMTPOutboundClient ClientFor(ScriptedSmtpServer Server, DkimSigner? Signer = null)
 
                 => new (new SmtpOutboundConfig {
                             LocalHostname       = "relay.hermod.test",
@@ -92,7 +92,7 @@ namespace SMTPConformance.Client.Tests
                             EnableDane          = true,
                             DnssecTrustAnchors  = [ Key.DelegationSigner() ]
                         },
-                        null,
+                        Signer,
                         Dns,
                         Log);
 

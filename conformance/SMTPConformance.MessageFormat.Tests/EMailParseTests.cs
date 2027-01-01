@@ -156,6 +156,110 @@ namespace SMTPConformance.MessageFormat.Tests
 
         #endregion
 
+        #region E-85: a date with comments
+
+        [TestCase("Fri, 01 Jan 2027 10:00:00 +0100 (CET)")]
+        [TestCase("Fri, 01 Jan 2027 10:00:00 +0100 (CET (winter))")]
+        [TestCase("Fri, 01 Jan 2027 10:00:00 +0100")]
+        [Description("RFC 5322 §3.3: date-time = [ day-of-week \",\" ] date time [CFWS] - comments behind the zone, and in them (§3.2.2: ccontent = ctext / quoted-pair / comment) - a guard")]
+        [Property("Finding", "E-85")]
+        public void A_date_is_read_whatever_comment_is_behind_it(String Date)
+
+            => Assert.That(EMail.Parse([ "From: mary@example.net", $"Date: {Date}", "", "Text." ]).Date,
+                           Is.EqualTo(new DateTimeOffset(2027, 1, 1, 10, 0, 0, TimeSpan.FromHours(1))));
+
+
+        [Test]
+        [Category(TestCategories.KnownIssue)]
+        [Description("RFC 5322 §3.2.2: a comment begins with \"(\" and ends with \")\" - a field of opening ones alone is no date. What a stranger writes there is refused in a time that grows with its length, not with the square of it: 600000 of them took seconds, and a server with EnableAutoMdn reads the date of every message that asks for a read receipt")]
+        [Property("Finding", "E-85")]
+        public void A_date_of_opening_parentheses_is_refused_in_time()
+        {
+
+            var mail  = new[] { "From: mary@example.net", "Date: " + new String('(', 600_000), "", "Text." };
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+
+            EMail.Parse(mail);
+
+            Assert.That(clock.Elapsed, Is.LessThan(TimeSpan.FromSeconds(2)));
+
+        }
+
+        #endregion
+
+        #region E-86: a folded field with a line of white space alone
+
+        private const String RFC5322_4 = "RFC 5322 §4.2: \"a line which makes up a folded header field could be composed entirely of white space\" - one of the forms that \"MUST be accepted and parsed by a conformant receiver\" (§4)";
+
+        private static readonly String[] AppendixA63 = [
+            "From  : John Doe <jdoe@machine(comment).  example>",
+            "To    : Mary Smith",
+            "  ",
+            "          <mary@example.net>",
+            "Subject     : Saying Hello",
+            "Date  : Fri, 21 Nov 1997 09(comment):   55  :  06 -0600",
+            "Message-ID  : <1234   @   local(blah)  .machine .example>",
+            "",
+            "This is a message just to say hello.",
+            "So, \"Hello\"."
+        ];
+
+        [Test]
+        [Category(TestCategories.KnownIssue)]
+        [Description("" + RFC5322_4 + ": the message of its Appendix A.6.3. The line ended the header section, and the fields behind it were the text of the message")]
+        [Property("Finding", "E-86")]
+        public void The_message_of_Appendix_A_6_3_is_read()
+        {
+
+            var mail = EMail.Parse(AppendixA63);
+
+            Assert.Multiple(() => {
+                Assert.That(mail.From?.Address.ToString(),                          Is.EqualTo("jdoe@machine.example"));
+                Assert.That(mail.To.Select(mailbox => mailbox.Address.ToString()),  Is.EqualTo(new[] { "mary@example.net" }));
+                Assert.That(mail.Subject,                                           Is.EqualTo("Saying Hello"));
+                Assert.That(mail.Date,                                              Is.EqualTo(new DateTimeOffset(1997, 11, 21, 9, 55, 6, TimeSpan.FromHours(-6))));
+                Assert.That(mail.Body.ToText(false),                                Is.EqualTo(AppendixA63[8..]));
+                Assert.That(mail.ToText(),                                          Is.EqualTo(AppendixA63));
+            });
+
+        }
+
+
+        [Test]
+        [Description("" + RFC5322_4 + ": in the header of a part - a guard, it was read")]
+        [Property("Finding", "E-86")]
+        public void A_part_with_a_line_of_white_space_in_its_header_is_read()
+        {
+
+            var part = EMail.Parse([ "From: mary@example.net",
+                                     "Content-Type: multipart/mixed; boundary=b",
+                                     "",
+                                     "--b",
+                                     "Content-Type: text/plain;",
+                                     " ",
+                                     " charset=utf-8",
+                                     "Content-Transfer-Encoding: base64",
+                                     "",
+                                     "SGVsbG8u",
+                                     "--b--" ]).Body.NestedBodyparts.Single();
+
+            Assert.Multiple(() => {
+                Assert.That(part.ContentTransferEncoding,  Is.EqualTo("base64"));
+                Assert.That(part.Content,                  Is.EqualTo(new[] { "SGVsbG8u" }));
+            });
+
+        }
+
+
+        [Test]
+        [Description("RFC 5322 §2.1: the body follows \"an empty line (i.e., a line with nothing preceding the CRLF)\" - white space at the beginning of the body is body - a guard")]
+        [Property("Finding", "E-86")]
+        public void A_line_of_white_space_behind_the_header_is_body()
+
+            => Assert.That(EMail.Parse([ "From: mary@example.net", "", "  ", "Text." ]).Body.ToText(false), Is.EqualTo(new[] { "  ", "Text." }));
+
+        #endregion
+
     }
 
 }

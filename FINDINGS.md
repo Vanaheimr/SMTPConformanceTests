@@ -461,6 +461,28 @@ namespace of its own (§3.1, §3.5, Appendix A, RFC 9989 §4.7, §4.8); its line
 `libs/Hermod/Hermod/SMTP/`.
 The hundred and thirty-ninth (R-34, R-35) asks who may receive a DMARC report (RFC 9990 §4, RFC 9991 §2, §5);
 its line numbers refer to `f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and fortieth (V-52, V-53) looks at the keys DkimKeyGenerator makes: the name of the record, and the
+file of the private key (RFC 6376 §3.1, §3.5); its line numbers refer to `f9e65e71`, under
+`libs/Hermod/Hermod/SMTP/`.
+The hundred and forty-first (C-35, C-36) sends what was received before, and to a recipient without a domain
+(RFC 5321 §2.1, §4.4); its line numbers refer to `f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and forty-second (S-100) reads a stored message with the eyes of its other recipients (RFC 5321
+§7.2); its line numbers refer to `f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and forty-third (E-79, E-80) reads messages with a field that is there twice (RFC 5322 §3.6, §4.5,
+§4.5.3); its line numbers refer to `f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and forty-fourth (E-81, E-82) attaches files without naming their type, and puts parts of an unknown
+type into another message (RFC 2045 §5.1, RFC 2046 §4.1.1, §4.5.1); its line numbers refer to `f9e65e71`, under
+`libs/Hermod/Hermod/SMTP/`.
+The hundred and forty-fifth (I-12) reads a TLS report whose JSON is written in another way (RFC 8460 §4.4, RFC
+7159 §6, §8.1); its line numbers refer to `f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and forty-sixth (E-83) builds a message with nothing but what a message needs (RFC 5322 §3.6); its
+line numbers refer to `f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and forty-seventh (E-84) nests: multiparts in multiparts, and compression in compression (RFC 2046
+§5.1.2, RFC 5321 §7.8, RFC 9580 §13.14); its line numbers refer to `f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and forty-eighth (E-85) measures how the time to read a header field grows with its length (RFC 5322
+§3.2.2, §3.3); its line numbers refer to `f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and forty-ninth (E-86) reads Appendix A.6.3 of RFC 5322: a line of a folded field that is white
+space alone (§2.1, §4, §4.2); its line numbers refer to `f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -477,6 +499,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-8](#g-8) | **high** | PGP/MIME | A signature of a revoked or an expired key, or one that has expired, is reported as valid | 10 |
 | [G-10](#g-10) | **high** | PGP/MIME | Mail is encrypted to a revoked or an expired key, and signed with a key that only certifies | 5 |
 | [S-99](#s-99) | **high** | server | A message is written where it is read: one that is broken off stays in the mailbox as an empty or a cut one | 2 |
+| [E-84](#e-84) | **high** | message format | A message of multiparts in each other ends the process, on a server with EnableAutoMdn by mail from anybody | 2 |
 | [R-26](#r-26) | medium | DMARC reports | A report for an address whose domain is percent-encoded in rua or ruf goes to it in U-labels - and to no server without SMTPUTF8 | 5 |
 | [R-27](#r-27) | medium | DMARC reports | The consent of a destination whose domain is percent-encoded is asked for under its U-labels, and not found: it gets no report | 3 |
 | [T-20](#t-20) | medium | TLS reports | A TLS report for an address whose domain is percent-encoded in rua goes to it in U-labels - and to no server without SMTPUTF8 | 3 |
@@ -526,6 +549,14 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [R-30](#r-30) | medium | DMARC reports | No aggregate report is valid by the schema of RFC 9990 | 5 |
 | [R-34](#r-34) | medium | DMARC reports | A customer of a registry has the reports on it sent to another customer, who was not asked | 2 |
 | [R-35](#r-35) | medium | DMARC reports | The ruf= of a public suffix gets the failure reports of its customers | 1 |
+| [S-100](#s-100) | medium | server | The stored message names its blind recipients to everybody it is for | 2 |
+| [E-79](#e-79) | medium | message format | Of several To, Cc or Bcc fields the last one counts: the recipients of the others get no mail | 4 |
+| [E-80](#e-80) | medium | message format | EMail.From is the last of two From fields, where the header, MimeMessage and DMARC have the first | 4 |
+| [E-81](#e-81) | medium | message format | A file that is attached without a type is text/plain in UTF-8, also a PDF | 3 |
+| [E-82](#e-82) | medium | message format | A media type the library does not know is written as "unknown" | 4 |
+| [E-83](#e-83) | medium | message format | A message without a To or without a Subject cannot be built | 3 |
+| [E-85](#e-85) | medium | message format | A Date of opening parentheses takes a time that grows with the square of their number | 1 |
+| [E-86](#e-86) | medium | message format | A line of white space in a folded field ends the header section | 1 |
 | [R-28](#r-28) | low | DMARC reports | Two mailboxes of rua whose local-parts differ in case get one report; one mailbox whose domain is written in both forms gets two | 2 |
 | [R-29](#r-29) | low | DMARC reports | The error report on a domain with many destinations has a line of more than 998 characters | 1 |
 | [E-44](#e-44) | low | answers | An answer to a list whose List-Post has a percent-encoded domain goes to the author, not to the list | 2 |
@@ -564,6 +595,11 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [R-31](#r-31) | low | DMARC reports | A disposition one level below the policy has no reason policy_test_mode | 2 |
 | [R-32](#r-32) | low | DMARC reports | The report does not tell np=, t= and how the record was found, nor that a message passed an enforcing policy, and repeats an fo= without a ruf= | 7 |
 | [R-33](#r-33) | low | DMARC reports | A report larger than the size behind its address is not sent, and an error report in its place | 2 |
+| [V-52](#v-52) | low | DKIM | The key record DkimKeyGenerator writes has its name in U-labels | 2 |
+| [V-53](#v-53) | low | DKIM | A new DKIM key is saved over the private key that is there | 2 |
+| [C-35](#c-35) | low | client | A message is sent with the Return-Path it was received with | 10 |
+| [C-36](#c-36) | low | client | MailSender passes over a recipient without a domain, and reports nothing | 2 |
+| [I-12](#i-12) | low | incoming reports | A TLS report with a count as 5326.0, or with a byte order mark, is none | 3 |
 
 ### Closed
 
@@ -2969,6 +3005,15 @@ beside the one the client sends again, and who reads the mailbox in that moment 
 `A_message_that_was_not_stored_leaves_no_message_behind`,
 `A_message_is_in_the_mailbox_as_a_whole_or_not_at_all`. Guard: `Messages_stored_at_once_have_a_file_each`.
 
+### S-100
+**Open.** **FileMailStorage writes all recipients of the envelope into the header**
+(`MailStorage/FileMailStorage.cs:60`). A SHOULD NOT - RFC 5321 §7.2: "SMTP clients and servers SHOULD NOT copy
+the full set of RCPT command arguments into the header section, either as part of trace header fields or as
+informational or private-extension header fields." One file is the message of all its recipients: john@ reads in
+X-Envelope-To that bcc@ has it as well. Test: `A_stored_message_names_a_blind_recipient_to_nobody_else`, two
+cases. Guard: `A_stored_message_says_whom_it_is_for`, three cases - for a blind recipient the field is all that
+says whose message it is.
+
 ---
 
 ## Submission client (`SMTPSubmissionClient`)
@@ -3547,6 +3592,21 @@ time, a timer of 3 seconds, and of 10 for the end of the data; BDAT fails, DATA 
 `A_server_that_stops_taking_the_message_is_given_up_on`, by BDAT and by DATA.
 
 Fixed: the message is written in blocks of 64 KiB, each with its own timer.
+
+### C-35
+**Open.** **Neither `MailSender.cs` nor `SMTPSubmissionClient.cs` looks for the field.** A SHOULD NOT - RFC 5321
+§4.4: "A message-originating SMTP system SHOULD NOT send a message that already contains a Return-path header
+field." A message from a mailbox that is sent on has the one of its first sender, no relay may take it out, and
+where the last server does not, the message says twice where its bounces go. Test:
+`A_message_is_sent_without_the_Return_Path_it_was_received_with`, ten of fifteen cases. Guards: a message
+without one, and a body that has the words.
+
+### C-36
+**Open.** **`Recipients.Where(recipient => recipient.Contains('@'))`** (`MailSender.cs:191`). No requirement on
+a library - RFC 5321 §2.1 has a client "transfer mail messages to one or more SMTP servers, or report its
+failure to do so". Of two recipients one gets the message, and the application is told that all is well. Test:
+`A_recipient_without_a_domain_is_not_passed_over_in_silence`, two of four cases. Guards: recipients with a
+domain.
 
 ---
 
@@ -6183,6 +6243,21 @@ been processed. Must be "none", "quarantine", or "reject"." A filter that has to
 read it from than the comment. Test: `Authentication_Results_names_the_evaluated_policy`, three cases. Guard: a
 domain without a record.
 
+### V-52
+**Open.** **The line for the zone file has the domain and the selector as they were given**
+(`DNSVerifications/DkimKeyGenerator.cs:60`). RFC 6376 §3.5, of d=: "Internationalized domain names MUST be
+encoded as A-labels", and of s=: "Internationalized selector names MUST be encoded as A-labels". The signer
+writes them so, and a verifier asks for that name: with the line in the zone as it is, the key is not found.
+Test: `The_generated_key_record_has_its_name_in_A_labels`, two of four cases. Guards: a domain in A-labels, and
+a selector with a dot.
+
+### V-53
+**Open.** **The file is named after the selector alone, and written whatever is there**
+(`DNSVerifications/DkimKeyGenerator.cs:75`). No requirement on a file; RFC 6376 §3.1: "Signers are ill-advised
+to reuse selectors for new keys. A better strategy is to assign new keys to new selectors." Two domains with the
+selector "mail" share one file: the key of the first is gone, cannot be had again, and every message signed in
+its name fails. Test: `A_key_is_not_saved_over_another_one`, two of three cases. Guard: two selectors.
+
 ## ARC
 
 RFC 8617 as `ArcValidator` checks the chain of every unauthenticated message and the
@@ -8790,6 +8865,69 @@ nobody knows.
 Content-Type and writes it has no valid one. Test: `The_parameters_of_a_signed_or_encrypted_multipart_are_read`,
 two of three cases. Guard: multipart/mixed.
 
+### E-79
+**Open.** **The constructor sets To again for each field** (`EMail/EMail.cs:138`). A SHOULD - RFC 5322 §4.5.3:
+"When multiple occurrences of destination address fields occur in a message, they SHOULD be treated as if the
+address list in the first occurrence of the field is combined with the address lists of the subsequent
+occurrences by adding a comma and concatenating." EMailEnvelop makes its RCPT TO of these lists: who is in the
+first To is sent nothing, and nobody is told. Test:
+`The_recipients_of_every_destination_field_are_in_the_envelope`, four of five cases. Guard:
+`MimeMessage_has_the_recipients_of_every_destination_field`.
+
+### E-80
+**Open.** **The same loop** (`EMail/EMail.cs:137`). No requirement: RFC 5322 §3.6 has the field once, and §4.5
+leaves open what two of them mean. But one library should have one answer: `EMail.GetEMailHeader("From")`,
+`MimeMessage.From` and the DMARC check take the first, and an application that shows `EMail.From` shows the
+other one, which nobody has checked. Test: `EMail_has_one_answer_to_a_field_that_is_there_twice`, four cases.
+
+### E-81
+**Open.** **The default of AddAttachment** (`EMail/Helpers/EMailBuilderExtentionMethods.cs:60`). RFC 2046
+§4.1.1: "any occurrence of CRLF in MIME "text" MUST represent a line break. Use of CR and LF outside of line
+break sequences is also forbidden", and §4.5.1: "The "octet-stream" subtype is used to indicate that a body
+contains arbitrary binary data." A reader that believes the type converts line breaks and characters, and the
+file is broken. Test: `A_file_that_is_no_text_is_not_attached_as_one`, three of four cases. Guard: a text in
+UTF-8.
+
+### E-82
+**Open.** **`MailContentType.ToString` writes the name of its enum** (`EMail/Helpers/MailContentType.cs:236`),
+though `TryParse` has kept the text. RFC 2045 §5.1: content := "Content-Type" ":" type "/" subtype - without a
+"/" it is none, and a reader takes the part for text/plain (§5.2). Tests:
+`A_file_of_an_unknown_type_has_a_media_type`, `A_media_type_that_was_read_is_written_as_one`, three of four
+cases. Guard: a type it knows.
+
+### E-83
+**Open.** **"Invalid email!"** (`EMail/Builder.cs:412`). RFC 5322 §3.6: "The only required header fields are the
+origination date field and the originator address field(s). All other header fields are syntactically optional."
+A letter to many, none of whom is to know of the others, has blind copies alone; whoever writes one is made to
+name somebody in To. Test: `A_message_needs_a_From_and_a_Date_alone`, three of four cases. Guard: a message with
+all of them.
+
+### E-84
+**Open.** **The constructor calls itself once per level** (`EMail/Helpers/EMailBodypart.cs:210`), and a stack
+overflow cannot be caught. Some two thousand levels are 135 KB. `MdnGeneratingMailStorage` reads the whole
+message before it looks whether a receipt is asked for (`MailStorage/MdnGeneratingMailStorage.cs:159`), so with
+`EnableAutoMdn`, which is off by default, one message to a mailbox of the server, without a login, ends the
+server; and so it does every application that reads its mail with `EMail.Parse`. `MimeMessage` stops at 32
+levels. No requirement names a depth: RFC 2046 §5.1.2 speaks of "ANY level of inner nesting", and RFC 5321 §7.8
+of "an application-level denial of service attack". Until it is fixed: `EnableAutoMdn` off. Test:
+`A_deeply_nested_message_does_not_end_the_process`, two of four cases, in a process of its own. Guards: a few
+levels, and `The_layers_of_compression_around_a_signature_are_limited`, which has the property of [G-20](#g-20).
+
+### E-85
+**Open.** **A regular expression looks from every "(" for the ")" that never comes** (`EMail/EMail.cs:183`) -
+the same as [E-2](#e-2), in the other parser. 600000 of them take five seconds, twice as many four times that;
+and a server with `EnableAutoMdn` reads the message whose header is so long. No requirement; RFC 5322 §3.2.2 has
+a comment end. Test: `A_date_of_opening_parentheses_is_refused_in_time`, two seconds. Guard:
+`A_date_is_read_whatever_comment_is_behind_it`, three cases.
+
+### E-86
+**Open.** **A line counts as empty when it is white space** (`EMail/EMail.cs:210`). RFC 5322 §4.2: "a line which
+makes up a folded header field could be composed entirely of white space", one of the forms that "MUST be
+accepted and parsed by a conformant receiver" (§4); the header section ends at "an empty line (i.e., a line with
+nothing preceding the CRLF)" (§2.1). The fields behind it - in the message of Appendix A.6.3 the recipient, the
+subject and the date - are gone. Test: `The_message_of_Appendix_A_6_3_is_read`. Guards:
+`A_part_with_a_line_of_white_space_in_its_header_is_read`, `A_line_of_white_space_behind_the_header_is_body`.
+
 ## Reports that arrive
 
 The reading side of the reports: what Hermod does with the reports other systems send it.
@@ -8989,6 +9127,13 @@ MIME header fields "can include RFC 822 comments, which have no semantic content
 MIME processing"; RFC 2231 §3 has a parameter in numbered sections. `MimeMessage` reads both. Test:
 `A_report_is_read_whatever_form_its_MIME_header_fields_have`, two of three cases. Guard: a comment behind the
 boundary.
+
+### I-12
+**Open.** **`GetInt64` throws for a number in another form than digits** (`Reporting/TlsRptIngestor.cs:373`),
+**and the JSON parser at a byte order mark** (`:363`). RFC 8460 §4.4 has a count "an integer, encoded as a JSON
+number", and RFC 7159 §6 a number with a fraction and an exponent; §8.1: "implementations that parse JSON texts
+MAY ignore the presence of a byte order mark rather than treating it as an error" - a MAY. Test:
+`A_TLS_report_is_read_whatever_form_its_JSON_has`, three of four cases. Guard: white space.
 
 ## Message disposition notifications
 
@@ -9432,7 +9577,7 @@ test vectors of `tests/test_psl.txt` pass - case, leading dot, unlisted TLDs, wi
 answers in A-labels); `!pref.hokkaido.jp`, `!city.kawasaki.jp` and the PRIVATE division apply
 (two tenants of github.io are two organizations); case and a trailing dot do not change the
 Organizational Domain. DMARC: news.example.co.uk is relaxed-aligned with a signature of
-example.co.uk and finds the record at `_dmarc.example.co.uk` (never `_dmarc.co.uk`); two
+example.co.uk and finds the record at `_dmarc.example.co.uk` (until [V-45](#v-45) is fixed never `_dmarc.co.uk`); two
 registrants under co.uk, under test.ck or under github.io do not align; `adkim=s` does not use
 the Organizational Domain; the Organizational Domain under `*.ck` is found three labels deep;
 an author domain in U-labels aligns with its A-label signature and record (RFC 8616 §6).

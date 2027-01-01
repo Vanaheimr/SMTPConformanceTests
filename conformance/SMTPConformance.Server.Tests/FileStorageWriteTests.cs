@@ -130,6 +130,60 @@ namespace SMTPConformance.Server.Tests
 
         }
 
+
+        #region S-100: the blind copies in the stored message
+
+        private static String HeaderOf(String File)
+            => System.IO.File.ReadAllText(File).Split("\r\n\r\n")[0].Replace("\r\n ", " ");
+
+        [TestCase("bcc@example.org",                         Category = TestCategories.KnownIssue, TestName = "A stored message names a blind recipient to nobody else: one")]
+        [TestCase("bcc@example.org hidden@example.org",   Category = TestCategories.KnownIssue, TestName = "A stored message names a blind recipient to nobody else: two")]
+        [Description("RFC 5321 §7.2: \"Especially when more than one RCPT command is present, and in order to avoid defeating some of the purpose of these mechanisms, SMTP clients and servers SHOULD NOT copy the full set of RCPT command arguments into the header section, either as part of trace header fields or as informational or private-extension header fields\" - a SHOULD NOT. Whoever the message is for reads its header: a file that names a blind recipient names no other one")]
+        [Property("Finding", "S-100")]
+        public async Task A_stored_message_names_a_blind_recipient_to_nobody_else(String Blind)
+        {
+
+            var blind       = Blind.Split(' ');
+            var recipients  = blind.Prepend("john@example.org").ToArray();
+
+            await new FileMailStorage(directory, new CapturingLogger()).StoreAsync(Message(1, 1), "mary@example.net", recipients);
+
+            var stored      = Directory.GetFiles(directory).Select(HeaderOf).ToArray();
+
+            Assert.That(stored, Is.Not.Empty);
+            Assert.Multiple(() => {
+                foreach (var header in stored)
+                {
+                    // The To of the message names john@example.org to everybody, and is the sender's.
+                    var fields = header.Split("\r\n").Where(line => !line.StartsWith("To:")).ToArray();
+                    var named  = recipients.Where(recipient => fields.Any(line => line.Contains(recipient))).ToArray();
+                    Assert.That(named.Length > 1 && named.Any(blind.Contains), Is.False, header);
+                }
+            });
+
+        }
+
+        [TestCase("john@example.org",                    TestName = "A stored message says whom it is for: the recipient of its To (a guard)")]
+        [TestCase("bcc@example.org",                     TestName = "A stored message says whom it is for: a blind one alone (a guard)")]
+        [TestCase("john@example.org bcc@example.org",    TestName = "A stored message says whom it is for: both (a guard)")]
+        [Description("No requirement: for a recipient whom no field of the message names, the store's own field is all that says whose mailbox the message belongs in")]
+        [Property("Finding", "S-100")]
+        public async Task A_stored_message_says_whom_it_is_for(String Recipients)
+        {
+
+            await new FileMailStorage(directory, new CapturingLogger()).StoreAsync(Message(1, 1), "mary@example.net", Recipients.Split(' '));
+
+            var stored = Directory.GetFiles(directory).Select(HeaderOf).ToArray();
+
+            Assert.Multiple(() => {
+                foreach (var recipient in Recipients.Split(' '))
+                    Assert.That(stored.Any(header => header.Split("\r\n").Any(line => line.StartsWith("X-Envelope-To:") && line.Contains(recipient))), Is.True, recipient);
+            });
+
+        }
+
+        #endregion
+
     }
 
 }

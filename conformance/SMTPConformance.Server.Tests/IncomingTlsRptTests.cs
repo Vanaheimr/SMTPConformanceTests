@@ -474,6 +474,31 @@ namespace SMTPConformance.Server.Tests
 
         #endregion
 
+        #region I-12: the JSON of a report
+
+        [TestCase(":5326,",              ":5326.0,",                 Category = TestCategories.KnownIssue, TestName = "A TLS report is read whatever form its JSON has: a count with a fraction of zero")]
+        [TestCase(":5326,",              ":5.326e3,",                Category = TestCategories.KnownIssue, TestName = "A TLS report is read whatever form its JSON has: a count with an exponent")]
+        [TestCase("{\"organization-name\"", "\uFEFF{\"organization-name\"", Category = TestCategories.KnownIssue, TestName = "A TLS report is read whatever form its JSON has: a byte order mark")]
+        [TestCase("{\"organization-name\"", " \r\n{ \"organization-name\"", TestName = "A TLS report is read whatever form its JSON has: white space (a guard)")]
+        [Description("RFC 8460 §3: a report is in the I-JSON format; §4.4: a count is \"an integer, encoded as a JSON number\"; RFC 7159 §6: number = [ minus ] int [ frac ] [ exp ] - 5326.0 and 5.326e3 are the integer 5326. §8.1: \"implementations that parse JSON texts MAY ignore the presence of a byte order mark rather than treating it as an error\" - a MAY. One number in another form lost the whole report")]
+        [Property("Finding", "I-12")]
+        public void A_TLS_report_is_read_whatever_form_its_JSON_has(String Text, String Written)
+        {
+
+            var json   = Json("Company-X");
+            Assert.That(json, Does.Contain(Text));
+
+            var report = Read(Mail(GzipPart(Gzip(json.Replace(Text, Written)))));
+
+            Assert.Multiple(() => {
+                Assert.That(report?.TotalSuccess,  Is.EqualTo(5326));
+                Assert.That(report?.TotalFailure,  Is.EqualTo(303));
+            });
+
+        }
+
+        #endregion
+
         #region Hostile reports
 
         [Test(Description = "RFC 8460 §6.5 (application/tlsrpt+gzip): \"Security considerations related to gzip compression are discussed in RFC 6713\", RFC 6713 §4: fields \"could contain anything. Applications should treat any data with due skepticism\" - 170 KiB of mail whose report unpacks to 128 MiB is not unpacked whole, before the reply to DATA, by a server anyone may send to")]

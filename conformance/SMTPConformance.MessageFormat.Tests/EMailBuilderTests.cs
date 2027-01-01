@@ -185,6 +185,47 @@ namespace SMTPConformance.MessageFormat.Tests
 
         #endregion
 
+        #region E-83: a message without a To, or without a Subject
+
+        [TestCase("no To, blind copies alone",   Category = TestCategories.KnownIssue)]
+        [TestCase("no To, a Cc",                 Category = TestCategories.KnownIssue)]
+        [TestCase("no Subject",                  Category = TestCategories.KnownIssue)]
+        [TestCase("all of them")]
+        [Description("RFC 5322 §3.6: \"The only required header fields are the origination date field and the originator address field(s). All other header fields are syntactically optional\" - a letter to many, none of whom is to know of the others, has no To")]
+        [Property("Finding", "E-83")]
+        public void A_message_needs_a_From_and_a_Date_alone(String Case)
+        {
+
+            var bcc      = new EMailAddress(SimpleEMailAddress.Parse("blind@example.org"));
+            var builder  = new TextEMailBuilder {
+                               From           = new EMailAddress(SimpleEMailAddress.Parse("mary@example.net")),
+                               Text           = "Text.",
+                               SecurityLevel  = EMailSecurity.none
+                           };
+
+            if (Case != "no Subject")      builder.Subject = "Hi";
+            if (!Case.StartsWith("no To")) builder.To. Add(new EMailAddress(SimpleEMailAddress.Parse("john@example.org")));
+            if (Case == "no To, a Cc")     builder.Cc. Add(new EMailAddress(SimpleEMailAddress.Parse("john@example.org")));
+            builder.Bcc.Add(bcc);
+
+            EMail? mail  = null;
+            Assert.That(() => { mail = builder.AsImmutable; }, Throws.Nothing);
+
+            var lines    = String.Join("\r\n", mail!.ToText(IncludeBcc: false)).Split("\r\n");
+
+            Assert.Multiple(() => {
+                Assert.That(Named(lines, "To"),                      Has.Length.EqualTo(Case.StartsWith("no To") ? 0 : 1));
+                Assert.That(Named(lines, "From"),                    Has.Length.EqualTo(1));
+                Assert.That(Named(lines, "Date"),                    Has.Length.EqualTo(1));
+                Assert.That(Named(lines, "Subject").Where(line => line.Trim() == "Subject:"), Is.Empty);
+                Assert.That(String.Join(' ', lines),                 Does.Not.Contain("blind@"));
+                Assert.That(new EMailEnvelop((AbstractEMail.Builder) builder).RcptTo.Select(recipient => recipient.Address.ToString()), Does.Contain("blind@example.org"));
+            });
+
+        }
+
+        #endregion
+
         #region E-70: a message that is attached
 
         [TestCase("Subject: Attached\r\n\r\nText.\r\n",                                                Category = TestCategories.KnownIssue)]
