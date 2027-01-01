@@ -44,9 +44,8 @@ namespace SMTPConformance.Server.Tests
 
         [TestCase("abc", DmarcDisposition.Reject,     TestName = "A pct is read as RFC 7489 writes it: pct=abc, no number, p=reject rejects")]
         [TestCase("150", DmarcDisposition.Reject,     TestName = "A pct is read as RFC 7489 writes it: pct=150, over 100, p=reject rejects")]
-        [TestCase("0",   DmarcDisposition.Quarantine, TestName = "A pct is read as RFC 7489 writes it: pct=0, no message sampled, p=reject quarantines")]
         [Property("Finding", "V-42")]
-        [Description("RFC 7489 §6.3, §6.6.4 (a guard): pct=0 samples no message - under p=reject the failing one is quarantined; a pct that is no number, or over 100, is the default, 100")]
+        [Description("RFC 7489 §6.3 (a guard): a pct that is no number, or over 100, is the default, 100. RFC 9989 has no pct any more: what pct=0 does is V-49's")]
         public async Task A_pct_is_read_as_RFC_7489_writes_it(String Pct, DmarcDisposition Expected)
         {
 

@@ -212,7 +212,7 @@ namespace SMTPConformance.Server.Tests
             var (reports, log)  = await AggregateReports(ordinary, signed);
 
             Assert.That(reports, Has.Count.EqualTo(1), $"one aggregate report on two messages\n--- reporter log ---\n{log}");
-            Assert.That(reports[0].Descendants("count").Sum(count => Int32.Parse(count.Value)), Is.EqualTo(2), reports[0].ToString());
+            Assert.That(reports[0].Descendants().Where(element => element.Name.LocalName == "count").Sum(count => Int32.Parse(count.Value)), Is.EqualTo(2), reports[0].ToString());
 
         }
 
@@ -231,7 +231,7 @@ namespace SMTPConformance.Server.Tests
             var (reports, log)  = await AggregateReports(signed);
 
             Assert.That(reports, Has.Count.EqualTo(1), log);
-            Assert.That(reports[0].Descendants("selector").Select(selector => selector.Value), Is.EqualTo(new[] { Selector }), reports[0].ToString());
+            Assert.That(reports[0].Descendants().Where(element => element.Name.LocalName == "selector").Select(selector => selector.Value), Is.EqualTo(new[] { Selector }), reports[0].ToString());
 
         }
 

@@ -142,42 +142,10 @@ namespace SMTPConformance.Server.Tests
 
         #endregion
 
-        #region R-18: a disposition the pct= sampled out says so
+        #region R-18: a disposition as the policy asks has no reason
 
-        // RFC 7489 §6.6.4: of a message not subject to the "reject" policy (due to the "pct" tag),
-        // "the Mail Receiver SHOULD treat the email as though the "quarantine" policy applies"; of
-        // one not subject to "quarantine", the receiver applies its local classification. §7.2: the
-        // report SHOULD include "The policy requested by the Domain Owner and the policy actually
-        // applied (if different)". Appendix C: PolicyEvaluatedType has reason, of PolicyOverrideType -
-        // "sampled_out: The message was exempted from application of policy by the "pct" setting in the
-        // DMARC policy record".
-
-        public static IEnumerable<TestCaseData> SampledOut()
-        {
-
-            TestCaseData Case(String Policy, String Applied)
-                => new TestCaseData(Policy, Applied).SetName($"A disposition the pct sampled out has the reason sampled_out: p={Policy}, {Applied} applied")
-                                                    .SetProperty("Finding", "R-18");
-
-            yield return Case("reject",     "quarantine");
-            yield return Case("quarantine", "none");
-
-        }
-
-        [TestCaseSource(nameof(SampledOut))]
-        [Description("RFC 7489 Appendix C: PolicyOverrideType \"sampled_out: The message was exempted from application of policy by the \\\"pct\\\" setting in the DMARC policy record\"; §7.2: the report SHOULD include the policy requested and \"the policy actually applied (if different)\" - a failing message pct=0 exempted: reason sampled_out")]
-        public async Task A_disposition_the_pct_sampled_out_has_the_reason_sampled_out(String Policy, String Applied)
-        {
-
-            using var reporter = new Reporter();
-
-            var report = Xml((await reporter.Aggregate(Failed(Policy, 0, Applied))).Single());
-
-            Assume.That(Element(report, "record/row/policy_evaluated/disposition")?.Value, Is.EqualTo(Applied), report.ToString());
-            Assert.That(ReasonTypes(report), Is.EqualTo(new[] { "sampled_out" }), report.ToString());
-
-        }
-
+        // RFC 7489 Appendix C had "sampled_out" for a message the pct= exempted. RFC 9989 has no pct=
+        // any more, and RFC 9990 no such reason: "policy_test_mode" is the one of t=y (R-31).
 
         [Test(Description = "RFC 7489 Appendix C (a guard): reason minOccurs=\"0\" - a failing message under p=reject, pct=100, rejected as the policy asks, has no reason")]
         [Property("Finding", "R-18")]

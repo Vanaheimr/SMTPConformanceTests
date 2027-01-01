@@ -17,4 +17,9 @@
     <ProjectReference Include="..\..\src\SMTPConformance.Core\SMTPConformance.Core.csproj" />
   </ItemGroup>
 
+  <!-- The schema DMARC aggregate reports are validated against. -->
+  <ItemGroup>
+    <EmbeddedResource Include="rfc9990.xsd" LogicalName="rfc9990.xsd" />
+  </ItemGroup>
+
 </Project>

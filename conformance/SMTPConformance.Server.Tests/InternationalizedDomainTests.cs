@@ -202,6 +202,13 @@ namespace SMTPConformance.Server.Tests
         // RFC 8616 §6: RFC 7489 §6.6.1 "is updated to say that all U-labels in the domain are
         // converted to A-labels before further processing."
 
+        /// <summary>
+        /// Whether p=reject is what the server went by: it refused the message, or - p=reject alone
+        /// refuses nothing (RFC 9989 §7.4, V-50) - took it with that result.
+        /// </summary>
+        private static Boolean AppliesReject(SmtpReply? Final, String Results)
+            => Final?.Class == 5 || (Says(Results, "dmarc=fail") && Results.Contains("p=reject"));
+
         [Test(Description = "RFC 8616 §6, RFC 7489 §6.6.3: the policy of an author domain in U-labels is the record of its A-labels - its p=reject is applied, not the p=none of the organizational domain")]
         [Property("Finding", "V-25")]
         public async Task The_policy_of_an_author_domain_in_U_labels_is_the_record_of_its_A_labels()
@@ -213,7 +220,7 @@ namespace SMTPConformance.Server.Tests
             var marker = Marker();
             var (final, results, explanation) = await Deliver("news@client.example", Message("ceo@shop.bücher.test", marker), marker);
 
-            Assert.That(final?.Class, Is.EqualTo(5), "an unauthenticated author domain with p=reject" + explanation);
+            Assert.That(AppliesReject(final, results), Is.True, "an unauthenticated author domain with p=reject" + explanation + results);
 
         }
 
@@ -247,9 +254,9 @@ namespace SMTPConformance.Server.Tests
             Txt("_dmarc.xn--bcher-kva.test", "v=DMARC1; p=reject");
 
             var marker = Marker();
-            var (final, _, explanation) = await Deliver("news@client.example", Message("ceo@org.bücher.test", marker), marker);
+            var (final, results, explanation) = await Deliver("news@client.example", Message("ceo@org.bücher.test", marker), marker);
 
-            Assert.That(final?.Class, Is.EqualTo(5), explanation);
+            Assert.That(AppliesReject(final, results), Is.True, explanation + results);
 
         }
 

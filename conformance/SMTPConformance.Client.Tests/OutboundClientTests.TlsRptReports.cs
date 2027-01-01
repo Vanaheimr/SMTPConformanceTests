@@ -71,7 +71,7 @@ namespace SMTPConformance.Client.Tests
 
             public  TlsRptReportService      Service   { get; }
 
-            public TlsReporter(IMailQueue Queue)
+            public TlsReporter(IMailQueue Queue, String ContactInfo = "mailto:postmaster@relay.hermod.test")
             {
 
                 var dns  = new StubDnsClient();
@@ -85,7 +85,7 @@ namespace SMTPConformance.Client.Tests
                                                    Queue,
                                                    new TlsRptReportingOptions("Hermod conformance", "TLS Reports <tls-reports@relay.hermod.test>",
                                                                               "tls-reports@relay.hermod.test", "relay.hermod.test",
-                                                                              "mailto:postmaster@relay.hermod.test", TimeSpan.FromDays(1)),
+                                                                              ContactInfo, TimeSpan.FromDays(1)),
                                                    log);
 
             }

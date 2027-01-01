@@ -448,6 +448,19 @@ line numbers refer to `f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
 The hundred and thirty-fourth (G-21, G-22) asks the same of the session keys of an encrypted message, and of a
 key (RFC 9580 §4.3, §5.2.5, §5.14, §10.3.2.1); its line numbers refer to `f9e65e71`, under
 `libs/Hermod/Hermod/SMTP/`.
+The hundred and thirty-fifth (T-21, T-22, T-23) asks when a TLS report goes out, and under whose name (RFC 8460
+§3, §5.1, §5.3, §5.5); its line numbers refer to `f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and thirty-sixth (V-45, V-46, V-47, V-48, V-49) reads RFC 9989, which has obsoleted RFC 7489 in May
+2026: which record applies to a message, and when two domains are aligned (§3.2.13, §4.7, §4.8, §4.10, §5.3.6);
+its line numbers refer to `f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and thirty-seventh (V-50, V-51) asks what the server does with a message under p=reject, and what it
+writes about the policy (RFC 9989 §5.4, §7.4, §9.1); its line numbers refer to `f9e65e71`, under
+`libs/Hermod/Hermod/SMTP/`.
+The hundred and thirty-eighth (R-30, R-31, R-32, R-33) reads RFC 9990: the aggregate report has a schema and a
+namespace of its own (§3.1, §3.5, Appendix A, RFC 9989 §4.7, §4.8); its line numbers refer to `f9e65e71`, under
+`libs/Hermod/Hermod/SMTP/`.
+The hundred and thirty-ninth (R-34, R-35) asks who may receive a DMARC report (RFC 9990 §4, RFC 9991 §2, §5);
+its line numbers refer to `f9e65e71`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -504,6 +517,15 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-18](#g-18) | medium | PGP/MIME | A wrong CRC24 in the armor makes a signature none, and a key unreadable | 6 |
 | [G-20](#g-20) | medium | PGP/MIME | A signature that cannot be read hides the one that holds | 3 |
 | [G-21](#g-21) | medium | PGP/MIME | A session key of version 6, or a passphrase of an unknown one, makes a message unreadable for the other recipients | 2 |
+| [T-21](#t-21) | medium | TLS reports | A TLS report goes out without a DKIM signature of the reporting domain, and nobody may read it | 2 |
+| [V-45](#v-45) | medium | DMARC | A DMARC record between the author and the registered domain is not found, nor the one of a public suffix | 8 |
+| [V-46](#v-46) | medium | DMARC | Two customers of a registry are one organization: the signature of one passes DMARC for the other | 5 |
+| [V-47](#v-47) | medium | DMARC | np= is not read: mail from subdomains that do not exist has the policy of those that do | 5 |
+| [V-48](#v-48) | medium | DMARC | t=y is not read: p=reject in test mode refuses mail | 4 |
+| [V-50](#v-50) | medium | DMARC | A message is refused for p=reject alone | 1 |
+| [R-30](#r-30) | medium | DMARC reports | No aggregate report is valid by the schema of RFC 9990 | 5 |
+| [R-34](#r-34) | medium | DMARC reports | A customer of a registry has the reports on it sent to another customer, who was not asked | 2 |
+| [R-35](#r-35) | medium | DMARC reports | The ruf= of a public suffix gets the failure reports of its customers | 1 |
 | [R-28](#r-28) | low | DMARC reports | Two mailboxes of rua whose local-parts differ in case get one report; one mailbox whose domain is written in both forms gets two | 2 |
 | [R-29](#r-29) | low | DMARC reports | The error report on a domain with many destinations has a line of more than 998 characters | 1 |
 | [E-44](#e-44) | low | answers | An answer to a list whose List-Post has a percent-encoded domain goes to the author, not to the list | 2 |
@@ -535,6 +557,13 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [E-78](#e-78) | low | message format | `MailContentType.TryParse` loses the protocol and the micalg of a multipart | 2 |
 | [G-19](#g-19) | low | PGP/MIME | A Padding packet or an unknown one before a signature hides it, and inside an encryption the message | 8 |
 | [G-22](#g-22) | low | PGP/MIME | A packet that is not understood behind a key takes it away, and all keys behind it | 4 |
+| [T-22](#t-22) | low | TLS reports | A TLS report is tried for five days, as any mail | 1 |
+| [T-23](#t-23) | low | TLS reports | `TLS-Report-Submitter` is the server, not the domain of the contact-info | 2 |
+| [V-49](#v-49) | low | DMARC | pct= still takes messages out of the policy | 2 |
+| [V-51](#v-51) | low | DMARC | Authentication-Results does not name the policy by policy.dmarc | 3 |
+| [R-31](#r-31) | low | DMARC reports | A disposition one level below the policy has no reason policy_test_mode | 2 |
+| [R-32](#r-32) | low | DMARC reports | The report does not tell np=, t= and how the record was found, nor that a message passed an enforcing policy, and repeats an fo= without a ruf= | 7 |
+| [R-33](#r-33) | low | DMARC reports | A report larger than the size behind its address is not sent, and an error report in its place | 2 |
 
 ### Closed
 
@@ -6040,6 +6069,9 @@ quarantines.
 Fixed: a pct= of one to three digits, at most 100, is the percentage; any other is 100, and
 p=reject rejects the failing message.
 
+RFC 9989 has no pct= any more ([V-49](#v-49)): that p=reject applies in full is right for every
+value now, and the case pct=0 is V-49's.
+
 ### V-43
 **Closed** in [Vanaheimr/Hermod#467](https://github.com/Vanaheimr/Hermod/pull/467) (`f235deeb`). **The verifier canonicalized a body "simple" whose last line is a control character
 as no line** (`DNSVerifications/DkimCanonicalization.cs:176`: `while (result.EndsWith("\r\n\r\n"))`;
@@ -6083,6 +6115,73 @@ and `%{l}` of a sender without quotes.
 Fixed: the macros take the local-part as `SmtpPath.LocalPartOf` reads it - a quoted local-part
 ends at its closing quote - and the domain after the "@" that follows it, as
 `SmtpPath.DomainOf` has it: `%{o}` of `"a@b"@email.macro.test` is `email.macro.test`.
+
+### V-45
+**Open.** **The record is looked up at the From domain, and then at the organizational domain of the Public
+Suffix List** (`DNSVerifications/DNSVerifier.cs:1662`), as RFC 7489 §6.6.3 had it. RFC 9989, a Proposed
+Standard, obsoletes RFC 7489. §4.10.1: "If no valid DMARC Policy Record is found by the first query, then
+perform a DNS Tree Walk to find the Author Domain's Organizational Domain or its Public Suffix Domain"; §4.10:
+"If multiple DMARC Policy Records are returned for a single target, they are all discarded", where RFC 7489
+ended the discovery. What a large organization publishes for a department is not applied to the names below it,
+and what a registry publishes for the names nobody registered is applied to none. §5.3.6: when a DNS query does
+not complete, "the Domain Owner Assessment Policy cannot be applied to the message". Tests:
+`A_policy_is_found_by_the_walk_up_the_DNS`, six of eleven cases,
+`A_walk_from_a_name_of_many_labels_asks_eight_times`, `A_DNS_error_on_the_way_up_applies_no_policy`. Guards: the
+other five - the record of the author, of the registered domain, of somebody else.
+
+### V-46
+**Open.** **Alignment asks the Public Suffix List** (`DNSVerifications/DNSVerifier.cs:1797`). RFC 9989 §4.10.2:
+two domains are in relaxed alignment when they have "the same Organizational Domain", and the walk finds that:
+with psd=n "this is the Organizational Domain", with psd=y it is "the domain one label below this one in the DNS
+hierarchy". A registry that is not in the list - or not yet, in the copy the library has - says by psd=y that
+its customers are no one organization; here any of them can sign in the name of any other. The same of a
+department that separated itself by psd=n. Tests:
+`Names_are_aligned_by_the_Organizational_Domains_the_walk_finds`, four of ten cases,
+`An_SPF_pass_of_one_customer_is_none_for_another_one`. Guards: the other six - siblings below one record, a name
+and its parent with a record each, strangers.
+
+### V-47
+**Open.** **Of the record p= and sp= are read** (`DNSVerifications/DNSVerifier.cs:1711`). RFC 9989 §4.10.1: "the
+Domain Owner Assessment Policy is taken from the "sp" tag (if any) if the Author Domain exists or the "np" tag
+(if any) if the Author Domain does not exist" - which it does not when the DNS answers NXDOMAIN (§3.2.13). An
+owner who cannot have sp=reject yet, and wants forgers of made-up names refused, gets nothing for it. An np=
+that is no policy makes the record one of p=none, or none at all. Test:
+`Np_is_the_policy_of_a_subdomain_that_does_not_exist`, five of nine cases. Guards: a subdomain that exists, no
+np=, and `Np_is_not_the_policy_of_the_domain_itself`.
+
+### V-48
+**Open.** **The tag is unknown, and the policy applied as it is** (`DNSVerifications/DNSVerifier.cs:1733`). RFC
+9989 §4.7: "if the policy is "quarantine" and the value of the "t" tag is "y", a policy of "none" will be
+applied to failing messages; if the policy is "reject" and the value of the "t" tag is "y", a policy of
+"quarantine" will be applied to failing messages". It is what an owner who is not sure yet publishes, and the
+mail it is not sure of is refused. Tests: `T_y_asks_for_the_policy_one_level_below`, three of seven cases,
+`Under_p_reject_with_t_y_a_failing_message_is_quarantined`. Guards: p=none, t=n, a t= that is neither, and none.
+
+### V-49
+**Open.** **`ApplyPct` samples as RFC 7489 §6.6.4 had it** (`DNSVerifications/DNSVerifier.cs:1733`). RFC 9989
+§9.3 lists the tag as "historic", Appendix C.5.2 among the tags removed, and "unknown tags MUST be ignored"
+(§4.7): Domain Owners are told "that the "pct" tag was usually not accurately applied" (Appendix A.6), and the
+policy applies to "any message that produces a DMARC "fail" result". Test:
+`A_pct_takes_no_message_out_of_the_policy`, two of three cases. Guard: pct=100; values outside the syntax are
+V-42's.
+
+### V-50
+**Open.** **Under p=reject every message that fails is answered with 550** (`SMTPSession.cs:1801`). RFC 9989
+§7.4: "It is therefore critical that Mail Receivers MUST NOT reject incoming messages solely on the basis of a
+"p=reject" policy by the sending domain", and "In the absence of other knowledge and analysis, Mail Receivers
+MUST treat such failing mail as if the policy were "p=quarantine" rather than "p=reject"." What fails and is
+genuine is the mail of a mailing list, which breaks the signature, and whose server takes the 550 for a mailbox
+that is gone: the recipients are taken off the list. RFC 7489 had no such rule (§6.7 of it, a MAY), and a fix
+changes what operators are used to: who wants to refuse needs a way to say so. Test:
+`A_message_is_not_refused_for_p_reject_alone`. Guards: `A_message_that_SPF_disowns_is_refused_as_before` - that
+is other knowledge -, and p=none, under which nothing happens.
+
+### V-51
+**Open.** **The policy is written as a comment** (`SMTPSession.cs:2351`: "(p=quarantine)"). No requirement: RFC
+9989 §9.1 registers the property, "The evaluated DMARC policy applied / to be applied after policy options have
+been processed. Must be "none", "quarantine", or "reject"." A filter that has to quarantine has nothing else to
+read it from than the comment. Test: `Authentication_Results_names_the_evaluated_policy`, three cases. Guard: a
+domain without a record.
 
 ## ARC
 
@@ -6414,6 +6513,9 @@ its gzipped, base64-encoded attachment, a ruf report as the whole message; a des
 whose limit it exceeds is not used, and when none can take it, a short report (§7.2.2)
 goes to each destination whose limit that fits.
 
+RFC 9989 has taken the limits out again, in May 2026: a size is now to be ignored
+([R-33](#r-33)). The test went with the rule.
+
 ### R-3
 **Closed** in [Vanaheimr/Hermod#261](https://github.com/Vanaheimr/Hermod/pull/261) (`9a092e7e`).
 **The Report-ID of the subject was no msg-id** (`Reporting/DmarcReportService.cs:114`
@@ -6473,6 +6575,9 @@ with pct=0 for exactly that. Test: `Under_p_reject_with_pct_0_a_failing_message_
 
 Fixed: pct=0 demotes p=reject to quarantine, as it does for every share pct= does not
 select.
+
+RFC 9989 has no pct= any more; what pct=0 was used for is t=y ([V-48](#v-48),
+[V-49](#v-49)), and the test is now `Under_p_reject_with_t_y_a_failing_message_is_quarantined`.
 
 ### R-8
 **Closed** in [Vanaheimr/Hermod#316](https://github.com/Vanaheimr/Hermod/pull/316) (`d8df40e6`). **A line break in a report URI went into the report's header and its recipient**
@@ -6672,6 +6777,9 @@ Fixed: a failing message whose policy applied is not the one requested for it - 
 subdomain under the organizational domain's record, else p= - was sampled out
 (`DmarcEvaluation.SampledOut`), and its record's policy_evaluated has the reason `sampled_out`.
 
+RFC 9990 has no `sampled_out` any more, as RFC 9989 has no pct=: the reason is now
+`policy_test_mode` ([R-31](#r-31)). Of the tests the guard is left.
+
 ### R-19
 **Closed** in [Vanaheimr/Hermod#421](https://github.com/Vanaheimr/Hermod/pull/421) (`dea6cd90`). **A fo= outside its syntax asked for no failure report at all**
 (`Reporting/DmarcReportService.cs:344`: the values between the colons, whatever they are; `:347`,
@@ -6856,6 +6964,57 @@ characters" - 20 destinations of 55 characters are 1154. Such a line needs BINAR
 report to no server without it (R-23). Test: `An_error_report_has_no_line_of_more_than_998_characters`, 20
 destinations. Guards: two destinations, and `An_error_report_has_the_fields_it_needs`, six cases - the fields
 of §7.2.2, which no test asked for until now.
+
+The error report is one of RFC 7489. RFC 9990 has none, as it has no size a report could exceed
+([R-33](#r-33)): these tests go when the report does.
+
+### R-30
+**Open.** **The XML is the one of RFC 7489 Appendix C** (`Reporting/DmarcReportXml.cs:61`, a feedback without a
+namespace; `:58`, a pct, which the schema does not have; `:90`, a scope "helo", and "The only valid value for
+the "scope" element is "mfrom""). RFC 9990 §3.1.1.1: the root element is "feedback", "with its XML namespace set
+to the DMARC namespace", and §3.1.1: "If a document does not match the specified format, the document evaluator
+SHOULD discard the report." Test: `An_aggregate_report_is_valid_by_the_schema_of_RFC_9990`, five messages,
+validated against Appendix A (`rfc9990.xsd`). Guard: `The_sample_report_of_RFC_9990_is_valid`, and is not
+without its namespace or with a pct.
+
+### R-31
+**Open.** **t=y is not known** ([V-48](#v-48)), **and the reason for pct= is "sampled_out"**
+(`Reporting/DmarcAggregator.cs:190`), which RFC 9990 has no more. §3.1.1.9: "If alignment fails and the policy
+applied does not match the DMARC Policy Domain's configured policy, the "reason" element MUST be included";
+§3.1.6: "policy_test_mode". Test: `A_policy_in_test_mode_is_the_reason_of_the_disposition`, two of four cases.
+Guards: p=none with t=y, and a policy applied as it is.
+
+### R-32
+**Open.** **policy_published has the tags of RFC 7489, and the disposition is none, quarantine or reject**
+(`Reporting/DmarcReportXml.cs:58`, `Reporting/DmarcAggregator.cs:372`, `:154`). No requirement, but for the
+last: RFC 9990 §3.1.1.5 has np, testing and discovery_method, each OPTIONAL; Appendix A of the disposition
+"pass": "No action, passing DMARC w/enforcing policy". RFC 9989 §4.7 of fo=: "This tag's content MUST be ignored
+if a "ruf" tag (below) is not also specified". Tests: `The_policy_published_has_the_tags_of_RFC_9989`, four
+cases, `The_disposition_of_a_message_that_passes_an_enforcing_policy_is_pass`, two of three,
+`An_fo_without_a_ruf_is_the_default`, one of three.
+
+### R-33
+**Open.** **The size is honoured, as RFC 7489 §7.2.1 had it** (`Reporting/DmarcReportService.cs:143`;
+[R-2](#r-2)). RFC 9989 §4.8: "Obsolete syntax, reporters should ignore the obs-dmarc-report-size if it is found
+in a DMARC Policy Record", and RFC 9990 §3.5: "An attempt MUST be made to deliver an aggregate report to every
+remaining URI". The error report of RFC 7489 §7.2.2 is gone as well. Test:
+`A_size_behind_a_report_address_is_ignored`, two of four cases. Guards: a size that is large enough, and none.
+
+### R-34
+**Open.** **Whose consent is needed is asked of the Public Suffix List**
+(`DNSVerifications/DNSVerifier.cs:1856`). RFC 9990 §4 has the destination verified when "the Organizational
+Domain at which that record was discovered is not identical to the Organizational Domain of the host part" of
+the address, RFC 9991 §5 the same of ruf - and the Organizational Domain is the one of the walk ([V-46](#v-46)).
+It is the check that keeps somebody from having the reports of a flood of forged mail sent to a third party.
+Test: `A_report_to_another_customer_of_a_registry_needs_its_consent`, aggregate and failure reports. Guard:
+`A_report_within_the_Organizational_Domain_needs_no_consent`.
+
+### R-35
+**Open.** **psd=y is not known** (`Reporting/DmarcReportService.cs:312`, where nothing asks for it). RFC 9991
+§2: "Report generators MUST NOT consider "ruf" tags in DMARC Policy Records that have a "psd=y" tag, unless
+there are specific agreements between the interested parties." A failure report has the header fields of the
+message in it, addresses and subject. Test: `The_ruf_of_a_public_suffix_gets_no_failure_report`. Guards: psd=n,
+and no psd.
 
 ## TLS reporting
 
@@ -7187,6 +7346,27 @@ And an rua that names one mailbox in both forms gets it twice (`Reporting/TlsRpt
 `A_report_goes_to_an_internationalized_domain_in_A_labels`, two cases,
 `A TLS report goes to each mailbox of rua`, one case. Guards: the domain in A-labels, an address twice, two
 local-parts that differ in case.
+
+### T-21
+**Open.** **The relay signs when it has a signer, and sends when it has none** (`SMTPOutboundClient.cs:142`).
+RFC 8460 §3: "Reports sent via SMTP MUST contain a valid DomainKeys Identified Mail (DKIM) [RFC6376] signature
+by the reporting domain. Reports lacking such a signature MUST be ignored by the recipient." A server without a
+key for its own name, or with the key of a customer alone, reports day by day into the void, and its log says
+the reports were delivered. Test: `A_TLS_report_that_cannot_be_signed_is_not_sent`, two cases. Guard:
+`A_TLS_report_that_is_signed_is_sent`, four cases.
+
+### T-22
+**Open.** **The queue has one time to give up for all** (`RetryCalculator.cs:105`). A SHOULD - RFC 8460 §5.5:
+"In the event of a delivery failure, regardless of the delivery method, a sender SHOULD attempt redelivery for
+up to 24 hours after the initial attempt." Test: `A_TLS_report_is_tried_for_a_day`. Guards: within the day, and
+a message that is no report.
+
+### T-23
+**Open.** **The submitter is the reporting domain as it is configured, whatever the contact-info says**
+(`Reporting/TlsRptReportService.cs:171`). RFC 8460 §5.3: "The "TLS-Report-Submitter" value MUST match the value
+found in the domain [RFC5321] of the "contact-info" from the report body"; §5.1 has the sender in the filename
+be that domain as well. Test: `The_submitter_of_a_TLS_report_is_the_domain_of_its_contact_info`, two cases.
+Guard: a contact at the server itself.
 
 ## Priorities and limits
 

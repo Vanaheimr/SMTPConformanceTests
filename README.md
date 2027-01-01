@@ -14,7 +14,28 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2027-01-01, Hermod `f9e65e71`):** 2764 tests, 2488 pass, 276 fail. A hundred and thirty-fourth round asked the same of the session keys of an encrypted message, and of a key - 9
+**State (2027-01-01, Hermod `f9e65e71`):** 2854 tests, 2526 pass, 328 fail. A hundred and thirty-ninth round asked who may receive a DMARC report, by RFC 9990 and [RFC
+9991](https://www.rfc-editor.org/rfc/rfc9991.html) - 7 tests, 2 findings: one customer of a registry can send
+its reports to another one that did not ask for them ([R-34](FINDINGS.md#r-34)), and a registry gets the failure
+reports of its customers ([R-35](FINDINGS.md#r-35)).
+The hundred and thirty-eighth round read [RFC 9990](https://www.rfc-editor.org/rfc/rfc9990.html), the aggregate
+reports of DMARC, and validates them against its schema - 24 tests, 4 findings: every report is the XML of RFC
+7489, which a receiver is told to discard ([R-30](FINDINGS.md#r-30)); a policy in test mode has no reason
+([R-31](FINDINGS.md#r-31)), what is published is told in part ([R-32](FINDINGS.md#r-32)), and a size behind a
+report address, which is obsolete, still keeps the report back ([R-33](FINDINGS.md#r-33)).
+The hundred and thirty-seventh round asked what the server does with a message under p=reject, and what it writes
+about the policy - 7 tests, 2 findings: it refuses for the policy alone, which RFC 9989 forbids
+([V-50](FINDINGS.md#v-50)), and Authentication-Results has no policy.dmarc ([V-51](FINDINGS.md#v-51)).
+The hundred and thirty-sixth round read [RFC 9989](https://www.rfc-editor.org/rfc/rfc9989.html), which has
+obsoleted RFC 7489 in May 2026 - 45 tests, 5 findings: the policy is looked up by the Public Suffix List, not by
+the walk up the DNS that replaces it ([V-45](FINDINGS.md#v-45)), and so is alignment ([V-46](FINDINGS.md#v-46));
+np=, the policy of subdomains that do not exist, is not read ([V-47](FINDINGS.md#v-47)), nor t=y, which asks for
+a policy one level weaker ([V-48](FINDINGS.md#v-48)); and pct=, which is gone, still lets messages out of the
+policy ([V-49](FINDINGS.md#v-49)).
+The hundred and thirty-fifth round asked when a TLS report goes out, and under whose name - 12 tests, 3 findings:
+one that nobody signs is sent ([T-21](FINDINGS.md#t-21)), it is tried for five days where a day is asked for
+([T-22](FINDINGS.md#t-22)), and the submitter is not the domain of its contact-info ([T-23](FINDINGS.md#t-23)).
+The hundred and thirty-fourth round asked the same of the session keys of an encrypted message, and of a key - 9
 tests, 2 findings: a session key in a packet of another version makes the message unreadable for everybody
 ([G-21](FINDINGS.md#g-21)), and a packet that is not understood takes a key away, and the keys behind it
 ([G-22](FINDINGS.md#g-22)).
@@ -985,12 +1006,12 @@ vectors, and the four Linux tools.
 | RFC 5321 §5.1 the next hop: the MX lookup, the order of the MX hosts, the relay among them | 9 | 0 | ~~O-9~~ to ~~O-12~~ fixed |
 | Relay reports (RFC 3461, 3464, 6522) | 25 | 0 | ~~D-1~~ to ~~D-12~~ fixed |
 | MTA-STS (RFC 8461), DANE (RFC 7672) | 41 | 0 | ~~M-1~~ to ~~M-6~~, ~~N-1~~ to ~~N-5~~ fixed |
-| Inbound RFC 7208 SPF, RFC 6376 DKIM, RFC 8301, RFC 7489 DMARC, RFC 8601 Authentication-Results; RFC 5782 DNS blocklists | 17 | 0 | ~~V-1~~ to ~~V-4~~, ~~R-7~~ fixed |
+| Inbound RFC 7208 SPF, RFC 6376 DKIM, RFC 8301, RFC 7489 DMARC, RFC 8601 Authentication-Results; RFC 5782 DNS blocklists | 16 | 0 | ~~V-1~~ to ~~V-4~~, ~~R-7~~ fixed |
 | RFC 7208 §4 to §6 SPF evaluation: DNS errors, the record set, syntax, modifiers, ptr, limits | 27 | 0 | ~~V-5~~ to ~~V-12~~ fixed |
 | RFC 6376 §6.1, RFC 8301 §3.2 DKIM verification: required tags, From, i=, key size, key record | 18 | 0 | ~~V-13~~ to ~~V-17~~ fixed |
 | RFC 7489 §6.6.2, §6.6.3 DMARC policy discovery: temporary errors, the record set, the version, p= and sp= | 15 | 0 | ~~V-18~~ to ~~V-22~~ fixed |
 | RFC 8617 ARC: validation on inbound mail, the sealer | 17 | 0 | ~~A-1~~ to ~~A-5~~, ~~V-3~~, ~~V-4~~ fixed |
-| RFC 7489 §7 DMARC aggregate and failure reports, RFC 6591 | 16 | 0 | ~~R-1~~ to ~~R-6~~ fixed |
+| RFC 7489 §7 DMARC aggregate and failure reports, RFC 6591 | 15 | 0 | ~~R-1~~ to ~~R-6~~ fixed |
 | RFC 8460 TLS reporting | 12 | 0 | ~~T-1~~ to ~~T-4~~ fixed |
 | RFC 6710 MT-PRIORITY | 18 | 0 | ~~Q-1~~ to ~~Q-4~~ fixed |
 | RFC 5321 §3.1, §3.8, §4.5.3.1.8 connection and recipient limits | 6 | 0 | ~~L-1~~ to ~~L-4~~ fixed |
@@ -1052,8 +1073,8 @@ vectors, and the four Linux tools.
 | RFC 8617 §4.1.4, RFC 8616 §3: d= and s= of an ARC set in U-labels; RFC 6376 §3.5, §6.1.1: the values of t=, x=, l= and q= in the AMS and the AS | 17 | 0 | ~~A-10~~, ~~A-11~~ fixed |
 | RFC 6591 §3.3, §3.2.6: the Auth-Failure type of a DKIM failure report, an SPF-DNS field for every SPF record used | 7 | 0 | ~~R-15~~, ~~R-16~~ fixed |
 | RFC 5321 §4.4, §4.5.4.1, §6.1; RFC 3461 §5.2.2, RFC 3464 §2.3: a queued message stored here - its Return-Path, the give-up time when the mail store cannot take it, its DSN | 7 | 0 | ~~O-37~~, ~~O-38~~, ~~D-18~~ fixed |
-| RFC 7489 §7.2, Appendix C: a dkim result for every signature in a record of the aggregate report, the reason `sampled_out` | 9 | 0 | ~~R-17~~, ~~R-18~~ fixed |
-| RFC 7489 §6.3, §6.4: a tag of the DMARC record outside its syntax is the default - pct= with a sign, fo= with values it does not have | 13 | 0 | ~~V-42~~, ~~R-19~~ fixed |
+| RFC 7489 §7.2, Appendix C: a dkim result for every signature in a record of the aggregate report, the reason `sampled_out` | 7 | 0 | ~~R-17~~, ~~R-18~~ fixed |
+| RFC 7489 §6.3, §6.4: a tag of the DMARC record outside its syntax is the default - pct= with a sign, fo= with values it does not have | 12 | 0 | ~~V-42~~, ~~R-19~~ fixed |
 | RFC 8460 §4.3.2.1, §4.1; RFC 7489 §7.2: tlsa-invalid for a secure TLSA RRset with no usable record, the full UTC day of a TLS report, the hour boundaries of an aggregate report | 8 | 0 | ~~T-11~~, ~~T-12~~, ~~R-20~~ fixed |
 | RFC 3461 §5.4, §4.2, §4.4, §5.1: the command line of 1036 characters, what an ENVID or an ORCPT stands for once its xtext is decoded | 9 | 0 | ~~S-64~~, ~~S-65~~ fixed |
 | RFC 8601 §2.2, §2.7.1; RFC 6376 §3.5: the receiver's Authentication-Results read with the grammar - an address literal as pvalue, a d= that is no domain-name as header.d | 16 | 0 | ~~S-66~~, ~~S-67~~ fixed |
@@ -1140,7 +1161,12 @@ vectors, and the four Linux tools.
 | Storing a message in a file (RFC 5321 §6.1): one broken off, and one looked at while it is written; guard - two messages of one Message-ID at the same moment | 3 | 2 | [S-99](FINDINGS.md#s-99) |
 | The armor of an OpenPGP object, and packets to pass over (RFC 9580 §4.3, §5.2.5, §5.14, §6.1): a CRC24 that is wrong or malformed; padding, unknown packets, critical ones, signatures that cannot be read; guards - no CRC24, such a thing behind the signature, an unknown version | 37 | 17 | [G-18](FINDINGS.md#g-18), [G-19](FINDINGS.md#g-19), [G-20](FINDINGS.md#g-20) |
 | Session keys and keys with packets that are not understood (RFC 9580 §4.3, §5.2.5, §5.14, §10.3.2.1): PKESK and SKESK packets of other versions; padding, unknown packets and signatures behind a key; guards - none of them, a PKESK of an unknown version | 9 | 6 | [G-21](FINDINGS.md#g-21), [G-22](FINDINGS.md#g-22) |
-| **Total** | **2764** | **276** | |
+| The TLS report on its way (RFC 8460 §3, §5.1, §5.3, §5.5): without a signature of the reporting domain, refused for now for more than a day, a contact-info in another domain; guards - signed by the domain or its organization, other messages without a signature and for days | 12 | 5 | [T-21](FINDINGS.md#t-21), [T-22](FINDINGS.md#t-22), [T-23](FINDINGS.md#t-23) |
+| RFC 9989 §3.2.13, §4.7, §4.8, §4.10, §5.3.6 DMARC: the DNS Tree Walk to the policy and to the Organizational Domain - records on the way, psd=n and psd=y, eight queries, a DNS error -, np=, t=, pct=; guards - the record of the author and of the registered domain, one organization, a subdomain that exists, t=n | 45 | 24 | [V-45](FINDINGS.md#v-45), [V-46](FINDINGS.md#v-46), [V-47](FINDINGS.md#v-47), [V-48](FINDINGS.md#v-48), [V-49](FINDINGS.md#v-49) |
+| RFC 9989 §5.4, §7.4, §9.1: a message that fails under p=reject with nothing else against it, policy.dmarc in Authentication-Results; guards - an SPF record with -all, p=none, a domain without a record | 7 | 4 | [V-50](FINDINGS.md#v-50), [V-51](FINDINGS.md#v-51) |
+| RFC 9990 §3.1, §3.5, Appendix A the DMARC aggregate report: valid by its schema, policy_test_mode, np, testing and discovery_method, the disposition pass, fo without ruf; a size behind the address; guards - the sample report of the RFC, p=none, fo with ruf | 24 | 16 | [R-30](FINDINGS.md#r-30), [R-31](FINDINGS.md#r-31), [R-32](FINDINGS.md#r-32), [R-33](FINDINGS.md#r-33) |
+| RFC 9990 §4, RFC 9991 §2, §5 the destinations of a DMARC report: the consent of another customer of a registry, the ruf of a record with psd=y; guards - one organization, psd=n, no psd | 7 | 3 | [R-34](FINDINGS.md#r-34), [R-35](FINDINGS.md#r-35) |
+| **Total** | **2854** | **328** | |
 
 ## External test partners
 

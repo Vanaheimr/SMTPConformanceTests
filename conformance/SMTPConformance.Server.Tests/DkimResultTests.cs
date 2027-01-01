@@ -279,7 +279,7 @@ namespace SMTPConformance.Server.Tests
         }
 
 
-        [Test(Description = "RFC 6376 §6.1.2: a key that does not exist is \"PERMFAIL (no key for signature)\" - with nothing else for the author, DMARC fails, and p=reject refuses the message (a guard for V-31)")]
+        [Test(Description = "RFC 6376 §6.1.2: a key that does not exist is \"PERMFAIL (no key for signature)\" - with nothing else for the author, DMARC fails, and its p=reject is what the server goes by (a guard for V-31)")]
         [Property("Finding", "V-31")]
         public async Task A_key_that_does_not_exist_applies_p_reject()
         {
@@ -291,9 +291,10 @@ namespace SMTPConformance.Server.Tests
             using var key = new TestDkimKey(domain);
             Server.Dns.Fail(key.RecordName, DNSResourceRecordTypes.TXT, DNSResponseCodes.NameError);
 
-            var (final, _, explanation) = await Deliver(domain, key);
+            var (final, results, explanation) = await Deliver(domain, key);
 
-            Assert.That(final?.Code, Is.EqualTo(550), explanation);
+            // Refused, or - p=reject alone refuses nothing (RFC 9989 §7.4, V-50) - taken with its result.
+            Assert.That(final?.Code == 550 || (Says(results, "dmarc=fail") && results.Contains("p=reject")), Is.True, explanation + results);
 
         }
 

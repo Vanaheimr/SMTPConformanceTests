@@ -50,7 +50,7 @@ namespace SMTPConformance.Client.Tests
                                                      RemoteCertificateValidator  = null,
                                                      MtaStsHttpHandler           = Enforce ? new MtaStsPolicyHost("localhost") { Policy = StsPolicy("enforce") } : null
                                                  },
-                                                 Signer, dns, log, events.Enqueue);
+                                                 Signer ?? (Report ? SignerOf("relay.hermod.test") : null), dns, log, events.Enqueue);
 
             var queue   = new CapturingMailQueue();
             using var reporter = new TlsReporter(queue);

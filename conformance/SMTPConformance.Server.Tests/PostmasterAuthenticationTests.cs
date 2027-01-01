@@ -99,16 +99,20 @@ namespace SMTPConformance.Server.Tests
 
 
         [TestCase("client.example", "admin@" + SpfDomain,     "admin@" + SpfDomain,   TestName = "Another mailbox does not get mail that fails SPF")]
-        [TestCase("client.example", "bounce@client.example",  "admin@" + DmarcDomain, TestName = "Another mailbox does not get mail that fails DMARC with p=reject")]
-        [Description("RFC 7208 §8.4: \"If the checking software chooses to reject the mail during the SMTP transaction, then it SHOULD use an SMTP reply code of 550\" - for every mailbox but the postmaster the same messages stay refused (a guard for S-94)")]
+        [TestCase("client.example", "bounce@client.example",  "admin@" + DmarcDomain, TestName = "Another mailbox gets mail that fails DMARC with p=reject marked, or not at all")]
+        [Description("RFC 7208 §8.4: \"If the checking software chooses to reject the mail during the SMTP transaction, then it SHOULD use an SMTP reply code of 550\" - for every mailbox but the postmaster the same messages stay refused; one that p=reject alone speaks against may be taken, and is marked then (RFC 9989 §7.4, V-50) (a guard for S-94)")]
         [Property("Finding", "S-94")]
         public async Task Another_mailbox_does_not_get_mail_that_fails_SPF_or_DMARC(String Helo, String MailFrom, String Author)
         {
 
-            var (rcpt, final, _, explanation) = await SendAsync(Helo, MailFrom, Author, "alice@hermod.test");
+            var (rcpt, final, stored, explanation) = await SendAsync(Helo, MailFrom, Author, "alice@hermod.test");
 
-            Assert.That(rcpt,   Is.EqualTo(250),  explanation);
-            Assert.That(final,  Is.EqualTo(550),  explanation);
+            Assert.That(rcpt, Is.EqualTo(250), explanation);
+
+            if (final == 250 && Author.EndsWith("@" + DmarcDomain))
+                Assert.That(stored?.Raw, Does.Contain("X-DMARC-Quarantine: true"), explanation);
+            else
+                Assert.That(final, Is.EqualTo(550), explanation);
 
         }
 

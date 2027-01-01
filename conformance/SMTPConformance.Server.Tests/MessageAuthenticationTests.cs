@@ -219,14 +219,15 @@ namespace SMTPConformance.Server.Tests
         }
 
 
-        [Test(Description = "RFC 7489 §6.6.4: under p=reject, a message pct= does not select \"the Mail Receiver SHOULD treat the email as though the \"quarantine\" policy applies\" - with pct=0, every failing message")]
-        [Property("Finding", "R-7")]
-        public async Task Under_p_reject_with_pct_0_a_failing_message_is_quarantined()
+        [Test(Description = "RFC 9989 §4.7, t: \"if the policy is \"reject\" and the value of the \"t\" tag is \"y\", a policy of \"quarantine\" will be applied to failing messages\" - taken and marked, not refused. Until RFC 9989 this was pct=0 (R-7)")]
+        [Category(TestCategories.KnownIssue)]
+        [Property("Finding", "V-48")]
+        public async Task Under_p_reject_with_t_y_a_failing_message_is_quarantined()
         {
 
-            Publish("pct0.author.test", Dmarc: "v=DMARC1; p=reject; pct=0");
+            Publish("testing.author.test", Dmarc: "v=DMARC1; p=reject; t=y");
 
-            var (final, stored, explanation) = await DeliverFailing("pct0.author.test");
+            var (final, stored, explanation) = await DeliverFailing("testing.author.test");
 
             Assert.Multiple(() => {
                 Assert.That(final?.Code,   Is.EqualTo(250),                          explanation);
@@ -325,10 +326,11 @@ namespace SMTPConformance.Server.Tests
             Publish("attacker5.test", Spf:   "v=spf1 ip4:127.0.0.1 -all");
 
             var marker = Marker();
-            var (final, _, explanation) = await Deliver("mx.attacker5.test", "me@attacker5.test",
+            var (final, stored, explanation) = await Deliver("mx.attacker5.test", "me@attacker5.test",
                                                         Message("From: \"The CEO, <ceo@board.test>\" <ceo@victim5.test>\r\n", marker), marker);
 
-            Assert.That(final?.Code, Is.EqualTo(550), explanation);
+            // Refused, or - p=reject alone refuses nothing (RFC 9989 §7.4, V-50) - taken and marked.
+            Assert.That(final?.Code == 550 || stored?.Raw.Contains("X-DMARC-Quarantine: true") == true, Is.True, explanation);
 
         }
 

@@ -45,7 +45,7 @@ namespace SMTPConformance.Client.Tests
                                                    Queue,
                                                    new TlsRptReportingOptions("Hermod conformance", "TLS Reports <tls-reports@relay.hermod.test>",
                                                                               "tls-reports@relay.hermod.test", ReportingDomain,
-                                                                              "mailto:postmaster@relay.hermod.test", TimeSpan.FromDays(1)),
+                                                                              $"mailto:postmaster@{ReportingDomain}", TimeSpan.FromDays(1)),
                                                    log);
             }
 

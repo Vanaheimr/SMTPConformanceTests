@@ -31,6 +31,8 @@ namespace SMTPConformance.Client.Tests
                                                       String?             Password     = null,
                                                       String?             LocalDomain  = "client.example")
 
+            // Long enough for a TLS handshake on a machine that runs two suites at once, where 3 s
+            // were not always. The tests of the timers set their own.
             => new (DomainName.Parse("127.0.0.1"),
                     IPPort.Parse(Server.Port),
                     Login:                       Login,
@@ -38,8 +40,8 @@ namespace SMTPConformance.Client.Tests
                     LocalDomain:                 LocalDomain,
                     UseTLS:                      UseTLS,
                     RemoteCertificateValidator:  (_, _, _, _, _) => TLSValidationResult.Success(),
-                    ConnectionTimeout:           TimeSpan.FromSeconds(3),
-                    CommandTimeout:              TimeSpan.FromSeconds(3));
+                    ConnectionTimeout:           TimeSpan.FromSeconds(10),
+                    CommandTimeout:              TimeSpan.FromSeconds(10));
 
 
         private static EMailEnvelop Message(params String[] BodyLines)
