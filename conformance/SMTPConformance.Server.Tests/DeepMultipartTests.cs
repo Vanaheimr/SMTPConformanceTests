@@ -2,7 +2,6 @@ using System.Text;
 
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 
 namespace SMTPConformance.Server.Tests
 {
@@ -44,8 +43,8 @@ namespace SMTPConformance.Server.Tests
 
         [TestCase("mail-parse",      5, "parsed: mary@example.net",       TestName = "A message of 5 nested multiparts is read")]
         [TestCase("mail-store",      5, "stored: 1 read receipt(s)",      TestName = "A message of 5 nested multiparts that asks for a read receipt gets it")]
-        [TestCase("mail-parse", 20_000, "parsed: mary@example.net",       TestName = "A message of 20000 nested multiparts does not end the process that reads it",   Category = TestCategories.KnownIssue)]
-        [TestCase("mail-store", 20_000, "stored: 1 read receipt(s)",      TestName = "A message of 20000 nested multiparts does not end the server that stores it",   Category = TestCategories.KnownIssue)]
+        [TestCase("mail-parse", 20_000, "parsed: mary@example.net",       TestName = "A message of 20000 nested multiparts does not end the process that reads it")]
+        [TestCase("mail-store", 20_000, "stored: 1 read receipt(s)",      TestName = "A message of 20000 nested multiparts does not end the server that stores it")]
         [Description("No requirement names a depth: RFC 2046 §5.1.2 speaks of \"ANY level of inner nesting\", and RFC 5321 §7.8 of attacks \"to make the servers inaccessible to others (i.e., as an application-level denial of service attack)\" - a message a stranger sends must not end the process that reads it. EMail.Parse called itself once per level, and a stack overflow cannot be caught; MimeMessage stops at 32 levels. mail-store is what a server with EnableAutoMdn does with every message that asks for a read receipt. Run in a process of its own, on a 1.5 MiB stack")]
         [Property("Finding", "E-84")]
         [CancelAfter(120_000)]

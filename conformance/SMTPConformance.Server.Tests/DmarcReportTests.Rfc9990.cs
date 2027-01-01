@@ -10,7 +10,6 @@ using org.GraphDefined.Vanaheimr.Hermod.DNS;
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 
 namespace SMTPConformance.Server.Tests
@@ -118,7 +117,6 @@ namespace SMTPConformance.Server.Tests
         [TestCase("v=DMARC1; p=none; sp=quarantine; adkim=s; aspf=s; fo=1", "bounce@policy.test", "esp.example", TestName = "An aggregate report is valid by the schema of RFC 9990: a policy with every tag")]
         [TestCase("v=DMARC1; p=reject",                 "",                   "policy.test", TestName = "An aggregate report is valid by the schema of RFC 9990: a null reverse-path")]
         [TestCase("v=DMARC1; p=reject; pct=0",          "bounce@bounces.unrelated.test", "", TestName = "An aggregate report is valid by the schema of RFC 9990: a record with a pct")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "R-30")]
         [Description("RFC 9990 §3.1.1: \"The format for these reports is defined in the XML Schema Definition (XSD) in Appendix A\", and \"If a document does not match the specified format, the document evaluator SHOULD discard the report\"; §3.1.1.1: the root element \"feedback\" has \"its XML namespace set to the DMARC namespace\"; §3.1.1.13: \"The only valid value for the \"scope\" element is \"mfrom\"\"")]
         public async Task An_aggregate_report_is_valid_by_the_schema_of_RFC_9990(String Record, String MailFrom, String SignedBy)
@@ -202,8 +200,8 @@ namespace SMTPConformance.Server.Tests
 
         #region R-31: the policy one level weaker has its reason
 
-        [TestCase("v=DMARC1; p=reject; t=y",      "quarantine", new[] { "policy_test_mode" }, Category = TestCategories.KnownIssue)]
-        [TestCase("v=DMARC1; p=quarantine; t=y",  "none",       new[] { "policy_test_mode" }, Category = TestCategories.KnownIssue)]
+        [TestCase("v=DMARC1; p=reject; t=y",      "quarantine", new[] { "policy_test_mode" })]
+        [TestCase("v=DMARC1; p=quarantine; t=y",  "none",       new[] { "policy_test_mode" })]
         [TestCase("v=DMARC1; p=none; t=y",        "none",       new String[0])]
         [TestCase("v=DMARC1; p=quarantine",       "quarantine", new String[0])]
         [Property("Finding", "R-31")]
@@ -231,7 +229,6 @@ namespace SMTPConformance.Server.Tests
         [TestCase("testing",           "v=DMARC1; p=none; t=y",        "y")]
         [TestCase("testing",           "v=DMARC1; p=none",             "n")]
         [TestCase("discovery_method",  "v=DMARC1; p=none",             "treewalk")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "R-32")]
         [Description("RFC 9990 §3.1.1.5: policy_published has np, \"A Domain Owner Assessment Policy\", testing, \"The value of the \"t\" tag\", and discovery_method, \"psl\" or \"treewalk\" - each OPTIONAL; \"The elements from \"p\" and onwards contain the discovered or default value for the DMARC policy applied\". No requirement: without them the domain owner cannot see that its np= and t= were understood")]
         public async Task The_policy_published_has_the_tags_of_RFC_9989(String Name, String Record, String Value)
@@ -247,8 +244,8 @@ namespace SMTPConformance.Server.Tests
         }
 
 
-        [TestCase("reject",      "pass", Category = TestCategories.KnownIssue)]
-        [TestCase("quarantine",  "pass", Category = TestCategories.KnownIssue)]
+        [TestCase("reject",      "pass")]
+        [TestCase("quarantine",  "pass")]
         [TestCase("none",        "none")]
         [Property("Finding", "R-32")]
         [Description("RFC 9990 Appendix A, ActionDispositionType: \"none\": \"No action taken\"; \"pass\": \"No action, passing DMARC w/enforcing policy\" - a message that passes DMARC under p=reject or p=quarantine")]
@@ -266,7 +263,7 @@ namespace SMTPConformance.Server.Tests
         }
 
 
-        [TestCase("v=DMARC1; p=none; fo=1",                              "0", Category = TestCategories.KnownIssue)]
+        [TestCase("v=DMARC1; p=none; fo=1",                              "0")]
         [TestCase("v=DMARC1; p=none; fo=1; ruf=mailto:ruf@policy.test",  "1")]
         [TestCase("v=DMARC1; p=none",                                    "0")]
         [Property("Finding", "R-32")]
@@ -287,8 +284,8 @@ namespace SMTPConformance.Server.Tests
 
         #region R-33: a size behind a report address
 
-        [TestCase("!10",   Category = TestCategories.KnownIssue)]
-        [TestCase("!1k",   Category = TestCategories.KnownIssue, Description = "less than the message is")]
+        [TestCase("!10")]
+        [TestCase("!1k", Description = "less than the message is")]
         [TestCase("!10m")]
         [TestCase("")]
         [Property("Finding", "R-33")]
@@ -314,8 +311,8 @@ namespace SMTPConformance.Server.Tests
 
         #region R-34: whose consent a report needs
 
-        [TestCase("aggregate", Category = TestCategories.KnownIssue)]
-        [TestCase("failure",   Category = TestCategories.KnownIssue)]
+        [TestCase("aggregate")]
+        [TestCase("failure")]
         [Property("Finding", "R-34")]
         [Description("RFC 9990 §4: when \"the Organizational Domain at which that record was discovered is not identical to the Organizational Domain of the host part\" of the report address, the consent of the destination MUST be verified, and \"Where the above algorithm fails to confirm that the external reporting was authorized by the Report Consumer, the URI MUST be ignored\"; RFC 9991 §5 has the same for ruf - two customers of a registry with psd=y are two Organizational Domains (RFC 9989 §4.10.2), and one sends its reports to the other")]
         public async Task A_report_to_another_customer_of_a_registry_needs_its_consent(String Kind)
@@ -358,7 +355,7 @@ namespace SMTPConformance.Server.Tests
 
         #region R-35: failure reports for a public suffix
 
-        [TestCase("v=DMARC1; p=none; psd=y", 0, Category = TestCategories.KnownIssue)]
+        [TestCase("v=DMARC1; p=none; psd=y", 0)]
         [TestCase("v=DMARC1; p=none; psd=n", 1)]
         [TestCase("v=DMARC1; p=none",        1)]
         [Property("Finding", "R-35")]

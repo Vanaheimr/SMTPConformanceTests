@@ -88,8 +88,8 @@ namespace SMTPConformance.Client.Tests
 
         private const String RFC8461_4_2 = "RFC 8461 §4.2: \"The certificate MUST have a subject alternative name (SAN) [RFC5280] with a DNS-ID [RFC6125] matching the hostname\"; RFC 9525 §2: \"The Common Name RDN MUST NOT be used to identify a service because it is not strongly typed\"";
 
-        [TestCase("localhost",  "",           false,  Category = TestCategories.KnownIssue)]
-        [TestCase("localhost",  "127.0.0.1",  false,  Category = TestCategories.KnownIssue)]
+        [TestCase("localhost",  "",           false)]
+        [TestCase("localhost",  "127.0.0.1",  false)]
         [TestCase("localhost",  "mx.test",    false)]
         [TestCase("localhost",  "localhost",  true)]
         [TestCase("mx.test",    "localhost",  true)]
@@ -104,7 +104,7 @@ namespace SMTPConformance.Client.Tests
 
         }
 
-        [TestCase("",           "certificate-host-mismatch",  Category = TestCategories.KnownIssue)]
+        [TestCase("",           "certificate-host-mismatch")]
         [TestCase("localhost",  null)]
         [Description(RFC8461_4_2 + "; RFC 8460 §4.3.1: \"certificate-host-mismatch\" is for an MX hostname that \"does not match any identities listed in the subject alternative name\" - in testing mode the mail is delivered, and the session reported as one of these")]
         [Property("Finding", "M-12")]

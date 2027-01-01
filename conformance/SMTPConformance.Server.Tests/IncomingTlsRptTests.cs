@@ -8,7 +8,6 @@ using org.GraphDefined.Vanaheimr.Hermod.DNS;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP.Server;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -350,11 +349,11 @@ namespace SMTPConformance.Server.Tests
 
         private const String RFC8460_3 = "RFC 8460 §3: \"Reports sent via SMTP MUST contain a valid DomainKeys Identified Mail (DKIM) [RFC6376] signature by the reporting domain. Reports lacking such a signature MUST be ignored by the recipient. DKIM signatures MUST NOT use the \"l=\" attribute to limit the body length used in the signature. This ensures attackers cannot append extraneous or misleading data to a report without breaking the signature.\"";
 
-        [TestCase("none",                       Category = TestCategories.KnownIssue)]
-        [TestCase("of another domain",          Category = TestCategories.KnownIssue)]
-        [TestCase("broken on the way",          Category = TestCategories.KnownIssue)]
-        [TestCase("without a key in the DNS",   Category = TestCategories.KnownIssue)]
-        [TestCase("with l=",                    Category = TestCategories.KnownIssue)]
+        [TestCase("none")]
+        [TestCase("of another domain")]
+        [TestCase("broken on the way")]
+        [TestCase("without a key in the DNS")]
+        [TestCase("with l=")]
         [Description(RFC8460_3 + " - it is mail all the same, and delivered; what is ignored is what it reports")]
         [Property("Finding", "I-9")]
         public async Task A_report_without_a_valid_signature_of_the_reporting_domain_is_ignored(String Signature)
@@ -447,7 +446,7 @@ namespace SMTPConformance.Server.Tests
 
         }
 
-        [TestCase("\"*.mail.company-y.example\"",     Category = TestCategories.KnownIssue)]
+        [TestCase("\"*.mail.company-y.example\"")]
         [TestCase("[\"*.mail.company-y.example\"]")]
         [Description("RFC 8460 §4.4: mx-host-pattern \"is provided as a JSON array of strings\" - and the example of Appendix B has \"mx-host\": \"*.mail.company-y.example\", one string, as the template of §4.4 reads, too. No requirement: who wrote a report after the example has its pattern read")]
         [Property("Finding", "I-10")]
@@ -457,9 +456,9 @@ namespace SMTPConformance.Server.Tests
                            Is.EqualTo(new[] { "*.mail.company-y.example" }));
 
 
-        [TestCase("Content-Transfer-Encoding: base64",  "Content-Transfer-Encoding: base64 (gzip inside)",                                 Category = TestCategories.KnownIssue)]
+        [TestCase("Content-Transfer-Encoding: base64",  "Content-Transfer-Encoding: base64 (gzip inside)")]
         [TestCase("boundary=\"----=_NextPart_000_024E_01CC9B0A.AFE54C00\"", "boundary=\"----=_NextPart_000_024E_01CC9B0A.AFE54C00\" (it is)")]
-        [TestCase("boundary=\"----=_NextPart_000_024E_01CC9B0A.AFE54C00\"", "boundary*0=\"----=_NextPart_000_024E_\";\r\n    boundary*1=\"01CC9B0A.AFE54C00\"", Category = TestCategories.KnownIssue)]
+        [TestCase("boundary=\"----=_NextPart_000_024E_01CC9B0A.AFE54C00\"", "boundary*0=\"----=_NextPart_000_024E_\";\r\n    boundary*1=\"01CC9B0A.AFE54C00\"")]
         [Description("RFC 2045 §1: the MIME header fields \"can include RFC 822 comments, which have no semantic content and should be ignored during MIME processing\"; RFC 2231 §3: a parameter in numbered sections is one - Hermod's MimeMessage reads both")]
         [Property("Finding", "I-11")]
         public void A_report_is_read_whatever_form_its_MIME_header_fields_have(String Field, String Written)
@@ -476,9 +475,9 @@ namespace SMTPConformance.Server.Tests
 
         #region I-12: the JSON of a report
 
-        [TestCase(":5326,",              ":5326.0,",                 Category = TestCategories.KnownIssue, TestName = "A TLS report is read whatever form its JSON has: a count with a fraction of zero")]
-        [TestCase(":5326,",              ":5.326e3,",                Category = TestCategories.KnownIssue, TestName = "A TLS report is read whatever form its JSON has: a count with an exponent")]
-        [TestCase("{\"organization-name\"", "\uFEFF{\"organization-name\"", Category = TestCategories.KnownIssue, TestName = "A TLS report is read whatever form its JSON has: a byte order mark")]
+        [TestCase(":5326,",              ":5326.0,", TestName = "A TLS report is read whatever form its JSON has: a count with a fraction of zero")]
+        [TestCase(":5326,",              ":5.326e3,", TestName = "A TLS report is read whatever form its JSON has: a count with an exponent")]
+        [TestCase("{\"organization-name\"", "\uFEFF{\"organization-name\"", TestName = "A TLS report is read whatever form its JSON has: a byte order mark")]
         [TestCase("{\"organization-name\"", " \r\n{ \"organization-name\"", TestName = "A TLS report is read whatever form its JSON has: white space (a guard)")]
         [Description("RFC 8460 §3: a report is in the I-JSON format; §4.4: a count is \"an integer, encoded as a JSON number\"; RFC 7159 §6: number = [ minus ] int [ frac ] [ exp ] - 5326.0 and 5.326e3 are the integer 5326. §8.1: \"implementations that parse JSON texts MAY ignore the presence of a byte order mark rather than treating it as an error\" - a MAY. One number in another form lost the whole report")]
         [Property("Finding", "I-12")]

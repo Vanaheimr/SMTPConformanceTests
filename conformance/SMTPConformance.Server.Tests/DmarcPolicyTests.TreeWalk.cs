@@ -24,14 +24,12 @@ namespace SMTPConformance.Server.Tests
         /// A test case of the record set published, the From domain, and what comes of it: the domain
         /// whose record applies - null for none -, and what it asks for.
         /// </summary>
-        private static TestCaseData Policy(String Test, String Finding, Boolean Open, String Name,
+        private static TestCaseData Policy(String Test, String Finding, String Name,
                                            (String Domain, String Record)[] Records, String From, String? PolicyDomain, DmarcDisposition Disposition)
         {
 
-            var data = new TestCaseData(Records, From, PolicyDomain, Disposition).SetName($"{Test}: {Name}").
-                                                                                  SetProperty("Finding", Finding);
-
-            return Open ? data.SetCategory(TestCategories.KnownIssue) : data;
+            return new TestCaseData(Records, From, PolicyDomain, Disposition).SetName($"{Test}: {Name}").
+                                                                              SetProperty("Finding", Finding);
 
         }
 
@@ -63,50 +61,50 @@ namespace SMTPConformance.Server.Tests
         public static IEnumerable<TestCaseData> TreeWalks()
         {
 
-            static TestCaseData Case(Boolean Open, String Name, (String Domain, String Record)[] Records, String From, String? PolicyDomain, DmarcDisposition Disposition)
-                => Policy("A policy is found by the walk up the DNS", "V-45", Open, Name, Records, From, PolicyDomain, Disposition);
+            static TestCaseData Case(String Name, (String Domain, String Record)[] Records, String From, String? PolicyDomain, DmarcDisposition Disposition)
+                => Policy("A policy is found by the walk up the DNS", "V-45", Name, Records, From, PolicyDomain, Disposition);
 
-            yield return Case(true,  "the record is between the author and the registered domain",
+            yield return Case("the record is between the author and the registered domain",
                               [ ("dept.author.test",   "v=DMARC1; p=reject") ],
                               "news.dept.author.test",  "dept.author.test",     DmarcDisposition.Reject);
 
-            yield return Case(true,  "two records between them, the one of fewest labels is the Organizational Domain's",
+            yield return Case("two records between them, the one of fewest labels is the Organizational Domain's",
                               [ ("b.dept.author.test", "v=DMARC1; p=none"), ("dept.author.test", "v=DMARC1; p=reject") ],
                               "a.b.dept.author.test",   "dept.author.test",     DmarcDisposition.Reject);
 
-            yield return Case(true,  "psd=n ends the walk below the registered domain",
+            yield return Case("psd=n ends the walk below the registered domain",
                               [ ("dept.author.test",   "v=DMARC1; p=reject; psd=n"), (Author, "v=DMARC1; p=none") ],
                               "news.dept.author.test",  "dept.author.test",     DmarcDisposition.Reject);
 
-            yield return Case(true,  "psd=y makes the domain below it the Organizational Domain",
+            yield return Case("psd=y makes the domain below it the Organizational Domain",
                               [ ("shop.author.test",   "v=DMARC1; p=quarantine"), (Author, "v=DMARC1; p=none; sp=reject; psd=y") ],
                               "news.shop.author.test",  "shop.author.test",     DmarcDisposition.Quarantine);
 
-            yield return Case(true,  "a public suffix has a record of its own, and nobody below it",
+            yield return Case("a public suffix has a record of its own, and nobody below it",
                               [ ("test",               "v=DMARC1; p=none; sp=reject; psd=y") ],
                               Author,                   "test",                 DmarcDisposition.Reject);
 
-            yield return Case(true,  "two records of the author are none, and the walk goes on",
+            yield return Case("two records of the author are none, and the walk goes on",
                               [ ("news.author.test",   "v=DMARC1; p=none"), ("news.author.test", "v=DMARC1; p=quarantine"), (Author, "v=DMARC1; p=reject") ],
                               "news.author.test",       Author,                 DmarcDisposition.Reject);
 
-            yield return Case(false, "guard: the author's own record, whatever is above it",
+            yield return Case("guard: the author's own record, whatever is above it",
                               [ ("news.author.test",   "v=DMARC1; p=none"), (Author, "v=DMARC1; p=reject") ],
                               "news.author.test",       "news.author.test",     DmarcDisposition.None);
 
-            yield return Case(false, "guard: the registered domain's record",
+            yield return Case("guard: the registered domain's record",
                               [ (Author,               "v=DMARC1; p=reject") ],
                               "news.dept.author.test",  Author,                 DmarcDisposition.Reject);
 
-            yield return Case(false, "guard: a private registry's psd=y, and nobody below it",
+            yield return Case("guard: a private registry's psd=y, and nobody below it",
                               [ (Author,               "v=DMARC1; p=none; sp=reject; psd=y") ],
                               "news.shop.author.test",  Author,                 DmarcDisposition.Reject);
 
-            yield return Case(false, "guard: two records of the registered domain are none",
+            yield return Case("guard: two records of the registered domain are none",
                               [ (Author,               "v=DMARC1; p=reject"), (Author, "v=DMARC1; p=quarantine") ],
                               "news.author.test",       null,                   DmarcDisposition.None);
 
-            yield return Case(false, "guard: a record of somebody else",
+            yield return Case("guard: a record of somebody else",
                               [ ("other.test",         "v=DMARC1; p=reject"), ("news.author.test", "v=DMARC1; p=reject") ],
                               Author,                   null,                   DmarcDisposition.None);
 
@@ -120,7 +118,6 @@ namespace SMTPConformance.Server.Tests
 
 
         [Test(Description = "RFC 9989 §4.10: \"a shortcut is built into the process so that Author Domains with more than eight labels do not result in more than eight DNS queries\" - for thirteen labels the author's own name, then the last seven labels, and up from there")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "V-45")]
         public async Task A_walk_from_a_name_of_many_labels_asks_eight_times()
         {
@@ -155,7 +152,6 @@ namespace SMTPConformance.Server.Tests
 
 
         [Test(Description = "RFC 9989 §5.3.6: \"If one or more DNS queries required to perform DMARC validation on the message do not complete due to temporary or permanent DNS errors, the message cannot be considered to pass or fail the DMARC mechanism check. In such cases, the Domain Owner Assessment Policy cannot be applied to the message\" - the record between the author and the registered domain cannot be read: it may be the one that applies")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "V-45")]
         public async Task A_DNS_error_on_the_way_up_applies_no_policy()
         {
@@ -179,44 +175,42 @@ namespace SMTPConformance.Server.Tests
         public static IEnumerable<TestCaseData> Alignments()
         {
 
-            static TestCaseData Case(Boolean Open, String Name, Boolean Aligned, String From, String Signer, params (String Domain, String Record)[] Records)
+            static TestCaseData Case(String Name, Boolean Aligned, String From, String Signer, params (String Domain, String Record)[] Records)
             {
 
-                var data = new TestCaseData(Records, From, Signer, Aligned).SetName($"Names are aligned by the Organizational Domains the walk finds: {Name}").
-                                                                            SetProperty("Finding", "V-46");
-
-                return Open ? data.SetCategory(TestCategories.KnownIssue) : data;
+                return new TestCaseData(Records, From, Signer, Aligned).SetName($"Names are aligned by the Organizational Domains the walk finds: {Name}").
+                                                                        SetProperty("Finding", "V-46");
 
             }
 
-            yield return Case(true,  "two customers of a registry with psd=y are not",                     false, "one.author.test",       "two.author.test",
+            yield return Case("two customers of a registry with psd=y are not",                     false, "one.author.test",       "two.author.test",
                               ("one.author.test", "v=DMARC1; p=reject"), (Author, "v=DMARC1; p=none; psd=y"));
 
-            yield return Case(true,  "a department with psd=n and its parent are not",                     false, "dept.author.test",      Author,
+            yield return Case("a department with psd=n and its parent are not",                     false, "dept.author.test",      Author,
                               ("dept.author.test", "v=DMARC1; p=reject; psd=n"), (Author, "v=DMARC1; p=none"));
 
-            yield return Case(true,  "a parent and the signature of a department with psd=n are not",      false, Author,                  "dept.author.test",
+            yield return Case("a parent and the signature of a department with psd=n are not",      false, Author,                  "dept.author.test",
                               ("dept.author.test", "v=DMARC1; p=reject; psd=n"), (Author, "v=DMARC1; p=reject"));
 
-            yield return Case(true,  "a name with the only record, and its parent without one, are not",   false, "dept.author.test",      Author,
+            yield return Case("a name with the only record, and its parent without one, are not",   false, "dept.author.test",      Author,
                               ("dept.author.test", "v=DMARC1; p=reject"));
 
-            yield return Case(false, "guard: two names below one record are",                              true,  "news.author.test",      "mail.author.test",
+            yield return Case("guard: two names below one record are",                              true,  "news.author.test",      "mail.author.test",
                               (Author, "v=DMARC1; p=reject"));
 
-            yield return Case(false, "guard: a name with its own record and its parent's are",             true,  "news.author.test",      Author,
+            yield return Case("guard: a name with its own record and its parent's are",             true,  "news.author.test",      Author,
                               ("news.author.test", "v=DMARC1; p=reject"), (Author, "v=DMARC1; p=none"));
 
-            yield return Case(false, "guard: two names below a department with psd=n are",                 true,  "a.dept.author.test",    "b.dept.author.test",
+            yield return Case("guard: two names below a department with psd=n are",                 true,  "a.dept.author.test",    "b.dept.author.test",
                               ("dept.author.test", "v=DMARC1; p=reject; psd=n"), (Author, "v=DMARC1; p=reject"));
 
-            yield return Case(false, "guard: a name and itself are, psd=n or not",                         true,  "dept.author.test",      "dept.author.test",
+            yield return Case("guard: a name and itself are, psd=n or not",                         true,  "dept.author.test",      "dept.author.test",
                               ("dept.author.test", "v=DMARC1; p=reject; psd=n"));
 
-            yield return Case(false, "guard: a registry with psd=y and itself are",                        true,  Author,                  Author,
+            yield return Case("guard: a registry with psd=y and itself are",                        true,  Author,                  Author,
                               (Author, "v=DMARC1; p=reject; psd=y"));
 
-            yield return Case(false, "guard: two names of two registered domains are not",                 false, Author,                  "other.test",
+            yield return Case("guard: two names of two registered domains are not",                 false, Author,                  "other.test",
                               (Author, "v=DMARC1; p=reject"), ("other.test", "v=DMARC1; p=reject"));
 
         }
@@ -245,7 +239,6 @@ namespace SMTPConformance.Server.Tests
 
 
         [Test(Description = "RFC 9989 §4.10.2, of \"The SPF-Authenticated Identifier if there is an SPF \"pass\" result\" - a customer of a registry with psd=y passes SPF for its own domain, and not DMARC for another customer's")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "V-46")]
         public async Task An_SPF_pass_of_one_customer_is_none_for_another_one()
         {
@@ -271,26 +264,24 @@ namespace SMTPConformance.Server.Tests
         public static IEnumerable<TestCaseData> NonExistentSubdomains()
         {
 
-            static TestCaseData Case(Boolean Open, String Name, Boolean Exists, String Record, DmarcDisposition? Disposition)
+            static TestCaseData Case(String Name, Boolean Exists, String Record, DmarcDisposition? Disposition)
             {
 
-                var data = new TestCaseData(Record, Exists, Disposition).SetName($"np= is the policy of a subdomain that does not exist: {Name}").
-                                                                         SetProperty("Finding", "V-47");
-
-                return Open ? data.SetCategory(TestCategories.KnownIssue) : data;
+                return new TestCaseData(Record, Exists, Disposition).SetName($"np= is the policy of a subdomain that does not exist: {Name}").
+                                                                     SetProperty("Finding", "V-47");
 
             }
 
-            yield return Case(true,  "np=reject under p=none",                        false, "v=DMARC1; p=none; np=reject",                                DmarcDisposition.Reject);
-            yield return Case(true,  "np=reject beside sp=none",                      false, "v=DMARC1; p=quarantine; sp=none; np=reject",                 DmarcDisposition.Reject);
-            yield return Case(true,  "np=none beside sp=reject",                      false, "v=DMARC1; p=reject; sp=reject; np=none",                     DmarcDisposition.None);
-            yield return Case(true,  "an np= that is no policy, with a rua=",         false, "v=DMARC1; p=reject; np=bogus; rua=mailto:dmarc@author.test", DmarcDisposition.None);
-            yield return Case(true,  "an np= that is no policy, without a rua=",      false, "v=DMARC1; p=reject; np=bogus",                               null);
+            yield return Case("np=reject under p=none",                        false, "v=DMARC1; p=none; np=reject",                                DmarcDisposition.Reject);
+            yield return Case("np=reject beside sp=none",                      false, "v=DMARC1; p=quarantine; sp=none; np=reject",                 DmarcDisposition.Reject);
+            yield return Case("np=none beside sp=reject",                      false, "v=DMARC1; p=reject; sp=reject; np=none",                     DmarcDisposition.None);
+            yield return Case("an np= that is no policy, with a rua=",         false, "v=DMARC1; p=reject; np=bogus; rua=mailto:dmarc@author.test", DmarcDisposition.None);
+            yield return Case("an np= that is no policy, without a rua=",      false, "v=DMARC1; p=reject; np=bogus",                               null);
 
-            yield return Case(false, "guard: a subdomain that exists has sp=",        true,  "v=DMARC1; p=none; sp=quarantine; np=reject",                 DmarcDisposition.Quarantine);
-            yield return Case(false, "guard: a subdomain that exists, without sp=",   true,  "v=DMARC1; p=none; np=reject",                                DmarcDisposition.None);
-            yield return Case(false, "guard: without np= it is sp=",                  false, "v=DMARC1; p=none; sp=reject",                                DmarcDisposition.Reject);
-            yield return Case(false, "guard: without np= and sp= it is p=",           false, "v=DMARC1; p=quarantine",                                     DmarcDisposition.Quarantine);
+            yield return Case("guard: a subdomain that exists has sp=",        true,  "v=DMARC1; p=none; sp=quarantine; np=reject",                 DmarcDisposition.Quarantine);
+            yield return Case("guard: a subdomain that exists, without sp=",   true,  "v=DMARC1; p=none; np=reject",                                DmarcDisposition.None);
+            yield return Case("guard: without np= it is sp=",                  false, "v=DMARC1; p=none; sp=reject",                                DmarcDisposition.Reject);
+            yield return Case("guard: without np= and sp= it is p=",           false, "v=DMARC1; p=quarantine",                                     DmarcDisposition.Quarantine);
 
         }
 
@@ -336,17 +327,17 @@ namespace SMTPConformance.Server.Tests
         public static IEnumerable<TestCaseData> TestModes()
         {
 
-            static TestCaseData Case(Boolean Open, String Record, String From, DmarcDisposition Disposition)
-                => Policy("t=y asks for the policy one level below", "V-48", Open, $"{Record} ({From})", [ (Author, "v=DMARC1; " + Record) ], From, Author, Disposition);
+            static TestCaseData Case(String Record, String From, DmarcDisposition Disposition)
+                => Policy("t=y asks for the policy one level below", "V-48", $"{Record} ({From})", [ (Author, "v=DMARC1; " + Record) ], From, Author, Disposition);
 
-            yield return Case(true,  "p=reject; t=y",               Author,                DmarcDisposition.Quarantine);
-            yield return Case(true,  "p=quarantine; t=y",           Author,                DmarcDisposition.None);
-            yield return Case(true,  "p=none; sp=reject; t=y",      "news." + Author,      DmarcDisposition.Quarantine);
+            yield return Case("p=reject; t=y",               Author,                DmarcDisposition.Quarantine);
+            yield return Case("p=quarantine; t=y",           Author,                DmarcDisposition.None);
+            yield return Case("p=none; sp=reject; t=y",      "news." + Author,      DmarcDisposition.Quarantine);
 
-            yield return Case(false, "p=none; t=y",                 Author,                DmarcDisposition.None);
-            yield return Case(false, "p=reject; t=n",               Author,                DmarcDisposition.Reject);
-            yield return Case(false, "p=reject; t=maybe",           Author,                DmarcDisposition.Reject);
-            yield return Case(false, "p=reject",                    Author,                DmarcDisposition.Reject);
+            yield return Case("p=none; t=y",                 Author,                DmarcDisposition.None);
+            yield return Case("p=reject; t=n",               Author,                DmarcDisposition.Reject);
+            yield return Case("p=reject; t=maybe",           Author,                DmarcDisposition.Reject);
+            yield return Case("p=reject",                    Author,                DmarcDisposition.Reject);
 
         }
 
@@ -363,13 +354,13 @@ namespace SMTPConformance.Server.Tests
         public static IEnumerable<TestCaseData> Percentages()
         {
 
-            static TestCaseData Case(Boolean Open, String Record, DmarcDisposition Disposition)
-                => Policy("A pct= takes no message out of the policy", "V-49", Open, Record, [ (Author, "v=DMARC1; " + Record) ], Author, Author, Disposition);
+            static TestCaseData Case(String Record, DmarcDisposition Disposition)
+                => Policy("A pct= takes no message out of the policy", "V-49", Record, [ (Author, "v=DMARC1; " + Record) ], Author, Author, Disposition);
 
-            yield return Case(true,  "p=reject; pct=0",         DmarcDisposition.Reject);
-            yield return Case(true,  "p=quarantine; pct=0",     DmarcDisposition.Quarantine);
+            yield return Case("p=reject; pct=0",         DmarcDisposition.Reject);
+            yield return Case("p=quarantine; pct=0",     DmarcDisposition.Quarantine);
 
-            yield return Case(false, "p=reject; pct=100",       DmarcDisposition.Reject);
+            yield return Case("p=reject; pct=100",       DmarcDisposition.Reject);
 
         }
 

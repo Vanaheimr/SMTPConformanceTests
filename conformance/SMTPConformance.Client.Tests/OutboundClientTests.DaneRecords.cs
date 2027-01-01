@@ -5,7 +5,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.Scripted;
 
@@ -63,7 +62,6 @@ namespace SMTPConformance.Client.Tests
         [TestCase("!3 1 2, 3 1 1", TestName = "A public key that matches only the SHA-256 record after one in SHA-512 is not accepted")]
         [TestCase("3 0 1, !3 0 2", TestName = "A certificate that matches only the SHA-256 record beside one in SHA-512 is not accepted")]
         [Description("RFC 7672 §5: \"SMTP clients and servers that implement this specification MUST comply with the requirements outlined in Section 9 of [RFC7671]\"; RFC 7671 §9: \"Clients SHOULD use digest algorithm agility when processing the peer's DANE TLSA records\", \"the client SHOULD process only any usable records with a matching type of Full(0) and the usable records whose digest algorithm is considered by the client to be the strongest among usable records with the given usage and selector\", and a client that prefers SHA2-512 \"SHOULD NOT accept keys that match only the weaker \"3 1 1\" record\"")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "N-11")]
         public async Task The_weaker_digest_of_a_usage_and_selector_does_not_authenticate(String Records)
         {
@@ -136,7 +134,6 @@ namespace SMTPConformance.Client.Tests
         [TestCase(3, 1, 0, 32, TestName = "A full record of a public key whose data is none is unusable")]
         [TestCase(3, 0, 0, 32, TestName = "A full record of a certificate whose data is none is unusable")]
         [Description("RFC 6698 §4.1: \"If the comparison data for a certificate is malformed, the certificate association MUST be considered unusable\" - a digest of another length than its algorithm has, 32 octets that are no certificate; RFC 7672 §2.2: with only unusable records, \"Any connection to the MTA MUST be made via TLS, but authentication is not required\"")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "N-12")]
         public async Task With_malformed_TLSA_records_alone_mail_goes_over_TLS(Int32 Usage, Int32 Selector, Int32 MatchingType, Int32 Octets)
         {

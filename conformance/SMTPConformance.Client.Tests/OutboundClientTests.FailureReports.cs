@@ -6,7 +6,6 @@ using NUnit.Framework;
 using org.GraphDefined.Vanaheimr.Hermod.DNS;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.Scripted;
 
@@ -53,8 +52,7 @@ namespace SMTPConformance.Client.Tests
             // name MUST be transformed to the Internationalizing Domain Names in Applications (IDNA)
             // encoding [RFC5891] where appropriate".
             yield return Case("an internationalized domain, percent-encoded, a server without SMTPUTF8",
-                              "Subject: Greetings",                      [ "PIPELINING", "8BITMIME" ],  "R-26",  "b%C3%BCcher.test").
-                             SetCategory(TestCategories.KnownIssue);
+                              "Subject: Greetings",                      [ "PIPELINING", "8BITMIME" ],  "R-26",  "b%C3%BCcher.test");
 
             yield return Case("an internationalized domain, in A-labels, a server without SMTPUTF8 (a guard)",
                               "Subject: Greetings",                      [ "PIPELINING", "8BITMIME" ],  "R-26",  "xn--bcher-kva.test");

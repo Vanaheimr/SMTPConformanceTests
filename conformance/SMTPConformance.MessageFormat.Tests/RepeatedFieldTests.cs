@@ -3,7 +3,6 @@ using NUnit.Framework;
 using org.GraphDefined.Vanaheimr.Hermod;
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 
-using SMTPConformance.Core;
 
 namespace SMTPConformance.MessageFormat.Tests
 {
@@ -24,10 +23,10 @@ namespace SMTPConformance.MessageFormat.Tests
 
         private const String RFC5322_4_5_3 = "RFC 5322 §4.5.3: \"When multiple occurrences of destination address fields occur in a message, they SHOULD be treated as if the address list in the first occurrence of the field is combined with the address lists of the subsequent occurrences by adding a comma and concatenating\" - a SHOULD";
 
-        [TestCase("To: one@example.org\r\nTo: two@example.org",                                     "one@example.org two@example.org", Category = TestCategories.KnownIssue)]
-        [TestCase("To: one@example.org\r\nTo: two@example.org\r\nCc: three@example.org\r\nCc: four@example.org", "one@example.org two@example.org three@example.org four@example.org", Category = TestCategories.KnownIssue)]
-        [TestCase("To: one@example.org\r\nBcc: two@example.org\r\nBcc: three@example.org",          "one@example.org two@example.org three@example.org", Category = TestCategories.KnownIssue)]
-        [TestCase("To: one@example.org\r\nTo: undisclosed-recipients:;",                            "one@example.org", Category = TestCategories.KnownIssue)]
+        [TestCase("To: one@example.org\r\nTo: two@example.org",                                     "one@example.org two@example.org")]
+        [TestCase("To: one@example.org\r\nTo: two@example.org\r\nCc: three@example.org\r\nCc: four@example.org", "one@example.org two@example.org three@example.org four@example.org")]
+        [TestCase("To: one@example.org\r\nBcc: two@example.org\r\nBcc: three@example.org",          "one@example.org two@example.org three@example.org")]
+        [TestCase("To: one@example.org\r\nTo: undisclosed-recipients:;",                            "one@example.org")]
         [TestCase("To: one@example.org, two@example.org\r\nCc: three@example.org",                  "one@example.org two@example.org three@example.org")]
         [Description(RFC5322_4_5_3 + ". The envelope MailSender and SMTPSubmissionClient send an EMail with is made of these fields: a recipient that is not read is sent nothing, and nobody is told")]
         [Property("Finding", "E-79")]
@@ -48,10 +47,10 @@ namespace SMTPConformance.MessageFormat.Tests
 
         #region E-80: one of several fields that may be there once
 
-        [TestCase("From",        "mary@example.net",                      "mallory@example.com",              Category = TestCategories.KnownIssue)]
-        [TestCase("Subject",     "one",                                   "two",                              Category = TestCategories.KnownIssue)]
-        [TestCase("Message-ID",  "<1@example.net>",                       "<2@example.net>",                  Category = TestCategories.KnownIssue)]
-        [TestCase("Date",        "Fri, 01 Jan 2027 10:00:00 +0000",       "Sat, 02 Jan 2027 10:00:00 +0000",  Category = TestCategories.KnownIssue)]
+        [TestCase("From",        "mary@example.net",                      "mallory@example.com")]
+        [TestCase("Subject",     "one",                                   "two")]
+        [TestCase("Message-ID",  "<1@example.net>",                       "<2@example.net>")]
+        [TestCase("Date",        "Fri, 01 Jan 2027 10:00:00 +0000",       "Sat, 02 Jan 2027 10:00:00 +0000")]
         [Description("No requirement: RFC 5322 §3.6 has each of these fields once at most, and §4.5 says \"Except for destination address fields [...] the interpretation of multiple occurrences of fields is unspecified\" - but one message has one sender: EMail.From was the last field, where EMail.GetEMailHeader(\"From\"), MimeMessage.From and the DMARC check have the first. What was checked is not what is shown")]
         [Property("Finding", "E-80")]
         public void EMail_has_one_answer_to_a_field_that_is_there_twice(String Name, String First, String Second)

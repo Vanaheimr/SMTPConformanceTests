@@ -4,7 +4,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 
-using SMTPConformance.Core;
 
 namespace SMTPConformance.MessageFormat.Tests
 {
@@ -26,9 +25,9 @@ namespace SMTPConformance.MessageFormat.Tests
         private static IEnumerable<TestCaseData> Texts()
         {
 
-            yield return new TestCaseData("utf-16",    (Byte[]) [ 0xFE, 0xFF, .. BigEndian    ]).SetArgDisplayNames("UTF-16, 0xFE 0xFF, big-endian").   SetCategory(TestCategories.KnownIssue);
-            yield return new TestCaseData("utf-16",    (Byte[]) [ 0xFF, 0xFE, .. LittleEndian ]).SetArgDisplayNames("UTF-16, 0xFF 0xFE, little-endian").SetCategory(TestCategories.KnownIssue);
-            yield return new TestCaseData("utf-16",    BigEndian).                               SetArgDisplayNames("UTF-16, nothing said").            SetCategory(TestCategories.KnownIssue);
+            yield return new TestCaseData("utf-16",    (Byte[]) [ 0xFE, 0xFF, .. BigEndian    ]).SetArgDisplayNames("UTF-16, 0xFE 0xFF, big-endian");
+            yield return new TestCaseData("utf-16",    (Byte[]) [ 0xFF, 0xFE, .. LittleEndian ]).SetArgDisplayNames("UTF-16, 0xFF 0xFE, little-endian");
+            yield return new TestCaseData("utf-16",    BigEndian).                               SetArgDisplayNames("UTF-16, nothing said");
             yield return new TestCaseData("utf-16be",  BigEndian).                               SetArgDisplayNames("UTF-16BE");
             yield return new TestCaseData("utf-16le",  LittleEndian).                            SetArgDisplayNames("UTF-16LE");
 

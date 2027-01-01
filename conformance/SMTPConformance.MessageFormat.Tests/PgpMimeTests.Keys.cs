@@ -13,7 +13,6 @@ using Org.BouncyCastle.Security;
 using org.GraphDefined.Vanaheimr.Hermod;
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 
-using SMTPConformance.Core;
 
 namespace SMTPConformance.MessageFormat.Tests
 {
@@ -180,8 +179,8 @@ namespace SMTPConformance.MessageFormat.Tests
 
         private const String RFC2049_2 = "RFC 2049 §2: a MIME-conformant mail user agent MUST \"Recognize the Content-Transfer-Encoding header field and decode all received data encoded by either quoted-printable or base64 implementations\"; RFC 3156 §3: \"it would be wise for an implementation to accept messages with any content-transfer-encoding\"";
 
-        [TestCase("quoted-printable",  Category = TestCategories.KnownIssue)]
-        [TestCase("base64",            Category = TestCategories.KnownIssue)]
+        [TestCase("quoted-printable")]
+        [TestCase("base64")]
         [Description(RFC2049_2 + " - a signature part whose armor is in quoted-printable or in base64 verifies")]
         [Property("Finding", "G-7")]
         public void A_signature_in_a_transfer_encoding_verifies(String Encoding)
@@ -194,8 +193,8 @@ namespace SMTPConformance.MessageFormat.Tests
         }
 
 
-        [TestCase("quoted-printable",  Category = TestCategories.KnownIssue)]
-        [TestCase("base64",            Category = TestCategories.KnownIssue)]
+        [TestCase("quoted-printable")]
+        [TestCase("base64")]
         [Description(RFC2049_2 + " - a ciphertext part whose armor is in quoted-printable or in base64 is decrypted")]
         [Property("Finding", "G-7")]
         public void A_ciphertext_in_a_transfer_encoding_is_decrypted(String Encoding)
@@ -269,7 +268,6 @@ namespace SMTPConformance.MessageFormat.Tests
 
         [TestCaseSource(nameof(NotToBeRelied))]
         [Description("RFC 9580 §5.2.1.11: \"A revoked key is not to be used\", §5.2.1.12: \"A revoked subkey is not to be used\", §5.2.3.31: \"If a key has been revoked because of a compromise, all signatures created by that key are suspect\"; §5.2.3.13: \"The validity period of the key\", §5.2.3.18: \"The validity period of the signature\"; §5.2.3.29: the flag 0x02, \"This key may be used to sign data\", and \"the unstated flags are considered to be zero\" - a signature of such a key is not reported as valid")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "G-8")]
         public void A_signature_of_a_key_not_to_be_used_is_not_reported_as_valid(Func<(PgpSignature Signature, PgpPublicKeyRing Sender)> Case)
         {
@@ -282,7 +280,6 @@ namespace SMTPConformance.MessageFormat.Tests
 
 
         [Test(Description = "RFC 9580 §5.2.1.11, for the combined method of RFC 3156 §6.2: a signature inside the encryption, made with a revoked key, is not reported as valid")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "G-8")]
         public void A_signature_of_a_revoked_key_inside_the_encryption_is_not_reported_as_valid()
         {
@@ -357,8 +354,8 @@ namespace SMTPConformance.MessageFormat.Tests
         #region G-9: several signatures, and marker packets
 
         [TestCase("the sender's first")]
-        [TestCase("the sender's second",   Category = TestCategories.KnownIssue)]
-        [TestCase("a marker before it",    Category = TestCategories.KnownIssue)]
+        [TestCase("the sender's second")]
+        [TestCase("a marker before it")]
         [Description("RFC 9580 §10.4: \"These detached signatures are simply one or more Signature packets stored separately from the data for which they are a signature. In addition, a Marker packet (Section 5.8) and a Padding packet (Section 5.14) can appear anywhere in the sequence\"; §5.8: a marker \"MUST be ignored when received\" - the sender's signature is found, whatever stands before it")]
         [Property("Finding", "G-9")]
         public void The_senders_signature_is_found_among_the_packets(String Order)
@@ -437,8 +434,8 @@ namespace SMTPConformance.MessageFormat.Tests
         }
 
         [TestCase("alice")]
-        [TestCase("alice mallory",  Category = TestCategories.KnownIssue)]
-        [TestCase("mallory alice",  Category = TestCategories.KnownIssue)]
+        [TestCase("alice mallory")]
+        [TestCase("mallory alice")]
         [Description("RFC 9580 §5.4: \"if a message contains more than one one-pass signature, then the Signature packets bracket the message; that is, the first Signature packet after the message corresponds to the last One-Pass Signature packet and the final Signature packet corresponds to the first One-Pass Signature packet\" - a message two have signed is the sender's, whoever came first")]
         [Property("Finding", "G-9")]
         public void The_senders_signature_is_found_among_several_inside_the_encryption(String Signers)
@@ -456,8 +453,8 @@ namespace SMTPConformance.MessageFormat.Tests
 
 
         [TestCase(false, false)]
-        [TestCase(true,  false,  Category = TestCategories.KnownIssue)]
-        [TestCase(false, true,   Category = TestCategories.KnownIssue)]
+        [TestCase(true,  false)]
+        [TestCase(false, true)]
         [Description("RFC 9580 §5.8: a Marker packet \"MUST be ignored when received\"; §5.1: \"Zero or more PKESK packets and/or SKESK packets (Section 5.3) precede an encryption container\" - a message with a marker inside, or one a passphrase opens as well as Bob's key, is decrypted with Bob's key")]
         [Property("Finding", "G-9")]
         public void A_message_with_other_packets_is_decrypted(Boolean MarkerInside, Boolean WithPassphrase)
@@ -521,15 +518,15 @@ namespace SMTPConformance.MessageFormat.Tests
                              SetArgDisplayNames("one key for everything");
 
             yield return new TestCaseData(() => Ring(Certify | Signs, null, (Encrypts, null)).Public, 1).
-                             SetArgDisplayNames("a subkey for encryption").SetCategory(TestCategories.KnownIssue);
+                             SetArgDisplayNames("a subkey for encryption");
 
             yield return new TestCaseData(() => Ring(Certify | Signs, null, (Encrypts, 300 * day), (Encrypts, null)).Public, 2).
-                             SetArgDisplayNames("a subkey that expired, and its successor").SetCategory(TestCategories.KnownIssue);
+                             SetArgDisplayNames("a subkey that expired, and its successor");
 
             yield return new TestCaseData(() => {
                              var (secret, key) = Ring(Certify | Signs, null, (Encrypts, null), (Encrypts, null));
                              return Revoked(key, 1, secret, RevocationReasonTag.KeyCompromised, Today.AddDays(-10));
-                         }, 2).SetArgDisplayNames("a revoked subkey, and its successor").SetCategory(TestCategories.KnownIssue);
+                         }, 2).SetArgDisplayNames("a revoked subkey, and its successor");
 
         }
 
@@ -544,7 +541,6 @@ namespace SMTPConformance.MessageFormat.Tests
 
 
         [Test(Description = "RFC 9580 §5.2.1.11: \"A revoked key is not to be used\" - a mail that is to be encrypted to a recipient without any other key is refused, and with EMailSecurity.auto sent signed only, as to one without a key")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "G-10")]
         public void No_message_is_encrypted_to_a_revoked_key()
         {
@@ -561,7 +557,7 @@ namespace SMTPConformance.MessageFormat.Tests
 
 
         [TestCase(Certify | Signs, Signs,    0)]
-        [TestCase(Certify,         Signs,    1,  Category = TestCategories.KnownIssue)]
+        [TestCase(Certify,         Signs,    1)]
         [Description("RFC 9580 §5.2.3.29: the flag 0x02, \"This key may be used to sign data\" - a sender whose primary key only certifies signs with the subkey that is for it, as OpenPGP.ReadSecretKey chooses it, detached and inside the encryption")]
         [Property("Finding", "G-10")]
         public void A_message_is_signed_with_the_key_for_signing(Int32 PrimaryFlags, Int32 SubkeyFlags, Int32 Index)

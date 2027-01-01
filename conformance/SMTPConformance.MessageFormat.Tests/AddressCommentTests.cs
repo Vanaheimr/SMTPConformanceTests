@@ -2,7 +2,6 @@ using System.Text;
 
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
@@ -33,19 +32,18 @@ namespace SMTPConformance.MessageFormat.Tests
         public static IEnumerable<TestCaseData> ListsWithComments()
         {
 
-            static TestCaseData Case(String To, String What, Boolean Open)
+            static TestCaseData Case(String To, String What)
             {
-                var testCase = new TestCaseData(To).SetName($"Two recipients are two, whatever a comment holds: {What}").SetProperty("Finding", "E-49");
-                return Open ? testCase.SetCategory(TestCategories.KnownIssue) : testCase;
+                return new TestCaseData(To).SetName($"Two recipients are two, whatever a comment holds: {What}").SetProperty("Finding", "E-49");
             }
 
-            yield return Case("joe@example.org (6'2\" tall), bob@example.org",        "a quotation mark",                              true);
-            yield return Case("Joe (the \"man) <joe@example.org>, bob@example.org",   "a quotation mark before the address",           true);
-            yield return Case("joe@example.org (a \\( b), bob@example.org",           "an opening parenthesis as a quoted-pair",       true);
-            yield return Case("joe@example.org (smile :-\\)), bob@example.org",       "a closing parenthesis as a quoted-pair",        false);
-            yield return Case("joe@example.org (\"Joe, the man\"), bob@example.org",  "two quotation marks with a comma between them", false);
-            yield return Case("joe@example.org (Joe (the man), Jr.), bob@example.org", "a comment in the comment, and a comma",        false);
-            yield return Case("joe@example.org (<eve@example.net>), bob@example.org",  "an address in angle brackets",                 false);
+            yield return Case("joe@example.org (6'2\" tall), bob@example.org",        "a quotation mark");
+            yield return Case("Joe (the \"man) <joe@example.org>, bob@example.org",   "a quotation mark before the address");
+            yield return Case("joe@example.org (a \\( b), bob@example.org",           "an opening parenthesis as a quoted-pair");
+            yield return Case("joe@example.org (smile :-\\)), bob@example.org",       "a closing parenthesis as a quoted-pair");
+            yield return Case("joe@example.org (\"Joe, the man\"), bob@example.org",  "two quotation marks with a comma between them");
+            yield return Case("joe@example.org (Joe (the man), Jr.), bob@example.org", "a comment in the comment, and a comma");
+            yield return Case("joe@example.org (<eve@example.net>), bob@example.org",  "an address in angle brackets");
 
         }
 
@@ -60,7 +58,7 @@ namespace SMTPConformance.MessageFormat.Tests
                });
 
 
-        [Test, Category(TestCategories.KnownIssue), Property("Finding", "E-49")]
+        [Test, Property("Finding", "E-49")]
         [Description("RFC 5322 §3.2.2, as above, for who wrote the message: the From of two mailboxes is one for a reader and two for the DMARC check when a comment in it holds a quotation mark")]
         public void A_From_of_two_mailboxes_is_two_for_the_reader_too()
 
@@ -71,12 +69,12 @@ namespace SMTPConformance.MessageFormat.Tests
 
         #region E-50: the name in a comment
 
-        [TestCase("joe@example.org (Joe \\(JM\\) Doe)",  "Joe (JM) Doe",  Category = TestCategories.KnownIssue)]
-        [TestCase("joe@example.org (:-\\))",             ":-)",           Category = TestCategories.KnownIssue)]
-        [TestCase("joe@example.org (6'2\" tall)",        "6'2\" tall",    Category = TestCategories.KnownIssue)]
+        [TestCase("joe@example.org (Joe \\(JM\\) Doe)",  "Joe (JM) Doe")]
+        [TestCase("joe@example.org (:-\\))",             ":-)")]
+        [TestCase("joe@example.org (6'2\" tall)",        "6'2\" tall")]
         [TestCase("joe@example.org (Joe Doe)",           "Joe Doe")]
         [TestCase("joe@example.org (=?UTF-8?Q?J=C3=B6rg?=)", "J\u00F6rg")]
-        [TestCase("\"a(b)c\"@example.org",               null,            Category = TestCategories.KnownIssue)]
+        [TestCase("\"a(b)c\"@example.org",               null)]
         [Description("RFC 5322 §3.2.2: \"the comment is what is contained between the two parentheses\", and \"the \"\\\" in any quoted-pair\" is \"not part of the comment\"; a quotation mark in it is ctext. In a quoted-string - the local-part \"a(b)c\" - parentheses are no comment")]
         [Property("Finding", "E-50")]
         public void The_name_in_a_comment_is_what_the_parentheses_enclose(String Mailbox, String? Name)

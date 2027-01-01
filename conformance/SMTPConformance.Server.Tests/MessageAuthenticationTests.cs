@@ -220,7 +220,6 @@ namespace SMTPConformance.Server.Tests
 
 
         [Test(Description = "RFC 9989 §4.7, t: \"if the policy is \"reject\" and the value of the \"t\" tag is \"y\", a policy of \"quarantine\" will be applied to failing messages\" - taken and marked, not refused. Until RFC 9989 this was pct=0 (R-7)")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "V-48")]
         public async Task Under_p_reject_with_t_y_a_failing_message_is_quarantined()
         {

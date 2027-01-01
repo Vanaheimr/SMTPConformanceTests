@@ -99,8 +99,8 @@ namespace SMTPConformance.Client.Tests
         {
             foreach (var way in Enum.GetValues<Way>())
             {
-                yield return new TestCaseData(way, "Return-Path: <bounces@list.example>\r\n").SetName($"A message is sent without the Return-Path it was received with: {way}").SetCategory(TestCategories.KnownIssue);
-                yield return new TestCaseData(way, "return-path:\r\n <bounces@list.example>\r\nReceived: from a.example by b.example; Fri, 01 Jan 2027 09:00:00 +0000\r\n").SetName($"A message is sent without the Return-Path it was received with: {way}, folded, before a Received").SetCategory(TestCategories.KnownIssue);
+                yield return new TestCaseData(way, "Return-Path: <bounces@list.example>\r\n").SetName($"A message is sent without the Return-Path it was received with: {way}");
+                yield return new TestCaseData(way, "return-path:\r\n <bounces@list.example>\r\nReceived: from a.example by b.example; Fri, 01 Jan 2027 09:00:00 +0000\r\n").SetName($"A message is sent without the Return-Path it was received with: {way}, folded, before a Received");
                 yield return new TestCaseData(way, "Received: from a.example by b.example; Fri, 01 Jan 2027 09:00:00 +0000\r\n").SetName($"A message is sent without the Return-Path it was received with: {way}, one without (a guard)");
             }
         }
@@ -128,8 +128,8 @@ namespace SMTPConformance.Client.Tests
 
         #region C-36: a recipient that is none
 
-        [TestCase("you@scripted.test", "alice",   Category = TestCategories.KnownIssue)]
-        [TestCase("you@scripted.test", "",        Category = TestCategories.KnownIssue)]
+        [TestCase("you@scripted.test", "alice")]
+        [TestCase("you@scripted.test", "")]
         [TestCase("alice",             "bob")]
         [TestCase("you@scripted.test", "me@scripted.test")]
         [Description("No requirement of an RFC on a library: RFC 5321 §2.1 has a client \"transfer mail messages to one or more SMTP servers, or report its failure to do so\" - of two recipients one has no domain, and is not sent to: the application is told, whatever becomes of the other")]

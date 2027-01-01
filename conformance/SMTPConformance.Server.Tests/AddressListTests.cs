@@ -4,7 +4,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.SMTP.Server;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 
 namespace SMTPConformance.Server.Tests
@@ -32,10 +31,10 @@ namespace SMTPConformance.Server.Tests
                     new CapturingLogger());
 
 
-        [TestCase("2001:DB8::25",                              "2001:db8::25",  true,   Category = TestCategories.KnownIssue)]
-        [TestCase("2001:0db8:0000:0000:0000:0000:0000:0025",   "2001:db8::25",  true,   Category = TestCategories.KnownIssue)]
-        [TestCase("2001:db8:0:0::25",                          "2001:db8::25",  true,   Category = TestCategories.KnownIssue)]
-        [TestCase("2001:db8::0.0.0.37",                        "2001:db8::25",  true,   Category = TestCategories.KnownIssue)]
+        [TestCase("2001:DB8::25",                              "2001:db8::25",  true)]
+        [TestCase("2001:0db8:0000:0000:0000:0000:0000:0025",   "2001:db8::25",  true)]
+        [TestCase("2001:db8:0:0::25",                          "2001:db8::25",  true)]
+        [TestCase("2001:db8::0.0.0.37",                        "2001:db8::25",  true)]
         [TestCase("2001:db8::25",                              "2001:db8::25",  true)]
         [TestCase("2001:db8::25",                              "2001:db8::26",  false)]
         [TestCase("192.0.2.25",                                "192.0.2.25",    true)]
@@ -51,8 +50,8 @@ namespace SMTPConformance.Server.Tests
 
         }
 
-        [TestCase("2001:DB8::25",        "2001:db8::25",  true,   Category = TestCategories.KnownIssue)]
-        [TestCase("2001:db8:0:0::25",    "2001:db8::25",  true,   Category = TestCategories.KnownIssue)]
+        [TestCase("2001:DB8::25",        "2001:db8::25",  true)]
+        [TestCase("2001:db8:0:0::25",    "2001:db8::25",  true)]
         [TestCase("2001:db8::25",        "2001:db8::25",  true)]
         [TestCase("2001:db8::25",        "2001:db8::26",  false)]
         [TestCase("192.0.2.25",          "192.0.2.25",    true)]

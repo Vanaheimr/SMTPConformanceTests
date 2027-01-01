@@ -1,6 +1,5 @@
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 
@@ -30,10 +29,10 @@ namespace SMTPConformance.MessageFormat.Tests
         private const String Signed     = Header + "Content-Type: multipart/signed; micalg=pgp-sha256;\r\n protocol=\"application/pgp-signature\"; boundary=s\r\n\r\n";
         private const String Signature  = "--s\r\nContent-Type: application/pgp-signature\r\n\r\nThe signature.\r\n";
 
-        [TestCase(Signed + "--s\r\nX-Note: one\r\nContent-Type: text/plain\r\n\r\nSigned.\r\n"                 + Signature + "--s--",                                   Category = TestCategories.KnownIssue, TestName = "The parts of a message are written back as they were read: a signed one with a field that is no Content- field")]
-        [TestCase(Signed + "--s\r\nContent-Type: text/plain;\r\n charset=us-ascii\r\n\r\nSigned.\r\n"          + Signature + "--s--",                                   Category = TestCategories.KnownIssue, TestName = "The parts of a message are written back as they were read: a signed one with a folded field")]
-        [TestCase(Signed + "--s\r\ncontent-type:text/plain\r\n\r\nSigned.\r\n"                                 + Signature + "--s--",                                   Category = TestCategories.KnownIssue, TestName = "The parts of a message are written back as they were read: a signed one without a space after the colon")]
-        [TestCase(Signed + "--s\r\nContent-Type: text/plain\r\n\r\nSigned.\r\n"                                + Signature + "--s--\r\nAn epilogue.",                   Category = TestCategories.KnownIssue, TestName = "The parts of a message are written back as they were read: an epilogue")]
+        [TestCase(Signed + "--s\r\nX-Note: one\r\nContent-Type: text/plain\r\n\r\nSigned.\r\n"                 + Signature + "--s--", TestName = "The parts of a message are written back as they were read: a signed one with a field that is no Content- field")]
+        [TestCase(Signed + "--s\r\nContent-Type: text/plain;\r\n charset=us-ascii\r\n\r\nSigned.\r\n"          + Signature + "--s--", TestName = "The parts of a message are written back as they were read: a signed one with a folded field")]
+        [TestCase(Signed + "--s\r\ncontent-type:text/plain\r\n\r\nSigned.\r\n"                                 + Signature + "--s--", TestName = "The parts of a message are written back as they were read: a signed one without a space after the colon")]
+        [TestCase(Signed + "--s\r\nContent-Type: text/plain\r\n\r\nSigned.\r\n"                                + Signature + "--s--\r\nAn epilogue.", TestName = "The parts of a message are written back as they were read: an epilogue")]
         [TestCase(Signed + "--s\r\nContent-Type: text/plain\r\n\r\nSigned.\r\n"                                + Signature + "--s--",                                                                         TestName = "The parts of a message are written back as they were read: a signed one with one field")]
         [TestCase(Header + "Content-Type: multipart/mixed; boundary=m\r\n\r\nA preamble.\r\n--m\r\n\r\nOne.\r\n--m\r\n\r\nTwo.\r\n--m--",                                                                   TestName = "The parts of a message are written back as they were read: two without a header, and a preamble")]
         [TestCase(Header + "Content-Type: text/plain\r\n\r\nText.\r\n\r\n  More.\r\n",                                                                                                                       TestName = "The parts of a message are written back as they were read: a text")]
@@ -48,8 +47,8 @@ namespace SMTPConformance.MessageFormat.Tests
 
         #region E-63: a line in the header section that is no field
 
-        [TestCase("From: mary@example.net\r\nA line that is none.\r\nContent-Type: text/html\r\n\r\nThe text.",                                                                            Category = TestCategories.KnownIssue, TestName = "A line that is no header field does not take the body away: in the header section of the message")]
-        [TestCase("From: mary@example.net\r\nContent-Type: multipart/mixed; boundary=m\r\n\r\n--m\r\nA line that is none.\r\nContent-Type: text/html\r\n\r\nThe text.\r\n--m--",         Category = TestCategories.KnownIssue, TestName = "A line that is no header field does not take the body away: in the header section of a part")]
+        [TestCase("From: mary@example.net\r\nA line that is none.\r\nContent-Type: text/html\r\n\r\nThe text.", TestName = "A line that is no header field does not take the body away: in the header section of the message")]
+        [TestCase("From: mary@example.net\r\nContent-Type: multipart/mixed; boundary=m\r\n\r\n--m\r\nA line that is none.\r\nContent-Type: text/html\r\n\r\nThe text.\r\n--m--", TestName = "A line that is no header field does not take the body away: in the header section of a part")]
         [TestCase("From: mary@example.net\r\nX-A-Field:\r\nContent-Type: text/html\r\n\r\nThe text.",                                                                                                                           TestName = "A line that is no header field does not take the body away: a field with nothing in it")]
         [Description("RFC 5322 §2.1: \"The body is simply a sequence of characters that follows the header section and is separated from the header section by an empty line\" - whatever the lines before it are. How a line that is no field is read is no requirement: MimeMessage passes over it, and has the fields beside it and the body")]
         [Property("Finding", "E-63")]
@@ -70,8 +69,8 @@ namespace SMTPConformance.MessageFormat.Tests
 
         #region E-64: the blind copies of a message that is resent
 
-        [TestCase("Resent-Bcc: secret@example.com",                            "secret", Category = TestCategories.KnownIssue)]
-        [TestCase("resent-bcc: one@example.com,\r\n secret@example.com",       "secret", Category = TestCategories.KnownIssue)]
+        [TestCase("Resent-Bcc: secret@example.com",                            "secret")]
+        [TestCase("resent-bcc: one@example.com,\r\n secret@example.com",       "secret")]
         [TestCase("Bcc: secret@example.com",                                   "secret")]
         [TestCase("Bcc: one@example.com,\r\n secret@example.com",              "secret")]
         [Description("RFC 5322 §3.6.6: \"The \"Resent-To:\", \"Resent-Cc:\", and \"Resent-Bcc:\" fields function identically to the \"To:\", \"Cc:\", and \"Bcc:\" fields, respectively, except that they indicate the recipients of the resent message\"; §3.6.3: Bcc \"contains addresses of recipients of the message whose addresses are not to be revealed to other recipients of the message\" - ToText(IncludeBcc: false) is what MailSender and SMTPSubmissionClient send to all of them")]

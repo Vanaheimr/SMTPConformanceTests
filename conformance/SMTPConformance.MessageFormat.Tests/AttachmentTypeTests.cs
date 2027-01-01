@@ -5,7 +5,6 @@ using NUnit.Framework;
 using org.GraphDefined.Vanaheimr.Hermod;
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 
-using SMTPConformance.Core;
 
 namespace SMTPConformance.MessageFormat.Tests
 {
@@ -39,9 +38,9 @@ namespace SMTPConformance.MessageFormat.Tests
 
         private static IEnumerable<TestCaseData> Files()
         {
-            yield return new TestCaseData(Pdf,                                                         false).SetName("A file that is no text is not attached as one: a PDF").                                     SetCategory(TestCategories.KnownIssue);
-            yield return new TestCaseData(new Byte[] { 0x89, 0x50, 0x4E, 0x47, 13, 10, 26, 10, 0, 0 }, false).SetName("A file that is no text is not attached as one: a PNG").                                     SetCategory(TestCategories.KnownIssue);
-            yield return new TestCaseData(Encoding.Latin1.GetBytes("Gr\u00FC\u00DFe\r\n"),             false).SetName("A file that is no text is not attached as one: a text that is not UTF-8, as it would say").  SetCategory(TestCategories.KnownIssue);
+            yield return new TestCaseData(Pdf,                                                         false).SetName("A file that is no text is not attached as one: a PDF");
+            yield return new TestCaseData(new Byte[] { 0x89, 0x50, 0x4E, 0x47, 13, 10, 26, 10, 0, 0 }, false).SetName("A file that is no text is not attached as one: a PNG");
+            yield return new TestCaseData(Encoding.Latin1.GetBytes("Gr\u00FC\u00DFe\r\n"),             false).SetName("A file that is no text is not attached as one: a text that is not UTF-8, as it would say");
             yield return new TestCaseData(Encoding.UTF8.GetBytes("Gr\u00FC\u00DFe\r\n"),               true). SetName("A file that is no text is not attached as one: a text in UTF-8 (a guard)");
         }
 
@@ -65,7 +64,6 @@ namespace SMTPConformance.MessageFormat.Tests
         #region E-82: a media type that is none
 
         [Test]
-        [Category(TestCategories.KnownIssue)]
         [Description("RFC 2045 §5.1: content := \"Content-Type\" \":\" type \"/\" subtype - \"unknown\" alone is no media type, and §5.2 has a part with a Content-Type that is syntactically invalid taken for text/plain")]
         [Property("Finding", "E-82")]
         public void A_file_of_an_unknown_type_has_a_media_type()
@@ -74,9 +72,9 @@ namespace SMTPConformance.MessageFormat.Tests
                            Does.Match("^application/octet-stream(;|$)"));
 
 
-        [TestCase("application/pdf",                                  Category = TestCategories.KnownIssue)]
-        [TestCase("application/pdf; name=\"a.pdf\"",                  Category = TestCategories.KnownIssue)]
-        [TestCase("application/vnd.ms-excel",                         Category = TestCategories.KnownIssue)]
+        [TestCase("application/pdf")]
+        [TestCase("application/pdf; name=\"a.pdf\"")]
+        [TestCase("application/vnd.ms-excel")]
         [TestCase("application/pgp-signature")]
         [Description("RFC 2045 §5.1 - the Content-Type of a part that was read, and is put into another message: MailContentType has the types it knows, and writes \"unknown\" for any other, though it kept what was there")]
         [Property("Finding", "E-82")]

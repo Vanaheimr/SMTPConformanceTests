@@ -14,7 +14,6 @@ using Org.BouncyCastle.Security;
 using org.GraphDefined.Vanaheimr.Hermod;
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 
-using SMTPConformance.Core;
 
 namespace SMTPConformance.MessageFormat.Tests
 {
@@ -112,9 +111,9 @@ namespace SMTPConformance.MessageFormat.Tests
 
         #region G-11: hash algorithms that are broken
 
-        [TestCase(HashAlgorithmTag.MD5,        Category = TestCategories.KnownIssue)]
-        [TestCase(HashAlgorithmTag.Sha1,       Category = TestCategories.KnownIssue)]
-        [TestCase(HashAlgorithmTag.RipeMD160,  Category = TestCategories.KnownIssue)]
+        [TestCase(HashAlgorithmTag.MD5)]
+        [TestCase(HashAlgorithmTag.Sha1)]
+        [TestCase(HashAlgorithmTag.RipeMD160)]
         [Description("RFC 9580 §9.5: \"Implementations MUST NOT validate any recent signature that depends on MD5, SHA-1, or RIPEMD-160\" - a signature of today made with one is not reported as valid")]
         [Property("Finding", "G-11")]
         public void A_recent_signature_with_a_broken_hash_is_not_reported_as_valid(HashAlgorithmTag Hash)
@@ -144,7 +143,6 @@ namespace SMTPConformance.MessageFormat.Tests
         [TestCase(HashAlgorithmTag.Sha1)]
         [TestCase(HashAlgorithmTag.RipeMD160)]
         [Description("RFC 9580 §9.5: \"Implementations MUST NOT generate signatures with MD5, SHA-1, or RIPEMD-160\" - a builder that is told to signs with another hash, or refuses")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "G-11")]
         public void No_signature_is_made_with_a_broken_hash(HashAlgorithmTag Hash)
         {
@@ -171,8 +169,8 @@ namespace SMTPConformance.MessageFormat.Tests
 
         #region G-12: a signing subkey that does not say whose it is
 
-        [TestCase("none",       Category = TestCategories.KnownIssue)]
-        [TestCase("another's",  Category = TestCategories.KnownIssue)]
+        [TestCase("none")]
+        [TestCase("another's")]
         [TestCase("its own")]
         [Description("RFC 9580 §5.2.1.8: \"A signature that binds a signing subkey MUST have an Embedded Signature subpacket in this binding signature that contains a 0x19 signature made by the signing subkey on the primary key and subkey\" - without one, whoever takes somebody's signing key for a subkey of their own passes that somebody's signatures off as theirs")]
         [Property("Finding", "G-12")]
@@ -221,7 +219,6 @@ namespace SMTPConformance.MessageFormat.Tests
         [TestCase("RSA 1024")]
         [TestCase("DSA")]
         [Description(RFC9580_12 + " - a signature of such a key is not reported as valid")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "G-13")]
         public void A_signature_of_a_weak_key_is_not_reported_as_valid(String Kind)
         {
@@ -232,7 +229,6 @@ namespace SMTPConformance.MessageFormat.Tests
         [TestCase("RSA 1024")]
         [TestCase("DSA")]
         [Description(RFC9580_12 + " - a mail that is to be signed with such a key is refused")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "G-13")]
         public void No_message_is_signed_with_a_weak_key(String Kind)
         {
@@ -243,7 +239,6 @@ namespace SMTPConformance.MessageFormat.Tests
         [TestCase("RSA 1024")]
         [TestCase("Elgamal")]
         [Description(RFC9580_12 + " - a mail that is to be encrypted to such a key is refused, and with EMailSecurity.auto sent signed only, as to a recipient without a key")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "G-13")]
         public void No_message_is_encrypted_to_a_weak_key(String Kind)
         {
@@ -261,7 +256,7 @@ namespace SMTPConformance.MessageFormat.Tests
 
         #region G-14: critical subpackets nobody knows
 
-        [TestCase(true,   Category = TestCategories.KnownIssue)]
+        [TestCase(true)]
         [TestCase(false)]
         [Description("RFC 9580 §5.2.3.7: \"If a subpacket is encountered that is marked critical but is unknown to the evaluating implementation, the evaluator SHOULD consider the signature to be in error\", \"An implementation SHOULD ignore any non-critical subpacket of a type that it does not recognize\" - both a SHOULD; type 100 is for private or experimental use")]
         [Property("Finding", "G-14")]
@@ -277,7 +272,7 @@ namespace SMTPConformance.MessageFormat.Tests
 
         }
 
-        [TestCase(true,   Category = TestCategories.KnownIssue)]
+        [TestCase(true)]
         [TestCase(false)]
         [Description("RFC 9580 §5.2.3.7, §5.2.3.24: \"If there is a critical notation, the criticality applies to that specific notation and not to notations in general\" - a critical notation of a name nobody knows makes a signature one in error, one that is not critical does not")]
         [Property("Finding", "G-14")]
@@ -335,11 +330,11 @@ namespace SMTPConformance.MessageFormat.Tests
 
         private const String RFC9580_12_2 = "RFC 9580 §12.2: \"An implementation MUST NOT use a symmetric algorithm that is not in the recipient's preference list. When encrypting to more than one recipient, the implementation finds a suitable algorithm by taking the intersection of the preferences of the recipients\", \"Since AES-128 is the algorithm that MUST be implemented, if it is not explicitly in the list, it is tacitly at the end\"";
 
-        [TestCase("Aes128",                 null,                "Aes128",  Category = TestCategories.KnownIssue)]
-        [TestCase("Aes192 Aes128",          null,                "Aes192 Aes128",  Category = TestCategories.KnownIssue)]
-        [TestCase("Twofish",                null,                "Twofish Aes128", Category = TestCategories.KnownIssue)]
-        [TestCase("Aes256 Aes128",          "Aes192 Aes128",     "Aes128",  Category = TestCategories.KnownIssue)]
-        [TestCase("",                       null,                "Aes128",  Category = TestCategories.KnownIssue)]
+        [TestCase("Aes128",                 null,                "Aes128")]
+        [TestCase("Aes192 Aes128",          null,                "Aes192 Aes128")]
+        [TestCase("Twofish",                null,                "Twofish Aes128")]
+        [TestCase("Aes256 Aes128",          "Aes192 Aes128",     "Aes128")]
+        [TestCase("",                       null,                "Aes128")]
         [TestCase("Aes256 Aes192 Aes128",   null,                "Aes256 Aes192 Aes128")]
         [TestCase("Aes256 Aes128",          "Aes256",            "Aes256 Aes128")]
         [Description(RFC9580_12_2 + " - and without the preference, a key \"is implicitly an AES-128-only implementation\"")]
@@ -364,7 +359,6 @@ namespace SMTPConformance.MessageFormat.Tests
         [TestCase(SymmetricKeyAlgorithmTag.TripleDes)]
         [TestCase(SymmetricKeyAlgorithmTag.Cast5)]
         [Description("RFC 9580 §9.3: \"Implementations MUST NOT encrypt data with IDEA, TripleDES, or CAST5\" - a builder that is told to, for a recipient that prefers it, uses another cipher, or refuses")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "G-15")]
         public void No_message_is_encrypted_with_an_old_cipher(SymmetricKeyAlgorithmTag Cipher)
         {
@@ -388,8 +382,8 @@ namespace SMTPConformance.MessageFormat.Tests
 
         }
 
-        [TestCase("Uncompressed",       "",                  Category = TestCategories.KnownIssue)]
-        [TestCase("ZLib BZip2",         "ZLib BZip2",        Category = TestCategories.KnownIssue)]
+        [TestCase("Uncompressed",       "")]
+        [TestCase("ZLib BZip2",         "ZLib BZip2")]
         [TestCase("ZLib Zip",           "ZLib Zip")]
         [Description("RFC 9580 §12.3.1: \"Like the algorithm preferences, an implementation MUST NOT use an algorithm that is not in the preference vector. If Uncompressed (0) is not explicitly in the list, it is tacitly at the end\"")]
         [Property("Finding", "G-15")]
@@ -407,7 +401,6 @@ namespace SMTPConformance.MessageFormat.Tests
         }
 
         [Test(Description = "RFC 9580 §12.3.1.1: \"An implementation MUST NOT use algorithm 0 as the indicated compression algorithm in a Compressed Data packet (Section 5.6); it can use a Literal Data packet (Section 5.9) to encode uncompressed literal data\" - a builder that is not to compress writes no Compressed Data packet, and its message is read")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "G-15")]
         public void An_uncompressed_message_has_no_Compressed_Data_packet()
         {
@@ -444,14 +437,14 @@ namespace SMTPConformance.MessageFormat.Tests
                 => $"Content-Type: text/plain; charset={Charset}\r\nContent-Transfer-Encoding: 8bit\r\n\r\n";
 
             yield return new TestCaseData("Gr\u00FC\u00DFe", Octets(Head("utf-8")      + "Gr\u00FC\u00DFe\r\n", "utf-8")).     SetArgDisplayNames("UTF-8");
-            yield return new TestCaseData("Gr\u00FC\u00DFe", Octets(Head("iso-8859-1") + "Gr\u00FC\u00DFe\r\n", "iso-8859-1")).SetArgDisplayNames("ISO-8859-1").SetCategory(TestCategories.KnownIssue);
-            yield return new TestCaseData("\u0141\u00F3d\u017A", Octets(Head("iso-8859-2") + "\u0141\u00F3d\u017A\r\n", "iso-8859-2")).SetArgDisplayNames("ISO-8859-2").SetCategory(TestCategories.KnownIssue);
+            yield return new TestCaseData("Gr\u00FC\u00DFe", Octets(Head("iso-8859-1") + "Gr\u00FC\u00DFe\r\n", "iso-8859-1")).SetArgDisplayNames("ISO-8859-1");
+            yield return new TestCaseData("\u0141\u00F3d\u017A", Octets(Head("iso-8859-2") + "\u0141\u00F3d\u017A\r\n", "iso-8859-2")).SetArgDisplayNames("ISO-8859-2");
 
             yield return new TestCaseData("\u0141\u00F3d\u017A",
                                           (Byte[]) [ .. Encoding.ASCII.GetBytes("Content-Type: multipart/mixed; boundary=b\r\n\r\n--b\r\n" + Head("utf-8")),
                                                      .. Encoding.UTF8. GetBytes("Gr\u00FC\u00DFe\r\n--b\r\n"),
                                                      .. Octets(Head("iso-8859-2") + "\u0141\u00F3d\u017A\r\n--b--\r\n", "iso-8859-2") ]).
-                             SetArgDisplayNames("ISO-8859-2, beside UTF-8").SetCategory(TestCategories.KnownIssue);
+                             SetArgDisplayNames("ISO-8859-2, beside UTF-8");
 
         }
 
@@ -498,7 +491,7 @@ namespace SMTPConformance.MessageFormat.Tests
         }
 
         [TestCase(false)]
-        [TestCase(true,   Category = TestCategories.KnownIssue)]
+        [TestCase(true)]
         [Description("RFC 9580 §5.1.8: \"An implementation MAY accept or use a Key ID of all zeros, or an omitted key fingerprint, to hide the intended decryption key. In this case, the receiving implementation would try all available private keys, checking for a valid decrypted session key\" - a MAY: GnuPG writes one for who is a blind copy (--hidden-recipient), and whoever does not try has a message they cannot read")]
         [Property("Finding", "G-17")]
         public void A_message_to_an_anonymous_recipient_is_decrypted(Boolean Anonymous)

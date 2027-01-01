@@ -3,7 +3,6 @@ using System.Text.RegularExpressions;
 
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 
@@ -170,7 +169,7 @@ namespace SMTPConformance.MessageFormat.Tests
 
         #region E-44: a list whose domain is internationalized
 
-        [TestCase("<mailto:list@b%C3%BCcher.test>",   Category = TestCategories.KnownIssue)]
+        [TestCase("<mailto:list@b%C3%BCcher.test>")]
         [TestCase("<mailto:list@xn--bcher-kva.test>")]
         [Description("RFC 6068 §2, of an internationalized domain in a mailto URI: \"When the internationalized domain name is used to compose a message, the name MUST be transformed to the Internationalizing Domain Names in Applications (IDNA) encoding [RFC5891] where appropriate\" - and §6.3 has the message: \"To: user@xn--99zt52a.example.org\". An answer to the list goes to its domain in A-labels")]
         [Property("Finding", "E-44")]
@@ -180,7 +179,7 @@ namespace SMTPConformance.MessageFormat.Tests
                            Is.EqualTo(new[] { "list@xn--bcher-kva.test" }));
 
 
-        [TestCase("list@b\u00FCcher.test",      Category = TestCategories.KnownIssue)]
+        [TestCase("list@b\u00FCcher.test")]
         [TestCase("list@xn--bcher-kva.test")]
         [Description("RFC 6068 §2: \"URI producers SHOULD provide these domain names in the IDNA encoding, rather than percent-encoded, if they wish to maximize interoperability with legacy 'mailto' URI interpreters\" - a SHOULD; the List-Post every reader of the list's mail has to understand")]
         [Property("Finding", "E-44")]
@@ -269,8 +268,7 @@ namespace SMTPConformance.MessageFormat.Tests
 
             TestCaseData Case(String Name, String Header, ReplyKind Kind, String Own, params String[] To)
                 => new TestCaseData(Header, Kind, Own, To).SetName(Name).
-                                                           SetProperty("Finding", "E-45").
-                                                           SetCategory(TestCategories.KnownIssue);
+                                                           SetProperty("Finding", "E-45");
 
             yield return Case("A reply to all leaves out one's own address, its domain in the other form",
                               "From: carol@example.org\r\nTo: me@xn--bcher-kva.test, bob@example.org\r\n",

@@ -2,7 +2,6 @@ using System.Text;
 
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 
@@ -28,8 +27,8 @@ namespace SMTPConformance.MessageFormat.Tests
 
         #region E-55: a From without a mailbox
 
-        [TestCase("From: The automatic system:;",        Category = TestCategories.KnownIssue)]
-        [TestCase("From: undisclosed",                   Category = TestCategories.KnownIssue)]
+        [TestCase("From: The automatic system:;")]
+        [TestCase("From: undisclosed")]
         [TestCase("From:")]
         [TestCase("From: Mary <mary@example.net>")]
         [TestCase("From: The team: mary@example.net;")]
@@ -52,7 +51,7 @@ namespace SMTPConformance.MessageFormat.Tests
 
         private const String Inner = "Content-Type: multipart/mixed; boundary=inner\r\n\r\n--inner\r\n\r\none\r\n--inner\r\n\r\ntwo\r\n";
 
-        [Test, Category(TestCategories.KnownIssue), Property("Finding", "E-56")]
+        [Test, Property("Finding", "E-56")]
         [Description("RFC 2046 §5.1.2: \"an improperly truncated \"multipart\" entity may not have any terminating boundary marker\", and \"It is essential that such entities be handled correctly when they are themselves imbedded inside of another \"multipart\" structure. MIME implementations are therefore required to recognize outer level boundary markers at ANY level of inner nesting\" - the outer delimiter ends the last part of the inner multipart, and the part is one")]
         public void The_last_part_of_an_inner_multipart_that_is_not_closed_is_read()
         {
@@ -67,7 +66,7 @@ namespace SMTPConformance.MessageFormat.Tests
         }
 
 
-        [TestCase("--inner\r\n\r\none\r\n--inner\r\n\r\ntwo",     Category = TestCategories.KnownIssue)]
+        [TestCase("--inner\r\n\r\none\r\n--inner\r\n\r\ntwo")]
         [TestCase("--inner\r\n\r\none\r\n--inner\r\n\r\ntwo\r\n--inner--")]
         [Description("RFC 2046 §5.1.2: an improperly truncated multipart \"can turn up operationally due to mail system malfunctions\" - no requirement of its own for the outermost one; MimeMessage reads its last part")]
         [Property("Finding", "E-56")]
@@ -77,7 +76,7 @@ namespace SMTPConformance.MessageFormat.Tests
                            Is.EqualTo(new[] { "one", "two" }));
 
 
-        [TestCase("--b--\r\nThe epilogue.\r\n--b\r\n\r\nafter the end\r\n--b--\r\n",  Category = TestCategories.KnownIssue)]
+        [TestCase("--b--\r\nThe epilogue.\r\n--b\r\n\r\nafter the end\r\n--b--\r\n")]
         [TestCase("--b--\r\nThe epilogue.\r\n")]
         [TestCase("--b--")]
         [Description("RFC 2046 §5.1.1: \"The boundary delimiter line following the last body part is a distinguished delimiter that indicates that no further body parts will follow\", and of what comes after it: \"implementations must ignore anything that appears before the first boundary delimiter line or after the last one\" - MimeMessage reads one part; what EMail reads as a second and a third is shown by no other reader")]
@@ -95,7 +94,7 @@ namespace SMTPConformance.MessageFormat.Tests
         }
 
 
-        [TestCase("",                            "message/rfc822", Category = TestCategories.KnownIssue)]
+        [TestCase("",                            "message/rfc822")]
         [TestCase("Content-Type: text/plain\r\n", "text/plain")]
         [Description("RFC 2046 §5.1.5: \"in a digest, the default Content-Type value for a body part is changed from \"text/plain\" to \"message/rfc822\"\"")]
         [Property("Finding", "E-58")]
@@ -109,8 +108,8 @@ namespace SMTPConformance.MessageFormat.Tests
 
         #region E-59: a Content-Description
 
-        [TestCase("Gr\u00FC\u00DFe aus K\u00F6ln",                             Category = TestCategories.KnownIssue)]
-        [TestCase("The signature\r\nX-Injected: yes",                         Category = TestCategories.KnownIssue)]
+        [TestCase("Gr\u00FC\u00DFe aus K\u00F6ln")]
+        [TestCase("The signature\r\nX-Injected: yes")]
         [TestCase("A picture of the Space Shuttle")]
         [Description("RFC 2045 §8: \"The description is presumed to be given in the US-ASCII character set, although the mechanism specified in RFC 2047 may be used for non-US-ASCII Content-Description values\"; RFC 5322 §2.2: \"A field body MUST NOT include CR and LF except when used in \"folding\" and \"unfolding\"\" - a part is written with a description in US-ASCII in its field, or refused")]
         [Property("Finding", "E-59")]
@@ -170,7 +169,6 @@ namespace SMTPConformance.MessageFormat.Tests
 
 
         [Test]
-        [Category(TestCategories.KnownIssue)]
         [Description("RFC 5322 §3.2.2: a comment begins with \"(\" and ends with \")\" - a field of opening ones alone is no date. What a stranger writes there is refused in a time that grows with its length, not with the square of it: 600000 of them took seconds, and a server with EnableAutoMdn reads the date of every message that asks for a read receipt")]
         [Property("Finding", "E-85")]
         public void A_date_of_opening_parentheses_is_refused_in_time()
@@ -205,7 +203,6 @@ namespace SMTPConformance.MessageFormat.Tests
         ];
 
         [Test]
-        [Category(TestCategories.KnownIssue)]
         [Description("" + RFC5322_4 + ": the message of its Appendix A.6.3. The line ended the header section, and the fields behind it were the text of the message")]
         [Property("Finding", "E-86")]
         public void The_message_of_Appendix_A_6_3_is_read()

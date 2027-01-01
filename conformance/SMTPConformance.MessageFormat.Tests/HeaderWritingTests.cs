@@ -3,7 +3,6 @@ using System.Text.RegularExpressions;
 
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 
@@ -51,9 +50,9 @@ namespace SMTPConformance.MessageFormat.Tests
 
         #region E-46: text that looks like an encoded word
 
-        [TestCase("The pattern =?foo?= in a header",              Category = TestCategories.KnownIssue)]
-        [TestCase("How to write =?UTF-8?Q?=C3=A4?= in a subject", Category = TestCategories.KnownIssue)]
-        [TestCase("=?iso-8859-1?q?this is no encoded word?=",     Category = TestCategories.KnownIssue)]
+        [TestCase("The pattern =?foo?= in a header")]
+        [TestCase("How to write =?UTF-8?Q?=C3=A4?= in a subject")]
+        [TestCase("=?iso-8859-1?q?this is no encoded word?=")]
         [TestCase("What does x =? y mean?")]
         [TestCase("Is a==b?=c or not =?")]
         [TestCase("Gr\u00FC\u00DFe =?foo?=")]
@@ -72,8 +71,8 @@ namespace SMTPConformance.MessageFormat.Tests
         }
 
 
-        [TestCase("John =?foo?= Doe",             Category = TestCategories.KnownIssue)]
-        [TestCase("=?UTF-8?Q?J=C3=B6rg?=",        Category = TestCategories.KnownIssue)]
+        [TestCase("John =?foo?= Doe")]
+        [TestCase("=?UTF-8?Q?J=C3=B6rg?=")]
         [TestCase("John =? Doe")]
         [TestCase("J\u00F6rg")]
         [Description("RFC 2047 §7: \"any 'word' within a 'phrase' that begins with \"=?\" and ends with \"?=\" must be a valid 'encoded-word'\" - the display name of a mailbox")]
@@ -97,17 +96,16 @@ namespace SMTPConformance.MessageFormat.Tests
         public static IEnumerable<TestCaseData> SubjectsWithSpaces()
         {
 
-            static TestCaseData Case(String Subject, String What, Boolean Open)
+            static TestCaseData Case(String Subject, String What)
             {
-                var testCase = new TestCaseData(Subject).SetName($"No line of a folded Subject is white space alone: {What}").SetProperty("Finding", "E-47");
-                return Open ? testCase.SetCategory(TestCategories.KnownIssue) : testCase;
+                return new TestCaseData(Subject).SetName($"No line of a folded Subject is white space alone: {What}").SetProperty("Finding", "E-47");
             }
 
-            yield return Case(new String('x', 69) + " ",                          "a space after a line of 78 characters",                     true);
-            yield return Case(new String('x', 69) + "  " + new String('y', 77),   "two spaces between two words of a line each",               true);
-            yield return Case(new String('x', 60) + new String(' ', 90) + "y",    "ninety spaces",                                             true);
-            yield return Case("Two  spaces and  two more",                        "two spaces in a short line",                                false);
-            yield return Case(new String('x', 69) + " " + new String('y', 77),    "one space between two words of a line each",                false);
+            yield return Case(new String('x', 69) + " ",                          "a space after a line of 78 characters");
+            yield return Case(new String('x', 69) + "  " + new String('y', 77),   "two spaces between two words of a line each");
+            yield return Case(new String('x', 60) + new String(' ', 90) + "y",    "ninety spaces");
+            yield return Case("Two  spaces and  two more",                        "two spaces in a short line");
+            yield return Case(new String('x', 69) + " " + new String('y', 77),    "one space between two words of a line each");
 
         }
 
@@ -132,10 +130,10 @@ namespace SMTPConformance.MessageFormat.Tests
         // RFC 5322 §3.4.1, §3.2.3, §3.2.4, of printable US-ASCII.
         private static readonly Regex AddrSpec = new (@"\A(?:[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*|""(?:[\x20\x21\x23-\x5B\x5D-\x7E]|\\[\x20-\x7E])*"")@[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*\z");
 
-        [TestCase("john..doe@example.org",   Category = TestCategories.KnownIssue)]
-        [TestCase(".john@example.org",       Category = TestCategories.KnownIssue)]
-        [TestCase("john.@example.org",       Category = TestCategories.KnownIssue)]
-        [TestCase("john@example..org",       Category = TestCategories.KnownIssue)]
+        [TestCase("john..doe@example.org")]
+        [TestCase(".john@example.org")]
+        [TestCase("john.@example.org")]
+        [TestCase("john@example..org")]
         [TestCase("john.doe@example.org")]
         [TestCase("o'hara+list!x@example.org")]
         [Description("RFC 5322 §3.4.1: addr-spec = local-part \"@\" domain, local-part = dot-atom / quoted-string / obs-local-part, domain = dot-atom / ...; §3.2.3: dot-atom-text = 1*atext *(\".\" 1*atext) - \"john..doe\" is no dot-atom, and no obs-local-part = word *(\".\" word) either. What the builder writes into To is an addr-spec, in quotes where it needs them - or it refuses the address, as it refuses others")]

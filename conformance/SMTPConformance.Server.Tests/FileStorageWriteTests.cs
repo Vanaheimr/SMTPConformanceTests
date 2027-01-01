@@ -5,7 +5,6 @@ using NUnit.Framework;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP.Server;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 
 namespace SMTPConformance.Server.Tests
@@ -46,7 +45,6 @@ namespace SMTPConformance.Server.Tests
 
 
         [Test]
-        [Category(TestCategories.KnownIssue)]
         [Description(RFC5321_6_1 + " - a message whose storing was broken off, as by a server that is stopped, leaves no file in the mailbox: an empty or a cut one would be a second message beside the one the client sends again")]
         [Property("Finding", "S-99")]
         public async Task A_message_that_was_not_stored_leaves_no_message_behind()
@@ -66,7 +64,6 @@ namespace SMTPConformance.Server.Tests
         }
 
         [Test]
-        [Category(TestCategories.KnownIssue)]
         [Description(RFC5321_6_1 + " - whoever looks into the mailbox while a message is being stored, and whatever is left of it when the host crashes then, finds the message whole or not at all")]
         [Property("Finding", "S-99")]
         public async Task A_message_is_in_the_mailbox_as_a_whole_or_not_at_all()
@@ -136,8 +133,8 @@ namespace SMTPConformance.Server.Tests
         private static String HeaderOf(String File)
             => System.IO.File.ReadAllText(File).Split("\r\n\r\n")[0].Replace("\r\n ", " ");
 
-        [TestCase("bcc@example.org",                         Category = TestCategories.KnownIssue, TestName = "A stored message names a blind recipient to nobody else: one")]
-        [TestCase("bcc@example.org hidden@example.org",   Category = TestCategories.KnownIssue, TestName = "A stored message names a blind recipient to nobody else: two")]
+        [TestCase("bcc@example.org", TestName = "A stored message names a blind recipient to nobody else: one")]
+        [TestCase("bcc@example.org hidden@example.org", TestName = "A stored message names a blind recipient to nobody else: two")]
         [Description("RFC 5321 §7.2: \"Especially when more than one RCPT command is present, and in order to avoid defeating some of the purpose of these mechanisms, SMTP clients and servers SHOULD NOT copy the full set of RCPT command arguments into the header section, either as part of trace header fields or as informational or private-extension header fields\" - a SHOULD NOT. Whoever the message is for reads its header: a file that names a blind recipient names no other one")]
         [Property("Finding", "S-100")]
         public async Task A_stored_message_names_a_blind_recipient_to_nobody_else(String Blind)

@@ -2,7 +2,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 
 namespace SMTPConformance.Server.Tests
@@ -19,13 +18,13 @@ namespace SMTPConformance.Server.Tests
         #region A-15: the AAR is no tag-list
 
         [TestCase("dkim=pass header.d=origin.example; dkim=pass header.d=esp.example; spf=pass smtp.mailfrom=origin.example",
-                  Category = TestCategories.KnownIssue, TestName = "An ARC set whose AAR has the results of two DKIM signatures passes")]
+                  TestName = "An ARC set whose AAR has the results of two DKIM signatures passes")]
         [TestCase("dkim=pass (good signature) header.i=@origin.example; dkim=fail (bad signature) header.i=@esp.example",
-                  Category = TestCategories.KnownIssue, TestName = "An ARC set whose AAR has one DKIM signature that passed and one that failed passes")]
+                  TestName = "An ARC set whose AAR has one DKIM signature that passed and one that failed passes")]
         [TestCase("spf=pass smtp.mailfrom=origin.example; spf=none smtp.helo=mail.origin.example; dmarc=pass header.from=origin.example",
-                  Category = TestCategories.KnownIssue, TestName = "An ARC set whose AAR has the SPF results of two identities passes")]
+                  TestName = "An ARC set whose AAR has the SPF results of two identities passes")]
         [TestCase("spf=pass (a comment; i=2) smtp.mailfrom=origin.example",
-                  Category = TestCategories.KnownIssue, TestName = "An ARC set whose AAR has a semicolon and i=2 in a comment passes")]
+                  TestName = "An ARC set whose AAR has a semicolon and i=2 in a comment passes")]
         [TestCase("dkim=pass header.d=origin.example; spf=pass smtp.mailfrom=origin.example; dmarc=pass header.from=origin.example",
                                                         TestName = "An ARC set whose AAR has one result of each method passes (a guard for A-15)")]
         [TestCase("none",                               TestName = "An ARC set whose AAR has no result passes (a guard for A-15)")]
@@ -38,7 +37,6 @@ namespace SMTPConformance.Server.Tests
         }
 
         [Test(Description = "RFC 8617 §4.1.1, §5.2: the chain of two hops that each report two DKIM signatures passes")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "A-15")]
         public async Task Two_ARC_sets_whose_AARs_have_two_DKIM_results_each_pass()
         {
@@ -60,8 +58,8 @@ namespace SMTPConformance.Server.Tests
 
         #region A-16: comments around the instance
 
-        [TestCase("1 (the first hop)", Category = TestCategories.KnownIssue, TestName = "An ARC set with a comment after its instance passes")]
-        [TestCase("(hop) 1",           Category = TestCategories.KnownIssue, TestName = "An ARC set with a comment before the number of its instance passes")]
+        [TestCase("1 (the first hop)", TestName = "An ARC set with a comment after its instance passes")]
+        [TestCase("(hop) 1", TestName = "An ARC set with a comment before the number of its instance passes")]
         [TestCase("1\r\n\t",                                                 TestName = "An ARC set folded after its instance passes (a guard for A-16)")]
         [Description("RFC 8617 §3.9: instance = [CFWS] %s\"i\" [CFWS] \"=\" [CFWS] position; §4.1.1 to §4.1.3: arc-info = instance [CFWS] \";\" authres-payload, arc-ams-info = instance [CFWS] \";\" tag-list, arc-as-info = instance [CFWS] \";\" tag-list - CFWS is comments and folding white space (RFC 5322 §3.2.2)")]
         [Property("Finding", "A-16")]
@@ -84,7 +82,6 @@ namespace SMTPConformance.Server.Tests
         #region A-17: the names of tags are case-sensitive
 
         [Test(Description = "RFC 6376 §3.2, whose tag-lists the AMS and the AS have (RFC 8617 §4.1.2, §4.1.3): \"Tags MUST be interpreted in a case-sensitive manner\", and \"Unrecognized tags MUST be ignored\" - B=, D= and H= are tags nobody knows, beside b=, d= and h=")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "A-17")]
         public async Task Unknown_tags_that_differ_from_known_ones_in_case_are_ignored()
         {
@@ -96,7 +93,6 @@ namespace SMTPConformance.Server.Tests
         }
 
         [Test(Description = "RFC 6376 §3.2: \"Tags MUST be interpreted in a case-sensitive manner\"; RFC 8617 §3.9: seal-cv-tag = %s\"cv\" ..., the %s of RFC 7405 a case-sensitive string - an AS with CV= and no cv= has no chain validation status, and §5.2 step 3 has the chain fail")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "A-17")]
         public async Task An_ARC_Seal_with_CV_in_capitals_has_no_cv()
         {
@@ -105,7 +101,6 @@ namespace SMTPConformance.Server.Tests
         }
 
         [Test(Description = "RFC 8617 §3.9: instance = [CFWS] %s\"i\" ... - I= is no instance, and the header fields of the set belong to none")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "A-17")]
         public async Task An_instance_tag_in_capitals_is_no_instance()
         {
@@ -147,7 +142,6 @@ namespace SMTPConformance.Server.Tests
         #region A-18: the domain and the selector in A-labels
 
         [Test(Description = "RFC 6376 §3.5, whose d= and s= the AMS and the AS have (RFC 8617 §4.1.2, §4.1.3): \"Internationalized domain names MUST be encoded as A-labels\", \"Internationalized selector names MUST be encoded as A-labels\" - a sealer configured in U-labels writes A-labels")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "A-18")]
         public void A_sealer_configured_in_U_labels_names_its_key_in_A_labels()
         {
@@ -187,8 +181,8 @@ namespace SMTPConformance.Server.Tests
 
         #region A-19: a key too short
 
-        [TestCase( 512, Category = TestCategories.KnownIssue, TestName = "A sealer takes no key of 512 bits")]
-        [TestCase( 768, Category = TestCategories.KnownIssue, TestName = "A sealer takes no key of 768 bits")]
+        [TestCase( 512, TestName = "A sealer takes no key of 512 bits")]
+        [TestCase( 768, TestName = "A sealer takes no key of 768 bits")]
         [Description("RFC 8301 §3.2, which updates the signatures of RFC 6376 that ARC makes (RFC 8617 §4.1.2, §4.1.3): \"Signers MUST use RSA keys of at least 1024 bits for all keys\" - Hermod's DKIM signer refuses such a key, and every verifier the seals made with it")]
         [Property("Finding", "A-19")]
         public void A_sealer_takes_no_short_key(Int32 Bits)
@@ -219,7 +213,6 @@ namespace SMTPConformance.Server.Tests
         #region A-20, A-21: what the AMS signs
 
         [Test(Description = "RFC 8617 §4.1.2: \"Authentication-Results header fields MUST NOT be included in AMS signatures as they are likely to be deleted by downstream ADMDs\" - not even when the configuration names them")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "A-20")]
         public void The_AMS_signs_no_Authentication_Results()
         {
@@ -236,7 +229,6 @@ namespace SMTPConformance.Server.Tests
         [TestCase(1, TestName = "The AMS signs the DKIM signature of the message")]
         [TestCase(2, TestName = "The AMS signs both DKIM signatures of the message")]
         [Description("RFC 8617 §4.1.2: \"To preserve the ability to verify the integrity of a message, the signature of the AMS header field SHOULD include any DKIM-Signature header fields already present in the message\" - a SHOULD; of two fields of a name, h= names it twice (RFC 6376 §5.4.2)")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "A-21")]
         public void The_AMS_signs_the_DKIM_signatures_of_the_message(Int32 Signatures)
         {

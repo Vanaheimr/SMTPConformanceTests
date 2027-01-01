@@ -4,7 +4,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 
-using SMTPConformance.Core;
 
 namespace SMTPConformance.MessageFormat.Tests
 {
@@ -25,11 +24,11 @@ namespace SMTPConformance.MessageFormat.Tests
         [TestCase("; charset=iso-8859-2 (Polish)")]
         [TestCase(" (text) ; charset=iso-8859-2")]
         [TestCase("; charset= (Polish) iso-8859-2")]
-        [TestCase("; (Polish) charset=iso-8859-2",                Category = TestCategories.KnownIssue)]
-        [TestCase("; charset (Polish) =iso-8859-2",               Category = TestCategories.KnownIssue)]
-        [TestCase("; (x=y) charset=iso-8859-2",                    Category = TestCategories.KnownIssue)]
-        [TestCase(" (a 21\" screen); charset=iso-8859-2",          Category = TestCategories.KnownIssue)]
-        [TestCase("; charset= (:-\\) Polish) iso-8859-2",          Category = TestCategories.KnownIssue)]
+        [TestCase("; (Polish) charset=iso-8859-2")]
+        [TestCase("; charset (Polish) =iso-8859-2")]
+        [TestCase("; (x=y) charset=iso-8859-2")]
+        [TestCase(" (a 21\" screen); charset=iso-8859-2")]
+        [TestCase("; charset= (:-\\) Polish) iso-8859-2")]
         [Description(RFC2045 + " - the charset is the one the field names")]
         [Property("Finding", "E-73")]
         public void A_comment_does_not_take_the_charset(String Parameters)
@@ -45,8 +44,8 @@ namespace SMTPConformance.MessageFormat.Tests
 
 
         [TestCase("; boundary=b (the boundary)")]
-        [TestCase("; (made by a mailer) boundary=b",               Category = TestCategories.KnownIssue)]
-        [TestCase("; boundary (the boundary) = \"b\"",             Category = TestCategories.KnownIssue)]
+        [TestCase("; (made by a mailer) boundary=b")]
+        [TestCase("; boundary (the boundary) = \"b\"")]
         [Description(RFC2045 + " - a multipart is read in its parts, by MimeMessage and by EMail")]
         [Property("Finding", "E-73")]
         public void A_comment_does_not_take_the_boundary(String Parameters)
@@ -68,8 +67,8 @@ namespace SMTPConformance.MessageFormat.Tests
         [TestCase("attachment; filename=report.pdf (the report)")]
         [TestCase("(a file) attachment; filename=report.pdf")]
         [TestCase("attachment; filename=\"report.pdf\"; (octets) size=4")]
-        [TestCase("attachment; (the report) filename=report.pdf",        Category = TestCategories.KnownIssue)]
-        [TestCase("attachment; filename (the report) = \"report.pdf\"",  Category = TestCategories.KnownIssue)]
+        [TestCase("attachment; (the report) filename=report.pdf")]
+        [TestCase("attachment; filename (the report) = \"report.pdf\"")]
         [Description("RFC 2183 §2: Content-Disposition is a structured field, and RFC 822 comments may stand between its tokens (RFC 5322 §2.2.2, §3.2.2) - the file name is the one the field names")]
         [Property("Finding", "E-73")]
         public void A_comment_does_not_take_the_file_name(String Disposition)

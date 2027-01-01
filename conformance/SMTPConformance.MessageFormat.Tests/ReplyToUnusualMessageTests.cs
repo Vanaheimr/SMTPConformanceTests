@@ -2,7 +2,6 @@ using System.Text;
 
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 
@@ -39,11 +38,11 @@ namespace SMTPConformance.MessageFormat.Tests
 
         #region E-51: an answer to a message whose Message-ID is no msg-id
 
-        [TestCase("Message-ID: <20261230.12345>\r\n",                                  Category = TestCategories.KnownIssue)]
-        [TestCase("Message-ID: 20261230.12345\r\n",                                    Category = TestCategories.KnownIssue)]
-        [TestCase("Message-ID: <a b@example.net>\r\n",                                 Category = TestCategories.KnownIssue)]
-        [TestCase("Message-ID: <J\u00F6rg@example.net>\r\n",                           Category = TestCategories.KnownIssue)]
-        [TestCase("References: <1@example.net> <12345>\r\nMessage-ID: <2@example.net>\r\n", Category = TestCategories.KnownIssue)]
+        [TestCase("Message-ID: <20261230.12345>\r\n")]
+        [TestCase("Message-ID: 20261230.12345\r\n")]
+        [TestCase("Message-ID: <a b@example.net>\r\n")]
+        [TestCase("Message-ID: <J\u00F6rg@example.net>\r\n")]
+        [TestCase("References: <1@example.net> <12345>\r\nMessage-ID: <2@example.net>\r\n")]
         [TestCase("References: <1@example.net>\r\nMessage-ID: <2@example.net>\r\n")]
         [TestCase("")]
         [Description("RFC 5322 §3.6.4: \"The \"In-Reply-To:\" field will contain the contents of the \"Message-ID:\" field of the message to which this one is a reply\", \"The \"References:\" field will contain the contents of the parent's \"References:\" field (if any) followed by the contents of the parent's \"Message-ID:\" field (if any)\" - and a Message-ID that is no msg-id is no reason not to answer: the message ids that are some are in the answer, what is in the others is no matter of this test")]
@@ -79,9 +78,9 @@ namespace SMTPConformance.MessageFormat.Tests
                                                                  DateTimeOffset.UnixEpoch).ToBytes());
 
 
-        [TestCase("Message-ID: <20261230.12345>\r\n",         Category = TestCategories.KnownIssue)]
-        [TestCase("Message-ID: <a b@example.net>\r\n",        Category = TestCategories.KnownIssue)]
-        [TestCase("Message-ID: <J\u00F6rg@example.net>\r\n",  Category = TestCategories.KnownIssue)]
+        [TestCase("Message-ID: <20261230.12345>\r\n")]
+        [TestCase("Message-ID: <a b@example.net>\r\n")]
+        [TestCase("Message-ID: <J\u00F6rg@example.net>\r\n")]
         [TestCase("Message-ID: <1@example.net>\r\n")]
         [TestCase("")]
         [Description("RFC 8098 §3.2.5: the Original-Message-ID field \"MUST be present if and only if the original message contained a Message-ID header field\" - \"Original-Message-ID\" \":\" msg-id. One that is no msg-id is no reason to make no receipt at all, which the reader agreed to")]
@@ -103,7 +102,7 @@ namespace SMTPConformance.MessageFormat.Tests
 
         private const String Notification = "Content-Type: multipart/report; report-type=disposition-notification; boundary=b\r\n";
 
-        [TestCase(Notification,                                                       false, Category = TestCategories.KnownIssue)]
+        [TestCase(Notification,                                                       false)]
         [TestCase("Content-Type: multipart/report; report-type=delivery-status; boundary=b\r\n", true)]
         [TestCase("",                                                                 true)]
         [Description("RFC 8098 §2.1: \"An MDN MUST NOT itself have a Disposition-Notification-To header field. An MDN MUST NOT be generated in response to an MDN.\" - one that asks for an MDN nonetheless asks for none; EMail.CreateReadReceipt makes none for it")]
@@ -114,8 +113,8 @@ namespace SMTPConformance.MessageFormat.Tests
                            Is.EqualTo(Asks ? "mary@example.net" : null));
 
 
-        [TestCase("signed-receipt=required,pkcs7-signature\r\n",                      false, Category = TestCategories.KnownIssue)]
-        [TestCase("a=optional,x; signed-receipt = REQUIRED , pkcs7-signature\r\n",     false, Category = TestCategories.KnownIssue)]
+        [TestCase("signed-receipt=required,pkcs7-signature\r\n",                      false)]
+        [TestCase("a=optional,x; signed-receipt = REQUIRED , pkcs7-signature\r\n",     false)]
         [TestCase("signed-receipt=optional,pkcs7-signature\r\n",                      true)]
         [TestCase("a=optional,required\r\n",                                          true)]
         [Description("RFC 8098 §2.2: \"An importance of \"required\" indicates that interpretation of the disposition-notification-parameter is necessary for proper generation of an MDN in response to this request. An importance of \"optional\" indicates that an MUA that does not understand the meaning of this disposition-notification-parameter MAY generate an MDN in response anyway\" - for one that is required there is no such MAY, and Hermod understands none")]
@@ -140,8 +139,8 @@ namespace SMTPConformance.MessageFormat.Tests
 
         #region E-52: a zone .NET has no offset for
 
-        [TestCase("Thu, 31 Dec 2026 10:00:00 +1500",  "2026-12-30T19:00:00", Category = TestCategories.KnownIssue)]
-        [TestCase("Thu, 31 Dec 2026 10:00:00 -2330",  "2027-01-01T09:30:00", Category = TestCategories.KnownIssue)]
+        [TestCase("Thu, 31 Dec 2026 10:00:00 +1500",  "2026-12-30T19:00:00")]
+        [TestCase("Thu, 31 Dec 2026 10:00:00 -2330",  "2027-01-01T09:30:00")]
         [TestCase("Thu, 31 Dec 2026 10:00:00 +1400",  "2026-12-30T20:00:00")]
         [TestCase("Thu, 31 Dec 2026 10:00:00 -1200",  "2026-12-31T22:00:00")]
         [Description("RFC 5322 §3.3: zone = (FWS ( \"+\" / \"-\" ) 4DIGIT) / obs-zone, \"+hhmm means +(hh * 60 + mm) minutes\", and of its digits only \"the last two digits of the zone MUST be within the range 00 through 59\" - a zone of more than 14 hours is a valid one, and the date it stands in is one")]
@@ -167,8 +166,7 @@ namespace SMTPConformance.MessageFormat.Tests
 
             static TestCaseData Case(Byte[] Message, Boolean Nested, String Expected, String What)
             {
-                var testCase = new TestCaseData(Message, Nested, Expected).SetName($"A multipart is labelled as what is in it: {What}").SetProperty("Finding", "E-53");
-                return Expected == "7bit" ? testCase : testCase.SetCategory(TestCategories.KnownIssue);
+                return new TestCaseData(Message, Nested, Expected).SetName($"A multipart is labelled as what is in it: {What}").SetProperty("Finding", "E-53");
             }
 
             yield return Case(EightBit, false, "8bit",   "a message with 8-bit text");
@@ -196,7 +194,7 @@ namespace SMTPConformance.MessageFormat.Tests
         }
 
 
-        [TestCase(true,  Category = TestCategories.KnownIssue)]
+        [TestCase(true)]
         [TestCase(false)]
         [Description("RFC 6532 §3.7: a message is a \"message/global message\" if \"it contains 8-bit UTF-8 header values as specified in this document\", or in the header fields of body parts - a header in ISO-8859-1, which is wrong in every message, is no UTF-8: the message is attached as message/rfc822")]
         [Property("Finding", "E-54")]

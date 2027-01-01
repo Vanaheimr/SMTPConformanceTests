@@ -2,7 +2,6 @@ using System.Text;
 
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 
@@ -37,21 +36,20 @@ namespace SMTPConformance.MessageFormat.Tests
         public static IEnumerable<TestCaseData> MessagesWithTexts()
         {
 
-            static TestCaseData Case(String Message, String[] Texts, String What, Boolean Open)
+            static TestCaseData Case(String Message, String[] Texts, String What)
             {
-                var testCase = new TestCaseData(Message, Texts).SetName($"Every text of a multipart/mixed is shown or listed: {What}").SetProperty("Finding", "E-60");
-                return Open ? testCase.SetCategory(TestCategories.KnownIssue) : testCase;
+                return new TestCaseData(Message, Texts).SetName($"Every text of a multipart/mixed is shown or listed: {What}").SetProperty("Finding", "E-60");
             }
 
             String[] messageAndFooter = [ "The message.", "The footer of the list." ];
 
-            yield return Case(Multipart("mixed", "m", First, Footer),                                                    messageAndFooter,     "the footer of a mailing list",                     true);
-            yield return Case(Multipart("mixed", "m", First, Picture, Footer),                                           messageAndFooter,     "a text after a picture",                           true);
-            yield return Case(Multipart("mixed", "m", Multipart("alternative", "a", First, Html), Footer),               messageAndFooter,     "the footer after a text in two versions",          true);
-            yield return Case(Multipart("mixed", "m", Html, Html.Replace("message", "footer")),                          [ "The message.", "The footer." ], "two in HTML",                         true);
-            yield return Case(Multipart("x-unknown", "m", First, Footer),                                                messageAndFooter,     "two texts of a multipart of an unknown subtype",   true);
-            yield return Case(Multipart("mixed", "m", First, Footer.Replace("text/plain", "text/plain; name=footer.txt")), messageAndFooter,   "the second with a file name",                      false);
-            yield return Case(Multipart("mixed", "m", First, Picture),                                                   [ "The message." ],   "one text",                                         false);
+            yield return Case(Multipart("mixed", "m", First, Footer),                                                    messageAndFooter,     "the footer of a mailing list");
+            yield return Case(Multipart("mixed", "m", First, Picture, Footer),                                           messageAndFooter,     "a text after a picture");
+            yield return Case(Multipart("mixed", "m", Multipart("alternative", "a", First, Html), Footer),               messageAndFooter,     "the footer after a text in two versions");
+            yield return Case(Multipart("mixed", "m", Html, Html.Replace("message", "footer")),                          [ "The message.", "The footer." ], "two in HTML");
+            yield return Case(Multipart("x-unknown", "m", First, Footer),                                                messageAndFooter,     "two texts of a multipart of an unknown subtype");
+            yield return Case(Multipart("mixed", "m", First, Footer.Replace("text/plain", "text/plain; name=footer.txt")), messageAndFooter,   "the second with a file name");
+            yield return Case(Multipart("mixed", "m", First, Picture),                                                   [ "The message." ],   "one text");
 
         }
 
@@ -83,11 +81,11 @@ namespace SMTPConformance.MessageFormat.Tests
 
         #region E-61: the file name of an attachment
 
-        [TestCase("Content-Disposition: attachment; filename=\"../../etc/passwd\"",              "passwd",       Category = TestCategories.KnownIssue)]
-        [TestCase("Content-Disposition: attachment; filename=\"/etc/passwd\"",                   "passwd",       Category = TestCategories.KnownIssue)]
-        [TestCase("Content-Disposition: attachment; filename=\"C:\\\\temp\\\\a.exe\"",           "a.exe",        Category = TestCategories.KnownIssue)]
-        [TestCase("Content-Disposition: attachment; filename*=utf-8''..%2Fa.txt",                "a.txt",        Category = TestCategories.KnownIssue)]
-        [TestCase("Content-Type: application/octet-stream; name=\"../a.txt\"",                   "a.txt",        Category = TestCategories.KnownIssue)]
+        [TestCase("Content-Disposition: attachment; filename=\"../../etc/passwd\"",              "passwd")]
+        [TestCase("Content-Disposition: attachment; filename=\"/etc/passwd\"",                   "passwd")]
+        [TestCase("Content-Disposition: attachment; filename=\"C:\\\\temp\\\\a.exe\"",           "a.exe")]
+        [TestCase("Content-Disposition: attachment; filename*=utf-8''..%2Fa.txt",                "a.txt")]
+        [TestCase("Content-Type: application/octet-stream; name=\"../a.txt\"",                   "a.txt")]
         [TestCase("Content-Disposition: attachment; filename=\"Report 2026.pdf\"",               "Report 2026.pdf")]
         [TestCase("Content-Disposition: attachment; filename=\".login\"",                        ".login")]
         [TestCase("Content-Disposition: attachment",                                             null)]

@@ -10,7 +10,6 @@ using org.GraphDefined.Vanaheimr.BouncyCastle;
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 using org.GraphDefined.Vanaheimr.Hermod;
 
-using SMTPConformance.Core;
 
 namespace SMTPConformance.MessageFormat.Tests
 {
@@ -113,21 +112,18 @@ namespace SMTPConformance.MessageFormat.Tests
 
         }
 
-        public static IEnumerable<TestCaseData> Footers(Boolean Open)
+        public static IEnumerable<TestCaseData> Footers()
         {
 
             yield return new TestCaseData(null).SetArgDisplayNames("the right one");
             yield return new TestCaseData("").  SetArgDisplayNames("none");
 
             foreach (var (footer, name) in new[] { ("=AAAA", "another sum"), ("=AA", "too short"), ("=A!?A", "no base64") })
-            {
-                var wrong = new TestCaseData(footer).SetArgDisplayNames(name);
-                yield return Open ? wrong.SetCategory(TestCategories.KnownIssue) : wrong;
-            }
+                yield return new TestCaseData(footer).SetArgDisplayNames(name);
 
         }
 
-        [TestCaseSource(nameof(Footers), new Object[] { true })]
+        [TestCaseSource(nameof(Footers))]
         [Description(RFC9580_6_1 + " - of a detached signature")]
         [Property("Finding", "G-18")]
         public void A_signature_is_verified_whatever_the_checksum_of_its_armor_is(String? Footer)
@@ -140,7 +136,7 @@ namespace SMTPConformance.MessageFormat.Tests
 
         }
 
-        [TestCaseSource(nameof(Footers), new Object[] { false })]
+        [TestCaseSource(nameof(Footers))]
         [Description(RFC9580_6_1 + " - of an encrypted message, whose integrity its MDC protects (a guard: the footer is behind what is read of it)")]
         [Property("Finding", "G-18")]
         public void A_message_is_decrypted_whatever_the_checksum_of_its_armor_is(String? Footer)
@@ -156,7 +152,7 @@ namespace SMTPConformance.MessageFormat.Tests
 
         }
 
-        [TestCaseSource(nameof(Footers), new Object[] { true })]
+        [TestCaseSource(nameof(Footers))]
         [Description(RFC9580_6_1 + " - of a public key")]
         [Property("Finding", "G-18")]
         public void A_key_is_read_whatever_the_checksum_of_its_armor_is(String? Footer)
@@ -190,9 +186,9 @@ namespace SMTPConformance.MessageFormat.Tests
                    _           => []
                };
 
-        [TestCase("padding",   true,   true,   Category = TestCategories.KnownIssue)]
-        [TestCase("unknown",   true,   true,   Category = TestCategories.KnownIssue)]
-        [TestCase("critical",  false,  false,  Category = TestCategories.KnownIssue)]
+        [TestCase("padding",   true,   true)]
+        [TestCase("unknown",   true,   true)]
+        [TestCase("critical",  false,  false)]
         [TestCase("padding",   false,  true)]
         [TestCase("",          true,   true)]
         [TestCase("critical",  true,   false)]
@@ -209,11 +205,11 @@ namespace SMTPConformance.MessageFormat.Tests
 
         }
 
-        [TestCase("padding",  "before",     Category = TestCategories.KnownIssue)]
-        [TestCase("padding",  "between",    Category = TestCategories.KnownIssue)]
-        [TestCase("padding",  "signature",  Category = TestCategories.KnownIssue)]
-        [TestCase("unknown",  "before",     Category = TestCategories.KnownIssue)]
-        [TestCase("unknown",  "signature",  Category = TestCategories.KnownIssue)]
+        [TestCase("padding",  "before")]
+        [TestCase("padding",  "between")]
+        [TestCase("padding",  "signature")]
+        [TestCase("unknown",  "before")]
+        [TestCase("unknown",  "signature")]
         [TestCase("padding",  "behind")]
         [Description(RFC9580_4_3 + "; \"An implementation MUST be able to process Padding packets anywhere else in an OpenPGP stream\" - in the packets inside the encryption, which are decrypted and verified as they are without it")]
         [Property("Finding", "G-19")]
@@ -264,8 +260,8 @@ namespace SMTPConformance.MessageFormat.Tests
                };
 
         [TestCase("version 9",       true)]
-        [TestCase("area too long",   true,   Category = TestCategories.KnownIssue)]
-        [TestCase("cut off",         true,   Category = TestCategories.KnownIssue)]
+        [TestCase("area too long",   true)]
+        [TestCase("cut off",         true)]
         [TestCase("version 9",       false)]
         [Description(RFC9580_5_2_5 + " - before or behind the signature that holds")]
         [Property("Finding", "G-20")]
@@ -290,7 +286,7 @@ namespace SMTPConformance.MessageFormat.Tests
             => Assert.That(Parse(SignedMessage(ForeignSignedPart, SignaturePart(Armor(UnknownSignature(Kind))))).VerifyPgpSignature(alicePub).IsValid,
                            Is.False);
 
-        [TestCase("area too long",  Category = TestCategories.KnownIssue)]
+        [TestCase("area too long")]
         [TestCase("version 9")]
         [TestCase("")]
         [Description(RFC9580_5_2_5 + " - inside the encryption: the message is read, and the signature that holds is found")]
@@ -323,9 +319,9 @@ namespace SMTPConformance.MessageFormat.Tests
                    _                   => []
                };
 
-        [TestCase("PKESK, version 6",   Category = TestCategories.KnownIssue)]
+        [TestCase("PKESK, version 6")]
         [TestCase("PKESK, version 9")]
-        [TestCase("SKESK, version 9",   Category = TestCategories.KnownIssue)]
+        [TestCase("SKESK, version 9")]
         [TestCase("")]
         [Description("RFC 9580 §10.3.2.1: \"An implementation processing an Encrypted Message MUST discard any preceding ESK packet with a version that does not align with the version of the payload\" - a message for several recipients is read by the one whose session key is in a packet that is known")]
         [Property("Finding", "G-21")]
@@ -356,10 +352,10 @@ namespace SMTPConformance.MessageFormat.Tests
                    _                    => []
                };
 
-        [TestCase("padding",            Category = TestCategories.KnownIssue)]
-        [TestCase("unknown packet",     Category = TestCategories.KnownIssue)]
-        [TestCase("broken signature",   Category = TestCategories.KnownIssue)]
-        [TestCase("unknown signature",  Category = TestCategories.KnownIssue)]
+        [TestCase("padding")]
+        [TestCase("unknown packet")]
+        [TestCase("broken signature")]
+        [TestCase("unknown signature")]
         [TestCase("")]
         [Description("RFC 9580 §4.3, §5.14: an unknown non-critical packet and a Padding packet \"MUST be ignored\"; §5.2.5: an implementation \"MUST NOT halt processing on the packet stream or reject other signatures in the same packet stream just because an unknown or invalid signature exists\" - a key with one of them behind it is read, and so is the key after it")]
         [Property("Finding", "G-22")]

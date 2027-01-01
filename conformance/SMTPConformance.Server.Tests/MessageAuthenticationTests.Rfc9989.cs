@@ -1,6 +1,5 @@
 using NUnit.Framework;
 
-using SMTPConformance.Core;
 
 namespace SMTPConformance.Server.Tests
 {
@@ -15,7 +14,6 @@ namespace SMTPConformance.Server.Tests
         #region V-50: p=reject alone refuses no message
 
         [Test(Description = "RFC 9989 §7.4: \"Mail Receivers MUST NOT reject incoming messages solely on the basis of a \"p=reject\" policy by the sending domain\", and \"In the absence of other knowledge and analysis, Mail Receivers MUST treat such failing mail as if the policy were \"p=quarantine\" rather than \"p=reject\"\" - a server with nothing else against the message takes it and marks it")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "V-50")]
         public async Task A_message_is_not_refused_for_p_reject_alone()
         {
@@ -69,7 +67,6 @@ namespace SMTPConformance.Server.Tests
         [TestCase("v=DMARC1; p=none",                "none",        TestName = "Authentication-Results names the evaluated policy: p=none")]
         [TestCase("v=DMARC1; p=quarantine",          "quarantine",  TestName = "Authentication-Results names the evaluated policy: p=quarantine")]
         [TestCase("v=DMARC1; p=quarantine; t=y",     "none",        TestName = "Authentication-Results names the evaluated policy: p=quarantine, in test mode")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "V-51")]
         [Description("RFC 9989 §9.1 registers for the method dmarc the property policy.dmarc, \"The evaluated DMARC policy applied / to be applied after policy options have been processed. Must be \"none\", \"quarantine\", or \"reject\"\". No requirement to write it: without it, what reads the field finds the policy only in a comment, \"(p=quarantine)\"")]
         public async Task Authentication_Results_names_the_evaluated_policy(String Record, String Policy)

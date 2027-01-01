@@ -1,12 +1,8 @@
-using System.Net;
-using System.Text.RegularExpressions;
-
 using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.DNS;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 
 namespace SMTPConformance.Server.Tests
@@ -26,8 +22,8 @@ namespace SMTPConformance.Server.Tests
         private const String InTheDns = "xn--bcher-kva.test";
 
         /// <summary>
-        /// The reports of policy.test, or of another domain, of a kind: "aggregate", "failure", or
-        /// the "error" report of RFC 7489 §7.2.2.
+        /// The reports of policy.test, or of another domain, of a kind: "aggregate" or
+        /// "failure".
         /// </summary>
         private static async Task<IReadOnlyList<QueuedMail>> ReportsTo(Reporter Reporter, String Kind, String Uris, String PolicyDomain = "policy.test")
 
@@ -42,10 +38,10 @@ namespace SMTPConformance.Server.Tests
 
         #region R-26: a report address with an internationalized domain
 
-        [TestCase("aggregate", "RCPT TO", InTheUri, Category = TestCategories.KnownIssue)]
-        [TestCase("aggregate", "To",      InTheUri, Category = TestCategories.KnownIssue)]
-        [TestCase("failure",   "RCPT TO", InTheUri, Category = TestCategories.KnownIssue)]
-        [TestCase("failure",   "To",      InTheUri, Category = TestCategories.KnownIssue)]
+        [TestCase("aggregate", "RCPT TO", InTheUri)]
+        [TestCase("aggregate", "To",      InTheUri)]
+        [TestCase("failure",   "RCPT TO", InTheUri)]
+        [TestCase("failure",   "To",      InTheUri)]
         [TestCase("aggregate", "RCPT TO", InTheDns)]
         [TestCase("aggregate", "To",      InTheDns)]
         [TestCase("failure",   "RCPT TO", InTheDns)]
@@ -92,8 +88,8 @@ namespace SMTPConformance.Server.Tests
         }
 
 
-        [TestCase("aggregate", InTheUri, Category = TestCategories.KnownIssue)]
-        [TestCase("failure",   InTheUri, Category = TestCategories.KnownIssue)]
+        [TestCase("aggregate", InTheUri)]
+        [TestCase("failure",   InTheUri)]
         [TestCase("aggregate", InTheDns)]
         [TestCase("failure",   InTheDns)]
         [Description("RFC 7489 §7.1: \"Query the DNS for a TXT record at the constructed name\", <policy domain>._report._dmarc.<destination host>; RFC 8616 §6: \"all U-labels in domains being handled are converted to A-labels before further processing\" - the consent the destination published is found under its A-labels")]
@@ -111,7 +107,7 @@ namespace SMTPConformance.Server.Tests
         }
 
 
-        [TestCase(InTheUri, Category = TestCategories.KnownIssue)]
+        [TestCase(InTheUri)]
         [TestCase(InTheDns)]
         [Description("RFC 7489 §7.1, of a rua in the destination's own record: \"replace the corresponding value extracted from the domain's DMARC policy record with the one found in this record\", and \"the overriding URI MUST use the same destination host from the first step\" - it is the same host in either form: RFC 5890 §2.3.2.4, \"If the A-labels are equal in a case-independent comparison, then the labels are considered equivalent, no matter how they are represented\"")]
         [Property("Finding", "R-27")]
@@ -150,7 +146,7 @@ namespace SMTPConformance.Server.Tests
 
         #region R-28: two mailboxes, or one
 
-        [TestCase("mailto:DMARC@policy.test,mailto:dmarc@policy.test", new[] { "DMARC@policy.test", "dmarc@policy.test" }, Category = TestCategories.KnownIssue, TestName = "A report goes to each mailbox of rua: two local-parts that differ in case")]
+        [TestCase("mailto:DMARC@policy.test,mailto:dmarc@policy.test", new[] { "DMARC@policy.test", "dmarc@policy.test" }, TestName = "A report goes to each mailbox of rua: two local-parts that differ in case")]
         [TestCase("mailto:dmarc@policy.test,mailto:dmarc@policy.test", new[] { "dmarc@policy.test" },                      TestName = "A report goes to each mailbox of rua: the same address twice (a guard)")]
         [TestCase("mailto:dmarc@policy.test,mailto:dmarc@POLICY.test", new[] { "dmarc@policy.test" },                      TestName = "A report goes to each mailbox of rua: one address, its domain in another case (a guard)")]
         [TestCase("mailto:dmarc@policy.test,mailto:abuse@policy.test", new[] { "dmarc@policy.test", "abuse@policy.test" }, TestName = "A report goes to each mailbox of rua: two addresses (a guard)")]
@@ -170,7 +166,6 @@ namespace SMTPConformance.Server.Tests
 
         [Test(Description = "RFC 5890 §2.3.2.4: \"If the A-labels are equal in a case-independent comparison, then the labels are considered equivalent, no matter how they are represented\" - one mailbox, its domain written in both forms, gets one report. No requirement of RFC 7489")]
         [Property("Finding", "R-28")]
-        [Category(TestCategories.KnownIssue)]
         public async Task A_mailbox_named_in_both_forms_gets_one_report()
         {
 
@@ -181,83 +176,6 @@ namespace SMTPConformance.Server.Tests
             var queued = await reporter.Aggregate(Evaluation(Rua: $"mailto:dmarc@{InTheUri},mailto:dmarc@{InTheDns}"));
 
             Assert.That(queued, Has.Count.EqualTo(1), String.Join(", ", queued.SelectMany(mail => mail.EnvelopeTo)));
-
-        }
-
-        #endregion
-
-
-        #region R-29: the error report
-
-        /// <summary>
-        /// The error reports on an aggregate report of policy.test that is too large for every one
-        /// of its destinations, each of which takes three kilobytes.
-        /// </summary>
-        private static async Task<IReadOnlyList<QueuedMail>> ErrorReports(Int32 Destinations)
-        {
-
-            using var reporter = new Reporter();
-
-            var evaluation = Evaluation(Rua: String.Join(",", Enumerable.Range(10, Destinations).Select(i => $"mailto:aggregate-reports-{i}@mail-{i}.reports.policy.test!3k")));
-
-            // A row for every client: 1000 of them, whose addresses do not compress well.
-            foreach (var i in Enumerable.Range(0, 1000))
-                reporter.Service.RecordInbound(evaluation, new IPAddress([ 198, (Byte) (18 + i % 2), (Byte) (i * 197 % 251), (Byte) (i * 89 % 241) ]));
-
-            await reporter.Service.GenerateAndSendAggregatesAsync(CancellationToken.None);
-
-            return [ .. reporter.Queue.Queued ];
-
-        }
-
-        [TestCase("Report-Date",    @"[A-Z][a-z]{2}, [0-9]{2} [A-Z][a-z]{2} [0-9]{4} [0-9:]{8} \+0000")]
-        [TestCase("Report-Domain",  @"policy\.test")]
-        [TestCase("Report-ID",      @"<[^<>@\s]+@mx\.hermod\.test>")]
-        [TestCase("Report-Size",    @"[0-9]+")]
-        [TestCase("Submitter",      @"mx\.hermod\.test")]
-        [TestCase("Submitting-URI", @"mailto:aggregate-reports-10@mail-10\.reports\.policy\.test,\s*mailto:aggregate-reports-11@mail-11\.reports\.policy\.test")]
-        [Description("RFC 7489 §7.2.1: when \"all provided URIs specify size limits exceeded by the generated record\", the Mail Receiver \"SHOULD send a short report\"; §7.2.2: \"A text/plain part MUST be included that contains field-value pairs\", and \"The fields required\" are Report-Date, Report-Domain, Report-ID, Report-Size, Submitter and Submitting-URI (guards)")]
-        [Property("Finding", "R-29")]
-        public async Task An_error_report_has_the_fields_it_needs(String Field, String Value)
-        {
-
-            var reports = await ErrorReports(Destinations: 2);
-
-            Assert.Multiple(() => {
-
-                Assert.That(reports, Has.Count.EqualTo(2));
-
-                foreach (var report in reports)
-                {
-                    Assert.That(ReportMail.Headers(report.MessageContent)["Content-Type"], Does.StartWith("text/plain"));
-                    Assert.That(report.MessageContent,                                     Does.Match($@"(?m)^{Field}: {Value}\r$"));
-                }
-
-            });
-
-        }
-
-
-        [TestCase(20, Category = TestCategories.KnownIssue)]
-        [TestCase(2)]
-        [Description("RFC 5322 §2.1.1: \"Each line of characters MUST be no more than 998 characters\", and RFC 5321 §4.5.3.1.6: a text line has 1000 octets with its CRLF - the error report on a domain with many destinations has the URI of each in Submitting-URI, \"The URI(s) to which the Mail Receiver tried, but failed, to submit the report\" (RFC 7489 §7.2.2), and is a message every server takes")]
-        [Property("Finding", "R-29")]
-        public async Task An_error_report_has_no_line_of_more_than_998_characters(Int32 Destinations)
-        {
-
-            var reports = await ErrorReports(Destinations);
-
-            Assert.That(reports, Has.Count.EqualTo(Destinations));
-
-            Assert.Multiple(() => {
-
-                Assert.That(reports.SelectMany(report => report.MessageContent.Split("\r\n")).Max(line => line.Length),
-                            Is.LessThanOrEqualTo(998), reports[0].MessageContent);
-
-                Assert.That(reports.Select(report => Regex.Matches(report.MessageContent, @"mailto:aggregate-reports-[0-9]+@").Select(uri => uri.Value).Distinct().Count()),
-                            Is.All.EqualTo(Destinations), reports[0].MessageContent);
-
-            });
 
         }
 

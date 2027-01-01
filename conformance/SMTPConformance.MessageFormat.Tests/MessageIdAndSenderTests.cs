@@ -4,7 +4,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 
-using SMTPConformance.Core;
 
 namespace SMTPConformance.MessageFormat.Tests
 {
@@ -20,22 +19,16 @@ namespace SMTPConformance.MessageFormat.Tests
         #region E-71: a message id with comments and white space
 
         private static readonly Object?[][] MessageIds = [
-            [ "<1@example.org>",                                                 "1@example.org",              false ],
-            [ "  <1@example.org>  ",                                             "1@example.org",              false ],
-            [ "<1@[192.0.2.1]>",                                                 "1@[192.0.2.1]",              false ],
-            [ "<1@example.org> (added by postmaster@example.net)",               "1@example.org",              true  ],
-            [ "(the first) <1@example.org>",                                     "1@example.org",              true  ],
-            [ "<1 @ example.org>",                                               "1@example.org",              true  ],
-            [ "<1234   @   local(blah)  .machine .example>",                     "1234@local.machine.example", true  ]
+            [ "<1@example.org>",                                                 "1@example.org"               ],
+            [ "  <1@example.org>  ",                                             "1@example.org"               ],
+            [ "<1@[192.0.2.1]>",                                                 "1@[192.0.2.1]"               ],
+            [ "<1@example.org> (added by postmaster@example.net)",               "1@example.org"               ],
+            [ "(the first) <1@example.org>",                                     "1@example.org"               ],
+            [ "<1 @ example.org>",                                               "1@example.org"               ],
+            [ "<1234   @   local(blah)  .machine .example>",                     "1234@local.machine.example"  ]
         ];
 
         private static IEnumerable<TestCaseData> Ids()
-            => MessageIds.Select(row => {
-                                     var data = new TestCaseData(row[0], row[1]);
-                                     return (Boolean) row[2]! ? data.SetCategory(TestCategories.KnownIssue) : data;
-                                 });
-
-        private static IEnumerable<TestCaseData> IdsOfTheGuard()
             => MessageIds.Select(row => new TestCaseData(row[0], row[1]));
 
         [TestCaseSource(nameof(Ids))]
@@ -66,7 +59,7 @@ namespace SMTPConformance.MessageFormat.Tests
         }
 
 
-        [TestCaseSource(nameof(IdsOfTheGuard))]
+        [TestCaseSource(nameof(Ids))]
         [Description("RFC 5322 §3.6.4 - a guard for E-71: the MIME reader reads the same ids")]
         [Property("Finding", "E-71")]
         public void The_MIME_reader_reads_the_same_message_id(String Field, String Expected)
@@ -76,8 +69,8 @@ namespace SMTPConformance.MessageFormat.Tests
 
         #region E-72: a Sender who is the author
 
-        [TestCase("Jane",       "jane@example.org",   false,  Category = TestCategories.KnownIssue)]
-        [TestCase(null,         "jane@EXAMPLE.org",   false,  Category = TestCategories.KnownIssue)]
+        [TestCase("Jane",       "jane@example.org",   false)]
+        [TestCase(null,         "jane@EXAMPLE.org",   false)]
         [TestCase("Secretary",  "office@example.org", true)]
         [TestCase("Jane",       "Jane@example.org",   true)]
         [Description("RFC 5322 §3.6.2: \"If the originator of the message can be indicated by a single mailbox and the author and transmitter are identical, the \"Sender:\" field SHOULD NOT be used. Otherwise, both fields SHOULD appear\" - a SHOULD; the local-part is the one of another mailbox in another case (RFC 5321 §2.4)")]

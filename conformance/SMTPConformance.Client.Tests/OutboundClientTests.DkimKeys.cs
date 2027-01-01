@@ -5,7 +5,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
-using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 
 namespace SMTPConformance.Client.Tests
@@ -132,8 +131,8 @@ namespace SMTPConformance.Client.Tests
 
         #region V-52: the name of a key record in A-labels
 
-        [TestCase("bücher.test",         "s1",       "s1._domainkey.xn--bcher-kva.test.",      Category = TestCategories.KnownIssue)]
-        [TestCase("hermod.test",         "prüfung",  "xn--prfung-4ya._domainkey.hermod.test.", Category = TestCategories.KnownIssue)]
+        [TestCase("bücher.test",         "s1",       "s1._domainkey.xn--bcher-kva.test.")]
+        [TestCase("hermod.test",         "prüfung",  "xn--prfung-4ya._domainkey.hermod.test.")]
         [TestCase("xn--bcher-kva.test",  "s1",       "s1._domainkey.xn--bcher-kva.test.")]
         [TestCase("hermod.test",         "2027.mx",  "2027.mx._domainkey.hermod.test.")]
         [Description("RFC 6376 §3.5, of d=: \"Internationalized domain names MUST be encoded as A-labels\", and of s=: \"Internationalized selector names MUST be encoded as A-labels\" - a verifier asks for s._domainkey.d in them, and a zone file with another name has no key for it")]
@@ -151,8 +150,8 @@ namespace SMTPConformance.Client.Tests
 
         #region V-53: a key that is saved over another one
 
-        [TestCase("hermod.test", "mail",  "other.test",  "mail",  Category = TestCategories.KnownIssue, TestName = "A key is not saved over another one: two domains, one selector")]
-        [TestCase("hermod.test", "mail",  "hermod.test", "mail",  Category = TestCategories.KnownIssue, TestName = "A key is not saved over another one: one domain, one selector")]
+        [TestCase("hermod.test", "mail",  "other.test",  "mail", TestName = "A key is not saved over another one: two domains, one selector")]
+        [TestCase("hermod.test", "mail",  "hermod.test", "mail", TestName = "A key is not saved over another one: one domain, one selector")]
         [TestCase("hermod.test", "mail1", "hermod.test", "mail2",                                       TestName = "A key is not saved over another one: two selectors (a guard)")]
         [Description("No requirement of a file - RFC 6376 §3.1: \"Signers are ill-advised to reuse selectors for new keys. A better strategy is to assign new keys to new selectors\". A private key that is gone cannot be had again, and every message signed with the one in its place fails at the published record")]
         [Property("Finding", "V-53")]

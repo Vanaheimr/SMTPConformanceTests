@@ -2,7 +2,6 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 
-using SMTPConformance.Core;
 
 namespace SMTPConformance.MessageFormat.Tests
 {
@@ -40,15 +39,15 @@ namespace SMTPConformance.MessageFormat.Tests
 
         private const String RFC5322_3_4 = "RFC 5322 §3.4: name-addr = [display-name] angle-addr, \"Normally, a mailbox is composed of two parts: (1) an optional display name that indicates the name of the recipient (which can be a person or a system) that could be displayed to the user of a mail application\"; §3.2.4: \"Semantically, neither the optional CFWS outside of the quote characters nor the quote characters themselves are part of the quoted-string\"";
 
-        [TestCase("\"Doe, John\" <john@example.org>",                   "Doe, John",          "john@example.org",       Category = TestCategories.KnownIssue)]
-        [TestCase("\"J. \\\"Joe\\\" Doe\" <john@example.org>",          "J. \"Joe\" Doe",     "john@example.org",       Category = TestCategories.KnownIssue)]
-        [TestCase("\"a<b>c\" <john@example.org>",                       "a<b>c",              "john@example.org",       Category = TestCategories.KnownIssue)]
-        [TestCase("John Doe <\"a>b\"@example.org>",                     "John Doe",           "\"a>b\"@example.org",    Category = TestCategories.KnownIssue)]
-        [TestCase("John Doe (Sales) <john@example.org>",                "John Doe",           "john@example.org",       Category = TestCategories.KnownIssue)]
-        [TestCase("John Doe <john@example.org> (Sales)",                "John Doe",           "john@example.org",       Category = TestCategories.KnownIssue)]
-        [TestCase("=?UTF-8?Q?J=C3=B6rg?= <john@example.org>",           "Jörg",               "john@example.org",       Category = TestCategories.KnownIssue)]
-        [TestCase("john . doe @ example.org",                           null,                 "john.doe@example.org",   Category = TestCategories.KnownIssue)]
-        [TestCase("<@relay.example.net:john@example.org>",              null,                 "john@example.org",       Category = TestCategories.KnownIssue)]
+        [TestCase("\"Doe, John\" <john@example.org>",                   "Doe, John",          "john@example.org")]
+        [TestCase("\"J. \\\"Joe\\\" Doe\" <john@example.org>",          "J. \"Joe\" Doe",     "john@example.org")]
+        [TestCase("\"a<b>c\" <john@example.org>",                       "a<b>c",              "john@example.org")]
+        [TestCase("John Doe <\"a>b\"@example.org>",                     "John Doe",           "\"a>b\"@example.org")]
+        [TestCase("John Doe (Sales) <john@example.org>",                "John Doe",           "john@example.org")]
+        [TestCase("John Doe <john@example.org> (Sales)",                "John Doe",           "john@example.org")]
+        [TestCase("=?UTF-8?Q?J=C3=B6rg?= <john@example.org>",           "Jörg",               "john@example.org")]
+        [TestCase("john . doe @ example.org",                           null,                 "john.doe@example.org")]
+        [TestCase("<@relay.example.net:john@example.org>",              null,                 "john@example.org")]
         [TestCase("John Doe <john@example.org>",                        "John Doe",           "john@example.org")]
         [TestCase("Jörg Müller <john@example.org>",                     "Jörg Müller",        "john@example.org")]
         [TestCase("john@example.org",                                   null,                 "john@example.org")]
@@ -68,7 +67,7 @@ namespace SMTPConformance.MessageFormat.Tests
 
         }
 
-        [TestCase("\"Doe, John\" <john@example.org>",          "Doe, John",  Category = TestCategories.KnownIssue)]
+        [TestCase("\"Doe, John\" <john@example.org>",          "Doe, John")]
         [TestCase("=?UTF-8?Q?J=C3=B6rg?= <john@example.org>",  "Jörg")]
         [TestCase("John Doe <john@example.org>",               "John Doe")]
         [Description("RFC 5322 §3.2.4, RFC 2047 §5 - the name of an address that was read comes out of the message that is written to it as it went in: no second pair of quotation marks that belong to the name, no encoded word of an encoded word")]
@@ -89,21 +88,18 @@ namespace SMTPConformance.MessageFormat.Tests
         public static IEnumerable<TestCaseData> Lists()
         {
 
-            static TestCaseData Open (String What, String Text, params String[] Mailboxes)
-                => Guard(What, Text, Mailboxes).SetCategory(TestCategories.KnownIssue);
-
-            static TestCaseData Guard(String What, String Text, params String[] Mailboxes)
+            static TestCaseData Case(String What, String Text, params String[] Mailboxes)
                 => new TestCaseData(Text, Mailboxes).SetName($"{{m}}({What})").SetProperty("Finding", "E-76");
 
-            yield return Open ("a comma in a quoted name",        "\"Doe, John\" <john@example.org>, mary@example.net",           "Doe, John <john@example.org>", "<mary@example.net>");
-            yield return Open ("a semicolon in a quoted name",    "\"Doe; John\" <john@example.org>",                             "Doe; John <john@example.org>");
-            yield return Open ("a comma in a quoted local-part",  "<\"a,b\"@example.org>",                                        "<\"a,b\"@example.org>");
-            yield return Open ("a comma in a comment",            "John Doe (Sales, EU) <john@example.org>, mary@example.net",    "John Doe <john@example.org>", "<mary@example.net>");
-            yield return Open ("a group",                         "Friends: john@example.org, Mary <mary@example.net>;",          "<john@example.org>", "Mary <mary@example.net>");
-            yield return Open ("an empty group",                  "Undisclosed recipients:;");
-            yield return Guard("two addresses",                   "John Doe <john@example.org>, mary@example.net",                "John Doe <john@example.org>", "<mary@example.net>");
-            yield return Guard("a semicolon between two",         "John Doe <john@example.org>; mary@example.net",                "John Doe <john@example.org>", "<mary@example.net>");
-            yield return Guard("empty elements",                  "john@example.org, , mary@example.net",                         "<john@example.org>", "<mary@example.net>");
+            yield return Case("a comma in a quoted name",        "\"Doe, John\" <john@example.org>, mary@example.net",           "Doe, John <john@example.org>", "<mary@example.net>");
+            yield return Case("a semicolon in a quoted name",    "\"Doe; John\" <john@example.org>",                             "Doe; John <john@example.org>");
+            yield return Case("a comma in a quoted local-part",  "<\"a,b\"@example.org>",                                        "<\"a,b\"@example.org>");
+            yield return Case("a comma in a comment",            "John Doe (Sales, EU) <john@example.org>, mary@example.net",    "John Doe <john@example.org>", "<mary@example.net>");
+            yield return Case("a group",                         "Friends: john@example.org, Mary <mary@example.net>;",          "<john@example.org>", "Mary <mary@example.net>");
+            yield return Case("an empty group",                  "Undisclosed recipients:;");
+            yield return Case("two addresses",                   "John Doe <john@example.org>, mary@example.net",                "John Doe <john@example.org>", "<mary@example.net>");
+            yield return Case("a semicolon between two",         "John Doe <john@example.org>; mary@example.net",                "John Doe <john@example.org>", "<mary@example.net>");
+            yield return Case("empty elements",                  "john@example.org, , mary@example.net",                         "<john@example.org>", "<mary@example.net>");
 
         }
 
@@ -127,9 +123,9 @@ namespace SMTPConformance.MessageFormat.Tests
 
         #region E-77: the importance of a message with a comment
 
-        [TestCase("Importance: high (really)",         MailImportance.High,    Category = TestCategories.KnownIssue)]
-        [TestCase("Importance: (no hurry) low",        MailImportance.Low,     Category = TestCategories.KnownIssue)]
-        [TestCase("X-MSMail-Priority: High (1)",       MailImportance.High,    Category = TestCategories.KnownIssue)]
+        [TestCase("Importance: high (really)",         MailImportance.High)]
+        [TestCase("Importance: (no hurry) low",        MailImportance.Low)]
+        [TestCase("X-MSMail-Priority: High (1)",       MailImportance.High)]
         [TestCase("Importance: high",                  MailImportance.High)]
         [TestCase("Importance: LOW",                   MailImportance.Low)]
         [TestCase("Importance: normal (not high)",     MailImportance.Normal)]
@@ -145,8 +141,8 @@ namespace SMTPConformance.MessageFormat.Tests
 
         #region E-78: micalg and protocol of a Content-Type
 
-        [TestCase("multipart/signed; boundary=b; micalg=pgp-sha512; protocol=\"application/pgp-signature\"",    "pgp-sha512",  "application/pgp-signature",  Category = TestCategories.KnownIssue)]
-        [TestCase("multipart/encrypted; boundary=b; protocol=\"application/pgp-encrypted\"",                    null,          "application/pgp-encrypted",  Category = TestCategories.KnownIssue)]
+        [TestCase("multipart/signed; boundary=b; micalg=pgp-sha512; protocol=\"application/pgp-signature\"",    "pgp-sha512",  "application/pgp-signature")]
+        [TestCase("multipart/encrypted; boundary=b; protocol=\"application/pgp-encrypted\"",                    null,          "application/pgp-encrypted")]
         [TestCase("multipart/mixed; boundary=b",                                                               null,          null)]
         [Description("RFC 1847 §2.1: \"Required parameters: boundary, protocol, and micalg\", §2.2: \"Required parameters: boundary, protocol\" - a Content-Type that was read has them, and is written with them")]
         [Property("Finding", "E-78")]
