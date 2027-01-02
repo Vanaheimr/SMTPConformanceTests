@@ -15,18 +15,18 @@ namespace SMTPConformance.Server.Tests
     {
 
         [TestCase("NOOP",                        "  ",  250)]
-        [TestCase("NOOP",                        "\t",  250, Category = TestCategories.KnownIssue)]
+        [TestCase("NOOP",                        "\t",  250)]
         [TestCase("RSET",                        " ",   250)]
-        [TestCase("RSET",                        "  ",  250, Category = TestCategories.KnownIssue)]
-        [TestCase("RSET",                        "\t",  250, Category = TestCategories.KnownIssue)]
+        [TestCase("RSET",                        "  ",  250)]
+        [TestCase("RSET",                        "\t",  250)]
         [TestCase("EHLO client.example",         "  ",  250)]
         [TestCase("EHLO client.example",         "\t",  250)]
         [TestCase("MAIL FROM:<a@client.example>", " ",  250)]
         [TestCase("MAIL FROM:<a@client.example>", " \t ", 250)]
         [TestCase("MAIL FROM:<a@client.example> BODY=8BITMIME", "  ", 250)]
         [TestCase("MAIL FROM:<a@client.example> BODY=8BITMIME", "\t", 250)]
-        [TestCase("HELP",                        "\t",  214, Category = TestCategories.KnownIssue)]
-        [TestCase("QUIT",                        "\t",  221, Category = TestCategories.KnownIssue)]
+        [TestCase("HELP",                        "\t",  214)]
+        [TestCase("QUIT",                        "\t",  221)]
         [Description("RFC 5321 §4.1.1: \"In the interest of improved interoperability, SMTP receivers SHOULD tolerate trailing white space before the terminating <CRLF>\" - white space is SP and HTAB")]
         [Property("Finding", "S-112")]
         public async Task White_space_behind_a_command_is_tolerated(String Command, String Space, Int32 Code)
@@ -44,8 +44,8 @@ namespace SMTPConformance.Server.Tests
 
 
         [TestCase(" ")]
-        [TestCase("  ", Category = TestCategories.KnownIssue)]
-        [TestCase("\t", Category = TestCategories.KnownIssue)]
+        [TestCase("  ")]
+        [TestCase("\t")]
         [Description("RFC 5321 §4.1.1: \"SMTP receivers SHOULD tolerate trailing white space before the terminating <CRLF>\" - behind DATA and the last parameter of RCPT as well: the message arrives")]
         [Property("Finding", "S-112")]
         public async Task White_space_behind_RCPT_and_DATA_is_tolerated(String Space)

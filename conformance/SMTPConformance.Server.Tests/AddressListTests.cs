@@ -117,7 +117,6 @@ namespace SMTPConformance.Server.Tests
 
 
         [Test]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "L-6")]
         [Description("RFC 4291 §2.5.1: \"For all unicast addresses, except those that start with the binary value 000, Interface IDs are required to be 64 bits long\" - a host has the whole of its /64, and RFC 9099 §2.1.8 speaks of \"using a /64 per host\", whose applications \"can change their IPv6 address within this /64 prefix\". No RFC has limits per client; one that the next address of the same host escapes is none")]
         public void The_next_address_of_a_slash_64_is_the_same_client([Values("connections", "connections per minute", "AUTH", "messages")] String Limit)

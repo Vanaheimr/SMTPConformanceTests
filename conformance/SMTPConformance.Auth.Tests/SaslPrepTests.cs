@@ -78,8 +78,8 @@ namespace SMTPConformance.Auth.Tests
 
         #region S-117: without ICU, in the globalization-invariant mode of .NET
 
-        [TestCase(true,  Category = TestCategories.KnownIssue, TestName = "SASLprep normalizes: also where .NET has no ICU")]
-        [TestCase(false,                                       TestName = "SASLprep normalizes: also in a process of its own (a guard)")]
+        [TestCase(true,  TestName = "SASLprep normalizes: also where .NET has no ICU")]
+        [TestCase(false, TestName = "SASLprep normalizes: also in a process of its own (a guard)")]
         [Description("RFC 4013 §2.2: \"This profile specifies using Unicode normalization form KC\" - of every string, on every machine. String.Normalize does nothing to what is not ASCII when .NET runs without ICU, and says nothing of it: the tests of S-71, once more")]
         [Property("Finding", "S-117")]
         public async Task SASLprep_is_the_same_without_ICU(Boolean Invariant)

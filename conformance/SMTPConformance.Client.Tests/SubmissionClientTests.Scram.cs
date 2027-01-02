@@ -141,8 +141,8 @@ namespace SMTPConformance.Client.Tests
 
         #region More than one optional extension (C-46)
 
-        [TestCase("x=1,x=2",      Category = TestCategories.KnownIssue)]
-        [TestCase("x=1,y=2,x=3",  Category = TestCategories.KnownIssue)]
+        [TestCase("x=1,x=2")]
+        [TestCase("x=1,y=2,x=3")]
         [TestCase("x=1,y=2")]
         [Description("RFC 5802 §5.1: \"Unknown optional extensions MUST be ignored upon receipt\", and §7: server-first-message = ... iteration-count [\",\" extensions], extensions = attr-val *(\",\" attr-val), \"All extensions are optional\" - nothing says that one comes once only, and the client does not know it")]
         [Property("Finding", "C-46")]
@@ -216,7 +216,6 @@ namespace SMTPConformance.Client.Tests
         #region An iteration count nobody can wait for (C-41)
 
         [Test]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "C-41")]
         [Description("RFC 5802 §9: \"A hostile server can perform a computational denial-of-service attack on clients by sending a big iteration count value\" - no requirement, but the client is asked for its limit: 100 million iterations are no reason to compute for a minute, whatever the timeout of the caller")]
         public async Task A_server_first_message_with_a_huge_iteration_count_is_cancelled()
@@ -257,9 +256,9 @@ namespace SMTPConformance.Client.Tests
 
         #region The user name (C-39)
 
-        [TestCase("JoaquI\u0301n",  "Joaqu\u00CDn",  "a letter and its accent",  Category = TestCategories.KnownIssue)]
-        [TestCase("\u2168",         "IX",            "a compatibility character", Category = TestCategories.KnownIssue)]
-        [TestCase("I\u00ADX",       "IX",            "a soft hyphen",            Category = TestCategories.KnownIssue)]
+        [TestCase("JoaquI\u0301n",  "Joaqu\u00CDn",  "a letter and its accent")]
+        [TestCase("\u2168",         "IX",            "a compatibility character")]
+        [TestCase("I\u00ADX",       "IX",            "a soft hyphen")]
         [TestCase("user",           "user",          "ASCII")]
         [TestCase("b\u00FCro",      "b\u00FCro",     "prepared already")]
         [Description("RFC 5802 §5.1, n: \"Before sending the username to the server, the client SHOULD prepare the username using the \"SASLprep\" profile [RFC4013] of the \"stringprep\" algorithm [RFC3454]\"")]

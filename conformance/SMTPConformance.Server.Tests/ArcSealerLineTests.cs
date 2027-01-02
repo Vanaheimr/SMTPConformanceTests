@@ -41,8 +41,8 @@ namespace SMTPConformance.Server.Tests
 
         private const String Lines = "RFC 5322 §2.1.1: \"Each line of characters MUST be no more than 998 characters, and SHOULD be no more than 78 characters, excluding the CRLF\"; RFC 5321 §4.5.3.1.6: a text line has 1000 octets at most, CR LF included";
 
-        [TestCase(70,  1, TestName = "An ARC set over a message of many DKIM signatures has lines of 998 characters at most",    Description = Lines + " - h= of the AMS names DKIM-Signature once for each (RFC 8617 §4.1.2, a SHOULD)", Category = TestCategories.KnownIssue)]
-        [TestCase( 1, 20, TestName = "An ARC set with many authentication results has lines of 998 characters at most",           Description = Lines + " - the results go into the ARC-Authentication-Results", Category = TestCategories.KnownIssue)]
+        [TestCase(70,  1, TestName = "An ARC set over a message of many DKIM signatures has lines of 998 characters at most",    Description = Lines + " - h= of the AMS names DKIM-Signature once for each (RFC 8617 §4.1.2, a SHOULD)")]
+        [TestCase( 1, 20, TestName = "An ARC set with many authentication results has lines of 998 characters at most",           Description = Lines + " - the results go into the ARC-Authentication-Results")]
         [TestCase( 2,  2, TestName = "An ARC set over a message of two DKIM signatures has lines of 998 characters at most",     Description = Lines + " (a guard)")]
         [Property("Finding", "A-25")]
         public void The_lines_of_an_ARC_set_have_998_characters_at_most(Int32 Signatures, Int32 Results)

@@ -147,7 +147,8 @@ namespace SMTPConformance.Client.Tests
 
             yield return Case("no AUTH at a smart host the relay has to sign in to",
                               () => new (new SmtpServerScript(),
-                                         Client:  server => ClientWith(server, SignedIn)));
+                                         Client:  server => ClientWith(server, SignedIn),
+                                         Delayed: true));
 
             yield return Case("a session refused at one address, and another address not reached",
                               () => new (new SmtpServerScript { Greeting = "554 5.7.1 no SMTP service for you" },
@@ -255,7 +256,7 @@ namespace SMTPConformance.Client.Tests
 
             yield return Case("AUTH",
                               () => new (new SmtpServerScript { AuthMechanisms = [ "PLAIN" ], AuthBeforeTls = true, AuthReply = MultiLineAuth },
-                                         Client: server => ClientWith(server, SignedIn)),                                         MultiLineAuth);
+                                         Client: server => ClientWith(server, SignedIn), Delayed: true),                          MultiLineAuth);
 
         }
 

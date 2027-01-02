@@ -116,7 +116,6 @@ namespace SMTPConformance.Client.Tests
 
 
         [Test]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "C-48")]
         [Description("RFC 9325 §3.1.1: \"Implementations MUST support TLS 1.2\" - a submission server of TLS 1.2, with the cipher suite §4.2 recommends first, is signed in to")]
         public async Task The_submission_client_signs_in_to_a_server_of_TLS_1_2()

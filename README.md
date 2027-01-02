@@ -14,7 +14,9 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2027-01-02, Hermod `6a22bd33`):** 3403 tests, 3321 pass, 82 fail. A two hundred and thirty-sixth round put somebody else in the place of the smart host and of the submission
+**State (2027-01-02, Hermod `eec82aa9`):** 3403 tests, **all pass**. What the hundred and ninety-fifth to the two hundred
+and thirty-sixth round found is fixed in [#600](https://github.com/Vanaheimr/Hermod/pull/600).
+The two hundred and thirty-sixth round put somebody else in the place of the smart host and of the submission
 server, with a certificate nobody vouches for - 6 tests, no finding: neither client gives its password away.
 The two hundred and thirty-fifth round had the submission client look for a server with an IPv6 address alone - 3
 tests, 1 finding: it asks for the A record and gives up ([C-49](FINDINGS.md#c-49)).
@@ -1425,47 +1427,47 @@ vectors, and the four Linux tools.
 | RFC 3461 §5.2.5 a delay is reported once, over restarts; RFC 5321 §5.1 EHLO refused by the first MX host; guards - a relay that keeps running, a 421 | 5 | 0 | ~~[O-55](FINDINGS.md#o-55), [O-56](FINDINGS.md#o-56)~~ fixed |
 | RFC 1034 §3.6.2, RFC 2181 §11, RFC 6376, RFC 9989 §4.10.1, RFC 8461 §3.1, §8.2 DKIM keys, DMARC and MTA-STS records behind a CNAME, through the real DNS client; guards - behind a host name, behind no alias | 13 | 0 | ~~[M-13](FINDINGS.md#m-13), [V-61](FINDINGS.md#v-61)~~ fixed |
 | RFC 5321 §3.3, §4.2.1 the connection lost after the message, one recipient refused; guards - refused for now, accepted | 3 | 0 | ~~[O-57](FINDINGS.md#o-57)~~ fixed |
-| RFC 8446 §6.1 close_notify of the server after QUIT and after a 421, with STARTTLS and implicit TLS, of the submission client and of the relay; guards - an alert that is sent is seen, none while the session goes on | 7 | 5 | [S-111](FINDINGS.md#s-111), [C-38](FINDINGS.md#c-38), [O-58](FINDINGS.md#o-58) |
-| RFC 5321 §4.1.1 spaces and tabs before the CR LF of every command; guards - the commands that take them already | 16 | 7 | [S-112](FINDINGS.md#s-112) |
-| RFC 5802 §5.1, §9, RFC 7677 §4 the user name as SASLprep has it, an iteration count of 100 million; guards - names in ASCII, 600000 iterations | 7 | 4 | [C-41](FINDINGS.md#c-41), [C-39](FINDINGS.md#c-39) |
-| RFC 2920 §3.1 a group of commands larger than the windows of TCP; guard - a small one | 2 | 1 | [C-40](FINDINGS.md#c-40) |
-| RFC 5321 §4.5.3.1.7, RFC 1870 §6 SIZE= of a relayed message; guard - none to a next hop without SIZE | 2 | 1 | [O-59](FINDINGS.md#o-59) |
-| RFC 5322 §4.5, RFC 8689 §5 the field in its obsolete form; guard - in lower case and without a space | 3 | 2 | [O-60](FINDINGS.md#o-60) |
-| RFC 6376 §3.6.1 p= as an RSAPublicKey, for DKIM and for ARC; guards - as a SubjectPublicKeyInfo, a key of 512 bits, another key | 5 | 2 | [V-62](FINDINGS.md#v-62), [A-24](FINDINGS.md#a-24) |
-| RFC 7208 §4.6.4 the elapsed time of check_host(); guard - an evaluation of 12 seconds | 2 | 1 | [V-63](FINDINGS.md#v-63) |
-| RFC 2045 §6.8 foreign characters in the base64 of a report; the name of its file under the Thai, Persian and Saudi cultures - no requirement of an RFC; guards - German, none | 6 | 4 | [T-24](FINDINGS.md#t-24), [T-25](FINDINGS.md#t-25) |
-| RFC 7372 §4 a message that fails SPF, DKIM and DMARC; guard - SPF alone | 2 | 1 | [S-113](FINDINGS.md#s-113) |
-| RFC 4954 §6 432, 454, 534 and 535, by the submission client and the relay; RFC 2195 §2 CRAM-MD5; interop with curl, msmtp, s-nail, NeoMutt and aiosmtpd; guards - a mechanism that is taken, a wrong password | 23 | 5 | [C-44](FINDINGS.md#c-44), [O-63](FINDINGS.md#o-63), [C-42](FINDINGS.md#c-42) |
-| RFC 5321 §4.2 reply codes whose first digit is 1, 6 or 9; guards - 459, 599 | 5 | 3 | [O-61](FINDINGS.md#o-61) |
-| RFC 5321 Appendix B, RFC 5322 §3.6.3 a message with a Bcc field and neither To nor Cc; guard - one with a To field | 3 | 2 | [C-43](FINDINGS.md#c-43), [O-62](FINDINGS.md#o-62) |
-| RFC 5891 §5.4, RFC 5893 §2 labels that break the Bidi rule in MAIL; guards - Hebrew and Arabic labels that keep to it | 8 | 4 | [S-114](FINDINGS.md#s-114) |
-| RFC 5322 §2.1.1, RFC 5321 §4.5.3.1.6 the lines `ArcSealer` writes, over 70 DKIM signatures and with 20 results; guards - two of each, and that the set validates | 5 | 2 | [A-25](FINDINGS.md#a-25) |
-| RFC 2047 §5, RFC 2046 §5.1.1 a boundary of the form of an encoded word, `MimeMessage` and `EMail`; guards - one that only resembles it | 4 | 2 | [E-96](FINDINGS.md#e-96) |
-| RFC 4954 §4, RFC 4013 §2 the user name of PLAIN and LOGIN, by the submission client and the relay; guards - names that are prepared already | 8 | 4 | [C-45](FINDINGS.md#c-45), [O-64](FINDINGS.md#o-64) |
-| RFC 5802 §5.1, §7 optional extensions in the server-first-message, once and twice; guard - two different ones | 3 | 2 | [C-46](FINDINGS.md#c-46) |
-| The time it takes to make the subject of a reply to a subject of 300,000 characters (no requirement of an RFC); guards - of 300 characters | 4 | 2 | [E-97](FINDINGS.md#e-97) |
-| The memory a look at a queue with 150 messages of 1 MB takes (no requirement of an RFC; RFC 5321 §4.5.4.1 has the queue); guard - 5 messages | 2 | 1 | [O-65](FINDINGS.md#o-65) |
-| RFC 5321 §3.3, §4.2, §4.2.1 each combination of 250, 4yz and 5yz to MAIL, three RCPT, DATA and the message, by the submission client, the relay and its queue, with and without PIPELINING and CHUNKING; §4.1.4 sessions of 60 commands in any order against a model of the server | 11 | 4 | [C-47](FINDINGS.md#c-47) |
+| RFC 8446 §6.1 close_notify of the server after QUIT and after a 421, with STARTTLS and implicit TLS, of the submission client and of the relay; guards - an alert that is sent is seen, none while the session goes on | 7 | 0 | ~~[S-111](FINDINGS.md#s-111), [C-38](FINDINGS.md#c-38), [O-58](FINDINGS.md#o-58)~~ fixed |
+| RFC 5321 §4.1.1 spaces and tabs before the CR LF of every command; guards - the commands that take them already | 16 | 0 | ~~[S-112](FINDINGS.md#s-112)~~ fixed |
+| RFC 5802 §5.1, §9, RFC 7677 §4 the user name as SASLprep has it, an iteration count of 100 million; guards - names in ASCII, 600000 iterations | 7 | 0 | ~~[C-41](FINDINGS.md#c-41), [C-39](FINDINGS.md#c-39)~~ fixed |
+| RFC 2920 §3.1 a group of commands larger than the windows of TCP; guard - a small one | 2 | 0 | ~~[C-40](FINDINGS.md#c-40)~~ fixed |
+| RFC 5321 §4.5.3.1.7, RFC 1870 §6 SIZE= of a relayed message; guard - none to a next hop without SIZE | 2 | 0 | ~~[O-59](FINDINGS.md#o-59)~~ fixed |
+| RFC 5322 §4.5, RFC 8689 §5 the field in its obsolete form; guard - in lower case and without a space | 3 | 0 | ~~[O-60](FINDINGS.md#o-60)~~ fixed |
+| RFC 6376 §3.6.1 p= as an RSAPublicKey, for DKIM and for ARC; guards - as a SubjectPublicKeyInfo, a key of 512 bits, another key | 5 | 0 | ~~[V-62](FINDINGS.md#v-62), [A-24](FINDINGS.md#a-24)~~ fixed |
+| RFC 7208 §4.6.4 the elapsed time of check_host(); guard - an evaluation of 12 seconds | 2 | 0 | ~~[V-63](FINDINGS.md#v-63)~~ fixed |
+| RFC 2045 §6.8 foreign characters in the base64 of a report; the name of its file under the Thai, Persian and Saudi cultures - no requirement of an RFC; guards - German, none | 6 | 0 | ~~[T-24](FINDINGS.md#t-24), [T-25](FINDINGS.md#t-25)~~ fixed |
+| RFC 7372 §4 a message that fails SPF, DKIM and DMARC; guard - SPF alone | 2 | 0 | ~~[S-113](FINDINGS.md#s-113)~~ fixed |
+| RFC 4954 §6 432, 454, 534 and 535, by the submission client and the relay; RFC 2195 §2 CRAM-MD5; interop with curl, msmtp, s-nail, NeoMutt and aiosmtpd; guards - a mechanism that is taken, a wrong password | 23 | 0 | ~~[C-44](FINDINGS.md#c-44), [O-63](FINDINGS.md#o-63), [C-42](FINDINGS.md#c-42)~~ fixed |
+| RFC 5321 §4.2 reply codes whose first digit is 1, 6 or 9; guards - 459, 599 | 5 | 0 | ~~[O-61](FINDINGS.md#o-61)~~ fixed |
+| RFC 5321 Appendix B, RFC 5322 §3.6.3 a message with a Bcc field and neither To nor Cc; guard - one with a To field | 3 | 0 | ~~[C-43](FINDINGS.md#c-43), [O-62](FINDINGS.md#o-62)~~ fixed |
+| RFC 5891 §5.4, RFC 5893 §2 labels that break the Bidi rule in MAIL; guards - Hebrew and Arabic labels that keep to it | 8 | 0 | ~~[S-114](FINDINGS.md#s-114)~~ fixed |
+| RFC 5322 §2.1.1, RFC 5321 §4.5.3.1.6 the lines `ArcSealer` writes, over 70 DKIM signatures and with 20 results; guards - two of each, and that the set validates | 5 | 0 | ~~[A-25](FINDINGS.md#a-25)~~ fixed |
+| RFC 2047 §5, RFC 2046 §5.1.1 a boundary of the form of an encoded word, `MimeMessage` and `EMail`; guards - one that only resembles it | 4 | 0 | ~~[E-96](FINDINGS.md#e-96)~~ fixed |
+| RFC 4954 §4, RFC 4013 §2 the user name of PLAIN and LOGIN, by the submission client and the relay; guards - names that are prepared already | 8 | 0 | ~~[C-45](FINDINGS.md#c-45), [O-64](FINDINGS.md#o-64)~~ fixed |
+| RFC 5802 §5.1, §7 optional extensions in the server-first-message, once and twice; guard - two different ones | 3 | 0 | ~~[C-46](FINDINGS.md#c-46)~~ fixed |
+| The time it takes to make the subject of a reply to a subject of 300,000 characters (no requirement of an RFC); guards - of 300 characters | 4 | 0 | ~~[E-97](FINDINGS.md#e-97)~~ fixed |
+| The memory a look at a queue with 150 messages of 1 MB takes (no requirement of an RFC; RFC 5321 §4.5.4.1 has the queue); guard - 5 messages | 2 | 0 | ~~[O-65](FINDINGS.md#o-65)~~ fixed |
+| RFC 5321 §3.3, §4.2, §4.2.1 each combination of 250, 4yz and 5yz to MAIL, three RCPT, DATA and the message, by the submission client, the relay and its queue, with and without PIPELINING and CHUNKING; §4.1.4 sessions of 60 commands in any order against a model of the server | 11 | 0 | ~~[C-47](FINDINGS.md#c-47)~~ fixed |
 | RFC 2047 §5, RFC 2231, RFC 2045 §6.7 messages made at random, read by CPython's `email`; RFC 6066 §3 the server name the submission client sends - a name with a dot at its end, in capitals, in A-labels, an address | 6 | 0 | - |
-| RFC 5892 §2.4, §3 the blocks whose code points no U-label has | 3 | 3 | [S-115](FINDINGS.md#s-115) |
-| RFC 6890 §2.2.3, RFC 9637 §4, RFC 9602 §6 an MX host at an IPv6 address that is not global | 3 | 3 | [P-8](FINDINGS.md#p-8) |
-| RFC 8460 §3, §5.5 a TLSRPT record that cannot be looked up when the report is due; a guard - what was reported is not reported again | 3 | 2 | [T-26](FINDINGS.md#t-26) |
+| RFC 5892 §2.4, §3 the blocks whose code points no U-label has | 3 | 0 | ~~[S-115](FINDINGS.md#s-115)~~ fixed |
+| RFC 6890 §2.2.3, RFC 9637 §4, RFC 9602 §6 an MX host at an IPv6 address that is not global | 3 | 0 | ~~[P-8](FINDINGS.md#p-8)~~ fixed |
+| RFC 8460 §3, §5.5 a TLSRPT record that cannot be looked up when the report is due; a guard - what was reported is not reported again | 3 | 0 | ~~[T-26](FINDINGS.md#t-26)~~ fixed |
 | RFC 6376 §3.4 60,000 header fields and bodies in both canonicalizations, compared with a second implementation; the time 27 parsers take for 32 and 128 KB of the same few characters | 0 | 0 | - |
 | interop with nullmailer 2.2, by hand: STARTTLS, implicit TLS, AUTH, a wrong password, a body with leading dots | 0 | 0 | - |
-| RFC 7672 §2.2.2 an "insecure CNAME": an alias in a signed zone for a host in one that is not; guards - a record that matches, an alias in no signed zone | 3 | 1 | [N-15](FINDINGS.md#n-15) |
-| RFC 5802 §5 the salt for a name without an account; guards - the salt of an account, and of two names | 2 | 1 | [S-116](FINDINGS.md#s-116) |
-| RFC 4013 §2.2, RFC 5891 §5.4 the normalization of a password and what a U-label is, where .NET has no ICU; guards - the same with ICU, in a process of its own | 4 | 2 | [S-117](FINDINGS.md#s-117) |
-| RFC 4291 §2.5.1, RFC 9099 §2.1.8 the limits per client and the next address of the same /64; guards - another /64, IPv4 | 8 | 4 | [L-6](FINDINGS.md#l-6) |
-| RFC 5321 §6.1, RFC 4954 §6 a smart host that refuses the relay's credentials - 535, 534 -, or offers no AUTH or no mechanism the relay has; guards - 454, a refusal of the message itself | 6 | 4 | [O-66](FINDINGS.md#o-66) |
-| RFC 9325 §4.1, §4.2 the cipher suites of TLS 1.2 on the submission port with implicit TLS; guards - none with NULL, 3DES or DHE, the recommended ones, and those first | 7 | 1 | [T-27](FINDINGS.md#t-27) |
+| RFC 7672 §2.2.2 an "insecure CNAME": an alias in a signed zone for a host in one that is not; guards - a record that matches, an alias in no signed zone | 3 | 0 | ~~[N-15](FINDINGS.md#n-15)~~ fixed |
+| RFC 5802 §5 the salt for a name without an account; guards - the salt of an account, and of two names | 2 | 0 | ~~[S-116](FINDINGS.md#s-116)~~ fixed |
+| RFC 4013 §2.2, RFC 5891 §5.4 the normalization of a password and what a U-label is, where .NET has no ICU; guards - the same with ICU, in a process of its own | 4 | 0 | ~~[S-117](FINDINGS.md#s-117)~~ fixed |
+| RFC 4291 §2.5.1, RFC 9099 §2.1.8 the limits per client and the next address of the same /64; guards - another /64, IPv4 | 8 | 0 | ~~[L-6](FINDINGS.md#l-6)~~ fixed |
+| RFC 5321 §6.1, RFC 4954 §6 a smart host that refuses the relay's credentials - 535, 534 -, or offers no AUTH or no mechanism the relay has; guards - 454, a refusal of the message itself | 6 | 0 | ~~[O-66](FINDINGS.md#o-66)~~ fixed |
+| RFC 9325 §4.1, §4.2 the cipher suites of TLS 1.2 on the submission port with implicit TLS; guards - none with NULL, 3DES or DHE, the recommended ones, and those first | 7 | 0 | ~~[T-27](FINDINGS.md#t-27)~~ fixed |
 | RFC 5248 the enhanced status codes in the code, compared with the IANA registry; RFC 9525 the names of a certificate, read | 0 | 0 | - |
 | interop with Perl's Net::SMTP: STARTTLS, AUTH PLAIN, 8BITMIME and the parameters of DSN | 1 | 0 | - |
 | RFC 5321 §6.1 120 messages of 12 sessions at once, through the file queue, to a next hop that takes all, or refuses 30 percent of the recipients for now | 2 | 0 | - |
 | RFC 5321 §4.1.4, RFC 3030 §2, RFC 2920 §3.2 60 sessions of 60 commands in no order, one by one and pipelined, compared with a model | 2 | 0 | - |
-| RFC 9325 §3.1.1 a submission server of TLS 1.2; a guard - no password over RSA key transport | 2 | 1 | [C-48](FINDINGS.md#c-48) |
-| RFC 6540 §2 a submission server with an AAAA record alone; guards - an A record alone, and both | 3 | 1 | [C-49](FINDINGS.md#c-49) |
+| RFC 9325 §3.1.1 a submission server of TLS 1.2; a guard - no password over RSA key transport | 2 | 0 | ~~[C-48](FINDINGS.md#c-48)~~ fixed |
+| RFC 6540 §2 a submission server with an AAAA record alone; guards - an A record alone, and both | 3 | 0 | ~~[C-49](FINDINGS.md#c-49)~~ fixed |
 | RFC 4954 §14 no password for a server whose certificate is of no known authority or of another name, by the relay and the submission client; guards - one the operator vouches for, a message without a password | 6 | 0 | - |
-| **Total** | **3403** | **82** | |
+| **Total** | **3403** | **0** | |
 
 ## External test partners
 

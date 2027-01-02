@@ -22,7 +22,7 @@ namespace SMTPConformance.Client.Tests
 
         [TestCase(10)]
         // Linux takes up to 4 MB into the buffer of a connection that nobody reads from: these are 6.
-        [TestCase(30_000, Category = TestCategories.KnownIssue)]
+        [TestCase(30_000)]
         [Description("RFC 2920 §3.1: \"If nonblocking operation is not supported, however, client SMTP implementations MUST also check the TCP window size and make sure that each group of commands fits entirely within the window. [...] Failure to perform this check can lead to deadlock conditions\" - a server that answers each command as it reads it, with a small window, and a client with many recipients")]
         [Property("Finding", "C-40")]
         public async Task A_group_of_commands_larger_than_the_window_is_sent(Int32 NumberOfRecipients)

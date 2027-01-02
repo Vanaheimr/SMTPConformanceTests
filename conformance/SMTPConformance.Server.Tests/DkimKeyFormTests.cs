@@ -44,7 +44,6 @@ namespace SMTPConformance.Server.Tests
 
 
         [Test]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "V-62")]
         [Description("RFC 6376 §3.6.1, k=: \"The \"rsa\" key type indicates that an ASN.1 DER-encoded [ITU-X660-1997] RSAPublicKey (see [RFC3447], Sections 3.1 and A.1.1) is being used in the \"p=\" tag\", and \"Signers and Verifiers MUST support the \"rsa\" key type\" - a key published as the RFC has it verifies")]
         public async Task A_key_published_as_an_RSAPublicKey_verifies()

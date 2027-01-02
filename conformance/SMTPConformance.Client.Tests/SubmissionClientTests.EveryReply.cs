@@ -14,10 +14,10 @@ namespace SMTPConformance.Client.Tests
     public sealed partial class SubmissionClientTests
     {
 
-        [TestCase("", Category = TestCategories.KnownIssue)]
-        [TestCase("PIPELINING", Category = TestCategories.KnownIssue)]
-        [TestCase("CHUNKING", Category = TestCategories.KnownIssue)]
-        [TestCase("PIPELINING CHUNKING", Category = TestCategories.KnownIssue)]
+        [TestCase("")]
+        [TestCase("PIPELINING")]
+        [TestCase("CHUNKING")]
+        [TestCase("PIPELINING CHUNKING")]
         [Description("RFC 5321 §3.3, §4.2.1: the submission client tells of each of three recipients what the server answered for it, and is successful when all of them got the message, and then only. \"An SMTP client MUST determine its actions only by the reply code\" (§4.2), and 4yz and 5yz ask for opposite ones: the reply that refused the message is in the result. \"message data MUST NOT be sent unless a 354 reply is received\" - every combination of replies to MAIL, RCPT, DATA and the message, with and without PIPELINING and CHUNKING")]
         [Property("Finding", "C-47")]
         public async Task The_result_is_what_the_server_answered(String Extensions)

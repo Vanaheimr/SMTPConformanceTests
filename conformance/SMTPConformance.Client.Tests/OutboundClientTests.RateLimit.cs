@@ -109,9 +109,9 @@ namespace SMTPConformance.Client.Tests
             => [ .. CommandLines(Script).Where(line => line.StartsWith("RCPT TO:", StringComparison.OrdinalIgnoreCase)) ];
 
 
-        [TestCase( 5,                                       TestName = "A message that is due is retried beside a backlog for another destination: 5 messages")]
-        [TestCase(40,                                       TestName = "A message that is due is retried beside a backlog for another destination: 40 messages")]
-        [TestCase(60,                                       TestName = "A message that is due is retried beside a backlog for another destination: 60 messages")]
+        [TestCase( 5, TestName = "A message that is due is retried beside a backlog for another destination: 5 messages")]
+        [TestCase(40, TestName = "A message that is due is retried beside a backlog for another destination: 40 messages")]
+        [TestCase(60, TestName = "A message that is due is retried beside a backlog for another destination: 60 messages")]
         [Property("Finding", "O-53")]
         [Description("RFC 5321 §4.5.4.1: \"mail that cannot be transmitted immediately MUST be queued and periodically retried by the sender\" - also when more messages than one look at the queue takes are due for a destination that is sent one a minute")]
         public async Task A_backlog_for_one_destination_does_not_keep_another_from_its_retry(Int32 Backlog)
@@ -130,7 +130,7 @@ namespace SMTPConformance.Client.Tests
 
         #region O-65: a look at the queue, and what it holds in memory
 
-        [TestCase(150, Category = TestCategories.KnownIssue)]
+        [TestCase(150)]
         [TestCase(5)]
         [NonParallelizable]
         [Property("Finding", "O-65")]

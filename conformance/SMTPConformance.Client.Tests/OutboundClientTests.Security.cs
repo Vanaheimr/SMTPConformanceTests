@@ -83,12 +83,9 @@ namespace SMTPConformance.Client.Tests
 
             // Not "Global" in the IANA IPv6 Special-Purpose Address Registry either. Nothing listens
             // there, and the test does not wait for it: a client that tries has no connection after three seconds.
-            TestCaseData Open(String Address, String What)
-                => Finding(Address, What, "P-8").SetCategory(TestCategories.KnownIssue);
-
-            yield return Open("3fff::25",           "IPv6 documentation (RFC 9637)");
-            yield return Open("2001:2::25",         "IPv6 benchmarking (RFC 5180)");
-            yield return Open("5f00::25",           "segment identifiers of SRv6 (RFC 9602)");
+            yield return Finding("3fff::25",        "IPv6 documentation (RFC 9637)", "P-8");
+            yield return Finding("2001:2::25",      "IPv6 benchmarking (RFC 5180)", "P-8");
+            yield return Finding("5f00::25",        "segment identifiers of SRv6 (RFC 9602)", "P-8");
 
         }
 

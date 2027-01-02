@@ -353,7 +353,6 @@ namespace SMTPConformance.Auth.Tests
 
 
         [Test(Description = "No requirement of an RFC. RFC 5802 §7 lets the server hide why it refuses, \"In order to prevent information disclosure\", and Hermod goes on with a salt of its own making for a name it does not know. An account has the same salt each time: where a name gets another one at the second attempt, there is no account of that name")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "S-116")]
         public async Task A_name_without_an_account_gets_the_same_salt_each_time()
         {

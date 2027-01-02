@@ -63,8 +63,8 @@ namespace SMTPConformance.MessageFormat.Tests
 
         #region E-97: the subject of a reply to a subject of many Re:
 
-        [TestCase("Re: ",     300_000,  Category = TestCategories.KnownIssue)]
-        [TestCase("[dev] ",   300_000,  Category = TestCategories.KnownIssue)]
+        [TestCase("Re: ",     300_000)]
+        [TestCase("[dev] ",   300_000)]
         [TestCase("Re: ",     300)]
         [TestCase("[dev] ",   300)]
         [Description("RFC 5322 §3.6.5: \"only one instance of the literal string \"Re: \" ought to be used\" - whoever wrote the message wrote its subject, too, and a field may be of any number of lines (§2.2.3). No RFC says how long it may take to take the \"Re: \" off; but it is done once for each, and not with the square of their number")]

@@ -91,8 +91,7 @@ namespace SMTPConformance.Client.Tests
 
             static TestCaseData Case(String Name, String Finding, Func<EMailEnvelop, Task<String>> Send)
                 => new TestCaseData(Send).SetName($"A message to blind copies alone goes with an empty Bcc field: {Name}").
-                                          SetProperty("Finding", Finding).
-                                          SetCategory(TestCategories.KnownIssue);
+                                          SetProperty("Finding", Finding);
 
             yield return Case("the submission client",   "C-43", Submitted);
             yield return Case("the queue of the relay",  "O-62", Queued);

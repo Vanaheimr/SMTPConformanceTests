@@ -72,7 +72,6 @@ namespace SMTPConformance.Server.Tests
 
 
         [Test]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "V-63")]
         [Description("RFC 7208 §4.6.4: \"MTAs or other processors SHOULD impose a limit on the maximum amount of elapsed time to evaluate check_host(). Such a limit SHOULD allow at least 20 seconds. If such a limit is exceeded, the result of authorization SHOULD be \"temperror\"\" - ten \"mx\" of ten hosts each, every answer a second away: 111 seconds within every other limit")]
         public async Task The_evaluation_of_a_record_ends_in_time()

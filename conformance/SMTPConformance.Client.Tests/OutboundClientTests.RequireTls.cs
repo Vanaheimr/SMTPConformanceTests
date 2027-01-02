@@ -315,8 +315,8 @@ namespace SMTPConformance.Client.Tests
         }
 
 
-        [TestCase("TLS-Required : No",     TestName = "TLS-Required with white space before its colon is TLS-Required: a space", Category = TestCategories.KnownIssue)]
-        [TestCase("TLS-Required\t:\tNo",   TestName = "TLS-Required with white space before its colon is TLS-Required: a tab",   Category = TestCategories.KnownIssue)]
+        [TestCase("TLS-Required : No",     TestName = "TLS-Required with white space before its colon is TLS-Required: a space")]
+        [TestCase("TLS-Required\t:\tNo",   TestName = "TLS-Required with white space before its colon is TLS-Required: a tab")]
         [TestCase("tls-required:No",       TestName = "TLS-Required in lower case, and without a space, is TLS-Required")]
         [Property("Finding", "O-60")]
         [Description("RFC 5322 §4.5: \"any amount of white space is allowed before the \":\" at the end of the field name\" in the obsolete syntax, whose forms \"MUST be accepted and parsed by a conformant receiver\" (§4); RFC 8689 §4.1: a server \"MUST tag that message with the option specified in the TLS-Required header field\"")]

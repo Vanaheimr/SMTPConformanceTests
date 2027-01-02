@@ -23,7 +23,6 @@ namespace SMTPConformance.Tls.Tests
         [TestCase(true,  "QUIT",     TestName = "The server ends TLS with an alert: after QUIT, implicit TLS")]
         [TestCase(true,  "garbage",  TestName = "The server ends TLS with an alert: after the 421 for too many errors, implicit TLS")]
         [Description("RFC 8446 §6.1: \"Each party MUST send a \"close_notify\" alert before closing its write side of the connection, unless it has already sent some error alert\" - without it a client cannot tell the end of the session from a connection somebody else has cut")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "S-111")]
         public async Task The_server_ends_tls_with_an_alert(Boolean Implicit, String Last)
         {

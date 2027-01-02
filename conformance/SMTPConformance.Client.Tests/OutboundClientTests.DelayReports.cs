@@ -65,12 +65,16 @@ namespace SMTPConformance.Client.Tests
 
                         if (attempt == 1)
                             await new MailSender(queue, logger).SendAsync(Envelope([ "busy@outbound.test" ]));
-                        else
-                            queue.SignalRetryCheck();
 
+                        // A look at the queue passes over a message whose last attempt is not written yet,
+                        // and the next one is the relay's own, much later: it is asked for again.
                         var started = Stopwatch.StartNew();
                         while (started.Elapsed < TimeSpan.FromSeconds(10) && TriedFor("busy@") < attempt)
+                        {
+                            if (attempt > 1)
+                                queue.SignalRetryCheck();
                             await Task.Delay(50);
+                        }
 
                         // The outcome is written, and a report that follows it is sent.
                         await Task.Delay(750);
@@ -95,8 +99,8 @@ namespace SMTPConformance.Client.Tests
         }
 
 
-        [TestCase(true, TestName = "A delay is reported once: the relay is started anew before each attempt")]
-        [TestCase(false,                                       TestName = "A delay is reported once: the relay keeps running")]
+        [TestCase(true,  TestName = "A delay is reported once: the relay is started anew before each attempt")]
+        [TestCase(false, TestName = "A delay is reported once: the relay keeps running")]
         [Property("Finding", "O-55")]
         [Description("RFC 3461 §5.2.5: an MTA that cannot deliver a message \"for an extended length of time (to be determined by the MTA)\" \"MAY issue a \"delayed\" DSN for those recipients\" - one, when that time is over. That it is one only is no requirement; the relay keeps to it as long as it runs")]
         public async Task A_delay_is_reported_once(Boolean StartedAnew)

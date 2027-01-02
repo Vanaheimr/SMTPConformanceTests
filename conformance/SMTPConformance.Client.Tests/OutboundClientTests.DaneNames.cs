@@ -173,7 +173,6 @@ namespace SMTPConformance.Client.Tests
         #region N-15: an alias in a signed zone for a host in one that is not (§2.2.2)
 
         [Test(Description = "RFC 7672 §2.2.2: \"Insecure CNAME: The input domain is a CNAME alias, but the ultimate network address RRset is \"insecure\" ... If the initial CNAME response is also \"insecure\", DANE TLS does not apply. Otherwise, this case is treated just like the non-CNAME case above, where a search is performed for a TLSA record with the original input domain as the candidate TLSA base domain\" - the TLSA record there is of another certificate, and the message is not handed over")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "N-15")]
         public async Task A_TLSA_record_at_an_alias_of_an_unsigned_host_is_not_passed_over()
         {

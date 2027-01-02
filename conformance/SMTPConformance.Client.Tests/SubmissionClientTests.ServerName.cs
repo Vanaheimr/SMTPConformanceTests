@@ -66,9 +66,9 @@ namespace SMTPConformance.Client.Tests
 
         #region C-49: a server with an IPv6 address
 
-        [TestCase("AAAA",   Category = TestCategories.KnownIssue, TestName = "A submission server with an AAAA record alone is reached")]
-        [TestCase("A",                                            TestName = "A submission server with an A record alone is reached (a guard)")]
-        [TestCase("A AAAA",                                       TestName = "A submission server with an A and an AAAA record is reached (a guard)")]
+        [TestCase("AAAA",    TestName = "A submission server with an AAAA record alone is reached")]
+        [TestCase("A",       TestName = "A submission server with an A record alone is reached (a guard)")]
+        [TestCase("A AAAA",  TestName = "A submission server with an A and an AAAA record is reached (a guard)")]
         [Description("RFC 6540 §2: \"New and updated IP networking implementations should support IPv4 and IPv6 coexistence (dual-stack), but must not require IPv4 for proper and complete function\" - the client as it is made when nobody says anything of IPv4 or IPv6. With both, it may take either: the server listens on the address of the A record then")]
         [Property("Finding", "C-49")]
         public async Task The_server_is_reached_at_the_addresses_it_has(String Records)

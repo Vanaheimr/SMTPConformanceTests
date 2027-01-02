@@ -89,8 +89,8 @@ namespace SMTPConformance.MessageFormat.Tests
 
         #region E-96: a boundary that looks like an encoded word
 
-        [TestCase("=?us-ascii?Q?=41?=",   Category = TestCategories.KnownIssue)]
-        [TestCase("=?utf-8?B?QUJD?=",     Category = TestCategories.KnownIssue)]
+        [TestCase("=?us-ascii?Q?=41?=")]
+        [TestCase("=?utf-8?B?QUJD?=")]
         [TestCase("=_?=41?_=")]
         [TestCase("b")]
         [Description("RFC 2047 §5 (3): \"An 'encoded-word' MUST NOT be used in parameter of a MIME Content-Type or Content-Disposition field\"; RFC 2046 §5.1.1: bcharsnospace has \"=\" and \"?\" - what looks like one in a boundary is the boundary as it stands, and the message is read in its parts, as every other reader and filter has it")]

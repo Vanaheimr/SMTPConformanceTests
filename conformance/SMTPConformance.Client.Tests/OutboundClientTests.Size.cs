@@ -40,7 +40,6 @@ namespace SMTPConformance.Client.Tests
 
 
         [Test]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "O-59")]
         [Description("RFC 5321 §4.5.3.1.7: \"SMTP client systems that will send large messages SHOULD utilize it when possible\" - the SIZE extension; RFC 1870 §6: \"a SIZE parameter appears after the address\" - 100 kB to a next hop that offers SIZE")]
         public async Task A_relayed_message_is_declared_with_its_size()

@@ -71,7 +71,10 @@ namespace SMTPConformance.Client.Tests
                     await client.CommandAsync("RCPT TO:<you@outbound.test>");
                     await client.CommandAsync("RCPT TO:<me@outbound.test>");
 
-                    var (_, final) = await client.DataAsync(RawSmtpClientExtensions.Message("app@client.example", "you@outbound.test", $"load-{session}-{message}-", BodyOf(session, message)));
+                    // Each message is written to the disk before the 250. What is asked here is that it
+                    // is, not how fast: RFC 5321 §4.5.3.2.6 has a client wait ten minutes for this reply.
+                    var (_, final) = await client.DataAsync(RawSmtpClientExtensions.Message("app@client.example", "you@outbound.test", $"load-{session}-{message}-", BodyOf(session, message)),
+                                                            TimeSpan.FromMinutes(2));
 
                     Assert.That(final?.Code, Is.EqualTo(250), client.Transcript.ToString());
 
@@ -79,11 +82,21 @@ namespace SMTPConformance.Client.Tests
 
             });
 
-            var deadline = Stopwatch.StartNew();
-            while (deadline.Elapsed < TimeSpan.FromSeconds(60) && Count() < 2 * Sessions * Messages)
+            // As long as another one arrives now and then: how many a minute it takes is a matter of
+            // the machine, and a message that is lost never comes.
+            var sinceTheLast = Stopwatch.StartNew();
+            for (var known = Count(); known < 2 * Sessions * Messages && sinceTheLast.Elapsed < TimeSpan.FromSeconds(60);)
             {
+
                 await Task.Delay(200);
                 hermod.FileQueue!.SignalRetryCheck();
+
+                if (Count() is var count && count > known)
+                {
+                    known = count;
+                    sinceTheLast.Restart();
+                }
+
             }
 
             await Task.Delay(500);      // a second copy

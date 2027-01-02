@@ -502,7 +502,6 @@ namespace SMTPConformance.Server.Tests
         #region Hostile reports
 
         [Test(Description = "RFC 2045 §6.8: \"All line breaks or other characters not found in Table 1 must be ignored by decoding software\" - a base64 report with such characters in it, left by a gateway, is the report all the same")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "T-24")]
         public void A_report_in_base64_with_other_characters_in_it_is_read()
         {
@@ -519,9 +518,9 @@ namespace SMTPConformance.Server.Tests
         }
 
 
-        [TestCase("th-TH",  Category = TestCategories.KnownIssue)]
-        [TestCase("fa-IR",  Category = TestCategories.KnownIssue)]
-        [TestCase("ar-SA",  Category = TestCategories.KnownIssue)]
+        [TestCase("th-TH")]
+        [TestCase("fa-IR")]
+        [TestCase("ar-SA")]
         [TestCase("de-DE")]
         [TestCase("")]
         [Description("RFC 8460 §4.4: the start and the end of the range are \"formatted according to \"Internet Date/Time Format\", Section 5.6 of [RFC3339]\", a \"representation of dates and times using the Gregorian calendar\" (RFC 3339 §1) - and are read as that under every culture of the computer. The name of the file the report is kept in begins with the time it came: no RFC asks for that, but 2570, 1405 and 1448 are no years of the files beside it")]

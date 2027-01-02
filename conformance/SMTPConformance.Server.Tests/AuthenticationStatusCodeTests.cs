@@ -25,7 +25,7 @@ namespace SMTPConformance.Server.Tests
 
         private const String One      = "RFC 7372 §3.2: X.7.23 \"is returned when a message completed an SPF check that produced a \"fail\" result, contrary to local policy requirements. Used in place of 5.7.1\" - one check that failed has its own code (a guard)";
 
-        [TestCase(true,  "5.7.26", TestName = "A message refused for its authentication has the code of what failed: SPF, DKIM and DMARC", Description = Several, Category = TestCategories.KnownIssue)]
+        [TestCase(true,  "5.7.26", TestName = "A message refused for its authentication has the code of what failed: SPF, DKIM and DMARC", Description = Several)]
         [TestCase(false, "5.7.23", TestName = "A message refused for its authentication has the code of what failed: SPF alone",           Description = One)]
         [Property("Finding", "S-113")]
         public async Task A_message_refused_for_its_authentication_has_the_code_of_what_failed(Boolean All, String Expected)

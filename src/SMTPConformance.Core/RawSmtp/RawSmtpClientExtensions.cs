@@ -58,7 +58,8 @@ namespace SMTPConformance.Core.RawSmtp
         /// final reply (null when DATA was not answered with 354).
         /// </summary>
         public static async Task<(SmtpReply Data, SmtpReply? Final)> DataAsync(this RawSmtpClient Client,
-                                                                              String             Message)
+                                                                              String             Message,
+                                                                              TimeSpan?          Timeout   = null)
         {
 
             var data = await Client.CommandAsync("DATA");
@@ -68,7 +69,7 @@ namespace SMTPConformance.Core.RawSmtp
 
             await Client.WriteRawAsync(Encoding.UTF8.GetBytes(DotStuff(Message) + ".\r\n"));
 
-            return (data, await Client.ReadReplyAsync());
+            return (data, await Client.ReadReplyAsync(Timeout));
 
         }
 

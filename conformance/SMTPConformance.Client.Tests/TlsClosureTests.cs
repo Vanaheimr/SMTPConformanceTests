@@ -37,12 +37,10 @@ namespace SMTPConformance.Client.Tests
         {
 
             yield return new TestCaseData(false).SetName("A client ends TLS with an alert: the submission client").
-                                                 SetProperty("Finding", "C-38").
-                                                 SetCategory(TestCategories.KnownIssue);
+                                                 SetProperty("Finding", "C-38");
 
             yield return new TestCaseData(true). SetName("A client ends TLS with an alert: the relay").
-                                                 SetProperty("Finding", "O-58").
-                                                 SetCategory(TestCategories.KnownIssue);
+                                                 SetProperty("Finding", "O-58");
 
         }
 

@@ -79,7 +79,8 @@ namespace SMTPInterop.LinuxTools.Tests
 
             try
             {
-                return Wsl.Run($"python3 '{Wsl.ToWslPath(path)}'", Timeout ?? TimeSpan.FromSeconds(60));
+                // -I: without it Python searches the folder of the script, which is the one for temporary files, at every import.
+                return Wsl.Run($"python3 -I '{Wsl.ToWslPath(path)}'", Timeout ?? TimeSpan.FromSeconds(60));
             }
             finally
             {

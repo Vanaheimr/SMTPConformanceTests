@@ -61,7 +61,8 @@ namespace SMTPInterop.LinuxTools.Tests
             try
             {
 
-                var read = Wsl.Run($"python3 '{Wsl.ToWslPath(path)}'", TimeSpan.FromSeconds(60));
+                // -I: without it Python searches the folder of the script, which is the one for temporary files, at every import.
+                var read = Wsl.Run($"python3 -I '{Wsl.ToWslPath(path)}'", TimeSpan.FromSeconds(60));
 
                 if (read.ExitCode == 77)
                     Assert.Ignore($"The OpenSPF suite, or PyYAML to read it, is not there - skipping. apt-get install -y python3-spf python3-yaml\n{read.StdErr}");

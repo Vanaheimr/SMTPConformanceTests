@@ -97,31 +97,23 @@ namespace SMTPConformance.Tls.Tests
 
         // What the operating system's TLS has by itself: SChannel agrees to all of them and knows no
         // encrypt-then-MAC, .NET on OpenSSL has no RSA key transport and does encrypt-then-MAC. So
-        // the finding is open on Windows, and on Linux this is a guard.
-        private static IEnumerable<TestCaseData> WeakSuites()
-        {
+        // the finding was one of Windows alone.
+        private static readonly Int32[] WeakSuites = [
+                                                         CipherSuite.TLS_RSA_WITH_AES_128_GCM_SHA256,
+                                                         CipherSuite.TLS_RSA_WITH_AES_256_CBC_SHA256,
+                                                         CipherSuite.TLS_RSA_WITH_AES_128_CBC_SHA,
+                                                         CipherSuite.TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256
+                                                     ];
 
-            var data = new TestCaseData(new[] { CipherSuite.TLS_RSA_WITH_AES_128_GCM_SHA256,
-                                                  CipherSuite.TLS_RSA_WITH_AES_256_CBC_SHA256,
-                                                  CipherSuite.TLS_RSA_WITH_AES_128_CBC_SHA,
-                                                  CipherSuite.TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256 }).
-                           SetName("No session with RSA key transport, and none in CBC mode without encrypt-then-MAC").
-                           SetProperty("Finding", "T-27");
-
-            yield return OperatingSystem.IsWindows()
-                             ? data.SetCategory(TestCategories.KnownIssue)
-                             : data;
-
-        }
-
-        [TestCaseSource(nameof(WeakSuites))]
+        [Test]
+        [Property("Finding", "T-27")]
         [Description("RFC 9325 §4.1: \"Implementations SHOULD NOT negotiate cipher suites based on RSA key transport, a.k.a. \"static RSA\"\" - whoever gets the key of the certificate one day reads every session recorded before, and the passwords in it; §4.2: a cipher suite in CBC mode \"SHOULD NOT be used unless the encrypt_then_mac extension [RFC7366] is also successfully negotiated\"")]
-        public async Task No_session_with_RSA_key_transport_or_MAC_then_encrypt(Int32[] Suites)
+        public async Task No_session_with_RSA_key_transport_or_MAC_then_encrypt()
         {
 
             var sessions = new List<String>();
 
-            foreach (var suite in Suites)
+            foreach (var suite in WeakSuites)
             {
                 if (await Negotiate(suite) is { } session && !(session.EncryptThenMac && NameOf(suite).Contains("_ECDHE_")))
                     sessions.Add(NameOf(suite));

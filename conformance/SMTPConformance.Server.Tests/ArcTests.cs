@@ -335,7 +335,6 @@ namespace SMTPConformance.Server.Tests
 
 
         [Test(Description = "RFC 8617 §5.2: the signature validation is that of RFC 6376, whose §3.6.1 has the \"rsa\" key type be \"an ASN.1 DER-encoded [ITU-X660-1997] RSAPublicKey\" - an ARC set sealed with a key published as that passes")]
-        [Category(TestCategories.KnownIssue)]
         [Property("Finding", "A-24")]
         public async Task An_ARC_set_whose_key_is_published_as_an_RSAPublicKey_passes()
         {
