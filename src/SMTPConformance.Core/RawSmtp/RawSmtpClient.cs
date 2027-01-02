@@ -22,8 +22,8 @@ namespace SMTPConformance.Core.RawSmtp
         public TimeSpan ReplyTimeout { get; init; } = TimeSpan.FromSeconds(10);
 
 
-        private RawSmtpClient(TcpClient Tcp, Stream Stream)
-            : base(Stream)
+        private RawSmtpClient(TcpClient Tcp, Stream Stream, TlsRecordTap Records)
+            : base(Stream, Records)
         {
             this.tcp = Tcp;
         }
@@ -49,10 +49,13 @@ namespace SMTPConformance.Core.RawSmtp
             using (var cts = new CancellationTokenSource(Timeout ?? TimeSpan.FromSeconds(10)))
                 await tcp.ConnectAsync(Host, Port, cts.Token);
 
-            Stream stream = tcp.GetStream();
+            var    records  = new TlsRecordTap(tcp.GetStream());
+            Stream stream   = records;
 
             if (ImplicitTls)
             {
+
+                records.Begin();
 
                 var tls = new SslStream(stream, leaveInnerStreamOpen: false, (_, _, _, _) => true);
 
@@ -67,7 +70,7 @@ namespace SMTPConformance.Core.RawSmtp
 
             }
 
-            return new RawSmtpClient(tcp, stream);
+            return new RawSmtpClient(tcp, stream, records);
 
         }
 

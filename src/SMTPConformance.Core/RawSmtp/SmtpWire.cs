@@ -115,13 +115,26 @@ namespace SMTPConformance.Core.RawSmtp
         /// </summary>
         public Int32           MaxLineLength   { get; init; } = 1024 * 1024;
 
+        /// <summary>
+        /// The TLS records the peer sends, when the stream came with a tap.
+        /// </summary>
+        public TlsRecordTap?   Records         { get; }
+
         protected String       ReadPrefix      { get; init; } = "S: ";
         protected String       WritePrefix     { get; init; } = "C: ";
 
 
         public SmtpWire(Stream Stream)
         {
-            this.stream = Stream;
+            this.stream   = Stream;
+            this.Records  = Stream as TlsRecordTap;
+        }
+
+
+        protected SmtpWire(Stream Stream, TlsRecordTap Records)
+        {
+            this.stream   = Stream;
+            this.Records  = Records;
         }
 
 
@@ -343,6 +356,8 @@ namespace SMTPConformance.Core.RawSmtp
             if (BufferedBytes > 0)
                 throw new InvalidOperationException($"{BufferedBytes} plaintext bytes are still buffered — the peer sent data after its STARTTLS reply.");
 
+            Records?.Begin();
+
             // The chain handed to the callback is built from what the peer sent: its elements after
             // the first are the issuers it could find - with the tests' certificates, which carry no
             // issuer URL and are in no store, only those the peer sent along.
@@ -380,6 +395,7 @@ namespace SMTPConformance.Core.RawSmtp
             // receives commands pipelined after STARTTLS is supposed to discard them,
             // and that is what happens to whatever is in the buffer here.
             start = end = 0;
+            Records?.Begin();
 
             var tls = new SslStream(stream, leaveInnerStreamOpen: false);
 

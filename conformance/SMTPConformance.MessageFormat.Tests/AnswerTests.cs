@@ -3,8 +3,9 @@ using System.Text.RegularExpressions;
 
 using NUnit.Framework;
 
-
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
+
+using SMTPConformance.Core;
 
 namespace SMTPConformance.MessageFormat.Tests
 {
@@ -57,6 +58,30 @@ namespace SMTPConformance.MessageFormat.Tests
         public void The_subject_of_a_reply_is_Re_and_the_original(String Subject, String Reply)
 
             => Assert.That(MailReplies.ReplySubject(Subject), Is.EqualTo(Reply));
+
+        #endregion
+
+        #region E-97: the subject of a reply to a subject of many Re:
+
+        [TestCase("Re: ",     300_000,  Category = TestCategories.KnownIssue)]
+        [TestCase("[dev] ",   300_000,  Category = TestCategories.KnownIssue)]
+        [TestCase("Re: ",     300)]
+        [TestCase("[dev] ",   300)]
+        [Description("RFC 5322 §3.6.5: \"only one instance of the literal string \"Re: \" ought to be used\" - whoever wrote the message wrote its subject, too, and a field may be of any number of lines (§2.2.3). No RFC says how long it may take to take the \"Re: \" off; but it is done once for each, and not with the square of their number")]
+        [Property("Finding", "E-97")]
+        public void The_subject_of_a_reply_to_many_Re_is_made_in_time(String Prefix, Int32 Characters)
+        {
+
+            var subject  = String.Concat(Enumerable.Repeat(Prefix, Characters / Prefix.Length)) + "Hello";
+            var clock    = System.Diagnostics.Stopwatch.StartNew();
+            var reply    = MailReplies.ReplySubject(subject);
+
+            Assert.Multiple(() => {
+                Assert.That(reply,          Is.EqualTo(Prefix == "Re: " ? "Re: Hello" : "Re: [dev] Hello"));
+                Assert.That(clock.Elapsed,  Is.LessThan(TimeSpan.FromSeconds(1)), $"a subject of {subject.Length} characters");
+            });
+
+        }
 
         #endregion
 

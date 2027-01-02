@@ -62,13 +62,13 @@ namespace SMTPConformance.Client.Tests
         /// <summary>
         /// A message with "TLS-Required: No" (RFC 8689 §3) in its header.
         /// </summary>
-        private static EMailEnvelop TlsOptional(String To, Boolean RequireTls = false)
+        private static EMailEnvelop TlsOptional(String To, Boolean RequireTls = false, String Field = "TLS-Required: No")
 
             => new (EMail.Parse([
                         "From: app@client.example",
                         "To: " + To,
                         "Subject: a report on a misconfigured mail server",
-                        "TLS-Required: No",
+                        Field,
                         "Content-Type: text/plain; charset=utf-8",
                         "",
                         "Your certificate expired yesterday."
@@ -305,6 +305,25 @@ namespace SMTPConformance.Client.Tests
         {
 
             var (result, script, server) = await UnderEnforcePolicy(MxHost, Tls, TlsOptional("you@route.test"));
+            await using var _ = server;
+
+            Assert.Multiple(() => {
+                Assert.That(result.Status,     Is.EqualTo(SendStatus.Success), $"{result.ResponseCode} {result.ResponseText}{Explain(server)}");
+                Assert.That(Delivered(script), Is.True,                        Explain(server));
+            });
+
+        }
+
+
+        [TestCase("TLS-Required : No",     TestName = "TLS-Required with white space before its colon is TLS-Required: a space", Category = TestCategories.KnownIssue)]
+        [TestCase("TLS-Required\t:\tNo",   TestName = "TLS-Required with white space before its colon is TLS-Required: a tab",   Category = TestCategories.KnownIssue)]
+        [TestCase("tls-required:No",       TestName = "TLS-Required in lower case, and without a space, is TLS-Required")]
+        [Property("Finding", "O-60")]
+        [Description("RFC 5322 §4.5: \"any amount of white space is allowed before the \":\" at the end of the field name\" in the obsolete syntax, whose forms \"MUST be accepted and parsed by a conformant receiver\" (§4); RFC 8689 §4.1: a server \"MUST tag that message with the option specified in the TLS-Required header field\"")]
+        public async Task TLS_Required_No_is_read_as_RFC_5322_has_a_field(String Field)
+        {
+
+            var (result, script, server) = await UnderEnforcePolicy("mail.route.test", false, TlsOptional("you@route.test", Field: Field));
             await using var _ = server;
 
             Assert.Multiple(() => {

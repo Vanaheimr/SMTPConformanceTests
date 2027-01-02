@@ -311,6 +311,20 @@ namespace SMTPConformance.Server.Tests
             yield return Refused("MAIL FROM:<news@cli\u200Dent.example> SMTPUTF8",  "a ZERO WIDTH JOINER outside its context");
             yield return Refused("MAIL FROM:<news@ab--\u00FC.example> SMTPUTF8",    "hyphens in the third and fourth place");
 
+            // S-114: RFC 5891 §5.4: "the application SHOULD apply the following test. Verification that
+            // the string is compliant with the requirements for right-to-left characters specified in
+            // the Bidi document [RFC5893]".
+            static TestCaseData Bidi(String Command, String Why, Boolean Open = true)
+            {
+                var test = new TestCaseData(Command).SetName($"\"{Command}\" ({Why})").SetProperty("Finding", "S-114");
+                return Open ? test.SetCategory(TestCategories.KnownIssue) : test;
+            }
+
+            yield return Bidi("MAIL FROM:<news@1\u05D0\u05D1.example> SMTPUTF8",        "a right-to-left label that begins with a digit, RFC 5893 §2 rule 1");
+            yield return Bidi("MAIL FROM:<news@\u05D0mail\u05D1.example> SMTPUTF8",     "Latin letters in a right-to-left label, RFC 5893 §2 rule 2");
+            yield return Bidi("MAIL FROM:<news@mail\u05D0.example> SMTPUTF8",           "a Hebrew letter in a left-to-right label, RFC 5893 §2 rule 5");
+            yield return Bidi("MAIL FROM:<news@\u06271\u0662.example> SMTPUTF8",        "European and Arabic-Indic digits in one label, RFC 5893 §2 rule 4");
+
         }
 
         private static IEnumerable<TestCaseData> ULabels()
@@ -336,6 +350,15 @@ namespace SMTPConformance.Server.Tests
             yield return Valid("MAIL FROM:<news@\u30CF\u30FC\u30C8.example> SMTPUTF8",                "Katakana");
             yield return Valid("MAIL FROM:<news@\u4F8B\u3048.example> SMTPUTF8",                      "a Han character and Hiragana");
             yield return Valid("MAIL FROM:<news@\u0909\u0926\u093E\u0939\u0930\u0923.example> SMTPUTF8",  "Devanagari, with a vowel sign");
+
+            static TestCaseData Bidi(String Command, String Why)
+                => new TestCaseData(Command).SetName($"\"{Command}\" ({Why}, a guard)")
+                                            .SetProperty("Finding", "S-114");
+
+            yield return Bidi("MAIL FROM:<news@\u05D0\u05D1.example> SMTPUTF8",         "Hebrew");
+            yield return Bidi("MAIL FROM:<news@\u05D0\u05D11.example> SMTPUTF8",        "Hebrew that ends in a digit");
+            yield return Bidi("MAIL FROM:<news@\u0627\u0662.example> SMTPUTF8",        "Arabic that ends in an Arabic-Indic digit");
+            yield return Bidi("MAIL FROM:<news@mail.\u05D0\u05D1.example> SMTPUTF8",    "Hebrew behind a label in ASCII");
 
         }
 

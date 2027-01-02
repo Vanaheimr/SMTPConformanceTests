@@ -14,7 +14,65 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2027-01-01, Hermod `6a22bd33`):** 3214 tests, **all pass**. What the hundred and fifty-third to the hundred
+**State (2027-01-02, Hermod `6a22bd33`):** 3348 tests, 3289 pass, 59 fail. A two hundred and eighteenth round had CPython's `email` package read 1500 messages of each of Hermod's two
+builders, made at random, and Hermod 5000 of CPython's, in 14 character sets and in UTF-7, which it does not
+decode, and looked at the name the submission client puts into the TLS handshake - 6 tests, no finding. 400 of the messages are a test now.
+The two hundred and seventeenth round went through every combination of replies to a message for three recipients,
+and through 1200 sessions of commands in any order - 11 tests, 1 finding: when MAIL, DATA or the message is
+refused, the submission client does not say with what code ([C-47](FINDINGS.md#c-47)). The relay does what each
+reply asks for, and the server answers each order of commands as RFC 5321 has it.
+The two hundred and sixteenth round looked at how much of the queue is in memory - 2 tests, 1 finding: every
+message that is due, and all of it ([O-65](FINDINGS.md#o-65)).
+The two hundred and fifteenth round measured how the time of 388 functions that read text grows with its length,
+and gave them 1.5 million short texts at random - 4 tests, 1 finding: the subject of a reply takes the square of
+it ([E-97](FINDINGS.md#e-97)). None of them threw an exception it should not.
+The two hundred and fourteenth round gave SCRAM extensions that nobody knows - 3 tests, 1 finding: one that comes
+twice ends the attempt with an exception ([C-46](FINDINGS.md#c-46)).
+The two hundred and thirteenth round signed in with a user name whose accent is a character of its own - 8 tests,
+2 findings: with PLAIN and LOGIN it goes as it was typed, from the client ([C-45](FINDINGS.md#c-45)) and to the
+smart host ([O-64](FINDINGS.md#o-64)).
+The two hundred and twelfth round read a boundary that looks like an encoded word - 4 tests, 1 finding: it is
+decoded, and the message has no parts then ([E-96](FINDINGS.md#e-96)). In this and the six rounds before, some
+60 files of the stack were read line by line that had been tested from outside alone.
+The two hundred and eleventh round measured the lines of an ARC set - 5 tests, 1 finding: with many signatures or
+results they are longer than a line may be ([A-25](FINDINGS.md#a-25)).
+The two hundred and tenth round mixed left-to-right and right-to-left letters in a label - 8 tests, 1 finding:
+such a domain is accepted ([S-114](FINDINGS.md#s-114)).
+The two hundred and ninth round sent a message to blind copies alone - 3 tests, 2 findings: it arrives without any
+destination field, through the client ([C-43](FINDINGS.md#c-43)) and through the queue
+([O-62](FINDINGS.md#o-62)).
+The two hundred and eighth round answered the relay with codes that are none - 5 tests, 1 finding: it tries again
+for days ([O-61](FINDINGS.md#o-61)).
+The two hundred and seventh round had a server refuse a mechanism it offers, or the whole attempt for now - 23
+tests with the two before, 3 findings: neither the client ([C-44](FINDINGS.md#c-44)) nor the relay
+([O-63](FINDINGS.md#o-63)) goes on to another mechanism, and the client takes a broken server for a wrong
+password ([C-42](FINDINGS.md#c-42)). CRAM-MD5 answers as the example of RFC 2195 does. The two before found
+nothing: curl, msmtp, s-nail and NeoMutt as clients of the server and aiosmtpd as the server of both clients, 13
+tests; and what the relay does when the best MX host cannot take 8BITMIME, SMTPUTF8 or BINARYMIME.
+The two hundred and fourth round compared the status codes of messages refused for their authentication with RFC
+7372 - 2 tests, 1 finding: where several checks fail, the first is named alone ([S-113](FINDINGS.md#s-113)).
+The two hundred and third round read TLS reports a gateway had touched, and kept them under other calendars - 6
+tests, 2 findings: a character that is none of base64 loses a report ([T-24](FINDINGS.md#t-24)), and the file of
+a report has the year 2570 in its name on a Thai server ([T-25](FINDINGS.md#t-25)).
+The two hundred and second round had a name server take its time over every lookup of an SPF record - 2 tests, 1
+finding: the evaluation has no limit of its own ([V-63](FINDINGS.md#v-63)).
+The two hundred and first round published DKIM keys in the form RFC 6376 names - 5 tests, 2 findings: neither DKIM
+([V-62](FINDINGS.md#v-62)) nor ARC ([A-24](FINDINGS.md#a-24)) reads them.
+The two hundredth round wrote TLS-Required with white space before its colon - 3 tests, 1 finding: the field is
+not seen then ([O-60](FINDINGS.md#o-60)).
+The hundred and ninety-ninth round asked what a relayed message says of its size - 2 tests, 1 finding: nothing
+([O-59](FINDINGS.md#o-59)).
+The hundred and ninety-eighth round sent a message to 30,000 recipients in one group of commands - 2 tests, 1
+finding: client and server wait for each other ([C-40](FINDINGS.md#c-40)).
+The hundred and ninety-seventh round signed in with SCRAM - 7 tests, 2 findings: the client sends the user name as
+it was typed ([C-39](FINDINGS.md#c-39)), and computes as many iterations as a server asks for
+([C-41](FINDINGS.md#c-41)).
+The hundred and ninety-sixth round put white space behind the commands - 16 tests, 1 finding: some of them are
+refused for it ([S-112](FINDINGS.md#s-112)).
+The hundred and ninety-fifth round looked beneath TLS at how a connection ends - 7 tests, 3 findings: the server
+([S-111](FINDINGS.md#s-111)), the submission client ([C-38](FINDINGS.md#c-38)) and the relay
+([O-58](FINDINGS.md#o-58)) close it without the alert that says so.
+What the hundred and fifty-third to the hundred
 and ninety-fourth round found is fixed in [#597](https://github.com/Vanaheimr/Hermod/pull/597), but for two findings
 of the DNS, [V-61](FINDINGS.md#v-61) and [M-13](FINDINGS.md#m-13), which are fixed in
 [cfcb2c3c](https://github.com/Vanaheimr/Hermod/commit/cfcb2c3c). The hundred and ninety-fourth round had
@@ -1065,7 +1123,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 The interop lane needs the tools inside WSL (Debian 13 here) or on the Linux host:
 
 ```bash
-wsl -u root apt-get install -y swaks libnet-ssleay-perl libio-socket-ssl-perl libauthen-sasl-perl openssl python3 python3-yaml python3-spf gnupg postfix
+wsl -u root apt-get install -y swaks libnet-ssleay-perl libio-socket-ssl-perl libauthen-sasl-perl openssl python3 python3-yaml python3-spf gnupg postfix curl msmtp s-nail neomutt python3-aiosmtpd
 ```
 
 ```bash
@@ -1324,7 +1382,29 @@ vectors, and the four Linux tools.
 | RFC 3461 §5.2.5 a delay is reported once, over restarts; RFC 5321 §5.1 EHLO refused by the first MX host; guards - a relay that keeps running, a 421 | 5 | 0 | ~~[O-55](FINDINGS.md#o-55), [O-56](FINDINGS.md#o-56)~~ fixed |
 | RFC 1034 §3.6.2, RFC 2181 §11, RFC 6376, RFC 9989 §4.10.1, RFC 8461 §3.1, §8.2 DKIM keys, DMARC and MTA-STS records behind a CNAME, through the real DNS client; guards - behind a host name, behind no alias | 13 | 0 | ~~[M-13](FINDINGS.md#m-13), [V-61](FINDINGS.md#v-61)~~ fixed |
 | RFC 5321 §3.3, §4.2.1 the connection lost after the message, one recipient refused; guards - refused for now, accepted | 3 | 0 | ~~[O-57](FINDINGS.md#o-57)~~ fixed |
-| **Total** | **3214** | **0** | |
+| RFC 8446 §6.1 close_notify of the server after QUIT and after a 421, with STARTTLS and implicit TLS, of the submission client and of the relay; guards - an alert that is sent is seen, none while the session goes on | 7 | 5 | [S-111](FINDINGS.md#s-111), [C-38](FINDINGS.md#c-38), [O-58](FINDINGS.md#o-58) |
+| RFC 5321 §4.1.1 spaces and tabs before the CR LF of every command; guards - the commands that take them already | 16 | 7 | [S-112](FINDINGS.md#s-112) |
+| RFC 5802 §5.1, §9, RFC 7677 §4 the user name as SASLprep has it, an iteration count of 100 million; guards - names in ASCII, 600000 iterations | 7 | 4 | [C-41](FINDINGS.md#c-41), [C-39](FINDINGS.md#c-39) |
+| RFC 2920 §3.1 a group of commands larger than the windows of TCP; guard - a small one | 2 | 1 | [C-40](FINDINGS.md#c-40) |
+| RFC 5321 §4.5.3.1.7, RFC 1870 §6 SIZE= of a relayed message; guard - none to a next hop without SIZE | 2 | 1 | [O-59](FINDINGS.md#o-59) |
+| RFC 5322 §4.5, RFC 8689 §5 the field in its obsolete form; guard - in lower case and without a space | 3 | 2 | [O-60](FINDINGS.md#o-60) |
+| RFC 6376 §3.6.1 p= as an RSAPublicKey, for DKIM and for ARC; guards - as a SubjectPublicKeyInfo, a key of 512 bits, another key | 5 | 2 | [V-62](FINDINGS.md#v-62), [A-24](FINDINGS.md#a-24) |
+| RFC 7208 §4.6.4 the elapsed time of check_host(); guard - an evaluation of 12 seconds | 2 | 1 | [V-63](FINDINGS.md#v-63) |
+| RFC 2045 §6.8 foreign characters in the base64 of a report; the name of its file under the Thai, Persian and Saudi cultures - no requirement of an RFC; guards - German, none | 6 | 4 | [T-24](FINDINGS.md#t-24), [T-25](FINDINGS.md#t-25) |
+| RFC 7372 §4 a message that fails SPF, DKIM and DMARC; guard - SPF alone | 2 | 1 | [S-113](FINDINGS.md#s-113) |
+| RFC 4954 §6 432, 454, 534 and 535, by the submission client and the relay; RFC 2195 §2 CRAM-MD5; interop with curl, msmtp, s-nail, NeoMutt and aiosmtpd; guards - a mechanism that is taken, a wrong password | 23 | 5 | [C-44](FINDINGS.md#c-44), [O-63](FINDINGS.md#o-63), [C-42](FINDINGS.md#c-42) |
+| RFC 5321 §4.2 reply codes whose first digit is 1, 6 or 9; guards - 459, 599 | 5 | 3 | [O-61](FINDINGS.md#o-61) |
+| RFC 5321 Appendix B, RFC 5322 §3.6.3 a message with a Bcc field and neither To nor Cc; guard - one with a To field | 3 | 2 | [C-43](FINDINGS.md#c-43), [O-62](FINDINGS.md#o-62) |
+| RFC 5891 §5.4, RFC 5893 §2 labels that break the Bidi rule in MAIL; guards - Hebrew and Arabic labels that keep to it | 8 | 4 | [S-114](FINDINGS.md#s-114) |
+| RFC 5322 §2.1.1, RFC 5321 §4.5.3.1.6 the lines `ArcSealer` writes, over 70 DKIM signatures and with 20 results; guards - two of each, and that the set validates | 5 | 2 | [A-25](FINDINGS.md#a-25) |
+| RFC 2047 §5, RFC 2046 §5.1.1 a boundary of the form of an encoded word, `MimeMessage` and `EMail`; guards - one that only resembles it | 4 | 2 | [E-96](FINDINGS.md#e-96) |
+| RFC 4954 §4, RFC 4013 §2 the user name of PLAIN and LOGIN, by the submission client and the relay; guards - names that are prepared already | 8 | 4 | [C-45](FINDINGS.md#c-45), [O-64](FINDINGS.md#o-64) |
+| RFC 5802 §5.1, §7 optional extensions in the server-first-message, once and twice; guard - two different ones | 3 | 2 | [C-46](FINDINGS.md#c-46) |
+| The time it takes to make the subject of a reply to a subject of 300,000 characters (no requirement of an RFC); guards - of 300 characters | 4 | 2 | [E-97](FINDINGS.md#e-97) |
+| The memory a look at a queue with 150 messages of 1 MB takes (no requirement of an RFC; RFC 5321 §4.5.4.1 has the queue); guard - 5 messages | 2 | 1 | [O-65](FINDINGS.md#o-65) |
+| RFC 5321 §3.3, §4.2, §4.2.1 each combination of 250, 4yz and 5yz to MAIL, three RCPT, DATA and the message, by the submission client, the relay and its queue, with and without PIPELINING and CHUNKING; §4.1.4 sessions of 60 commands in any order against a model of the server | 11 | 4 | [C-47](FINDINGS.md#c-47) |
+| RFC 2047 §5, RFC 2231, RFC 2045 §6.7 messages made at random, read by CPython's `email`; RFC 6066 §3 the server name the submission client sends - a name with a dot at its end, in capitals, in A-labels, an address | 6 | 0 | - |
+| **Total** | **3348** | **59** | |
 
 ## External test partners
 

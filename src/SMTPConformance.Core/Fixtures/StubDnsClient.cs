@@ -48,6 +48,11 @@ namespace SMTPConformance.Core.Fixtures
         /// </summary>
         public Boolean DnssecOK { get; set; }
 
+        /// <summary>
+        /// How long every answer takes to come: a name server far away, or one that is slow on purpose.
+        /// </summary>
+        public TimeSpan Delay { get; set; }
+
 
         /// <summary>
         /// Register the answer for one owner name and type. Returns this, for chaining.
@@ -177,7 +182,7 @@ namespace SMTPConformance.Core.Fixtures
                                    Boolean?                             ForceUpdate        = false,
                                    CancellationToken                    CancellationToken  = default)
 
-            => Task.FromResult(Build(DomainName.FullName, ResourceRecordTypes));
+            => Delayed(DomainName.FullName, ResourceRecordTypes, CancellationToken);
 
         public Task<DNSInfo> Query(DNSServiceName                       DNSServiceName,
                                    IEnumerable<DNSResourceRecordTypes>  ResourceRecordTypes,
@@ -186,7 +191,17 @@ namespace SMTPConformance.Core.Fixtures
                                    Boolean?                             ForceUpdate        = false,
                                    CancellationToken                    CancellationToken  = default)
 
-            => Task.FromResult(Build(DNSServiceName.FullName, ResourceRecordTypes));
+            => Delayed(DNSServiceName.FullName, ResourceRecordTypes, CancellationToken);
+
+        private async Task<DNSInfo> Delayed(String Name, IEnumerable<DNSResourceRecordTypes> Types, CancellationToken CancellationToken)
+        {
+
+            if (Delay > TimeSpan.Zero)
+                await Task.Delay(Delay, CancellationToken);
+
+            return Build(Name, Types);
+
+        }
 
         public void Dispose()
         { }

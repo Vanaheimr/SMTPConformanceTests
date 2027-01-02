@@ -4,6 +4,8 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.Mail;
 
+using SMTPConformance.Core;
+
 
 namespace SMTPConformance.MessageFormat.Tests
 {
@@ -79,6 +81,32 @@ namespace SMTPConformance.MessageFormat.Tests
                                                                     $"--b\r\nContent-Type: application/pdf\r\nContent-Disposition: {Disposition}\r\n\r\n%PDF\r\n--b--\r\n"));
 
             Assert.That(message.Attachments.Select(attachment => attachment.FileName), Is.EqualTo(new[] { "report.pdf" }));
+
+        }
+
+        #endregion
+
+
+        #region E-96: a boundary that looks like an encoded word
+
+        [TestCase("=?us-ascii?Q?=41?=",   Category = TestCategories.KnownIssue)]
+        [TestCase("=?utf-8?B?QUJD?=",     Category = TestCategories.KnownIssue)]
+        [TestCase("=_?=41?_=")]
+        [TestCase("b")]
+        [Description("RFC 2047 §5 (3): \"An 'encoded-word' MUST NOT be used in parameter of a MIME Content-Type or Content-Disposition field\"; RFC 2046 §5.1.1: bcharsnospace has \"=\" and \"?\" - what looks like one in a boundary is the boundary as it stands, and the message is read in its parts, as every other reader and filter has it")]
+        [Property("Finding", "E-96")]
+        public void A_boundary_is_not_decoded(String Boundary)
+        {
+
+            String[] lines = [ "From: jane@example.org", "MIME-Version: 1.0", $"Content-Type: multipart/mixed; boundary=\"{Boundary}\"", "",
+                               $"--{Boundary}", "Content-Type: text/plain", "", "Text.",
+                               $"--{Boundary}", "Content-Type: application/pdf", "Content-Disposition: attachment; filename=\"a.pdf\"", "", "%PDF",
+                               $"--{Boundary}--", "" ];
+
+            Assert.Multiple(() => {
+                Assert.That(MimeMessage.Parse(Encoding.ASCII.GetBytes(String.Join("\r\n", lines))).Attachments,  Has.Count.EqualTo(1), "MimeMessage");
+                Assert.That(EMail.      Parse(lines).Body?.NestedBodyparts.Count(),                             Is.EqualTo(2),        "EMail");
+            });
 
         }
 

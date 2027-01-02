@@ -549,6 +549,54 @@ and not a stub of it (RFC 1034 §3.6.2, RFC 2181 §11, RFC 8461 §3.1, §8.2); i
 under `libs/Hermod/Hermod/SMTP/`.
 The hundred and ninety-fourth (O-57) has the connection to the next hop lost after the replies to RCPT (RFC 5321
 §3.3, §4.2.1); its line numbers refer to `03b1d961`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and ninety-fifth (S-111, C-38, O-58) looks beneath TLS at how a connection ends (RFC 8446 §6.1); its
+line numbers refer to `6a22bd33`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and ninety-sixth (S-112) puts white space behind the commands (RFC 5321 §4.1.1); its line numbers
+refer to `6a22bd33`, under `libs/Hermod/Hermod/SMTP/`.
+The hundred and ninety-seventh (C-41, C-39) signs in with SCRAM: a user name in another form of Unicode, and a
+server that asks for a hundred million iterations (RFC 5802 §5.1, §9); its line numbers refer to `6a22bd33`,
+under `libs/Hermod/Hermod/SMTP/`.
+The hundred and ninety-eighth (C-40) sends a message to 30,000 recipients through a server that answers each
+command before it reads the next (RFC 2920 §3.1); its line numbers refer to `6a22bd33`, under
+`libs/Hermod/Hermod/SMTP/`.
+The hundred and ninety-ninth (O-59) asks what a relayed message says of its size (RFC 1870 §6, RFC 5321
+§4.5.3.1.7); its line numbers refer to `6a22bd33`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundredth (O-60) writes TLS-Required with white space before its colon (RFC 8689 §5, RFC 5322 §4.5); its
+line numbers refer to `6a22bd33`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and first (V-62, A-24) publishes DKIM keys as RFC 6376 has them, and not only as everybody
+writes them (RFC 6376 §3.6.1); its line numbers refer to `6a22bd33`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and second (V-63) has a name server take its time over every lookup of an SPF record (RFC 7208
+§4.6.4); its line numbers refer to `6a22bd33`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and third (T-24, T-25) reads TLS reports a gateway has touched, and keeps them under calendars
+that are not Gregorian (RFC 2045 §6.8, RFC 8460); its line numbers refer to `6a22bd33`, under
+`libs/Hermod/Hermod/SMTP/`.
+The two hundred and fourth (S-113) compares the status codes of messages refused for their authentication with
+the register (RFC 7372); its line numbers refer to `6a22bd33`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and seventh (C-44, O-63, C-42) has a server refuse a mechanism it offers, or the whole attempt
+for now (RFC 4954 §6); its line numbers refer to `6a22bd33`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and eighth (O-61) answers the relay with codes that are none (RFC 5321 §4.2); its line numbers
+refer to `6a22bd33`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and ninth (C-43, O-62) sends a message to blind copies alone (RFC 5321 Appendix B, RFC 5322
+§3.6.3); its line numbers refer to `6a22bd33`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and tenth (S-114) mixes left-to-right and right-to-left letters in a label (RFC 5891 §5.4, RFC
+5893 §2); its line numbers refer to `6a22bd33`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and eleventh (A-25) measures the lines of an ARC set (RFC 5322 §2.1.1); its line numbers refer
+to `6a22bd33`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and twelfth (E-96) reads a boundary that looks like an encoded word (RFC 2047 §5, RFC 2046
+§5.1.1); its line numbers refer to `6a22bd33`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and thirteenth (C-45, O-64) signs in with a user name that has an accent typed in two characters
+(RFC 4954 §4, RFC 4013); its line numbers refer to `6a22bd33`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and fourteenth (C-46) gives SCRAM extensions that nobody knows (RFC 5802 §5.1, §7); its line
+numbers refer to `6a22bd33`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and fifteenth (E-97) measures how the time for a text grows with its length; its line numbers
+refer to `6a22bd33`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and sixteenth (O-65) looks at how much of the queue is in memory; its line numbers refer to
+`6a22bd33`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and seventeenth (C-47) goes through every combination of replies to a message for three
+recipients, and through commands in any order (RFC 5321 §3.3, §4.1.4, §4.2); its line numbers refer to
+`6a22bd33`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and eighteenth (no finding) has CPython read what Hermod writes, and Hermod what CPython writes,
+and looks at the server name in the TLS handshake (RFC 6066 §3).
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -556,7 +604,38 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [C-41](#c-41) | medium | SCRAM | The client computes as many iterations as a server asks for | 1 |
+| [C-40](#c-40) | medium | PIPELINING | A large group of commands and its replies block each other | 1 |
+| [V-62](#v-62) | medium | DKIM | A key published as an RSAPublicKey is not read | 1 |
+| [V-63](#v-63) | medium | SPF | The evaluation of a record has no limit of time | 1 |
+| [C-44](#c-44) | medium | AUTH | A mechanism the server refuses is not followed by another | 3 |
+| [O-63](#o-63) | medium | AUTH | A mechanism the smart host refuses is not followed by another | 1 |
+| [E-96](#e-96) | medium | MIME | A boundary that looks like an encoded word is decoded, and the parts are not found | 2 |
+| [O-65](#o-65) | medium | queue | A look at the queue reads every message that is due into memory | 1 |
+| [C-47](#c-47) | medium | replies | A refusal of MAIL, DATA or the message is reported without its code | 4 |
+| [S-111](#s-111) | low | TLS | The server closes a TLS connection without close_notify | 3 |
+| [C-38](#c-38) | low | TLS | The submission client closes a TLS connection without close_notify | 1 |
+| [O-58](#o-58) | low | TLS | The relay closes a TLS connection without close_notify | 1 |
+| [S-112](#s-112) | low | commands | White space behind a command that takes no argument is an argument | 7 |
+| [C-39](#c-39) | low | SCRAM | The user name is sent as it was typed | 3 |
+| [O-59](#o-59) | low | SIZE | The relay does not declare the size of a message | 1 |
+| [O-60](#o-60) | low | REQUIRETLS | TLS-Required with white space before its colon is not read | 2 |
+| [A-24](#a-24) | low | ARC | A key published as an RSAPublicKey is not read for ARC either | 1 |
+| [T-24](#t-24) | low | TLS-RPT | A report with a foreign character in its base64 is lost | 1 |
+| [T-25](#t-25) | low | TLS-RPT | The file of a report is named after the calendar of the culture | 3 |
+| [S-113](#s-113) | low | status codes | Where several authentication checks fail, only SPF is named | 1 |
+| [C-42](#c-42) | low | AUTH | A temporary failure to sign in is reported as a wrong password | 1 |
+| [O-61](#o-61) | low | outbound | A reply code that is out of range is a failure for now | 3 |
+| [C-43](#c-43) | low | message format | A message to blind copies alone is submitted without a destination field | 1 |
+| [O-62](#o-62) | low | message format | A message to blind copies alone is queued without a destination field | 1 |
+| [S-114](#s-114) | low | IDN | A label that mixes the directions of writing is taken for a U-label | 4 |
+| [A-25](#a-25) | low | ARC | An ARC set has lines of more than 998 characters | 2 |
+| [C-45](#c-45) | low | AUTH | PLAIN and LOGIN send the user name as it was typed | 2 |
+| [O-64](#o-64) | low | AUTH | The relay sends the user name for the smart host as it is in the configuration | 2 |
+| [C-46](#c-46) | low | AUTH | A SCRAM extension that comes twice ends the sign-in with an exception | 2 |
+| [E-97](#e-97) | low | message format | The subject of a reply takes time with the square of the length | 2 |
 
 ### Closed
 
@@ -3253,6 +3332,35 @@ authorization identity, in another form, is refused as one that asks for somebod
 
 Fixed: PLAIN and EXTERNAL prepare both names before they compare them.
 
+### S-111
+**Open.** **The socket is closed, and the TLS stream above it is not shut down** (`SMTPSession.cs:295`). RFC
+8446 §6.1: "Each party MUST send a "close_notify" alert before closing its write side of the connection, unless
+it has already sent some error alert". A client cannot tell the end of the session from a connection somebody
+cut. Test: `The_server_ends_tls_with_an_alert`, three cases. Guards: `An_alert_that_is_sent_is_seen`,
+`No_alert_is_sent_while_the_session_goes_on`.
+
+### S-112
+**Open.** **What follows the first space is the argument, when it is white space alone as well, and a tab is
+part of the verb** (`SMTPSession.cs:2953`, `:3002`). A SHOULD - RFC 5321 §4.1.1: "In the interest of improved
+interoperability, SMTP receivers SHOULD tolerate trailing white space before the terminating <CRLF>". DATA with
+a space behind it gets 501, and the message is not sent. Tests: `White_space_behind_a_command_is_tolerated`,
+`White_space_behind_RCPT_and_DATA_is_tolerated`, seven of their sixteen cases.
+
+### S-113
+**Open.** **A message that SPF refuses gets 5.7.23, whatever else failed** (`SMTPSession.cs:1769`). A SHOULD -
+RFC 7372 §4: "If a receiving server performs multiple authentication checks and more than one of them fails,
+thus warranting rejection of the message, the SMTP server SHOULD use the code that indicates multiple methods
+failed rather than only reporting the first one that failed" - 5.7.26. Who reads the report repairs SPF, and the
+next message fails over DKIM. Test: `A_message_refused_for_its_authentication_has_the_code_of_what_failed`, one
+of its two cases.
+
+### S-114
+**Open.** **`Idna.IsULabel` does not ask for the direction of a letter** (`Idna.cs:167`). A SHOULD - RFC 5891
+§5.4: "the application SHOULD apply the following test", which is "Verification that the string is compliant
+with the requirements for right-to-left characters specified in the Bidi document [RFC5893]". A reader sees its
+characters in another order than the one they have. Test: `A_domain_that_is_no_U_label_is_refused`, four of its
+cases. Guard: `A_domain_in_U_labels_or_A_labels_is_taken`.
+
 ---
 
 ## Submission client (`SMTPSubmissionClient`)
@@ -3863,6 +3971,86 @@ that does gets no internationalized mail. Test: `Parameters_behind_SMTPUTF8_are_
 `Another_keyword_that_begins_the_same_is_another_one`.
 
 Fixed: what follows the keyword is ignored.
+
+### C-38
+**Open.** **What [S-111](#s-111) is for the server**: the connection is closed below TLS, by the TLS client all
+clients of Hermod have in common (`../TCP/TCPClient/`). Test: `A_client_ends_tls_with_an_alert`, the case of the
+submission client.
+
+### C-41
+**Open.** **The count goes into PBKDF2 as it came** (`SMTPSubmissionClient/SMTPSubmissionClient.cs:725`), up to
+what an Int32 holds, and no timeout and no cancellation reaches the computation. No requirement - RFC 5802 §9:
+"A hostile server can perform a computational denial-of-service attack on clients by sending a big iteration
+count value". With two thousand million iterations a thread is busy for minutes, whatever the caller allowed.
+Test: `A_server_first_message_with_a_huge_iteration_count_is_cancelled`. Guard:
+`A_server_first_message_with_600000_iterations_authenticates`.
+
+### C-39
+**Open.** **The client prepares the password, and the name not**
+(`SMTPSubmissionClient/SMTPSubmissionClient.cs:686`). A SHOULD - RFC 5802 §5.1, n: "Before sending the username
+to the server, the client SHOULD prepare the username using the "SASLprep" profile [RFC4013]". A server that
+compares what it gets does not know "Joaquín" typed on a Mac. Test: `Scram_prepares_the_user_name`, three of its
+five cases.
+
+### C-40
+**Open.** **MAIL and every RCPT are written before the first reply is read**
+(`SMTPSubmissionClient/SMTPSubmissionClient.cs:1593`). RFC 2920 §3.1: "client SMTP implementations MUST also
+check the TCP window size and make sure that each group of commands fits entirely within the window", when they
+cannot send without blocking, and "Failure to perform this check can lead to deadlock conditions". With some
+thousand recipients the replies fill the buffers in one direction, then the commands those in the other, and the
+message ends in a timeout, each time. Test: `A_group_of_commands_larger_than_the_window_is_sent`, one of its two
+cases.
+
+### C-44
+**Open.** **The client takes the first mechanism of its list, and no other after it**
+(`SMTPSubmissionClient/SMTPSubmissionClient.cs:1377`). A SHOULD - RFC 4954 §6, 534: "the selected authentication
+mechanism is weaker than server policy permits for that user. The client SHOULD retry with a new authentication
+mechanism"; and 432: "the user needs to transition to the selected authentication mechanism. This is typically
+done by authenticating once using the [PLAIN] authentication mechanism". A server that has the keys of SCRAM for
+some accounts alone answers 432 for the others, and they cannot sign in, though PLAIN is offered over TLS. Test:
+`A_mechanism_the_server_refuses_is_followed_by_another`, three of its four cases.
+
+### C-42
+**Open.** **The result of AUTH is yes or no, and its reply is dropped**
+(`SMTPSubmissionClient/SMTPSubmissionClient.cs:1384`): `InvalidLogin`, with no code. A SHOULD - RFC 4954 §6,
+454: "The client SHOULD NOT prompt the user for another password in this case, and should instead notify the
+user of server failure". A program that is told so asks for another password, or locks the account. Test:
+`An_authentication_that_fails_says_why`, one of its two cases.
+
+### C-43
+**Open.** **The Bcc field is taken out, and nothing is put in its place**
+(`SMTPSubmissionClient/SMTPSubmissionClient.cs:1422`). A SHOULD - RFC 5321 Appendix B: "the remaining header
+fields SHOULD be checked to verify that at least one TO, CC, or BCC header field remains. If none do, then a BCC
+header field with no additional information SHOULD be inserted". RFC 5322 has no destination field as required,
+but filters count its absence against a message. Test:
+`A_message_to_blind_copies_alone_goes_with_an_empty_Bcc_field`, the case of the client. Guard:
+`A_blind_copy_beside_a_To_field_leaves_the_To_field_alone`.
+
+### C-45
+**Open.** **Only SCRAM prepares the name** (`SMTPSubmissionClient/SMTPSubmissionClient.cs:796`, `:812`). A
+SHOULD - RFC 4954 §4: "both client and server SHOULD (*) use the [SASLprep] profile of the [StringPrep]
+algorithm to prepare these names for transmission or comparison". The server of Hermod prepares what it gets,
+and so the two get on; a server that compares the octets knows nobody of that name. Test:
+`PLAIN_and_LOGIN_prepare_the_user_name`, two of its four cases.
+
+### C-46
+**Open.** **The attributes are put into a dictionary, which takes each name once**
+(`SMTPSubmissionClient/SMTPSubmissionClient.cs:703`). RFC 5802 §5.1: "Unknown optional extensions MUST be
+ignored upon receipt", and by §7 there may be any number of them. The send ends with `ExceptionOccurred`. No
+server is known that does this. Test: `Optional_extensions_are_ignored_however_often_they_come`, two of its
+three cases.
+
+### C-47
+**Open.** **The reply is put into the text of an exception, and only the log sees it**
+(`SMTPSubmissionClient/SMTPSubmissionClient.cs:1602`, `:1617`, `:1655`, `:1665`, `:1678`, caught at `:1721`):
+`ExceptionOccurred`, without a code and without the text of the server. RFC 5321 §4.2: "An SMTP client MUST
+determine its actions only by the reply code". After a 452 the message is to be sent again, after a 554 it is
+not to be sent again unchanged; the program that called the client cannot know which it was, and a mailbox that
+is full looks like an error of the program. The replies to RCPT are in the result. Test:
+`The_result_is_what_the_server_answered`, its four cases. Guards:
+`Each_recipient_has_the_outcome_the_server_answered` and
+`Each_recipient_is_reported_or_waits_as_the_server_answered` for the relay,
+`Every_order_of_commands_is_answered_as_the_model_has_it` for the server.
 
 ---
 
@@ -4825,6 +5013,50 @@ address when the queue gives up. Test: `The_reply_to_RCPT_outlives_the_connectio
 
 Fixed: the exception has the replies with it. When no other MX host takes the message, the recipient that was
 refused is reported, and the others are tried again.
+
+### O-58
+**Open.** **The same as [S-111](#s-111) and [C-38](#c-38)**, in a place of its own
+(`SMTPOutboundClient.cs:1397`). Test: `A_client_ends_tls_with_an_alert`, the case of the relay.
+
+### O-59
+**Open.** **MAIL goes without SIZE=** (`SMTPOutboundClient.cs:1255`), also when the next hop offers it; the
+submission client has it. A SHOULD - RFC 5321 §4.5.3.1.7: "SMTP client systems that will send large messages
+SHOULD utilize it when possible". A next hop that has no room for 40 MB, or not now, says so after the last
+octet. Test: `A_relayed_message_is_declared_with_its_size`. Guard:
+`No_size_is_declared_to_a_next_hop_without_SIZE`.
+
+### O-60
+**Open.** **The line is compared with "TLS-Required:"** (`SMTPOutboundClient.cs:1545`). RFC 5322 §4.5: "any
+amount of white space is allowed before the ":" at the end of the field name", and §4: such forms "MUST be
+accepted and parsed by a conformant receiver". The policy of the next hop is enforced on a message whose sender
+asked for the opposite. Test: `TLS_Required_No_is_read_as_RFC_5322_has_a_field`, two of its three cases.
+
+### O-63
+**Open.** **What [C-44](#c-44) is for the client**: PLAIN when it is offered, LOGIN when it is not
+(`SMTPOutboundClient.cs:1432`). The 534 to PLAIN is permanent, and so every message through this smart host
+bounces. Test: `A_mechanism_the_smart_host_refuses_is_followed_by_another`, one of its two cases.
+
+### O-61
+**Open.** **What is no 5yz is tried again** (`SMTPOutboundClient.cs:1825`). A SHOULD - RFC 5321 §4.2: "Clients
+that receive such out-of-range codes SHOULD normally treat them as fatal errors and terminate the mail
+transaction". The sender hears of it when the queue gives up. Test:
+`A_reply_code_out_of_range_is_a_fatal_error`, three of its five cases.
+
+### O-62
+**Open.** **The same as [C-43](#c-43)**, for a message given to `MailSender` (`MailSender.cs:82`). Test:
+`A_message_to_blind_copies_alone_goes_with_an_empty_Bcc_field`, the case of the queue.
+
+### O-64
+**Open.** **The same as [C-45](#c-45)** (`SMTPOutboundClient.cs:1464`). Test:
+`The_user_name_for_the_smart_host_is_prepared`, two of its four cases.
+
+### O-65
+**Open.** **The processor asks for all that is due, and the queue gives it with its content**
+(`QueueProcessor.cs:284`, `FileMailQueue.cs:255`), though it takes only some of it at a time. 300 messages of 1
+MB held 595 MB, and one look took 4.3 seconds. No RFC says how a queue is read; but it is long when a
+destination was away, and RFC 5321 §4.5.4.1 says of such mail that it "MUST be queued and periodically retried
+by the sender" - a process that runs out of memory does not. Test:
+`A_look_at_the_queue_does_not_hold_every_message_in_memory`, the case of 150 messages.
 
 ---
 
@@ -6787,6 +7019,22 @@ could not see it. Tests: `A_DKIM_key_behind_an_alias_verifies`,
 
 Fixed: a name in a record is the octets it came as, with the escapes of RFC 1035 §5.1 where it is written.
 
+### V-62
+**Open.** **Only a SubjectPublicKeyInfo is** (`DNSVerifications/DNSVerifier.cs:1472`). RFC 6376 §3.6.1, k=: "The
+"rsa" key type indicates that an ASN.1 DER-encoded [ITU-X660-1997] RSAPublicKey (see [RFC3447], Sections 3.1 and
+A.1.1) is being used in the "p=" tag" - though most publish the other one, and the examples of the RFC do. The
+signature of who keeps to the letter fails, and DMARC with it. Test:
+`A_key_published_as_an_RSAPublicKey_verifies`. Guards: `A_key_published_as_a_SubjectPublicKeyInfo_verifies`,
+`An_RSAPublicKey_is_checked_as_any_key`.
+
+### V-63
+**Open.** **Each lookup has its timeout, all together have none** (`DNSVerifications/DNSVerifier.cs:215`). A
+SHOULD - RFC 7208 §4.6.4: "MTAs or other processors SHOULD impose a limit on the maximum amount of elapsed time
+to evaluate check_host(). Such a limit SHOULD allow at least 20 seconds. If such a limit is exceeded, the result
+of authorization SHOULD be "temperror"". Whoever sends a message chooses the name server that is asked, and how
+long the session waits for it - longer than a client does, which then sends the message again. Test:
+`The_evaluation_of_a_record_ends_in_time`. Guard: `An_evaluation_of_twelve_seconds_comes_to_its_result`.
+
 ## ARC
 
 RFC 8617 as `ArcValidator` checks the chain of every unauthenticated message and the
@@ -7117,6 +7365,18 @@ Test: `An_AMS_that_covers_an_ARC_Seal_fails`. Guard:
 `An_AMS_that_covers_an_ARC_Authentication_Results_field_still_passes`.
 
 Fixed: `ArcValidator` fails an AMS whose h= has ARC-Seal. One that has ARC-Authentication-Results passes still.
+
+### A-24
+**Open.** **The same as [V-62](#v-62)**, in a place of its own (`Arc/ArcValidator.cs:255`): the chain fails.
+Test: `An_ARC_set_whose_key_is_published_as_an_RSAPublicKey_passes`.
+
+### A-25
+**Open.** **Only the signatures are folded** (`Arc/ArcSealer.cs:136`, `:166`): h= names DKIM-Signature once for
+each that is there, and the results come as they are given, and both are on one line. RFC 5322 §2.1.1: "Each
+line of characters MUST be no more than 998 characters". A next hop may refuse the message, or break the line
+and with it the seal. Whoever sends a message with 50 signatures in it brings that about. Test:
+`The_lines_of_an_ARC_set_have_998_characters_at_most`, two of its three cases. Guard:
+`An_ARC_set_of_many_signatures_and_results_validates`.
 
 ## DMARC reports
 
@@ -8070,6 +8330,19 @@ be that domain as well. Test: `The_submitter_of_a_TLS_report_is_the_domain_of_it
 Guard: a contact at the server itself.
 
 Fixed: the submitter, and the sender in the filename, is the domain of the contact-info.
+
+### T-24
+**Open.** **The decoder refuses what it does not know, and the report is empty**
+(`Reporting/TlsRptIngestor.cs:301`). RFC 2045 §6.8: "All line breaks or other characters not found in Table 1
+must be ignored by decoding software". The MIME reader has it right. Test:
+`A_report_in_base64_with_other_characters_in_it_is_read`.
+
+### T-25
+**Open.** **The date is formatted under the current culture** (`Reporting/TlsRptIngestor.cs:481`). No
+requirement of an RFC; but the files sort by this name, and a report of 2027 is one of 2570 under th-TH, of 1405
+under fa-IR. The names of stored messages (`MailStorage/FileMailStorage.cs:79`) and of the files of the queue
+(`FileMailQueue.cs:620`) are made the same way - read, no test. Test:
+`The_dates_of_a_report_are_read_under_every_culture`, three of its five cases.
 
 ## Priorities and limits
 
@@ -9792,6 +10065,20 @@ Base64 do - are one. Tests: `Two_ids_that_differ_in_a_capital_are_two_ids`, `Equ
 `An_id_is_itself_under_the_Turkish_culture`.
 
 Fixed: both compare the characters as they are. Two ids that differ in a capital are two.
+
+### E-96
+**Open.** **Encoded words are decoded in the value of every parameter** (`EMail/Mime/MimeContentType.cs:121`).
+RFC 2047 §5: "An 'encoded-word' MUST NOT be used in parameter of a MIME Content-Type or Content-Disposition
+field" - for a file name it is an indulgence, as many programs write them there; a boundary is what it is, and
+"=" and "?" are among its characters (RFC 2046 §5.1.1). `MimeMessage` and `EMail` see a multipart without parts,
+where a program that takes the boundary as it is sees the attachments: who looks for them with Hermod finds
+none. Test: `A_boundary_is_not_decoded`, two of its four cases.
+
+### E-97
+**Open.** **Each "Re: " and each name of a list in brackets is taken off by copying the rest**
+(`EMail/Mime/MailReplies.cs:99`): 0.5 seconds for 100,000 characters, 2.2 for 200,000, 6.9 for 400,000. No RFC
+sets a time; but whoever wrote the message wrote its subject, and RFC 5322 has no limit for the length of a
+field. Test: `The_subject_of_a_reply_to_many_Re_is_made_in_time`, two of its four cases.
 
 ## Reports that arrive
 

@@ -8,6 +8,7 @@ using org.GraphDefined.Vanaheimr.Hermod.DNS;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP.Server;
 
+using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.RawSmtp;
 
@@ -499,6 +500,68 @@ namespace SMTPConformance.Server.Tests
         #endregion
 
         #region Hostile reports
+
+        [Test(Description = "RFC 2045 §6.8: \"All line breaks or other characters not found in Table 1 must be ignored by decoding software\" - a base64 report with such characters in it, left by a gateway, is the report all the same")]
+        [Category(TestCategories.KnownIssue)]
+        [Property("Finding", "T-24")]
+        public void A_report_in_base64_with_other_characters_in_it_is_read()
+        {
+
+            var part    = GzipPart(Gzip(Json("Company-X")));
+            var base64  = part[(part.IndexOf("\r\n\r\n", StringComparison.Ordinal) + 4)..];
+            var report  = Read(Mail(part.Replace(base64, String.Join("!\r\n", base64.TrimEnd().Split("\r\n")) + "\r\n")));
+
+            Assert.Multiple(() => {
+                Assert.That(report?.TotalSuccess,  Is.EqualTo(5326));
+                Assert.That(report?.TotalFailure,  Is.EqualTo(303));
+            });
+
+        }
+
+
+        [TestCase("th-TH",  Category = TestCategories.KnownIssue)]
+        [TestCase("fa-IR",  Category = TestCategories.KnownIssue)]
+        [TestCase("ar-SA",  Category = TestCategories.KnownIssue)]
+        [TestCase("de-DE")]
+        [TestCase("")]
+        [Description("RFC 8460 §4.4: the start and the end of the range are \"formatted according to \"Internet Date/Time Format\", Section 5.6 of [RFC3339]\", a \"representation of dates and times using the Gregorian calendar\" (RFC 3339 §1) - and are read as that under every culture of the computer. The name of the file the report is kept in begins with the time it came: no RFC asks for that, but 2570, 1405 and 1448 are no years of the files beside it")]
+        [Property("Finding", "T-25")]
+        public void The_dates_of_a_report_are_read_under_every_culture(String Culture)
+        {
+
+            var current   = System.Globalization.CultureInfo.CurrentCulture;
+            var directory = Directory.CreateTempSubdirectory("tlsrpt-received-").FullName;
+
+            try
+            {
+
+                // Which calendar a culture has by default is up to the version of ICU: newer ones have
+                // the Gregorian for ar-SA. A user may choose any of its calendars.
+                var culture = new System.Globalization.CultureInfo(Culture, useUserOverride: false);
+                if (Culture == "th-TH") culture.DateTimeFormat.Calendar = new System.Globalization.ThaiBuddhistCalendar();
+                if (Culture == "fa-IR") culture.DateTimeFormat.Calendar = new System.Globalization.PersianCalendar();
+                if (Culture == "ar-SA") culture.DateTimeFormat.Calendar = new System.Globalization.UmAlQuraCalendar();
+
+                System.Globalization.CultureInfo.CurrentCulture = culture;
+
+                var report = new TlsRptIngestor(directory, new CapturingLogger()).Ingest(EMailMessage.Parse(Mail(GzipPart(Gzip(Json("Company-X"))))));
+                var file   = Directory.GetFiles(directory).Select(Path.GetFileName).SingleOrDefault() ?? "";
+
+                Assert.Multiple(() => {
+                    Assert.That(report?.StartDateTime?.UtcDateTime,  Is.EqualTo(new DateTime(2016, 4, 1,  0,  0,  0, DateTimeKind.Utc)));
+                    Assert.That(report?.EndDateTime?.  UtcDateTime,  Is.EqualTo(new DateTime(2016, 4, 1, 23, 59, 59, DateTimeKind.Utc)));
+                    Assert.That(file,                                Does.StartWith(DateTime.UtcNow.Year.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+                });
+
+            }
+            finally
+            {
+                System.Globalization.CultureInfo.CurrentCulture = current;
+                try { Directory.Delete(directory, recursive: true); } catch { }
+            }
+
+        }
+
 
         [Test(Description = "RFC 8460 §6.5 (application/tlsrpt+gzip): \"Security considerations related to gzip compression are discussed in RFC 6713\", RFC 6713 §4: fields \"could contain anything. Applications should treat any data with due skepticism\" - 170 KiB of mail whose report unpacks to 128 MiB is not unpacked whole, before the reply to DATA, by a server anyone may send to")]
         [Property("Finding", "I-1")]

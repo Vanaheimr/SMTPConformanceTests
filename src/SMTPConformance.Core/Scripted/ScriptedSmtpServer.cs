@@ -22,7 +22,7 @@ namespace SMTPConformance.Core.Scripted
         public List<(WireLine Line, Boolean Tls)>  Received   { get; } = [];
 
         public ScriptedSmtpSession(TcpClient Tcp)
-            : base(Tcp.GetStream())
+            : base(new TlsRecordTap(Tcp.GetStream()))
         {
             this.tcp          = Tcp;
             this.ReadPrefix   = "C: ";

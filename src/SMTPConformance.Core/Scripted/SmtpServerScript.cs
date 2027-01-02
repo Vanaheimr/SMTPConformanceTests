@@ -130,9 +130,20 @@ namespace SMTPConformance.Core.Scripted
         public Boolean                  AuthBeforeTls      { get; init; } = false;
 
         /// <summary>
-        /// The reply that ends an AUTH PLAIN or AUTH LOGIN exchange.
+        /// The reply that ends an AUTH PLAIN, AUTH LOGIN or AUTH CRAM-MD5 exchange.
         /// </summary>
         public String                   AuthReply          { get; init; } = "235 2.7.0 Authentication successful";
+
+        /// <summary>
+        /// The mechanisms, in capitals, that are offered and refused all the same, as soon as AUTH
+        /// names them, each with its reply ("534 5.7.9 ..." of RFC 4954 §6).
+        /// </summary>
+        public IReadOnlyDictionary<String, String>  AuthRefusals  { get; init; } = new Dictionary<String, String>();
+
+        /// <summary>
+        /// The challenge of AUTH CRAM-MD5, before base64: the one of RFC 2195 §2 by default.
+        /// </summary>
+        public String                   CramMd5Challenge   { get; init; } = "<1896.697170952@postoffice.reston.mci.net>";
 
         /// <summary>
         /// The password of the SCRAM-SHA-256 mechanism (RFC 5802, RFC 7677), as the server stores
@@ -392,6 +403,12 @@ namespace SMTPConformance.Core.Scripted
                 return;
             }
 
+            if (AuthRefusals.TryGetValue(mechanism, out var refusal))
+            {
+                await s.ReplyAsync(refusal);
+                return;
+            }
+
             switch (mechanism)
             {
 
@@ -415,6 +432,14 @@ namespace SMTPConformance.Core.Scripted
                     var password = await s.ReadCommandAsync();
                     if (password is not null)
                         Record(password.Utf8, s.IsTls);
+                    await s.ReplyAsync(AuthReply);
+                    break;
+
+                case "CRAM-MD5":
+                    await s.ReplyAsync("334 " + Convert.ToBase64String(Encoding.ASCII.GetBytes(CramMd5Challenge)));
+                    var digest = await s.ReadCommandAsync();
+                    if (digest is not null)
+                        Record(digest.Utf8, s.IsTls);
                     await s.ReplyAsync(AuthReply);
                     break;
 

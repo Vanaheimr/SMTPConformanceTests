@@ -53,6 +53,16 @@ namespace SMTPConformance.Core.Fixtures
                     TagsBeforeKey + $"p={Convert.ToBase64String(rsa.ExportSubjectPublicKeyInfo())}");
 
         /// <summary>
+        /// The key record with the public key as RFC 6376 §3.6.1 names it: an "RSAPublicKey (see
+        /// [RFC3447], Sections 3.1 and A.1.1)" - the two numbers alone, where <see cref="Record(Boolean)"/>
+        /// has them in the SubjectPublicKeyInfo that openssl writes, and nearly everybody publishes.
+        /// </summary>
+        public TXT RecordOfAnRsaPublicKey()
+
+            => new (DNSServiceName.Parse(RecordName), DNSQueryClasses.IN, TimeSpan.FromHours(1),
+                    $"v=DKIM1; k=rsa; p={Convert.ToBase64String(rsa.ExportRSAPublicKey())}");
+
+        /// <summary>
         /// The private key as PKCS#8 PEM - for a signer under test that is to sign with this key.
         /// </summary>
         public String ExportPrivateKeyPem()

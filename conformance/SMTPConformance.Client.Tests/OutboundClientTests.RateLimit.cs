@@ -4,6 +4,7 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
+using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.Scripted;
 
@@ -122,6 +123,94 @@ namespace SMTPConformance.Client.Tests
                 Assert.That(other, Is.EqualTo(1), "the message for the other destination is retried" + explanation);
                 Assert.That(busy,  Is.EqualTo(1), "the destination with the backlog is sent one message a minute" + explanation);
             });
+
+        }
+
+        #endregion
+
+        #region O-65: a look at the queue, and what it holds in memory
+
+        [TestCase(150, Category = TestCategories.KnownIssue)]
+        [TestCase(5)]
+        [NonParallelizable]
+        [Property("Finding", "O-65")]
+        [Description("RFC 5321 §4.5.4.1: \"mail that cannot be transmitted immediately MUST be queued and periodically retried by the sender\" - no RFC says how much memory that may take. But a queue is on disk because it may be larger than the memory: 150 messages of a megabyte that are due for one destination, which is sent one a minute, are not all read into memory to send one of them")]
+        public async Task A_look_at_the_queue_does_not_hold_every_message_in_memory(Int32 Backlog)
+        {
+
+            const Int64 Megabyte  = 1024 * 1024;
+            const Int64 MostHeld  = 100  * Megabyte;
+
+            var directory = Directory.CreateTempSubdirectory("smtp-conformance-memory-").FullName;
+
+            try
+            {
+
+                var logger   = new CapturingLogger();
+                var message  = "From: app@client.example\r\nSubject: large\r\n\r\n" + String.Concat(Enumerable.Repeat(new String('x', 62) + "\r\n", (Int32) (Megabyte / 64)));
+
+                using (var before = new FileMailQueue(directory, logger))
+                {
+                    for (var i = 0; i < Backlog; i++)
+                    {
+                        var id    = (await new MailSender(before, logger).SendAsync("app@client.example", [ $"user{i}@busy.test" ], message)).Single();
+                        var mail  = (await before.GetByIdAsync(id))!;
+                        mail.Status      = QueueItemStatus.Deferred;
+                        mail.RetryCount  = 1;
+                        mail.NextRetry   = DateTimeOffset.UtcNow.AddHours(1);
+                        await before.UpdateAsync(mail);
+                    }
+                }
+
+                // The hour is over: set in the files, as none may be due when the queue is opened.
+                var script              = new SmtpServerScript();
+                await using var nextHop = ScriptedSmtpServer.Start(script);
+                using var queue         = new FileMailQueue(directory, logger);
+
+                var processor = new QueueProcessor(queue, ClientFor(nextHop), new BounceHandler(new SMTPServerConfig { Hostname = "relay.hermod.test" }, queue, logger),
+                                                   new QueueProcessorConfig { SendDelayNotifications = false }, logger);
+
+                foreach (var waiting in await queue.GetWaitingAsync(Int32.MaxValue))
+                {
+                    waiting.NextRetry = DateTimeOffset.UtcNow.AddSeconds(-1);
+                    await queue.UpdateAsync(waiting);
+                }
+
+                await processor.StartAsync();
+
+                Int64 held = 0;
+
+                try
+                {
+
+                    var atRest   = GC.GetTotalMemory(forceFullCollection: true);
+                    var started  = Stopwatch.StartNew();
+
+                    queue.SignalRetryCheck();
+
+                    while (started.Elapsed < TimeSpan.FromSeconds(30) && Recipients(script).Length == 0 && held < MostHeld)
+                    {
+                        await Task.Delay(100);
+                        held = Math.Max(held, GC.GetTotalMemory(forceFullCollection: true) - atRest);
+                    }
+
+                    await nextHop.WhenIdleAsync();
+
+                }
+                finally
+                {
+                    await processor.StopAsync();
+                    await processor.DisposeAsync();
+                }
+
+                Assert.That(held,                Is.LessThan(MostHeld),    $"octets held to send one message of {Backlog}");
+                Assert.That(Recipients(script),  Has.Length.EqualTo(1),    "the destination with the backlog is sent one message a minute" + Explain(nextHop));
+
+            }
+            finally
+            {
+                Directory.Delete(directory, recursive: true);
+            }
 
         }
 
