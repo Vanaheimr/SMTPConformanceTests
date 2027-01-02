@@ -16,8 +16,8 @@ namespace SMTPConformance.Client.Tests
     public sealed partial class OutboundClientTests
     {
 
-        [TestCase("550 5.1.1 No \u001B[2J\u001B[1;1Hsuch user",  Category = TestCategories.KnownIssue, TestName = "A next hop writes no control sequence into the log: ESC in a reply")]
-        [TestCase("550 5.1.1 No \rsuch user",                    Category = TestCategories.KnownIssue, TestName = "A next hop writes no control sequence into the log: a bare CR in a reply")]
+        [TestCase("550 5.1.1 No \u001B[2J\u001B[1;1Hsuch user", TestName = "A next hop writes no control sequence into the log: ESC in a reply")]
+        [TestCase("550 5.1.1 No \rsuch user", TestName = "A next hop writes no control sequence into the log: a bare CR in a reply")]
         [TestCase("550 5.1.1 No such user",                                                         TestName = "A next hop writes no control sequence into the log: a reply as it is meant")]
         [Property("Finding", "O-72")]
         [Description("RFC 5321 §4.2: textstring = 1*(%d09 / %d32-126) - a reply has no control character but HT. No RFC says what a log makes of one that has: as it is, it clears the screen of the terminal the log is read in, or writes over the line before it")]

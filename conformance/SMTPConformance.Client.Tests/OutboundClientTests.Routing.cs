@@ -178,8 +178,9 @@ namespace SMTPConformance.Client.Tests
             yield return Case("the only MX",                      [],                  [ OwnName ],                         SendStatus.PermFail,  (10, OwnName));
             yield return Case("the best MX, a backup behind it",  [],                  [ OwnName, "backup.route.test" ],    SendStatus.PermFail,  (10, OwnName), (20, "backup.route.test"));
             // The better MX host has no address either: the one usable MX host there could be is not
-            // - a permanent failure (O-10).
-            yield return Case("a backup MX behind a better one",  [ "mx.route.test" ], [ OwnName ],                         SendStatus.PermFail,  (10, "mx.route.test"), (20, OwnName));
+            // - a permanent failure (O-10). The relay's own name may be looked up, for its addresses
+            // (O-71); what is behind it is not.
+            yield return Case("a backup MX behind a better one",  [ "mx.route.test" ], [ "last.route.test" ],               SendStatus.PermFail,  (10, "mx.route.test"), (20, OwnName), (30, "last.route.test"));
 
         }
 

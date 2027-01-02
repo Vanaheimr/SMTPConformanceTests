@@ -74,7 +74,6 @@ namespace SMTPConformance.Server.Tests
 
         [Test(Description = NoRfc + " - a message in the store")]
         [Property("Finding", "L-7")]
-        [Category(TestCategories.KnownIssue)]
         public async Task A_message_in_the_store_is_not_for_everybody_to_read()
         {
 
@@ -88,7 +87,6 @@ namespace SMTPConformance.Server.Tests
 
         [Test(Description = NoRfc + " - a message in the queue, waiting, delivered and failed")]
         [Property("Finding", "L-7")]
-        [Category(TestCategories.KnownIssue)]
         public async Task A_message_in_the_queue_is_not_for_everybody_to_read()
         {
 
@@ -114,7 +112,6 @@ namespace SMTPConformance.Server.Tests
 
         [Test(Description = NoRfc + " - the file the accounts are to be put into, with the hashes of their passwords")]
         [Property("Finding", "L-7")]
-        [Category(TestCategories.KnownIssue)]
         public async Task The_file_of_the_accounts_is_not_for_everybody_to_read()
         {
 

@@ -24,7 +24,6 @@ namespace SMTPConformance.Server.Tests
 
         [Test(Description = "RFC 5321 §4.3.1: \"One important reply is the connection greeting. Normally, a receiver will send a 220 \"Service ready\" reply when the connection is completed\"; §4.5.3.2.1 gives a client five minutes to wait for it. A server that was stopped and is started again binds its ports and says it is waiting for connections - and serves nobody: a client that connects hears nothing. That it cannot be started again would be an answer, too: an exception")]
         [Property("Finding", "S-125")]
-        [Category(TestCategories.KnownIssue)]
         public async Task A_server_that_is_started_again_greets_or_says_that_it_cannot()
         {
 

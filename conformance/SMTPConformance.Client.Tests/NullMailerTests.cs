@@ -28,7 +28,6 @@ namespace SMTPConformance.Client.Tests
 
         [Test(Description = "RFC 5322 §3.6.4: the Message-ID \"refers to a particular version of a particular message\" - and a message may be sent again, which RFC 5321 §4.5.4.1 is about. The submission client sends it as often as it is told to; the mailer that stands in for it says the same")]
         [Property("Finding", "C-50")]
-        [Category(TestCategories.KnownIssue)]
         public async Task A_message_may_be_sent_twice()
         {
 

@@ -8,9 +8,9 @@ comes off — the `Finding` property stays, so the test still says which finding
 it guards.
 
 First measured against **Hermod `8af03484`** (Styx `fc2aeddb`), 2026-10-03; line numbers
-refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `eec82aa9`**
+refer to that revision, under `libs/Hermod/Hermod/SMTP/`. Pinned to **Hermod `80882a4e`**
 (Styx `a47587d9`, MetrologicalCBOR.NET `b04572d8`, TOTP.NET `e19a7f1c`), which closes every finding of all
-two hundred and thirty-six rounds and of the follow-up E-14 to E-16. The second round (S-18 and on,
+two hundred and seventy-eight rounds and of the follow-up E-14 to E-16. The second round (S-18 and on,
 C-8 and on) comes from the observations the
 first one left without a test; its line numbers refer to `96a8048d`. The third (O-1 and
 on, C-11) tests `SMTPOutboundClient`, the relay side, which the first two did not test at
@@ -723,48 +723,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-| ID | Severity | Area | Summary | Tests |
-|---|---|---|---|---|
-| [S-118](#s-118) | medium | session | An application callback that throws ends the session without a reply | 3 |
-| [S-119](#s-119) | medium | timeouts | A client that never reads its replies keeps its session for good, and the server from stopping | 2 |
-| [S-121](#s-121) | medium | REQUIRETLS | REQUIRETLS is taken for an application that does not hear of it | 1 |
-| [L-7](#l-7) | medium | files | Mail and password hashes are readable for every user of the machine | 3 |
-| [P-9](#p-9) | medium | smart host | TLSA records that cannot be used have the password go to any certificate | 1 |
-| [M-14](#m-14) | medium | MTA-STS | TLSA records that cannot be used set an enforced policy aside | 1 |
-| [O-67](#o-67) | medium | queue | A backlog for a destination that is away keeps the others from their retries | 1 |
-| [C-51](#c-51) | medium | log | The password of AUTH PLAIN and LOGIN is in the trace log of the client | 2 |
-| [O-69](#o-69) | medium | MX | The number of hosts tried for one message has no limit | 1 |
-| [L-8](#l-8) | medium | memory | The MTA-STS policies of one domain fill the memory | 1 |
-| [E-98](#e-98) | medium | message format | The name of a header field is not checked | 6 |
-| [O-70](#o-70) | medium | queue | Every message that is due or new is held in memory | 2 |
-| [O-71](#o-71) | medium | MX | The relay finds itself among the MX hosts by name only | 1 |
-| [S-123](#s-123) | medium | log | A client without an account writes lines of its own into the log | 4 |
-| [O-73](#o-73) | medium | queue | A look at the queue reads every octet of every message in it | 1 |
-| [O-74](#o-74) | medium | queue | A second queue on the same directory delivers a message again | 1 |
-| [L-10](#l-10) | medium | memory | A message of very many header fields takes fifty times its size in memory | 1 |
-| [S-120](#s-120) | low | listener | A socket that accepts nothing any more keeps a processor and the log busy | 1 |
-| [D-30](#d-30) | low | DSN | The sender of a message that is held back does not hear of the delay | 1 |
-| [D-31](#d-31) | low | REQUIRETLS | The report on a local delivery goes without the REQUIRETLS of its message | 1 |
-| [O-68](#o-68) | low | queue | The statistics of the queue count messages twice or not at all | 1 |
-| [C-50](#c-50) | low | null mailer | A message that is sent twice is an exception | 1 |
-| [C-52](#c-52) | low | replies | A server that greets with a refusal is reported as a wrong login | 2 |
-| [C-53](#c-53) | low | timeouts | A message that waited for another one too long has failed, and not timed out | 1 |
-| [P-10](#p-10) | low | smart host | The relay signs in over RSA key transport | 1 |
-| [S-122](#s-122) | low | AUTH | An unknown account is told from a known one by the iteration count and by the time | 2 |
-| [R-37](#r-37) | low | DMARC reports | A report of a day is lost over an error of a second | 3 |
-| [T-28](#t-28) | low | TLS-RPT | A record with many addresses gets as many reports | 1 |
-| [T-29](#t-29) | low | TLS-RPT | A TLS report the queue could not take is lost | 1 |
-| [K-27](#k-27) | low | REQUIRETLS | The receipt the server writes goes without the REQUIRETLS of its message | 1 |
-| [E-99](#e-99) | low | message format | A Message-ID of the application need not be one | 3 |
-| [L-9](#l-9) | low | memory | A message in a message is copied at every level | 1 |
-| [I-14](#i-14) | low | TLS-RPT | A gzipped report in binary is not read | 1 |
-| [E-100](#e-100) | low | MIME | An emoji that is not encoded becomes two replacement characters | 3 |
-| [S-124](#s-124) | low | log | The exchange of SCRAM is in the log | 1 |
-| [O-72](#o-72) | low | log | A next hop writes control characters into the log of the relay | 2 |
-| [S-125](#s-125) | low | listener | A server that is started again binds its ports and serves nobody | 1 |
-| [L-11](#l-11) | low | memory | Chunks that were given up stay in the memory of the session | 1 |
-| [C-54](#c-54) | low | DATA | Each line of a message is written, encrypted and sent by itself | 1 |
-| [C-55](#c-55) | low | log | Each line of a message is in the trace log of the client | 1 |
+None. A new finding gets a test tagged `KnownIssue` and a row here.
 
 ### Closed
 
@@ -896,6 +855,14 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [S-115](#s-115) | low | IDN | 59 code points no U-label may have are taken in a domain | 3 | [Vanaheimr/Hermod#600](https://github.com/Vanaheimr/Hermod/pull/600) |
 | [S-116](#s-116) | low | AUTH | SCRAM tells which names have an account: the salt of the others changes | 1 | [Vanaheimr/Hermod#600](https://github.com/Vanaheimr/Hermod/pull/600) |
 | [S-117](#s-117) | low | SASL, IDN | Without ICU a password is not normalized, and the wrong domains are U-labels | 2 | [Vanaheimr/Hermod#600](https://github.com/Vanaheimr/Hermod/pull/600) |
+| [S-118](#s-118) | medium | session | An application callback that throws ends the session without a reply | 3 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
+| [S-119](#s-119) | medium | timeouts | A client that never reads its replies keeps its session for good, and the server from stopping | 2 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
+| [S-120](#s-120) | low | listener | A socket that accepts nothing any more keeps a processor and the log busy | 1 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
+| [S-121](#s-121) | medium | REQUIRETLS | REQUIRETLS is taken for an application that does not hear of it | 1 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
+| [S-122](#s-122) | low | AUTH | An unknown account is told from a known one by the iteration count and by the time | 2 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
+| [S-123](#s-123) | medium | log | A client without an account writes lines of its own into the log | 4 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
+| [S-124](#s-124) | low | log | The exchange of SCRAM is in the log | 1 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
+| [S-125](#s-125) | low | listener | A server that is started again binds its ports and serves nobody | 1 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
 | [C-10](#c-10) | low | client | PIPELINING and CHUNKING were never used | 2 | [Vanaheimr/Hermod#127](https://github.com/Vanaheimr/Hermod/pull/127) |
 | [O-1](#o-1) | **high** | outbound | Every reply but EHLO's was read as one line: a multi-line reply shifted all that followed | 5 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
 | [O-2](#o-2) | **high** | outbound | A recipient the next hop refused disappeared: no bounce, no retry | 2 | [Vanaheimr/Hermod#130](https://github.com/Vanaheimr/Hermod/pull/130) |
@@ -963,6 +930,14 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [O-64](#o-64) | low | AUTH | The relay sends the user name for the smart host as it is in the configuration | 2 | [Vanaheimr/Hermod#600](https://github.com/Vanaheimr/Hermod/pull/600) |
 | [O-65](#o-65) | medium | queue | A look at the queue reads every message that is due into memory | 1 | [Vanaheimr/Hermod#600](https://github.com/Vanaheimr/Hermod/pull/600) |
 | [O-66](#o-66) | medium | outbound | A smart host that does not let the relay sign in has every message returned | 4 | [Vanaheimr/Hermod#600](https://github.com/Vanaheimr/Hermod/pull/600) |
+| [O-67](#o-67) | medium | queue | A backlog for a destination that is away keeps the others from their retries | 1 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
+| [O-68](#o-68) | low | queue | The statistics of the queue count messages twice or not at all | 1 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
+| [O-69](#o-69) | medium | MX | The number of hosts tried for one message has no limit | 1 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
+| [O-70](#o-70) | medium | queue | Every message that is due or new is held in memory | 2 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
+| [O-71](#o-71) | medium | MX | The relay finds itself among the MX hosts by name only | 1 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
+| [O-72](#o-72) | low | log | A next hop writes control characters into the log of the relay | 2 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
+| [O-73](#o-73) | medium | queue | A look at the queue reads every octet of every message in it | 1 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
+| [O-74](#o-74) | medium | queue | A second queue on the same directory delivers a message again | 1 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
 | [C-11](#c-11) | low | client | One refused recipient stopped the message for all | 1 | [Vanaheimr/Hermod#131](https://github.com/Vanaheimr/Hermod/pull/131) |
 | [C-12](#c-12) | medium | SCRAM client | A 235 without the server-final-message was taken as success: the server never proved it knows the password | 1 | [Vanaheimr/Hermod#284](https://github.com/Vanaheimr/Hermod/pull/284) |
 | [C-13](#c-13) | low | SCRAM client | The client did not normalize the password (SASLprep) | 1 | [Vanaheimr/Hermod#284](https://github.com/Vanaheimr/Hermod/pull/284) |
@@ -1002,6 +977,12 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [C-47](#c-47) | medium | replies | A refusal of MAIL, DATA or the message is reported without its code | 4 | [Vanaheimr/Hermod#600](https://github.com/Vanaheimr/Hermod/pull/600) |
 | [C-48](#c-48) | medium | client | The submission client cannot send to a server of TLS 1.2 | 1 | [Vanaheimr/Hermod#600](https://github.com/Vanaheimr/Hermod/pull/600) |
 | [C-49](#c-49) | low | client | A submission server with an IPv6 address alone is not found, unless the client is told of IPv6 | 1 | [Vanaheimr/Hermod#600](https://github.com/Vanaheimr/Hermod/pull/600) |
+| [C-50](#c-50) | low | null mailer | A message that is sent twice is an exception | 1 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
+| [C-51](#c-51) | medium | log | The password of AUTH PLAIN and LOGIN is in the trace log of the client | 2 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
+| [C-52](#c-52) | low | replies | A server that greets with a refusal is reported as a wrong login | 2 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
+| [C-53](#c-53) | low | timeouts | A message that waited for another one too long has failed, and not timed out | 1 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
+| [C-54](#c-54) | low | DATA | Each line of a message is written, encrypted and sent by itself | 1 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
+| [C-55](#c-55) | low | log | Each line of a message is in the trace log of the client | 1 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
 | [D-1](#d-1) | **high** | reports | Bounces had CR CR LF line ends | 1 | [Vanaheimr/Hermod#134](https://github.com/Vanaheimr/Hermod/pull/134) |
 | [D-4](#d-4) | **high** | reports | A message that mentions "multipart/report" or quotes a bounce failed without a bounce | 3 | [Vanaheimr/Hermod#134](https://github.com/Vanaheimr/Hermod/pull/134) |
 | [D-2](#d-2) | medium | reports | Every bounce had the same Message-ID, `System.Func`1[System.Guid]`, and an invalid boundary | 1 | [Vanaheimr/Hermod#134](https://github.com/Vanaheimr/Hermod/pull/134) |
@@ -1031,6 +1012,8 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [D-27](#d-27) | medium | DSN | The bounces of a relay named in U-labels are internationalized messages: a sender whose server does not offer SMTPUTF8 gets none | 4 | [Vanaheimr/Hermod#590](https://github.com/Vanaheimr/Hermod/pull/590) |
 | [D-28](#d-28) | low | DSN | A failed delivery is reported with the status 2.0.0 | 2 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
 | [D-29](#d-29) | low | DSN | A report on an internationalized message writes the original recipient in escapes | 3 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [D-30](#d-30) | low | DSN | The sender of a message that is held back does not hear of the delay | 1 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
+| [D-31](#d-31) | low | REQUIRETLS | The report on a local delivery goes without the REQUIRETLS of its message | 1 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
 | [M-1](#m-1) | **high** | MTA-STS | `*.example.com` matched `example.com` and `foo.bar.example.com` | 7 | [Vanaheimr/Hermod#135](https://github.com/Vanaheimr/Hermod/pull/135) |
 | [M-2](#m-2) | medium | MTA-STS | Any TXT record containing "v=STSv1" announced a policy | 7 | [Vanaheimr/Hermod#135](https://github.com/Vanaheimr/Hermod/pull/135) |
 | [M-3](#m-3) | medium | MTA-STS | A policy needed only a mode; enforce without mx allowed every MX | 8 | [Vanaheimr/Hermod#135](https://github.com/Vanaheimr/Hermod/pull/135) |
@@ -1044,6 +1027,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [M-11](#m-11) | low | MTA-STS | A policy whose charset parameter was not UTF-8 or US-ASCII was read in that charset - and did not count | 2 | [Vanaheimr/Hermod#376](https://github.com/Vanaheimr/Hermod/pull/376) |
 | [M-12](#m-12) | medium | MTA-STS | A certificate with the host in its common name alone is valid under a policy | 3 | [Vanaheimr/Hermod#593](https://github.com/Vanaheimr/Hermod/pull/593) |
 | [M-13](#m-13) | medium | MTA-STS | A policy that is delegated as RFC 8461 describes it is not found | 2 | [Vanaheimr/Hermod@cfcb2c3c](https://github.com/Vanaheimr/Hermod/commit/cfcb2c3c) |
+| [M-14](#m-14) | medium | MTA-STS | TLSA records that cannot be used set an enforced policy aside | 1 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
 | [N-3](#n-3) | **high** | DANE | DANE-TA accepted any certificate of the trust anchor, whatever its name | 3 | [Vanaheimr/Hermod#136](https://github.com/Vanaheimr/Hermod/pull/136) |
 | [N-4](#n-4) | medium | DANE | Secure but unusable TLSA records made delivery impossible | 2 | [Vanaheimr/Hermod#136](https://github.com/Vanaheimr/Hermod/pull/136) |
 | [N-1](#n-1) | **high** | DANE | A failed TLSA lookup was taken as "no TLSA records" | 4 | [Vanaheimr/Hermod#144](https://github.com/Vanaheimr/Hermod/pull/144) |
@@ -1069,6 +1053,8 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [P-6](#p-6) | low | DKIM signing | The signer signed From only when the configuration named it: without it, a signature every verifier ignores | 2 | [Vanaheimr/Hermod#352](https://github.com/Vanaheimr/Hermod/pull/352) |
 | [P-7](#p-7) | low | DKIM signing | The signer hashed a body "simple" whose last line is a control character as no line: its signature failed with every other verifier | 4 | [Vanaheimr/Hermod#467](https://github.com/Vanaheimr/Hermod/pull/467) |
 | [P-8](#p-8) | low | outbound | Three IPv6 prefixes that are not global pass as public addresses | 3 | [Vanaheimr/Hermod#600](https://github.com/Vanaheimr/Hermod/pull/600) |
+| [P-9](#p-9) | medium | smart host | TLSA records that cannot be used have the password go to any certificate | 1 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
+| [P-10](#p-10) | low | smart host | The relay signs in over RSA key transport | 1 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
 | [R-1](#r-1) | medium | DMARC reports | The aggregate XML lacked sp, fo, envelope_from and the SPF scope, which Appendix C requires | 4 | [Vanaheimr/Hermod#261](https://github.com/Vanaheimr/Hermod/pull/261) |
 | [R-2](#r-2) | medium | DMARC reports | The size limit of a report URI (`!10m`) was cut off and ignored | 1 | [Vanaheimr/Hermod#261](https://github.com/Vanaheimr/Hermod/pull/261) |
 | [R-3](#r-3) | low | DMARC reports | The Report-ID of the subject was no msg-id | 1 | [Vanaheimr/Hermod#261](https://github.com/Vanaheimr/Hermod/pull/261) |
@@ -1105,6 +1091,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [R-34](#r-34) | medium | DMARC reports | A customer of a registry has the reports on it sent to another customer, who was not asked | 2 | [Vanaheimr/Hermod#594](https://github.com/Vanaheimr/Hermod/pull/594) |
 | [R-35](#r-35) | medium | DMARC reports | The ruf= of a public suffix gets the failure reports of its customers | 1 | [Vanaheimr/Hermod#594](https://github.com/Vanaheimr/Hermod/pull/594) |
 | [R-36](#r-36) | low | DMARC reports | The source_ip of a link-local client has its zone in it | 1 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [R-37](#r-37) | low | DMARC reports | A report of a day is lost over an error of a second | 3 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
 | [T-1](#t-1) | medium | TLS-RPT | Two records, a record not beginning with `v=TLSRPTv1;`, or `v=tlsrptv1` still named destinations | 3 | [Vanaheimr/Hermod#262](https://github.com/Vanaheimr/Hermod/pull/262) |
 | [T-2](#t-2) | low | TLS-RPT | No policy-string in the JSON | 1 | [Vanaheimr/Hermod#262](https://github.com/Vanaheimr/Hermod/pull/262) |
 | [T-3](#t-3) | medium | TLS-RPT | Under an MTA-STS policy in testing mode, a certificate that failed the policy was reported as a success | 1 | [Vanaheimr/Hermod#262](https://github.com/Vanaheimr/Hermod/pull/262) |
@@ -1132,6 +1119,8 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [T-25](#t-25) | low | TLS-RPT | The file of a report is named after the calendar of the culture | 3 | [Vanaheimr/Hermod#600](https://github.com/Vanaheimr/Hermod/pull/600) |
 | [T-26](#t-26) | low | TLS-RPT | A lookup that fails when the report is due loses the report of the day | 2 | [Vanaheimr/Hermod#600](https://github.com/Vanaheimr/Hermod/pull/600) |
 | [T-27](#t-27) | medium | TLS | On Windows the submission port agrees to RSA key transport, and to CBC without encrypt-then-MAC | 1 | [Vanaheimr/Hermod#600](https://github.com/Vanaheimr/Hermod/pull/600) |
+| [T-28](#t-28) | low | TLS-RPT | A record with many addresses gets as many reports | 1 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
+| [T-29](#t-29) | low | TLS-RPT | A TLS report the queue could not take is lost | 1 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
 | [Q-1](#q-1) | low | MT-PRIORITY | `+3`, `-0`, `05` were taken | 3 | [Vanaheimr/Hermod#263](https://github.com/Vanaheimr/Hermod/pull/263) |
 | [Q-2](#q-2) | low | MT-PRIORITY | MT-PRIORITY twice was taken | 1 | [Vanaheimr/Hermod#263](https://github.com/Vanaheimr/Hermod/pull/263) |
 | [Q-3](#q-3) | medium | MT-PRIORITY | A client nobody vouched for raised its own priority | 1 | [Vanaheimr/Hermod#263](https://github.com/Vanaheimr/Hermod/pull/263) |
@@ -1146,6 +1135,11 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [L-4](#l-4) | low | limits | After a 421 to AUTH the connection stayed open | 1 | [Vanaheimr/Hermod#264](https://github.com/Vanaheimr/Hermod/pull/264) |
 | [L-5](#l-5) | medium | limits | An IPv6 address the operator blocks is let in, when it is not written as .NET writes it | 6 | [Vanaheimr/Hermod#593](https://github.com/Vanaheimr/Hermod/pull/593) |
 | [L-6](#l-6) | medium | limits | The next address of an IPv6 host's own /64 escapes every limit per client | 4 | [Vanaheimr/Hermod#600](https://github.com/Vanaheimr/Hermod/pull/600) |
+| [L-7](#l-7) | medium | files | Mail and password hashes are readable for every user of the machine | 3 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
+| [L-8](#l-8) | medium | memory | The MTA-STS policies of one domain fill the memory | 1 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
+| [L-9](#l-9) | low | memory | A message in a message is copied at every level | 1 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
+| [L-10](#l-10) | medium | memory | A message of very many header fields takes fifty times its size in memory | 1 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
+| [L-11](#l-11) | low | memory | Chunks that were given up stay in the memory of the session | 1 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
 | [A-1](#a-1) | **high** | ARC | No limit of 50 ARC sets; `i=2147483647` kept the validator counting forever, on every unauthenticated message | 2 | [Vanaheimr/Hermod#260](https://github.com/Vanaheimr/Hermod/pull/260) |
 | [A-2](#a-2) | medium | ARC | An ARC-Seal with an h= tag was accepted | 1 | [Vanaheimr/Hermod#260](https://github.com/Vanaheimr/Hermod/pull/260) |
 | [A-3](#a-3) | low | ARC | A tag twice in an ARC tag-list: the last one counted (`cv=fail; cv=pass` passed) | 1 | [Vanaheimr/Hermod#260](https://github.com/Vanaheimr/Hermod/pull/260) |
@@ -1341,6 +1335,9 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [E-95](#e-95) | low | message format | Message ids that are equal have different hash codes | 3 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
 | [E-96](#e-96) | medium | MIME | A boundary that looks like an encoded word is decoded, and the parts are not found | 2 | [Vanaheimr/Hermod#600](https://github.com/Vanaheimr/Hermod/pull/600) |
 | [E-97](#e-97) | low | message format | The subject of a reply takes time with the square of the length | 2 | [Vanaheimr/Hermod#600](https://github.com/Vanaheimr/Hermod/pull/600) |
+| [E-98](#e-98) | medium | message format | The name of a header field is not checked | 6 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
+| [E-99](#e-99) | low | message format | A Message-ID of the application need not be one | 3 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
+| [E-100](#e-100) | low | MIME | An emoji that is not encoded becomes two replacement characters | 3 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
 | [I-5](#i-5) | low | DMARC reader | A date_range outside years 1 to 9999 threw `ArgumentOutOfRangeException` | 2 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
 | [I-6](#i-6) | low | DSN | A next hop's status code with leading zeros went into the DSN as it was | 3 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
 | [I-7](#i-7) | low | TLS-RPT ingest | The preamble of the multipart was read as a report part | 1 | [Vanaheimr/Hermod#271](https://github.com/Vanaheimr/Hermod/pull/271) |
@@ -1350,6 +1347,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [I-11](#i-11) | low | incoming reports | A TLS report with a comment behind its transfer encoding, or a boundary in two sections, is none | 2 | [Vanaheimr/Hermod#593](https://github.com/Vanaheimr/Hermod/pull/593) |
 | [I-12](#i-12) | low | incoming reports | A TLS report with a count as 5326.0, or with a byte order mark, is none | 3 | [Vanaheimr/Hermod#593](https://github.com/Vanaheimr/Hermod/pull/593) |
 | [I-13](#i-13) | low | incoming reports | A report whose counts add up to more than 2^63 has failed, after it was read and stored | 2 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [I-14](#i-14) | low | TLS-RPT | A gzipped report in binary is not read | 1 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
 | [K-6](#k-6) | low | MDN | `Build` addressed the receipt to the first of several requesters only | 1 | [Vanaheimr/Hermod#272](https://github.com/Vanaheimr/Hermod/pull/272) |
 | [K-7](#k-7) | low | MDN | `GoesElsewhere` compared the local-part without case and saw nothing to confirm without a Return-Path, with a null one, or with several requesters | 4 | [Vanaheimr/Hermod#272](https://github.com/Vanaheimr/Hermod/pull/272) |
 | [K-8](#k-8) | low | MDN | `CreateReadReceipt` defaulted to automatic-action/MDN-sent-automatically | 1 | [Vanaheimr/Hermod#272](https://github.com/Vanaheimr/Hermod/pull/272) |
@@ -1371,6 +1369,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [K-24](#k-24) | medium | MDN | A name of the reading program with a line break in it adds fields to the read receipt | 4 | [Vanaheimr/Hermod#593](https://github.com/Vanaheimr/Hermod/pull/593) |
 | [K-25](#k-25) | low | MDN | The Original-Recipient field of an internationalized message has escapes in it | 2 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
 | [K-26](#k-26) | low | MDN | A receipt leaves out an Original-Recipient that is in UTF-8 | 2 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
+| [K-27](#k-27) | low | REQUIRETLS | The receipt the server writes goes without the REQUIRETLS of its message | 1 | [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) |
 | [G-4](#g-4) | low | PGP/MIME | A broken signature part threw out of `VerifyPgpSignature` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-5](#g-5) | low | PGP/MIME | `PgpMime.Signed` took a signed part with trailing white space | 1 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
 | [G-6](#g-6) | low | PGP/MIME | micalg `pgp-sha3_256` instead of `pgp-sha3-256` | 2 | [Vanaheimr/Hermod#273](https://github.com/Vanaheimr/Hermod/pull/273) |
@@ -1394,7 +1393,7 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [G-24](#g-24) | medium | PGP/MIME | A signature of any type counts as the signature of a message | 8 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
 | [G-25](#g-25) | low | PGP/MIME | A signature does not say the fingerprint of its key | 1 | [Vanaheimr/Hermod#597](https://github.com/Vanaheimr/Hermod/pull/597) |
 
-The 1801 tests for these are part of the merge gate now; the observations the first
+The 1865 tests for these are part of the merge gate now; the observations the first
 round noted without a test are [accounted for](#observations-without-a-test-yet).
 
 ---
@@ -3585,7 +3584,8 @@ Fixed: normalization, Punycode and the rules for U-labels come from tables of Un
 (`Unicode/UnicodeTables.txt`), the same on every machine. Letters that Unicode got later are in no U-label.
 
 ### S-118
-**Open.** **What the application is asked and cannot say ends the session** (`SMTPSession.cs:965`, `:1119`,
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**What the application is asked and cannot say ends the session** (`SMTPSession.cs:965`, `:1119`,
 `:1727`): an exception of `IMailSubmission.CheckSenderAsync`, `LocalDomainCheck` or `RejectOnDmarcPolicy` leaves
 the session, and the connection is closed without a word. RFC 5321 §4.2: "Every command MUST generate exactly
 one reply"; §4.2.2 has "451 Requested action aborted: local error in processing" for it, and §3.8: "An SMTP
@@ -3594,8 +3594,12 @@ timeout or a 421. Tests: `A_sender_check_that_fails_is_answered`, `A_domain_chec
 `A_DMARC_decision_that_fails_is_answered`. Guards: `A_sender_check_that_works_lets_the_sender_pass` and the
 other case of each.
 
+Fixed: 451 4.3.0, and the session goes on. A message it was asked about is refused with its transaction; a
+sender or a recipient alone.
+
 ### S-119
-**Open.** **A reply is written without a timeout and without the token of `Stop()`** (`SMTPSession.cs:2877`): a
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**A reply is written without a timeout and without the token of `Stop()`** (`SMTPSession.cs:2877`): a
 client that pipelines commands and reads nothing fills the window, and the session waits for as long as the
 client likes. It keeps its place in the limits per client, and `Stop()` waits for it as well. No RFC says
 anything about the writes of a server; RFC 5321 §4.5.3.2.7 has a timeout for what it reads. Tests:
@@ -3603,15 +3607,24 @@ anything about the writes of a server; RFC 5321 §4.5.3.2.7 has a timeout for wh
 `A_client_that_never_reads_a_reply_does_not_keep_the_server_from_stopping`. Guard:
 `A_client_that_reads_slowly_has_every_reply`.
 
+Fixed: `SessionTimeout` holds for a reply as for a command, and `Stop()` gives it a moment. The send buffer of a
+session has 8 KB: in the one Linux makes, of up to 4 MB, a client that reads slowly looks like one that reads
+nothing, and the guard was red there.
+
 ### S-120
-**Open.** **The accept loop goes round without a pause when every accept fails** (`SMTPServer.cs:354`): a socket
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**The accept loop goes round without a pause when every accept fails** (`SMTPServer.cs:354`): a socket
 handed over in `InheritedMtaSockets` that its owner closes, or a process out of file descriptors. 24,000 to
 33,000 lines a second were written to the log. No RFC. Test:
 `A_socket_that_accepts_nothing_any_more_does_not_keep_the_server_busy`. Guard:
 `The_other_ports_are_served_after_a_handed_over_socket_was_closed`.
 
+Fixed: a socket that was closed is asked no more, and the log says so once. After any other error the loop waits,
+10 milliseconds first and a second at most.
+
 ### S-121
-**Open.** **`IMailSubmission.SubmitAsync` gets the message, the user, the sender and the recipients**
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**`IMailSubmission.SubmitAsync` gets the message, the user, the sender and the recipients**
 (`SMTPSession.cs:1901`) - not that the client asked for REQUIRETLS, and the server says 250. RFC 8689 §4.1:
 "Upon receipt of the REQUIRETLS option on a MAIL FROM command during the receipt of a message, an SMTP server
 MUST tag that message as needing REQUIRETLS handling". The application sends it on without TLS, if that is how
@@ -3619,8 +3632,12 @@ it goes. Nor is it told of the DSN parameters, SMTPUTF8 and the priority: read, 
 `REQUIRETLS_is_not_taken_for_an_application_that_does_not_hear_of_it`; its other case, without the option, is
 the guard.
 
+Fixed: a new overload of `SubmitAsync` has the whole envelope: REQUIRETLS, SMTPUTF8, the priority and the DSN
+parameters. For an application that does not have it, a message with REQUIRETLS is refused with 550 5.7.30.
+
 ### S-122
-**Open.** **Names without an account are answered in another way** (`ScramSha256AuthHandler.cs:196`,
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**Names without an account are answered in another way** (`ScramSha256AuthHandler.cs:196`,
 `FileUserStore.cs:178`): SCRAM says i=4096 for them, whatever the accounts have, and `ValidatePasswordAsync`,
 behind PLAIN and LOGIN, hashes nothing for them and answers at once. No requirement: RFC 5802 §7 lets a server
 hide the reason of a failure, and this one goes on with made-up keys so that nobody learns which accounts there
@@ -3628,8 +3645,13 @@ are ([S-116](#s-116)). Tests: `SCRAM_says_the_same_iteration_count_for_a_name_wi
 `A_wrong_password_takes_as_long_without_an_account`. Guards: a store whose accounts have 4096,
 `Only_the_password_of_the_account_is_right`.
 
+Fixed: a name without an account stands for one of the accounts, the same at every attempt. SCRAM says the
+iteration count of that one, and a password is hashed as for it. Another `IUserStore` says its count in
+`GetIterationsForUnknownAsync`.
+
 ### S-123
-**Open.** **What a client sends goes into the log as it is**: the client-first-message of SCRAM
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**What a client sends goes into the log as it is**: the client-first-message of SCRAM
 (`ScramSha256AuthHandler.cs:93`), the authorization identity of PLAIN, before its password is looked at
 (`PlainAuthHandler.cs:88`), the subject of a certificate the client made itself (`SMTPSession.cs:825`, `:841`),
 and an ESC in a command (`:233`). With a line break in it, a client writes "Authenticated: admin" into the log;
@@ -3638,20 +3660,28 @@ with an ESC it clears the terminal the log is read in. No RFC has a requirement 
 `The_name_in_a_certificate_writes_no_line_into_the_log`, `A_command_writes_no_control_sequence_into_the_log`;
 the other cases are the guards.
 
+Fixed: `PrintableLogger`, before the logger of the server: control characters are written out, as \r or \x1B.
+
 ### S-124
-**Open.** **All messages of SCRAM are logged at level Debug** (`ScramSha256AuthHandler.cs:93`, `:207`, `:225`,
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**All messages of SCRAM are logged at level Debug** (`ScramSha256AuthHandler.cs:93`, `:207`, `:225`,
 `:278`), where the lines they came in are left out as "(credentials)". RFC 5802 §9: whoever sees an exchange
 "can gain sufficient information to mount an offline dictionary or brute-force attack that can be used to
 recover the user's password"; it says so of an exchange without TLS. Test:
 `The_log_has_no_exchange_of_SCRAM_in_it`.
 
+Fixed: the log says that the client was challenged, and nothing of what was said.
+
 ### S-125
-**Open.** **`Start` after `Stop` uses the token `Stop` cancelled** (`SMTPServer.cs:84`, `:320`, `:577`): the
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**`Start` after `Stop` uses the token `Stop` cancelled** (`SMTPServer.cs:84`, `:320`, `:577`): the
 ports are bound, the log says that the server waits for connections, and a client that connects hears nothing.
 RFC 5321 §4.3.1: "Normally, a receiver will send a 220 "Service ready" reply when the connection is completed".
 The test takes an exception of `Start` for an answer, too. Test:
 `A_server_that_is_started_again_greets_or_says_that_it_cannot`. Guard:
 `A_server_that_was_stopped_does_not_listen`.
+
+Fixed: `Start` throws an `InvalidOperationException`, and binds no port.
 
 ---
 
@@ -4403,40 +4433,58 @@ the guards.
 Fixed: `UseIPv6` is true unless the caller says otherwise.
 
 ### C-50
-**Open.** **`NullMailer` keeps what was sent under its Message-ID, and adds it**
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**`NullMailer` keeps what was sent under its Message-ID, and adds it**
 (`SMTPSubmissionClient/NullMailer.cs:231`): the second time the result is `ExceptionOccurred`. The submission
 client it stands in for sends a message as often as it is told to. No requirement. Test:
 `A_message_may_be_sent_twice`. Guard: `What_was_sent_is_kept_until_it_is_cleared`.
 
+Fixed: it keeps a list, and has a mail as often as it was sent.
+
 ### C-51
-**Open.** **The command that carries the credentials is logged as it is sent** (`SMTPSubmissionClient.cs:366`),
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**The command that carries the credentials is logged as it is sent** (`SMTPSubmissionClient.cs:366`),
 in base64. RFC 4616 §5 has PLAIN rely on "a lower-level security layer to protect the user's password", and says
 nothing of a log. The server writes "(credentials)" there. Test: `The_password_is_not_in_the_log`, two cases;
 SCRAM-SHA-256 is the guard.
 
+Fixed: "AUTH PLAIN ***" is in the log, and "***" for the lines after it.
+
 ### C-52
-**Open.** **A greeting of 421 or 554 is `MailSentStatus.InvalidLogin`** (`SMTPSubmissionClient.cs:1874`), before
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**A greeting of 421 or 554 is `MailSentStatus.InvalidLogin`** (`SMTPSubmissionClient.cs:1874`), before
 the client has shown one. RFC 5321 §3.1 has the 554 in place of the 220, §4.2.3 "421 <domain> Service not
 available, closing transmission channel". A program that believes the result asks its user for another password.
 Test: `A_server_that_greets_with_a_refusal_says_nothing_of_the_login`. Guard:
 `A_login_the_server_refuses_is_an_invalid_login`.
 
+Fixed: `MailSentStatus.ServiceUnavailable`, with the reply of the server in the result.
+
 ### C-53
-**Open.** **The time a message waits for the one before it ends in `failed`** (`SMTPSubmissionClient.cs:1194`),
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**The time a message waits for the one before it ends in `failed`** (`SMTPSubmissionClient.cs:1194`),
 without a reason; RFC 5321 §4.5.3.2.6 gives the end of data ten minutes, so the one before may take that long.
 No requirement. Test: `A_message_that_waited_for_another_one_too_long_has_timed_out`; its other case is the
 guard.
 
+Fixed: `MailSentStatus.Timeout`.
+
 ### C-54
-**Open.** **After DATA, each line is a command of its own** (`SMTPSubmissionClient.cs:644`): a write, a flush, a
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**After DATA, each line is a command of its own** (`SMTPSubmissionClient.cs:644`): a write, a flush, a
 record of TLS. A text of 3,000 short lines was 2.2 times as long on the wire. No requirement; RFC 5321
 §4.5.3.2.5 speaks of a "TCP SEND call transmitting a chunk of data". As BDAT a message goes in blocks. Test:
 `A_message_goes_out_in_blocks`; the case with BDAT is the guard.
 
+Fixed: the message and the "." that ends it are written at once.
+
 ### C-55
-**Open.** **The lines after DATA are logged as commands** (`SMTPSubmissionClient.cs:644`, `:366`): who turns the
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**The lines after DATA are logged as commands** (`SMTPSubmissionClient.cs:644`, `:366`): who turns the
 trace on to see why a mail is not sent has the text of every mail in the log. A message sent as BDAT is not in
 it. No requirement. Test: `The_text_of_a_message_is_not_in_the_log`; the case with BDAT is the guard.
+
+Fixed: the log has the number of its octets.
 
 ---
 
@@ -5486,59 +5534,87 @@ from a report of the delay, or when the message expires. Two cases of D-24 and D
 the report of the delay now.
 
 ### O-67
-**Open.** **Messages that are held back count as tried** (`QueueProcessor.cs:268`, `:362`): a look at the queue
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**Messages that are held back count as tried** (`QueueProcessor.cs:268`, `:362`): a look at the queue
 takes 50, and when 50 wait for a destination that failed, no other is reached. RFC 5321 §4.5.4.1: "mail that
 cannot be transmitted immediately MUST be queued and periodically retried by the sender". [O-53](#o-53) is the
 same for the limits per domain. Test: `A_backlog_for_a_dead_destination_does_not_keep_another_from_its_retry`;
 its other case is the guard.
 
+Fixed: one of them that is put off does not count, and the look goes on to the next.
+
 ### O-68
-**Open.** **`GetStatisticsAsync` works with what the queue lists as pending** (`QueueStatistics.cs:31`): of one
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**`GetStatisticsAsync` works with what the queue lists as pending** (`QueueStatistics.cs:31`): of one
 waiting message, two being delivered and three deferred it says 6 pending, none of the others, none delivered,
 and a total of 10 for 15. No RFC. Test: `The_statistics_count_the_messages_by_their_state`. Guard:
 `An_empty_queue_has_nothing_to_count`.
 
+Fixed: `IMailQueue.CountAsync`, which `FileMailQueue` answers from the state of its entries.
+
 ### O-69
-**Open.** **Every MX host of a domain is tried in one attempt** (`SMTPOutboundClient.cs:461`): 60 of 60. RFC
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**Every MX host of a domain is tried in one attempt** (`SMTPOutboundClient.cs:461`): 60 of 60. RFC
 5321 §5.1: "there MAY also be a configurable limit on the number of alternate addresses that can be tried. In
 any case, the SMTP client SHOULD try at least two addresses". Whoever owns a domain decides how many there are:
 a few messages for one with hundreds of hosts that do not answer keep all deliveries of the relay. Test:
 `The_hosts_tried_for_one_message_are_limited`; the case of a few hosts is the guard.
 
+Fixed: `SmtpOutboundConfig.MaxAddressesTried`, 20, of all hosts together, and two at least.
+
 ### O-70
-**Open.** **The channel of new messages has whole messages in it, without a limit** (`FileMailQueue.cs:128`):
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**The channel of new messages has whole messages in it, without a limit** (`FileMailQueue.cs:128`):
 `Recover()` reads all that are due into it when the queue is opened (`:168`), and `EnqueueAsync` leaves each
 there until somebody delivers it (`:247`). 150 messages of a megabyte were 306 and 298 MB; a queue larger than
 the memory keeps a server from starting. No RFC says how much memory a queue may take. [O-65](#o-65) was the
 same for the look at what is due. Tests: `A_queue_that_is_opened_does_not_hold_every_message_in_memory`,
 `Messages_that_are_queued_are_not_all_kept_in_memory`; the cases of five messages are the guards.
 
+Fixed: no more than 16 MB of them are kept; the others are on the disk, and whoever delivers is told to look
+there. The processor takes no more than it has room for. What .NET keeps of the buffers a large message was
+written with is some 100 MB, for five messages as for 150: the test has them made before it counts.
+
 ### O-71
-**Open.** **`IsOwnName` compares names** (`SMTPOutboundClient.cs:332`, `:1755`). RFC 5321 §5.1: "The relay host
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**`IsOwnName` compares names** (`SMTPOutboundClient.cs:332`, `:1755`). RFC 5321 §5.1: "The relay host
 MUST then inspect the list for any of the names or addresses by which it might be known in mail transactions. If
 a matching record is found, all records at that preference level and higher-numbered ones MUST be discarded from
 consideration". A domain that names the relay by another name has it deliver to itself, until a server counts
 the hops. Test: `A_host_with_the_address_of_the_relay_is_the_relay`; the other two cases are the guards.
 
+Fixed: the addresses of the hosts are compared with those of the relay's own name, which are asked for every five
+minutes.
+
 ### O-72
-**Open.** **The text of a reply is logged as it came** (`SMTPOutboundClient.cs:514`, `:788`, `:801`, `:1312`).
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**The text of a reply is logged as it came** (`SMTPOutboundClient.cs:514`, `:788`, `:801`, `:1312`).
 RFC 5321 §4.2 has textstring = 1*(%d09 / %d32-126), so a reply has no control character but HT; what a log makes
 of one that has, no RFC says. An ESC clears the terminal, a bare CR writes over the line before. Test:
 `A_next_hop_writes_no_control_sequence_into_the_log`, two cases; the third is the guard.
 
+Fixed: as [S-123](#s-123).
+
 ### O-73
-**Open.** **`GetDueAsync` reads each file to its end to see whether it is due** (`FileMailQueue.cs:308`), once a
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**`GetDueAsync` reads each file to its end to see whether it is due** (`FileMailQueue.cs:308`), once a
 minute: 50 waiting messages of a megabyte, none due and none changed, were 51.6 MB read. Ten thousand of them
 would be ten gigabytes a minute. No RFC. Test: `A_look_at_the_queue_does_not_read_every_message`; the case of
 two messages is the guard.
 
+Fixed: what was read of an entry is kept, with the time and the length of its file, until one of them is another.
+
 ### O-74
-**Open.** **Nothing says that a directory has its queue already** (`FileMailQueue.cs:168`): a second one, in a
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**Nothing says that a directory has its queue already** (`FileMailQueue.cs:168`): a second one, in a
 process that takes over the sockets of the first, takes a message that is being delivered for one a crash had
 left, and delivers it as well. RFC 5321 §6.1: the receiver "is accepting responsibility for delivering or
 relaying the message". The test takes an IOException at the opening for an answer, too. Test:
 `A_message_that_is_being_delivered_is_not_taken_by_a_second_queue`. Guard:
 `A_message_that_was_being_delivered_when_the_queue_was_closed_is_tried_again`.
+
+Fixed: the queue keeps a file `.lock` open, and the second one is an `IOException`. After a crash the operating
+system gives it free.
 
 ---
 
@@ -6012,17 +6088,23 @@ Fixed: in a message/global-delivery-status the address is in UTF-8. In a message
 7-bit form.
 
 ### D-30
-**Open.** **Only the message that tries the destination has a delay notice** (`QueueProcessor.cs:979`): the
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**Only the message that tries the destination has a delay notice** (`QueueProcessor.cs:979`): the
 others that wait for the same destination are put off without one. RFC 3461 §5.2.5: the MTA "MAY issue a
 "delayed" DSN" - no requirement, but the relay that is set to do so does it for one sender of many. Test:
 `The_sender_of_every_message_that_waits_hears_of_the_delay`; its other case is the guard.
 
+Fixed: a message that is put off goes the same way as the one that was tried.
+
 ### D-31
-**Open.** **`SendLocalDeliveryNotificationAsync` is not told of it** (`BounceHandler.cs:180`, called at
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**`SendLocalDeliveryNotificationAsync` is not told of it** (`BounceHandler.cs:180`, called at
 `SMTPSession.cs:2147`). RFC 8689 §5 has non-delivery messages "be protected in the same manner as the original
 message", since they have its header in them; of the report on a delivery it does not speak, and that has the
 same header. Test: `The_report_on_a_local_delivery_is_protected_as_the_message_was`; its other case is the
 guard.
+
+Fixed: it is told, and sends the report with REQUIRETLS and the header of the message alone.
 
 ---
 
@@ -6200,11 +6282,15 @@ answers. Test: `A_delegated_policy_is_followed`, two of its four cases.
 Fixed with [V-61](#v-61).
 
 ### M-14
-**Open.** **With a secure TLSA record set of no usable record, the certificate is not looked at**
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**With a secure TLSA record set of no usable record, the certificate is not looked at**
 (`SMTPOutboundClient.cs:999`), whatever MTA-STS asks for. RFC 7672 §2.2: "authentication is not required" - by
 DANE. RFC 8461 §5: "Sending MTAs MUST NOT deliver the message to hosts that fail MX matching or certificate
 validation or that do not support STARTTLS". §2 has MTA-STS not override a DANE validation that failed, and here
 none has. Test: `An_enforced_policy_holds_beside_unusable_TLSA_records`; the other three cases are the guards.
+
+Fixed: where the policy is enforced, the certificate is checked as if there were no TLSA record. So it is for a
+relay that wants a valid one everywhere.
 
 ---
 
@@ -8497,13 +8583,17 @@ address literal, too (RFC 5321 §4.1.3) - seen by hand, no test. Test:
 Fixed: the address is written without its zone, and so is the address literal of the Received field.
 
 ### R-37
-**Open.** **A consent that could not be looked up is none** (`DNSVerifications/DNSVerifier.cs:2052`), and a
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**A consent that could not be looked up is none** (`DNSVerifications/DNSVerifier.cs:2052`), and a
 report the queue cannot take is not kept (`Reporting/DmarcReportService.cs:139`). RFC 9990 §4, step 5, of a
 temporary DNS error: "the Mail Receiver MAY elect to temporarily fail the delivery so the verification test can
 be repeated later" - a MAY; §3.5: "An attempt MUST be made to deliver an aggregate report to every remaining
 URI". Tests: `A_consent_that_could_not_be_looked_up_is_asked_for_again`, two cases,
 `A_report_the_queue_could_not_take_is_sent_with_the_next_ones`. Guards: a consent that is refused,
 `A_report_that_was_sent_is_not_sent_again`.
+
+Fixed: the report waits for those it could not be sent to, for 24 hours after its period, and goes with the next
+ones. It is not sent again to those that have it.
 
 ## TLS reporting
 
@@ -8921,17 +9011,24 @@ port with TLS. The submission client does the same ([C-48](#c-48)). The relay do
 message in cleartext.
 
 ### T-28
-**Open.** **Every address of `rua` has a mail of its own, without a limit**
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**Every address of `rua` has a mail of its own, without a limit**
 (`Reporting/TlsRptReportService.cs:156`). RFC 8460 §3 lets a domain name several, and asks nobody whether they
 want it. Whoever owns a domain has this server send mail to each address he lists. No requirement. Test:
 `A_record_with_many_addresses_gets_a_limited_number_of_reports`, which wants no more than 20; the case of a few
 is the guard.
 
+Fixed: the first 20 get it, and the log says how many there were.
+
 ### T-29
-**Open.** **An exception of `EnqueueAsync` ends the report, and its counts are gone**
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**An exception of `EnqueueAsync` ends the report, and its counts are gone**
 (`Reporting/TlsRptReportService.cs:165`), where one whose record could not be looked up is put back (`:139`,
 [T-26](#t-26)). RFC 8460 §5.5: "a sender SHOULD attempt redelivery for up to 24 hours after the initial
 attempt". Test: `A_report_the_queue_could_not_take_is_sent_with_the_next_ones`.
+
+Fixed: when the queue takes none of them, the report is put back, for 24 hours. When one address has it, it is not:
+the sessions would be counted twice there.
 
 ## Priorities and limits
 
@@ -9142,38 +9239,54 @@ Fixed: an IPv6 address counts as its /64. A link-local address and one of Teredo
 hosts, and count each for itself.
 
 ### L-7
-**Open.** **Files are created with the rights the umask leaves** (`MailStorage/FileMailStorage.cs:192`,
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**Files are created with the rights the umask leaves** (`MailStorage/FileMailStorage.cs:192`,
 `FileMailQueue.cs:723`, `:769`, `FileUserStore.cs:89`), 0644 as a rule: the messages in the store and in the
 queue, and the file of the accounts. On Linux and macOS; on Windows the files have the rights of their
 directory, and the tests pass. No RFC says who may read the files of a mail server. Tests:
 `A_message_in_the_store_is_not_for_everybody_to_read`, `A_message_in_the_queue_is_not_for_everybody_to_read`,
 `The_file_of_the_accounts_is_not_for_everybody_to_read`.
 
+Fixed: 0600 for the queue and the accounts, 0640 for the store. Files that exist keep the rights they have.
+
 ### L-8
-**Open.** **The cache of policies has no limit, and forgets nothing** (`MtaStsResolver.cs:58`, `:59`), nor does
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**The cache of policies has no limit, and forgets nothing** (`MtaStsResolver.cs:58`, `:59`), nor does
 that of the TLS-RPT records (`Reporting/TlsRptResolver.cs:41`; read, not tested). RFC 8461 §3.2 lets a policy
 apply for a year, §3.3 lets it have 64 kilobytes: 1,000 mails to 1,000 names below one domain took 145 MB. No
 RFC says how many a sender keeps. Test: `The_policies_of_one_domain_do_not_fill_the_memory`. Guard:
 `The_policy_of_a_domain_is_kept_beside_many_others`.
 
+Fixed: 16 million characters of policies, and 2,000 TLS-RPT records; those that end first go.
+
 ### L-9
-**Open.** **The reader takes the content of a message/rfc822 part as a new array**
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**The reader takes the content of a message/rfc822 part as a new array**
 (`EMail/Mime/MimeMessage.cs:716`), at every level: 30 of them round 8 MB took 240 MB. No requirement; the octets
 are the same seen from each (RFC 2046 §5.2.1). Test: `A_message_in_a_message_is_not_copied`; the case of two
 levels is the guard.
 
+Fixed: the octets of the part are read where they are. One that is encoded, which RFC 2046 §5.2.1 forbids, is
+still decoded.
+
 ### L-10
-**Open.** **The header is read into objects, whatever the number of its fields**: 700,000 fields of six octets,
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**The header is read into objects, whatever the number of its fields**: 700,000 fields of six octets,
 4 MB, were 221 MB in memory, and a message of the 25 MB the server takes by default would be more than a
 gigabyte. The client needs no account. No RFC has a limit on the number of fields, and none asks for one. Test:
 `A_message_of_very_many_header_fields_does_not_take_the_memory_of_the_server`, which takes a refusal for an
 answer, too. Guard: `A_message_of_many_header_fields_is_taken`.
 
+Fixed: `SMTPServerConfig.MaxHeaderSize`, a megabyte, before the fields are read: 552 5.3.4.
+
 ### L-11
-**Open.** **The buffer of BDAT is set to length 0, and keeps its memory** (`SMTPSession.cs:90`, `:1028`,
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**The buffer of BDAT is set to length 0, and keeps its memory** (`SMTPSession.cs:90`, `:1028`,
 `:2839`): 32 MB for a chunk of 20 MB, in each connection, for as long as the client says NOOP. RFC 3030 §2: RSET
 "clears all segments sent during that transaction"; of memory it does not speak. Test:
 `A_chunk_that_was_given_up_does_not_stay_in_memory`; a chunk that was refused is the guard.
+
+Fixed: the memory is given back with the chunks.
 
 ## Outbound security
 
@@ -9330,17 +9443,24 @@ promises. The relay tries to connect, and the message waits in the queue instead
 Fixed: the three prefixes are not public.
 
 ### P-9
-**Open.** **As in [M-14](#m-14), the certificate is not looked at** (`SMTPOutboundClient.cs:999`) - and the
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**As in [M-14](#m-14), the certificate is not looked at** (`SMTPOutboundClient.cs:999`) - and the
 relay signs in to its smart host all the same. RFC 7672 §2.2 does without authentication by DANE there; RFC 4616
 §5: PLAIN "should not be used without adequate external data security protection". Test:
 `Credentials_go_to_a_smart_host_with_a_valid_certificate_only`; the other three cases are the guards.
 
+Fixed: as [M-14](#m-14), where the relay signs in.
+
 ### P-10
-**Open.** **Where a smart host has TLS 1.2 and RSA key transport alone, the relay sends its password**
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**Where a smart host has TLS 1.2 and RSA key transport alone, the relay sends its password**
 (`SMTPOutboundClient.cs:1196`); the submission client does not. RFC 9325 §4.1: "Implementations SHOULD NOT
 negotiate cipher suites based on RSA key transport, a.k.a. "static RSA"". On Windows; the OpenSSL of Debian, as
 .NET uses it, does not offer one, and the test passes there. Test:
 `The_password_goes_to_a_smart_host_in_a_session_with_forward_secrecy_only`; its other case is the guard.
+
+Fixed: the relay says that it waits for another one, and signs in nowhere without forward secrecy. The message stays
+in the queue.
 
 ## MIME and the message format
 
@@ -10747,25 +10867,34 @@ field. Test: `The_subject_of_a_reply_to_many_Re_is_made_in_time`, two of its fou
 Fixed: each is taken off where the last one ended, without a copy of the rest.
 
 ### E-98
-**Open.** **`SetEMailHeader` takes any name** (`EMail/Builder.cs:369`): with a line break, a colon, a space or a
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**`SetEMailHeader` takes any name** (`EMail/Builder.cs:369`): with a line break, a colon, a space or a
 letter beside US-ASCII in it. RFC 5322 §2.2: "A field name MUST be composed of printable US-ASCII characters
 (i.e., characters that have values between 33 and 126, inclusive), except colon". With a line break, whoever
 makes the name makes a field of their own. `MimeMessageBuilder` refuses such a name. Test:
 `The_name_of_a_field_is_a_field_name`, six cases. Guard: `A_field_name_is_written_as_it_is`.
 
+Fixed: an `ArgumentException`, as for one that is given with the other header fields.
+
 ### E-99
-**Open.** **The id an application gives its message is written as it is** (`EMail/Builder.cs:441`), with a space
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**The id an application gives its message is written as it is** (`EMail/Builder.cs:441`), with a space
 or a "<" in it, or in UTF-8. RFC 5322 §3.6.4: msg-id = [CFWS] "<" id-left "@" id-right ">" [CFWS]. An answer
 cannot name such a message: its In-Reply-To leaves the id out ([E-68](#e-68)). Test:
 `The_Message_ID_of_a_message_is_a_msg_id`, three cases. Guard: `A_msg_id_is_written_as_it_is`.
 
+Fixed: an `ArgumentException`.
+
 ### E-100
-**Open.** **Encoded words and percent-encoded file names are read one `Char` at a time**
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**Encoded words and percent-encoded file names are read one `Char` at a time**
 (`EMail/Mime/EncodedWords.cs:163`, `EMail/Mime/MimeContentType.cs:235`), and an emoji is two. Neither may have
 it in it as it is - RFC 2047 §2 has "Any printable ASCII character other than "?" or SPACE" -, and no RFC says
 what a reader makes of it; an accented letter is taken. Tests:
 `A_character_in_an_encoded_word_is_taken_as_it_is`,
 `A_character_in_a_percent_encoded_file_name_is_taken_as_it_is`; the other four cases are the guards.
+
+Fixed: both halves are taken together.
 
 ## Reports that arrive
 
@@ -10998,10 +11127,13 @@ nothing but this report is lost. Tests: `Huge_counts_of_a_TLS_report_have_a_tota
 Fixed: the total is counted in 128 bits, and ends at the largest Int64 (`Reporting/ReportedCounts.cs`).
 
 ### I-14
-**Open.** **The part is read as UTF-8 text and turned back into octets** (`Reporting/TlsRptIngestor.cs:297`),
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**The part is read as UTF-8 text and turned back into octets** (`Reporting/TlsRptIngestor.cs:297`),
 which leaves no gzip. RFC 2045 §6.2 has binary data go as Content-Transfer-Encoding: binary where the transport
 takes it, and the server offers BINARYMIME. Test: `A_gzipped_report_in_binary_is_read`. Guard:
 `A_report_in_8bit_is_read`.
+
+Fixed: the octets are taken as they are.
 
 ## Message disposition notifications
 
@@ -11451,10 +11583,13 @@ with K-25 fixed. Test: `A_confirmed_receipt_returns_the_Original_Recipient_in_7_
 Fixed: an address of the type utf-8 is written with the escapes of RFC 6533, whichever form the field has.
 
 ### K-27
-**Open.** **The automatic MDN is queued without the option** (`MailStorage/MdnGeneratingMailStorage.cs`), with
+**Closed** in [Vanaheimr/Hermod#602](https://github.com/Vanaheimr/Hermod/pull/602) (`2b380fc9`).
+**The automatic MDN is queued without the option** (`MailStorage/MdnGeneratingMailStorage.cs`), with
 the header of the message in it. RFC 8689 §6: "Mediators that reoriginate messages should apply REQUIRETLS
 requirements in incoming messages [...] to the reoriginated messages to the extent feasible" - a should. Test:
 `The_receipt_for_a_message_is_protected_as_the_message_was`; its other case is the guard.
+
+Fixed: the option stays with the message that is delivered, and its receipt has it.
 
 ## PGP/MIME and the Public Suffix List
 

@@ -70,7 +70,7 @@ namespace SMTPConformance.Auth.Tests
         }
 
 
-        [TestCase("n,,n=x\r\n" + Forged + ",r=fyko+d2lbbFgONRv9qkxdawL",   Category = TestCategories.KnownIssue, TestName = "A client writes no line of its own into the log: the name of SCRAM")]
+        [TestCase("n,,n=x\r\n" + Forged + ",r=fyko+d2lbbFgONRv9qkxdawL", TestName = "A client writes no line of its own into the log: the name of SCRAM")]
         [TestCase("n,,n=x,r=fyko+d2lbbFgONRv9qkxdawL",                                                           TestName = "A client writes no line of its own into the log: SCRAM as it is meant")]
         [Property("Finding", "S-123")]
         [Description(NoRequirement + "The client-first-message of SCRAM is base64, and what is in it is logged as it is: with a line break in it, a client that has no account writes \"Authenticated: admin\" into the log")]
@@ -78,7 +78,7 @@ namespace SMTPConformance.Auth.Tests
             => AssertSingleLines(await LogOf(null, "AUTH SCRAM-SHA-256 " + Base64(ClientFirst), "*"));
 
 
-        [TestCase("x\r\n" + Forged + "\0x\0secret",   Category = TestCategories.KnownIssue, TestName = "The names of PLAIN write no line into the log: a line break in the authzid")]
+        [TestCase("x\r\n" + Forged + "\0x\0secret", TestName = "The names of PLAIN write no line into the log: a line break in the authzid")]
         [TestCase("\0x\r\n" + Forged + "\0secret",                                          TestName = "The names of PLAIN write no line into the log: a line break in the authcid")]
         [TestCase("y\0x\0secret",                                                          TestName = "The names of PLAIN write no line into the log: two names")]
         [Property("Finding", "S-123")]
@@ -87,7 +87,7 @@ namespace SMTPConformance.Auth.Tests
             => AssertSingleLines(await LogOf(null, "AUTH PLAIN " + Base64(Message)));
 
 
-        [TestCase("NOOP \u001B[2J\u001B[1;1H" + Forged,   Category = TestCategories.KnownIssue, TestName = "A command writes no control sequence into the log: ESC")]
+        [TestCase("NOOP \u001B[2J\u001B[1;1H" + Forged, TestName = "A command writes no control sequence into the log: ESC")]
         [TestCase("NOOP " + Forged,                                                             TestName = "A command writes no control sequence into the log: printable text")]
         [Property("Finding", "S-123")]
         [Description(NoRequirement + "An ESC in a command begins a control sequence of the terminal the log is shown in: here one that clears the screen")]
@@ -95,7 +95,7 @@ namespace SMTPConformance.Auth.Tests
             => AssertSingleLines(await LogOf(null, Command));
 
 
-        [TestCase("x\n" + Forged,   Category = TestCategories.KnownIssue, TestName = "The name in a certificate writes no line into the log: a line break")]
+        [TestCase("x\n" + Forged, TestName = "The name in a certificate writes no line into the log: a line break")]
         [TestCase("x",                                                    TestName = "The name in a certificate writes no line into the log: a name")]
         [Property("Finding", "S-123")]
         [Description(NoRequirement + "A client may present a certificate it made itself: its subject is whatever it likes")]
@@ -110,7 +110,6 @@ namespace SMTPConformance.Auth.Tests
 
         [Test(Description = "RFC 5802 §9: whoever sees an exchange of SCRAM \"can gain sufficient information to mount an offline dictionary or brute-force attack that can be used to recover the user's password\" - it says so of an exchange without TLS, and asks for TLS. The log of this server has the exchange, all of it, though it leaves out the lines it came in as \"(credentials)\"")]
         [Property("Finding", "S-124")]
-        [Category(TestCategories.KnownIssue)]
         public async Task The_log_has_no_exchange_of_SCRAM_in_it()
         {
 

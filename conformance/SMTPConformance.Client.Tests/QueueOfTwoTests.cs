@@ -29,7 +29,6 @@ namespace SMTPConformance.Client.Tests
 
         [Test(Description = "RFC 5321 §6.1: a receiver that has taken a message \"is accepting responsibility for delivering or relaying the message\" - once. A message that is being delivered belongs to who delivers it: a second queue that is opened on the same directory took it for one a crash had left, and delivered it as well. No RFC says what a second one does instead - not opening is an answer, too")]
         [Property("Finding", "O-74")]
-        [Category(TestCategories.KnownIssue)]
         public async Task A_message_that_is_being_delivered_is_not_taken_by_a_second_queue()
         {
 

@@ -59,7 +59,7 @@ namespace SMTPConformance.Server.Tests
         }
 
 
-        [TestCase("throw@hermod.test",  Category = TestCategories.KnownIssue)]
+        [TestCase("throw@hermod.test")]
         [Property("Finding", "S-118")]
         [Description(RFC5321_4_2 + " - the application cannot say whether the account may send as this sender")]
         public async Task A_sender_check_that_fails_is_answered(String Sender)
@@ -88,7 +88,7 @@ namespace SMTPConformance.Server.Tests
         }
 
 
-        [TestCase("alice@away.test",    false,  Category = TestCategories.KnownIssue)]
+        [TestCase("alice@away.test",    false)]
         [TestCase("alice@hermod.test",  true)]
         [Property("Finding", "S-118")]
         [Description(RFC5321_4_2 + " - the application cannot say whether a recipient's domain is one of its own")]
@@ -113,7 +113,7 @@ namespace SMTPConformance.Server.Tests
         }
 
 
-        [TestCase("v=DMARC1; p=reject",  false,  Category = TestCategories.KnownIssue)]
+        [TestCase("v=DMARC1; p=reject",  false)]
         [TestCase("v=DMARC1; p=none",    true)]
         [Property("Finding", "S-118")]
         [Description(RFC5321_4_2 + " - the operator's own decision about a message that fails DMARC under p=reject fails")]

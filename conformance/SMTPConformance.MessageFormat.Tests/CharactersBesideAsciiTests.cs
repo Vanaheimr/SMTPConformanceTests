@@ -24,7 +24,7 @@ namespace SMTPConformance.MessageFormat.Tests
 
 
         [TestCase("=?UTF-8?Q?Gr=C3=BC=C3=9Fe_\u00FC?=",         "Gr\u00FC\u00DFe \u00FC")]
-        [TestCase("=?UTF-8?Q?Gr=C3=BC=C3=9Fe_\U0001F600?=",     "Gr\u00FC\u00DFe \U0001F600",  Category = TestCategories.KnownIssue)]
+        [TestCase("=?UTF-8?Q?Gr=C3=BC=C3=9Fe_\U0001F600?=",     "Gr\u00FC\u00DFe \U0001F600")]
         [TestCase("=?UTF-8?Q?Gr=C3=BC=C3=9Fe?= \U0001F600",     "Gr\u00FC\u00DFe \U0001F600")]
         [Property("Finding", "E-100")]
         [Description(NoRequirement)]
@@ -33,8 +33,8 @@ namespace SMTPConformance.MessageFormat.Tests
 
 
         [TestCase("filename*=UTF-8''Gr\u00FC%C3%9Fe.pdf",                      "Gr\u00FC\u00DFe.pdf")]
-        [TestCase("filename*=UTF-8''\U0001F600%20Gr%C3%BC%C3%9Fe.pdf",         "\U0001F600 Gr\u00FC\u00DFe.pdf",  Category = TestCategories.KnownIssue)]
-        [TestCase("filename*0*=UTF-8''\U0001F600%20; filename*1*=Gr%C3%BC%C3%9Fe.pdf",  "\U0001F600 Gr\u00FC\u00DFe.pdf",  Category = TestCategories.KnownIssue)]
+        [TestCase("filename*=UTF-8''\U0001F600%20Gr%C3%BC%C3%9Fe.pdf",         "\U0001F600 Gr\u00FC\u00DFe.pdf")]
+        [TestCase("filename*0*=UTF-8''\U0001F600%20; filename*1*=Gr%C3%BC%C3%9Fe.pdf",  "\U0001F600 Gr\u00FC\u00DFe.pdf")]
         [TestCase("filename=\"\U0001F600.pdf\"",                                "\U0001F600.pdf")]
         [Property("Finding", "E-100")]
         [Description(NoRequirement)]

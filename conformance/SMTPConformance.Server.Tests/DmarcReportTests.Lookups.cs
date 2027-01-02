@@ -12,8 +12,8 @@ namespace SMTPConformance.Server.Tests
     public sealed partial class DmarcReportTests
     {
 
-        [TestCase(DNSResponseCodes.ServerFailure,  1, Category = Core.TestCategories.KnownIssue)]
-        [TestCase(DNSResponseCodes.Refused,        1, Category = Core.TestCategories.KnownIssue)]
+        [TestCase(DNSResponseCodes.ServerFailure,  1)]
+        [TestCase(DNSResponseCodes.Refused,        1)]
         [TestCase(DNSResponseCodes.NameError,      0)]
         [Property("Finding", "R-37")]
         [Description("RFC 9990 §4, step 5: \"If the result of this request is a temporary DNS error of some kind (e.g., a timeout), the Mail Receiver MAY elect to temporarily fail the delivery so the verification test can be repeated later\" - a MAY. Not done, an error of a second takes the report of a day, whose counts are kept nowhere else; RFC 9990 §3.5 speaks of an attempt that \"MUST be made to deliver an aggregate report to every remaining URI\"")]
@@ -41,7 +41,6 @@ namespace SMTPConformance.Server.Tests
 
 
         [Test]
-        [Category(Core.TestCategories.KnownIssue)]
         [Property("Finding", "R-37")]
         [Description("RFC 9990 §3.5: \"An attempt MUST be made to deliver an aggregate report to every remaining URI\" - a queue that could not take the report, its disk full for a moment, was no attempt: the report goes with the next ones")]
         public async Task A_report_the_queue_could_not_take_is_sent_with_the_next_ones()

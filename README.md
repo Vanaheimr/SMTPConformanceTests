@@ -14,8 +14,8 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2027-01-02, Hermod `eec82aa9`):** 3523 tests, 3460 pass, 63 fail - on Linux; [L-7](FINDINGS.md#l-7)
-passes on Windows, and [P-10](FINDINGS.md#p-10) on Linux.
+**State (2027-01-02, Hermod `80882a4e`):** 3523 tests, **all pass**. What the two hundred and thirty-seventh to the
+two hundred and seventy-eighth round found is fixed in [#602](https://github.com/Vanaheimr/Hermod/pull/602).
 The two hundred and seventy-eighth round looked for the text of a message in the trace of the client - 2 tests,
 1 finding: each line is in it ([C-55](FINDINGS.md#c-55)).
 The two hundred and seventy-seventh round counted the octets a message takes on the wire - 2 tests, 1 finding:
@@ -1553,49 +1553,49 @@ vectors, and the four Linux tools.
 | RFC 9325 §3.1.1 a submission server of TLS 1.2; a guard - no password over RSA key transport | 2 | 0 | ~~[C-48](FINDINGS.md#c-48)~~ fixed |
 | RFC 6540 §2 a submission server with an AAAA record alone; guards - an A record alone, and both | 3 | 0 | ~~[C-49](FINDINGS.md#c-49)~~ fixed |
 | RFC 4954 §14 no password for a server whose certificate is of no known authority or of another name, by the relay and the submission client; guards - one the operator vouches for, a message without a password | 6 | 0 | - |
-| RFC 5321 §4.2, §3.8 a callback of the application that throws: the sender, the domain, the DMARC decision; guards - each of them working | 6 | 3 | [S-118](FINDINGS.md#s-118) |
-| a client that never reads its replies, and its session and `Stop()`; a guard - one that reads slowly | 3 | 2 | [S-119](FINDINGS.md#s-119) |
-| a handed-over socket that was closed; a guard - the other ports | 2 | 1 | [S-120](FINDINGS.md#s-120) |
-| RFC 8689 §4.1 REQUIRETLS and submission to the application; a guard - without the option | 2 | 1 | [S-121](FINDINGS.md#s-121) |
-| who may read the store, the queue and the file of the accounts, on Linux | 3 | 3 | [L-7](FINDINGS.md#l-7) |
-| RFC 7672 §2.2, RFC 4616 §5 a password and TLSA records of no use; guards - a valid certificate, no record | 4 | 1 | [P-9](FINDINGS.md#p-9) |
-| RFC 8461 §5, RFC 7672 §2.2 an enforced policy and TLSA records of no use; guards - a valid certificate, no record | 4 | 1 | [M-14](FINDINGS.md#m-14) |
-| RFC 5321 §4.5.4.1 a backlog for a dead destination, and the retries of others; a guard - a short one | 2 | 1 | [O-67](FINDINGS.md#o-67) |
-| RFC 3461 §5.2.5 the delay notice of messages that are held back; a guard - the one that is tried | 2 | 1 | [D-30](FINDINGS.md#d-30) |
-| RFC 8689 §5 the report on a local delivery and REQUIRETLS; a guard - without the option | 2 | 1 | [D-31](FINDINGS.md#d-31) |
-| the statistics of the queue; a guard - an empty one | 2 | 1 | [O-68](FINDINGS.md#o-68) |
-| a message sent twice through `NullMailer`; a guard - what it keeps | 2 | 1 | [C-50](FINDINGS.md#c-50) |
-| the password and the trace log of the submission client; a guard - SCRAM | 3 | 2 | [C-51](FINDINGS.md#c-51) |
-| RFC 5321 §3.1, §4.2.3 a greeting of 421 or 554, as the client reports it; a guard - a login that is refused | 3 | 2 | [C-52](FINDINGS.md#c-52) |
-| a message that waits for another beyond its own timeout; a guard - one that gets its turn | 2 | 1 | [C-53](FINDINGS.md#c-53) |
-| RFC 5321 §5.1 how many hosts are tried for one message; a guard - a few are all tried | 2 | 1 | [O-69](FINDINGS.md#o-69) |
-| RFC 9325 §4.1 a password over RSA key transport, on Windows; a guard - with forward secrecy | 2 | 1 | [P-10](FINDINGS.md#p-10) |
-| RFC 5802 §7, RFC 7677 §4 what tells an account from none: the iteration count, and the time of PLAIN; guards - 4096 iterations, the right password | 4 | 2 | [S-122](FINDINGS.md#s-122) |
-| RFC 9990 §3.5, §4 a DMARC report when the DNS or the queue fails for a moment; guards - a consent refused, a report sent once | 5 | 3 | [R-37](FINDINGS.md#r-37) |
-| RFC 8460 §3 how many addresses get a TLS report; a guard - a few all do | 2 | 1 | [T-28](FINDINGS.md#t-28) |
-| RFC 8460 §5.5 a TLS report the queue could not take | 1 | 1 | [T-29](FINDINGS.md#t-29) |
-| RFC 8461 §3.2, §3.3 the memory of cached policies; a guard - one that is used is kept | 2 | 1 | [L-8](FINDINGS.md#l-8) |
-| RFC 8689 §6 the automatic receipt and REQUIRETLS; a guard - without the option | 2 | 1 | [K-27](FINDINGS.md#k-27) |
-| RFC 5322 §2.2 the name of a header field an application adds; guards - names that are right | 8 | 6 | [E-98](FINDINGS.md#e-98) |
-| RFC 5322 §3.6.4 the Message-ID an application gives; a guard - one that is right | 4 | 3 | [E-99](FINDINGS.md#e-99) |
-| RFC 2046 §5.2.1 the memory for a message in a message in a message; a guard - two levels | 2 | 1 | [L-9](FINDINGS.md#l-9) |
-| RFC 2045 §6.2, RFC 8460 §6.3 a gzipped report in binary; a guard - one in 8bit | 2 | 1 | [I-14](FINDINGS.md#i-14) |
-| the memory of a queue that is opened, and of one that is filled; guards - five messages | 4 | 2 | [O-70](FINDINGS.md#o-70) |
-| RFC 5321 §5.1 the relay among the MX hosts, by its address; guards - by its name, another host | 3 | 1 | [O-71](FINDINGS.md#o-71) |
-| RFC 2047 §2, RFC 2231 §7 characters beside US-ASCII in encoded words and file names; guards - letters, encoded ones | 7 | 3 | [E-100](FINDINGS.md#e-100) |
-| control characters of a client in the log: SCRAM, PLAIN, certificates, commands; guards - what is logged without them | 9 | 4 | [S-123](FINDINGS.md#s-123) |
-| RFC 5802 §9 the exchange of SCRAM in the log | 1 | 1 | [S-124](FINDINGS.md#s-124) |
-| RFC 5321 §4.2 control characters of a reply in the log of the relay; a guard - a reply without | 3 | 2 | [O-72](FINDINGS.md#o-72) |
-| what is read for a look at a queue in which nothing is due; a guard - two small messages | 2 | 1 | [O-73](FINDINGS.md#o-73) |
+| RFC 5321 §4.2, §3.8 a callback of the application that throws: the sender, the domain, the DMARC decision; guards - each of them working | 6 | 0 | ~~[S-118](FINDINGS.md#s-118)~~ fixed |
+| a client that never reads its replies, and its session and `Stop()`; a guard - one that reads slowly | 3 | 0 | ~~[S-119](FINDINGS.md#s-119)~~ fixed |
+| a handed-over socket that was closed; a guard - the other ports | 2 | 0 | ~~[S-120](FINDINGS.md#s-120)~~ fixed |
+| RFC 8689 §4.1 REQUIRETLS and submission to the application; a guard - without the option | 2 | 0 | ~~[S-121](FINDINGS.md#s-121)~~ fixed |
+| who may read the store, the queue and the file of the accounts, on Linux | 3 | 0 | ~~[L-7](FINDINGS.md#l-7)~~ fixed |
+| RFC 7672 §2.2, RFC 4616 §5 a password and TLSA records of no use; guards - a valid certificate, no record | 4 | 0 | ~~[P-9](FINDINGS.md#p-9)~~ fixed |
+| RFC 8461 §5, RFC 7672 §2.2 an enforced policy and TLSA records of no use; guards - a valid certificate, no record | 4 | 0 | ~~[M-14](FINDINGS.md#m-14)~~ fixed |
+| RFC 5321 §4.5.4.1 a backlog for a dead destination, and the retries of others; a guard - a short one | 2 | 0 | ~~[O-67](FINDINGS.md#o-67)~~ fixed |
+| RFC 3461 §5.2.5 the delay notice of messages that are held back; a guard - the one that is tried | 2 | 0 | ~~[D-30](FINDINGS.md#d-30)~~ fixed |
+| RFC 8689 §5 the report on a local delivery and REQUIRETLS; a guard - without the option | 2 | 0 | ~~[D-31](FINDINGS.md#d-31)~~ fixed |
+| the statistics of the queue; a guard - an empty one | 2 | 0 | ~~[O-68](FINDINGS.md#o-68)~~ fixed |
+| a message sent twice through `NullMailer`; a guard - what it keeps | 2 | 0 | ~~[C-50](FINDINGS.md#c-50)~~ fixed |
+| the password and the trace log of the submission client; a guard - SCRAM | 3 | 0 | ~~[C-51](FINDINGS.md#c-51)~~ fixed |
+| RFC 5321 §3.1, §4.2.3 a greeting of 421 or 554, as the client reports it; a guard - a login that is refused | 3 | 0 | ~~[C-52](FINDINGS.md#c-52)~~ fixed |
+| a message that waits for another beyond its own timeout; a guard - one that gets its turn | 2 | 0 | ~~[C-53](FINDINGS.md#c-53)~~ fixed |
+| RFC 5321 §5.1 how many hosts are tried for one message; a guard - a few are all tried | 2 | 0 | ~~[O-69](FINDINGS.md#o-69)~~ fixed |
+| RFC 9325 §4.1 a password over RSA key transport, on Windows; a guard - with forward secrecy | 2 | 0 | ~~[P-10](FINDINGS.md#p-10)~~ fixed |
+| RFC 5802 §7, RFC 7677 §4 what tells an account from none: the iteration count, and the time of PLAIN; guards - 4096 iterations, the right password | 4 | 0 | ~~[S-122](FINDINGS.md#s-122)~~ fixed |
+| RFC 9990 §3.5, §4 a DMARC report when the DNS or the queue fails for a moment; guards - a consent refused, a report sent once | 5 | 0 | ~~[R-37](FINDINGS.md#r-37)~~ fixed |
+| RFC 8460 §3 how many addresses get a TLS report; a guard - a few all do | 2 | 0 | ~~[T-28](FINDINGS.md#t-28)~~ fixed |
+| RFC 8460 §5.5 a TLS report the queue could not take | 1 | 0 | ~~[T-29](FINDINGS.md#t-29)~~ fixed |
+| RFC 8461 §3.2, §3.3 the memory of cached policies; a guard - one that is used is kept | 2 | 0 | ~~[L-8](FINDINGS.md#l-8)~~ fixed |
+| RFC 8689 §6 the automatic receipt and REQUIRETLS; a guard - without the option | 2 | 0 | ~~[K-27](FINDINGS.md#k-27)~~ fixed |
+| RFC 5322 §2.2 the name of a header field an application adds; guards - names that are right | 8 | 0 | ~~[E-98](FINDINGS.md#e-98)~~ fixed |
+| RFC 5322 §3.6.4 the Message-ID an application gives; a guard - one that is right | 4 | 0 | ~~[E-99](FINDINGS.md#e-99)~~ fixed |
+| RFC 2046 §5.2.1 the memory for a message in a message in a message; a guard - two levels | 2 | 0 | ~~[L-9](FINDINGS.md#l-9)~~ fixed |
+| RFC 2045 §6.2, RFC 8460 §6.3 a gzipped report in binary; a guard - one in 8bit | 2 | 0 | ~~[I-14](FINDINGS.md#i-14)~~ fixed |
+| the memory of a queue that is opened, and of one that is filled; guards - five messages | 4 | 0 | ~~[O-70](FINDINGS.md#o-70)~~ fixed |
+| RFC 5321 §5.1 the relay among the MX hosts, by its address; guards - by its name, another host | 3 | 0 | ~~[O-71](FINDINGS.md#o-71)~~ fixed |
+| RFC 2047 §2, RFC 2231 §7 characters beside US-ASCII in encoded words and file names; guards - letters, encoded ones | 7 | 0 | ~~[E-100](FINDINGS.md#e-100)~~ fixed |
+| control characters of a client in the log: SCRAM, PLAIN, certificates, commands; guards - what is logged without them | 9 | 0 | ~~[S-123](FINDINGS.md#s-123)~~ fixed |
+| RFC 5802 §9 the exchange of SCRAM in the log | 1 | 0 | ~~[S-124](FINDINGS.md#s-124)~~ fixed |
+| RFC 5321 §4.2 control characters of a reply in the log of the relay; a guard - a reply without | 3 | 0 | ~~[O-72](FINDINGS.md#o-72)~~ fixed |
+| what is read for a look at a queue in which nothing is due; a guard - two small messages | 2 | 0 | ~~[O-73](FINDINGS.md#o-73)~~ fixed |
 | 21 kinds of messages that take time to read, of 512 KB and 2 MB, through the server | 0 | 0 | - |
-| RFC 5321 §4.3.1 a server started again; a guard - one that was stopped | 2 | 1 | [S-125](FINDINGS.md#s-125) |
-| RFC 5321 §6.1 two queues on one directory; a guard - one after the other | 2 | 1 | [O-74](FINDINGS.md#o-74) |
-| the memory for very many header fields; a guard - 2,000, and a large body | 2 | 1 | [L-10](FINDINGS.md#l-10) |
-| RFC 3030 §2 the memory of a chunk after RSET; a guard - a chunk that was refused | 2 | 1 | [L-11](FINDINGS.md#l-11) |
-| how the lines of a message are sent after DATA; a guard - BDAT | 2 | 1 | [C-54](FINDINGS.md#c-54) |
-| the text of a message in the trace log of the client; a guard - BDAT | 2 | 1 | [C-55](FINDINGS.md#c-55) |
+| RFC 5321 §4.3.1 a server started again; a guard - one that was stopped | 2 | 0 | ~~[S-125](FINDINGS.md#s-125)~~ fixed |
+| RFC 5321 §6.1 two queues on one directory; a guard - one after the other | 2 | 0 | ~~[O-74](FINDINGS.md#o-74)~~ fixed |
+| the memory for very many header fields; a guard - 2,000, and a large body | 2 | 0 | ~~[L-10](FINDINGS.md#l-10)~~ fixed |
+| RFC 3030 §2 the memory of a chunk after RSET; a guard - a chunk that was refused | 2 | 0 | ~~[L-11](FINDINGS.md#l-11)~~ fixed |
+| how the lines of a message are sent after DATA; a guard - BDAT | 2 | 0 | ~~[C-54](FINDINGS.md#c-54)~~ fixed |
+| the text of a message in the trace log of the client; a guard - BDAT | 2 | 0 | ~~[C-55](FINDINGS.md#c-55)~~ fixed |
 | a test of the first rounds that is in none of the rows above: the runs have always had one more than they add up to | 1 | 0 | — |
-| **Total** | **3523** | **64** | |
+| **Total** | **3523** | **0** | |
 
 ## External test partners
 

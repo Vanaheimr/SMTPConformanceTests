@@ -686,7 +686,6 @@ namespace SMTPConformance.Server.Tests
 
 
         [Test(Description = "RFC 8460 §6.3: \"gzip is a binary encoding\", and RFC 2045 §6.2: binary data goes as Content-Transfer-Encoding: binary where the transport takes it - Hermod's server offers BINARYMIME (RFC 3030). The report part was read as UTF-8 text and back, which leaves no gzip")]
-        [Category(Core.TestCategories.KnownIssue)]
         [Property("Finding", "I-14")]
         public void A_gzipped_report_in_binary_is_read()
         {

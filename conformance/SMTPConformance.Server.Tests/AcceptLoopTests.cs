@@ -28,7 +28,6 @@ namespace SMTPConformance.Server.Tests
 
         [Test(Description = "No RFC: a listening socket handed over (InheritedMtaSockets) is its owner's, who may close it while the server runs. Every accept fails at once from then on, as it does for a process out of file descriptors: the server does not spend a processor and its log on that")]
         [Property("Finding", "S-120")]
-        [Category(TestCategories.KnownIssue)]
         public async Task A_socket_that_accepts_nothing_any_more_does_not_keep_the_server_busy()
         {
 

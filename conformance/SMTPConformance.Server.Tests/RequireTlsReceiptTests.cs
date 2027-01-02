@@ -44,7 +44,7 @@ namespace SMTPConformance.Server.Tests
             => $"\n--- wire ---\n{Client.Transcript}\n--- server log ---\n{String.Join('\n', Server.Log.Lines.TakeLast(20))}";
 
 
-        [TestCase(" REQUIRETLS",  false,  Category = TestCategories.KnownIssue)]
+        [TestCase(" REQUIRETLS",  false)]
         [TestCase("",             true)]
         [Property("Finding", "S-121")]
         [Description("RFC 8689 §4.1: \"Upon receipt of the REQUIRETLS option on a MAIL FROM command during the receipt of a message, an SMTP server MUST tag that message as needing REQUIRETLS handling\" - an application that takes submitted mail and is not told of the option sends the message on without it: the server does not say 250 to what it cannot pass on")]
@@ -73,7 +73,7 @@ namespace SMTPConformance.Server.Tests
         }
 
 
-        [TestCase(" REQUIRETLS",  true,   Category = TestCategories.KnownIssue)]
+        [TestCase(" REQUIRETLS",  true)]
         [TestCase("",             false)]
         [Property("Finding", "D-31")]
         [Description("RFC 8689 §5: \"Non-delivery (\"bounce\") messages usually contain important metadata about the message to which they refer, including the original message header. They therefore MUST be protected in the same manner as the original message\". It says so of non-delivery messages; the report on a delivery (RFC 3461 §5.2.2) has the very same header in it")]
@@ -108,7 +108,7 @@ namespace SMTPConformance.Server.Tests
         }
 
 
-        [TestCase(" REQUIRETLS",  true,   Category = TestCategories.KnownIssue)]
+        [TestCase(" REQUIRETLS",  true)]
         [TestCase("",             false)]
         [Property("Finding", "K-27")]
         [Description("RFC 8689 §6: \"Mediators that reoriginate messages should apply REQUIRETLS requirements in incoming messages (both requiring TLS transmission and requesting that TLS not be required) to the reoriginated messages to the extent feasible\" - a receipt written by the server itself (EnableAutoMdn), with the header of the message in it, is one of these; a should")]

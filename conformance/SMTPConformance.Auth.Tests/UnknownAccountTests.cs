@@ -70,7 +70,7 @@ namespace SMTPConformance.Auth.Tests
 
 
         [TestCase( 4_096)]
-        [TestCase(20_000, Category = TestCategories.KnownIssue)]
+        [TestCase(20_000)]
         [Property("Finding", "S-122")]
         [Description(NoOracle + "RFC 7677 §4: the \"hash iteration-count announced by a server SHOULD be at least 4096\" - a server whose accounts have more, and that says i=4096 for the names without one, says which those are")]
         public async Task SCRAM_says_the_same_iteration_count_for_a_name_without_an_account(Int32 Iterations)
@@ -85,7 +85,6 @@ namespace SMTPConformance.Auth.Tests
 
         [Test(Description = NoOracle + "With PLAIN and LOGIN the time says it: for an account the password is hashed, and for a name without one nothing is - the reply comes at once")]
         [Property("Finding", "S-122")]
-        [Category(TestCategories.KnownIssue)]
         public async Task A_wrong_password_takes_as_long_without_an_account()
         {
 

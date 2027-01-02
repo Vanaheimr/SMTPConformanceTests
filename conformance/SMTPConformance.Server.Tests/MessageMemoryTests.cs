@@ -55,7 +55,7 @@ namespace SMTPConformance.Server.Tests
         }
 
 
-        [TestCase(700_000, Category = TestCategories.KnownIssue)]
+        [TestCase(700_000)]
         [Property("Finding", "L-10")]
         [Description("No RFC has a limit on the number of header fields, and none asks for one. 700,000 fields of six octets are a message of 4 MB, and more than 200 MB in the memory of the server: one of the 25 MB it takes by default is more than a gigabyte, from a client that is not signed in")]
         public async Task A_message_of_very_many_header_fields_does_not_take_the_memory_of_the_server(Int32 Fields)
@@ -88,7 +88,7 @@ namespace SMTPConformance.Server.Tests
         }
 
 
-        [TestCase(true,   Category = TestCategories.KnownIssue, TestName = "A chunk that was given up does not stay in memory: one that was taken, and RSET")]
+        [TestCase(true, TestName = "A chunk that was given up does not stay in memory: one that was taken, and RSET")]
         [TestCase(false,                                        TestName = "A chunk that was given up does not stay in memory: one that was refused")]
         [Property("Finding", "L-11")]
         [Description("RFC 3030 §2: RSET, \"when issued after the first BDAT and before the BDAT LAST, clears all segments sent during that transaction and resets the session\" - what was sent is forgotten, but the memory it was in stays with the session, which no RFC speaks of: a client that sends 20 MB, says RSET and NOOP now and then, has 32 MB of the server for as long as it likes, and so in every connection it is allowed. A chunk without a recipient is refused and read to its end, and was never kept: the guard, and what the test itself holds")]

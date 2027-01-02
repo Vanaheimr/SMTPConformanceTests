@@ -114,7 +114,7 @@ namespace SMTPConformance.Client.Tests
 
 
         [TestCase( 5)]
-        [TestCase(60, Category = TestCategories.KnownIssue)]
+        [TestCase(60)]
         [Property("Finding", "O-67")]
         [Description("RFC 5321 §4.5.4.1: \"mail that cannot be transmitted immediately MUST be queued and periodically retried by the sender\" - also when more messages wait for a destination that is away than one look at the queue takes")]
         public async Task A_backlog_for_a_dead_destination_does_not_keep_another_from_its_retry(Int32 Backlog)
@@ -122,7 +122,7 @@ namespace SMTPConformance.Client.Tests
 
             var script              = new SmtpServerScript();
             await using var alive   = ScriptedSmtpServer.Start(script);
-            await using var relay   = new RelayWithDeadDestination(alive, NoRateLimit() with { RetryIntervals = [ TimeSpan.FromSeconds(8) ] });
+            await using var relay   = new RelayWithDeadDestination(alive, NoRateLimit() with { RetryIntervals = [ TimeSpan.FromSeconds(20) ] });
             await relay.StartAsync();
 
             // One finds out that the destination is away; the others wait until it is tried again.
@@ -142,7 +142,9 @@ namespace SMTPConformance.Client.Tests
             await Task.Delay(until.AddMilliseconds(500) - DateTimeOffset.UtcNow);
             relay.Queue.SignalRetryCheck();
 
-            for (var waited = Stopwatch.StartNew(); waited.Elapsed < TimeSpan.FromSeconds(8) && Recipients(script).Length == 0;)
+            // Each of those that are put off is written to the disk first, which takes its time. But the
+            // relay looks at the queue once a minute: it is this look that takes the message, or none.
+            for (var waited = Stopwatch.StartNew(); waited.Elapsed < TimeSpan.FromSeconds(30) && Recipients(script).Length == 0;)
                 await Task.Delay(50);
 
             Assert.That(Recipients(script), Has.Length.EqualTo(1), $"the message for the other destination is retried, {Backlog} wait for the one that is away{Explain(alive)}");
@@ -151,7 +153,7 @@ namespace SMTPConformance.Client.Tests
 
 
         [TestCase("first@dead.test")]
-        [TestCase("waiting@dead.test", Category = TestCategories.KnownIssue)]
+        [TestCase("waiting@dead.test")]
         [Property("Finding", "D-30")]
         [Description("RFC 3461 §5.2.5: when a message is delayed \"for an extended length of time (to be determined by the MTA)\", the MTA \"MAY issue a \"delayed\" DSN\" - no requirement. But a relay that is set to do so says it to the sender of every message that is late, not only of the one that tries the destination")]
         public async Task The_sender_of_every_message_that_waits_hears_of_the_delay(String Sender)

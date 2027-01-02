@@ -107,7 +107,7 @@ namespace SMTPConformance.Client.Tests
         }
 
 
-        [TestCase(false, Category = TestCategories.KnownIssue, TestName = "A message goes out in blocks, not line by line: after DATA")]
+        [TestCase(false, TestName = "A message goes out in blocks, not line by line: after DATA")]
         [TestCase(true,                                        TestName = "A message goes out in blocks, not line by line: as BDAT")]
         [Property("Finding", "C-54")]
         [Description("No requirement: RFC 5321 §4.5.3.2.5 speaks of a \"TCP SEND call transmitting a chunk of data\". Each line of a message was one, and so a record of TLS and a packet of its own: a list of short lines is twice as long on the wire, and is sent as slowly as so many packets are")]
@@ -121,7 +121,7 @@ namespace SMTPConformance.Client.Tests
         }
 
 
-        [TestCase(false, Category = TestCategories.KnownIssue, TestName = "The text of a message is not in the log: after DATA")]
+        [TestCase(false, TestName = "The text of a message is not in the log: after DATA")]
         [TestCase(true,                                        TestName = "The text of a message is not in the log: as BDAT")]
         [Property("Finding", "C-55")]
         [Description("No requirement. Who turns the trace of the client on gets every command of the session - and, each as a command, every line of every message: what it says, and a log as long as the mail")]

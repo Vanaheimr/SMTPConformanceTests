@@ -54,7 +54,6 @@ namespace SMTPConformance.Client.Tests
 
         [Test(Description = "RFC 8461 §3.2 lets a policy apply for a year, §3.3 lets it have 64 kilobytes, and no RFC says how many a sender keeps - but each mail to another name below one domain, a bounce say, has the relay keep one more, for a year: 1,000 mails took 145 MB")]
         [Property("Finding", "L-8")]
-        [Category(TestCategories.KnownIssue)]
         public async Task The_policies_of_one_domain_do_not_fill_the_memory()
         {
 

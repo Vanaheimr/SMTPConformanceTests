@@ -57,7 +57,7 @@ namespace SMTPConformance.Client.Tests
         }
 
 
-        [TestCase("elsewhere.test",  true,   false,  Category = TestCategories.KnownIssue)]
+        [TestCase("elsewhere.test",  true,   false)]
         [TestCase("elsewhere.test",  false,  false)]
         [TestCase("localhost",       true,   true)]
         [TestCase("localhost",       false,  true)]
@@ -80,7 +80,7 @@ namespace SMTPConformance.Client.Tests
         }
 
 
-        [TestCase("elsewhere.test",  "enforce",  true,   false,  Category = TestCategories.KnownIssue)]
+        [TestCase("elsewhere.test",  "enforce",  true,   false)]
         [TestCase("elsewhere.test",  "enforce",  false,  false)]
         [TestCase("elsewhere.test",  "none",     true,   true)]
         [TestCase("localhost",       "enforce",  true,   true)]

@@ -44,12 +44,12 @@ namespace SMTPConformance.MessageFormat.Tests
 
         #region E-98: the name of a field
 
-        [TestCase("X-Note\r\nBcc",  Category = TestCategories.KnownIssue, TestName = "The name of a field is a field name(with a line break)")]
-        [TestCase("X-Note: a\r\nX", Category = TestCategories.KnownIssue, TestName = "The name of a field is a field name(with a field before it)")]
-        [TestCase("X:Note",         Category = TestCategories.KnownIssue, TestName = "The name of a field is a field name(with a colon)")]
-        [TestCase("X Note",         Category = TestCategories.KnownIssue, TestName = "The name of a field is a field name(with a space)")]
-        [TestCase("X-Gr\u00FCn",    Category = TestCategories.KnownIssue, TestName = "The name of a field is a field name(with a letter that is not US-ASCII)")]
-        [TestCase("",               Category = TestCategories.KnownIssue, TestName = "The name of a field is a field name(empty)")]
+        [TestCase("X-Note\r\nBcc", TestName = "The name of a field is a field name(with a line break)")]
+        [TestCase("X-Note: a\r\nX", TestName = "The name of a field is a field name(with a field before it)")]
+        [TestCase("X:Note", TestName = "The name of a field is a field name(with a colon)")]
+        [TestCase("X Note", TestName = "The name of a field is a field name(with a space)")]
+        [TestCase("X-Gr\u00FCn", TestName = "The name of a field is a field name(with a letter that is not US-ASCII)")]
+        [TestCase("", TestName = "The name of a field is a field name(empty)")]
         [Description("RFC 5322 §2.2: \"A field name MUST be composed of printable US-ASCII characters (i.e., characters that have values between 33 and 126, inclusive), except colon\" - a name with a line break is a field of its own before it, which whoever made the name chose; the builder refuses it, as MimeMessageBuilder does")]
         [Property("Finding", "E-98")]
         public void The_name_of_a_field_is_a_field_name(String Name)
@@ -69,9 +69,9 @@ namespace SMTPConformance.MessageFormat.Tests
 
         #region E-99: the Message-ID of a message
 
-        [TestCase("a b@example.net",        Category = TestCategories.KnownIssue)]
-        [TestCase("J\u00F6rg@example.net",  Category = TestCategories.KnownIssue)]
-        [TestCase("a<b@example.net",        Category = TestCategories.KnownIssue)]
+        [TestCase("a b@example.net")]
+        [TestCase("J\u00F6rg@example.net")]
+        [TestCase("a<b@example.net")]
         [Description("RFC 5322 §3.6.4: msg-id = [CFWS] \"<\" id-left \"@\" id-right \">\" [CFWS], id-left = dot-atom-text / obs-id-left - a space or a \"<\" is in none, and what is not US-ASCII is for a message in UTF-8 (RFC 6532 §3.3); the message is not written with it, and an answer could not name it. An In-Reply-To with such an id is left out (E-68); here, where the application gives the message its own, it is refused or another one is made")]
         [Property("Finding", "E-99")]
         public void The_Message_ID_of_a_message_is_a_msg_id(String MessageId)
@@ -101,7 +101,7 @@ namespace SMTPConformance.MessageFormat.Tests
         #region L-9: messages in messages
 
         [TestCase( 2)]
-        [TestCase(30, Category = TestCategories.KnownIssue)]
+        [TestCase(30)]
         [Description("No requirement: a message that carries a message, which carries a message (RFC 2046 §5.2.1) is the same octets seen from each of them. The reader copied them at every level: 30 of them round 8 MB took 240 MB, a message of 50 MB would take more than a gigabyte")]
         [Property("Finding", "L-9")]
         public void A_message_in_a_message_is_not_copied(Int32 Levels)

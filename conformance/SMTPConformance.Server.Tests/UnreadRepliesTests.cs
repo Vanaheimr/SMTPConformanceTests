@@ -61,7 +61,6 @@ namespace SMTPConformance.Server.Tests
 
         [Test(Description = RFC5321_4_5_3_2_7)]
         [Property("Finding", "S-119")]
-        [Category(TestCategories.KnownIssue)]
         public async Task A_client_that_never_reads_a_reply_does_not_keep_its_session()
         {
 
@@ -87,7 +86,6 @@ namespace SMTPConformance.Server.Tests
 
         [Test(Description = RFC5321_4_5_3_2_7 + " - nor does it keep the server from stopping")]
         [Property("Finding", "S-119")]
-        [Category(TestCategories.KnownIssue)]
         public async Task A_client_that_never_reads_a_reply_does_not_keep_the_server_from_stopping()
         {
 

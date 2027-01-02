@@ -45,7 +45,7 @@ namespace SMTPConformance.Client.Tests
         }
 
 
-        [TestCase(50,  Category = TestCategories.KnownIssue)]
+        [TestCase(50)]
         [TestCase( 2)]
         [Property("Finding", "O-73")]
         [Description("No RFC: a queue is looked at once a minute for what is due. Here nothing is, and nothing was changed since the look before: fifty waiting messages of a megabyte are read all the same, every octet of them - ten thousand that wait for a destination that is away are ten gigabytes a minute")]

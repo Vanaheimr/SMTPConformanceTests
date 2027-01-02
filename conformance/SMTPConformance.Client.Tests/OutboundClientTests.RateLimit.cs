@@ -218,7 +218,7 @@ namespace SMTPConformance.Client.Tests
 
         #region O-70: a queue that is opened, and what it holds in memory
 
-        [TestCase(150, Category = TestCategories.KnownIssue)]
+        [TestCase(150)]
         [TestCase(5)]
         [NonParallelizable]
         [Property("Finding", "O-70")]
@@ -273,7 +273,7 @@ namespace SMTPConformance.Client.Tests
 
         }
 
-        [TestCase(150, Category = TestCategories.KnownIssue)]
+        [TestCase(150)]
         [TestCase(5)]
         [NonParallelizable]
         [Property("Finding", "O-70")]
@@ -292,11 +292,28 @@ namespace SMTPConformance.Client.Tests
                 var logger       = new CapturingLogger();
                 var message      = "From: app@client.example\r\nSubject: large\r\n\r\n" + String.Concat(Enumerable.Repeat(new String('x', 62) + "\r\n", (Int32) (Megabyte / 64)));
                 using var queue  = new FileMailQueue(directory, logger);
-                var atRest       = GC.GetTotalMemory(forceFullCollection: true);
 
                 // Each a message of its own, as from so many clients.
-                for (var i = 0; i < Messages; i++)
-                    await new MailSender(queue, logger).SendAsync("app@client.example", [ $"user{i}@busy.test" ], message + $"{i}\r\n");
+                async Task SendAsync(Int32 Number)
+                {
+                    for (var i = 0; i < Number; i++)
+                        await new MailSender(queue, logger).SendAsync("app@client.example", [ $"user{i}@busy.test" ], message + $"{i}\r\n");
+                }
+
+                // What .NET keeps of the buffers a large message was written with is some 100 megabytes,
+                // for a few messages as for many, and is not what the queue holds: it is there before.
+                await SendAsync(10);
+
+                while (queue.NewMailReader.TryRead(out var taken))
+                    await queue.RemoveAsync(taken.Id);
+
+                while (queue.RetryCheckReader.TryRead(out _))
+                    foreach (var due in await queue.GetDueAsync())
+                        await queue.RemoveAsync(due.Id);
+
+                var atRest       = GC.GetTotalMemory(forceFullCollection: true);
+
+                await SendAsync(Messages);
 
                 var held         = GC.GetTotalMemory(forceFullCollection: true) - atRest;
                 var found        = new HashSet<String>();

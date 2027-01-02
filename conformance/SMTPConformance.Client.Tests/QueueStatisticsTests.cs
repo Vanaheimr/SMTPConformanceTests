@@ -17,7 +17,6 @@ namespace SMTPConformance.Client.Tests
 
         [Test(Description = "No RFC: the statistics of a queue count its messages by what they are - waiting, being delivered, deferred, failed, delivered")]
         [Property("Finding", "O-68")]
-        [Category(TestCategories.KnownIssue)]
         public async Task The_statistics_count_the_messages_by_their_state()
         {
 

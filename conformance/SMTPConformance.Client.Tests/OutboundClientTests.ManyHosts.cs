@@ -31,7 +31,7 @@ namespace SMTPConformance.Client.Tests
         #region O-69: a domain with more hosts than a sender has time for
 
         [TestCase( 2)]
-        [TestCase(60, Category = TestCategories.KnownIssue)]
+        [TestCase(60)]
         [Property("Finding", "O-69")]
         [Description("RFC 5321 §5.1: \"the SMTP client MUST be able to try (and retry) each of the relevant addresses in this list in order, until a delivery attempt succeeds. However, there MAY also be a configurable limit on the number of alternate addresses that can be tried. In any case, the SMTP client SHOULD try at least two addresses\" - whoever owns a domain decides how many that are: without a limit ten messages for a domain of hundreds of addresses that do not answer keep all ten deliveries of a relay for hours")]
         public async Task The_hosts_tried_for_one_message_are_limited(Int32 Hosts)
@@ -66,7 +66,7 @@ namespace SMTPConformance.Client.Tests
 
         #region O-71: a relay that is the best host under another of its names
 
-        [TestCase("127.0.0.1", 10, "127.0.0.2", 20, SendStatus.PermFail, 0, Category = TestCategories.KnownIssue)]
+        [TestCase("127.0.0.1", 10, "127.0.0.2", 20, SendStatus.PermFail, 0)]
         [TestCase("127.0.0.2", 10, "127.0.0.1", 20, SendStatus.Success,  1)]
         [TestCase("127.0.0.2", 10, "127.0.0.3", 20, SendStatus.Success,  1)]
         [Property("Finding", "O-71")]
@@ -126,7 +126,7 @@ namespace SMTPConformance.Client.Tests
 
 
         [TestCase(CipherSuite.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,  true,   TestName = "The relay signs in to a smart host of TLS 1.2 with forward secrecy")]
-        [TestCase(CipherSuite.TLS_RSA_WITH_AES_128_GCM_SHA256,        false,  TestName = "The relay gives no password to a smart host of TLS 1.2 with RSA key transport", Category = TestCategories.KnownIssue)]
+        [TestCase(CipherSuite.TLS_RSA_WITH_AES_128_GCM_SHA256,        false,  TestName = "The relay gives no password to a smart host of TLS 1.2 with RSA key transport")]
         [Property("Finding", "P-10")]
         [Description("RFC 9325 §4.1: \"Implementations SHOULD NOT negotiate cipher suites based on RSA key transport, a.k.a. \"static RSA\"\" - who gets the key of the server one day reads the password in every session recorded before. On Windows; OpenSSL, as .NET uses it, has no such suite to offer")]
         public async Task The_password_goes_to_a_smart_host_in_a_session_with_forward_secrecy_only(Int32 Suite, Boolean SignsIn)

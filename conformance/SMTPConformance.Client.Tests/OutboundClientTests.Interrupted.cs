@@ -80,7 +80,9 @@ namespace SMTPConformance.Client.Tests
 
                     var copy = System.IO.Path.Combine(Path, $"crash-{Crashes.Count + 1}");
 
-                    foreach (var file in Directory.GetFiles(Live, "*", SearchOption.AllDirectories))
+                    // But for the file that keeps the directory for one queue: with the process that
+                    // has it open, its lock is gone.
+                    foreach (var file in Directory.GetFiles(Live, "*", SearchOption.AllDirectories).Where(file => System.IO.Path.GetFileName(file) != ".lock"))
                     {
                         var target = System.IO.Path.Combine(copy, System.IO.Path.GetRelativePath(Live, file));
                         Directory.CreateDirectory(System.IO.Path.GetDirectoryName(target)!);
