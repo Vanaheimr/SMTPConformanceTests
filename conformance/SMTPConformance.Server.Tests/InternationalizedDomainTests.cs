@@ -325,6 +325,18 @@ namespace SMTPConformance.Server.Tests
             yield return Bidi("MAIL FROM:<news@mail\u05D0.example> SMTPUTF8",           "a Hebrew letter in a left-to-right label, RFC 5893 §2 rule 5");
             yield return Bidi("MAIL FROM:<news@\u06271\u0662.example> SMTPUTF8",        "European and Arabic-Indic digits in one label, RFC 5893 §2 rule 4");
 
+            // S-115: RFC 5892 §2.4: "D: Block(cp) is in {Combining Diacritical Marks for Symbols, Musical
+            // Symbols, Ancient Greek Musical Notation}", and §3: "Else If .cp. .in. IgnorableBlocks Then
+            // DISALLOWED" - before the letters, the digits and the marks, which are PVALID.
+            static TestCaseData Ignorable(String Command, String Why)
+                => new TestCaseData(Command).SetName($"\"{Command}\" ({Why})")
+                                            .SetProperty("Finding", "S-115")
+                                            .SetCategory(TestCategories.KnownIssue);
+
+            yield return Ignorable("MAIL FROM:<news@client\u20D0.example> SMTPUTF8",      "a mark for symbols, a harpoon above the letter - DISALLOWED");
+            yield return Ignorable("MAIL FROM:<news@client\U0001D165.example> SMTPUTF8",  "a mark for music, the stem of a note - DISALLOWED");
+            yield return Ignorable("MAIL FROM:<news@client\U0001D242.example> SMTPUTF8",  "a mark of the Greek notation of music - DISALLOWED");
+
         }
 
         private static IEnumerable<TestCaseData> ULabels()
@@ -409,6 +421,28 @@ namespace SMTPConformance.Server.Tests
         }
 
         #endregion
+
+        #region S-117: without ICU, in the globalization-invariant mode of .NET
+
+        [TestCase(true,  Category = TestCategories.KnownIssue, TestName = "What is a U-label is the same: also where .NET has no ICU")]
+        [TestCase(false,                                       TestName = "What is a U-label is the same: also in a process of its own (a guard)")]
+        [Description("RFC 5890 §2.3.2.1, RFC 5891 §5.4: what a U-label is, the RFCs say, and not the machine the server runs on: the cases of S-83, S-106 and S-114 that are right, once more")]
+        [Property("Finding", "S-117")]
+        public async Task What_is_a_U_label_is_the_same_without_ICU(Boolean Invariant)
+        {
+
+            var result = await GlobalizationMode.RunTests(typeof(InternationalizedDomainTests).Assembly, "(Finding=S-83|Finding=S-106|Finding=S-114)&TestCategory!=KnownIssue", Invariant);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result.Passed + result.Failed, Is.GreaterThan(10), result.Output);
+                Assert.That(result.Failed,                 Is.Zero,            result.Output);
+            }
+
+        }
+
+        #endregion
+
 
         #region S-35: a local domain in the other form
 

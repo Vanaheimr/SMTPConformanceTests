@@ -333,6 +333,50 @@ namespace SMTPConformance.Auth.Tests
 
         #endregion
 
+        #region S-116: a name without an account
+
+        /// <summary>
+        /// The salt and the iteration count the server answers the client-first-message with.
+        /// </summary>
+        private async Task<String> SaltFor(String User)
+        {
+
+            await using var client = await SubmissionOverTls();
+
+            var first = await client.CommandAsync("AUTH SCRAM-SHA-256 " + B64(new ScramSha256(User, Password).ClientFirst()));
+
+            Assert.That(first.Code, Is.EqualTo(334), Explain(client));
+
+            return String.Join(",", Unb64(first.Text).Split(',').Where(attribute => attribute.StartsWith("s=") || attribute.StartsWith("i=")));
+
+        }
+
+
+        [Test(Description = "No requirement of an RFC. RFC 5802 §7 lets the server hide why it refuses, \"In order to prevent information disclosure\", and Hermod goes on with a salt of its own making for a name it does not know. An account has the same salt each time: where a name gets another one at the second attempt, there is no account of that name")]
+        [Category(TestCategories.KnownIssue)]
+        [Property("Finding", "S-116")]
+        public async Task A_name_without_an_account_gets_the_same_salt_each_time()
+        {
+
+            Assert.That(await SaltFor("nobody"), Is.EqualTo(await SaltFor("nobody")));
+
+        }
+
+
+        [Test(Description = "Guards to S-116: an account has the same salt each time, and a name without an account another one than the next")]
+        [Property("Finding", "S-116")]
+        public async Task An_account_has_the_same_salt_each_time_and_two_names_have_two()
+        {
+
+            var alice = await SaltFor("alice");
+
+            Assert.That(await SaltFor("alice"),    Is.EqualTo(alice));
+            Assert.That(await SaltFor("nobody"),   Is.Not.EqualTo(await SaltFor("somebody")));
+
+        }
+
+        #endregion
+
     }
 
 }

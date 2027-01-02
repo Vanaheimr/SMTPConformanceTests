@@ -4,6 +4,7 @@ using NUnit.Framework;
 
 using org.GraphDefined.Vanaheimr.Hermod.SMTP.Server;
 
+using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 
 namespace SMTPConformance.Server.Tests
@@ -70,6 +71,74 @@ namespace SMTPConformance.Server.Tests
             });
 
         }
+
+
+        #region L-6: the limits of a client with a /64
+
+        private static Boolean IsAllowed(String Limit, String First, String Second)
+        {
+
+            using var tracker = new ConnectionTracker(
+                                    new RateLimitConfig {
+                                        MaxConnectionsPerIp           = Limit == "connections" ?   1 : 100,
+                                        MaxConnectionsPerIpPerMinute  = Limit == "connections per minute" ? 1 : 100,
+                                        MaxAuthAttemptsPerIpPerHour   = 1,
+                                        MaxMessagesPerIpPerHour       = 1
+                                    },
+                                    new CapturingLogger()
+                                );
+
+            var first   = IPAddress.Parse(First);
+            var second  = IPAddress.Parse(Second);
+
+            switch (Limit)
+            {
+
+                case "connections":
+                    tracker.RegisterConnection(first);
+                    return tracker.CanConnect(second) == RateLimitResult.Allowed;
+
+                case "connections per minute":
+                    tracker.RegisterConnection  (first);
+                    tracker.UnregisterConnection(first);
+                    return tracker.CanConnect(second) == RateLimitResult.Allowed;
+
+                case "AUTH":
+                    tracker.RecordAuthFailure(first);
+                    return tracker.CanAttemptAuth(second);
+
+                default:
+                    tracker.RecordMessage(first);
+                    return tracker.CanSendMessage(second, false);
+
+            }
+
+        }
+
+
+        [Test]
+        [Category(TestCategories.KnownIssue)]
+        [Property("Finding", "L-6")]
+        [Description("RFC 4291 §2.5.1: \"For all unicast addresses, except those that start with the binary value 000, Interface IDs are required to be 64 bits long\" - a host has the whole of its /64, and RFC 9099 §2.1.8 speaks of \"using a /64 per host\", whose applications \"can change their IPv6 address within this /64 prefix\". No RFC has limits per client; one that the next address of the same host escapes is none")]
+        public void The_next_address_of_a_slash_64_is_the_same_client([Values("connections", "connections per minute", "AUTH", "messages")] String Limit)
+        {
+            Assert.That(IsAllowed(Limit, "2001:db8:1:2::1", "2001:db8:1:2:a:b:c:d"), Is.False);
+        }
+
+        [Test]
+        [Property("Finding", "L-6")]
+        [Description("Guards: what is no address of the same /64 is another client, and one address is itself")]
+        public void The_limits_of_one_client_are_not_those_of_another([Values("connections", "connections per minute", "AUTH", "messages")] String Limit)
+        {
+            Assert.Multiple(() => {
+                Assert.That(IsAllowed(Limit, "2001:db8:1:2::1", "2001:db8:1:3::1"),  Is.True,   "another /64");
+                Assert.That(IsAllowed(Limit, "192.0.2.25",      "192.0.2.26"),       Is.True,   "the next IPv4 address");
+                Assert.That(IsAllowed(Limit, "2001:db8:1:2::1", "2001:db8:1:2::1"),  Is.False,  "one IPv6 address");
+                Assert.That(IsAllowed(Limit, "192.0.2.25",      "192.0.2.25"),       Is.False,  "one IPv4 address");
+            });
+        }
+
+        #endregion
 
     }
 

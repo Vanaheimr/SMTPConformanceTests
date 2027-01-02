@@ -117,6 +117,21 @@ namespace SMTPConformance.Core.Fixtures
             return this;
         }
 
+        /// <summary>
+        /// The lookup of one owner name and type works again after <see cref="Fail"/> or
+        /// <see cref="Throw"/>. Returns this, for chaining.
+        /// </summary>
+        public StubDnsClient Recover(String                  Name,
+                                     DNSResourceRecordTypes  Type)
+        {
+            lock (tableLock)
+            {
+                failures.  Remove((Key(Name), Type));
+                exceptions.Remove((Key(Name), Type));
+            }
+            return this;
+        }
+
         private static String Key(String name)
             => name.TrimEnd('.').ToLowerInvariant();
 

@@ -17,6 +17,11 @@ namespace SMTPConformance.Core.Scripted
         public List<String>     RcptToLines    { get; } = [];
 
         /// <summary>
+        /// Those of the recipients that were taken.
+        /// </summary>
+        public List<String>     TakenRcptLines { get; } = [];
+
+        /// <summary>
         /// The DATA lines exactly as received — still dot-stuffed, terminator kept apart.
         /// </summary>
         public List<WireLine>   DataLines      { get; } = [];
@@ -319,7 +324,10 @@ namespace SMTPConformance.Core.Scripted
                         transaction?.RcptToLines.Add(text);
                         var open  = text.IndexOf('<');
                         var close = text.IndexOf('>');
-                        await s.ReplyAsync(RcptReply(open >= 0 && close > open ? text[(open + 1)..close] : text));
+                        var rcptReply = RcptReply(open >= 0 && close > open ? text[(open + 1)..close] : text);
+                        if (rcptReply.StartsWith('2'))
+                            transaction?.TakenRcptLines.Add(text);
+                        await s.ReplyAsync(rcptReply);
                         break;
 
                     case "DATA":

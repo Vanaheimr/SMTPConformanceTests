@@ -64,6 +64,75 @@ namespace SMTPConformance.Client.Tests
 
         }
 
+        #region C-49: a server with an IPv6 address
+
+        [TestCase("AAAA",   Category = TestCategories.KnownIssue, TestName = "A submission server with an AAAA record alone is reached")]
+        [TestCase("A",                                            TestName = "A submission server with an A record alone is reached (a guard)")]
+        [TestCase("A AAAA",                                       TestName = "A submission server with an A and an AAAA record is reached (a guard)")]
+        [Description("RFC 6540 §2: \"New and updated IP networking implementations should support IPv4 and IPv6 coexistence (dual-stack), but must not require IPv4 for proper and complete function\" - the client as it is made when nobody says anything of IPv4 or IPv6. With both, it may take either: the server listens on the address of the A record then")]
+        [Property("Finding", "C-49")]
+        public async Task The_server_is_reached_at_the_addresses_it_has(String Records)
+        {
+
+            var script              = new SmtpServerScript();
+            await using var server  = ScriptedSmtpServer.Start(script, Records == "AAAA" ? System.Net.IPAddress.IPv6Loopback : System.Net.IPAddress.Loopback);
+            var dns                 = new StubDnsClient();
+
+            if (Records.Split(' ').Contains("A"))
+                dns.Answer("mail.hermod.test", DNSResourceRecordTypes.A,    new A   (DomainName.Parse("mail.hermod.test"), DNSQueryClasses.IN, TimeSpan.FromHours(1), IPv4Address.Localhost));
+
+            if (Records.Split(' ').Contains("AAAA"))
+                dns.Answer("mail.hermod.test", DNSResourceRecordTypes.AAAA, new AAAA(DomainName.Parse("mail.hermod.test"), DNSQueryClasses.IN, TimeSpan.FromHours(1), IPv6Address.Localhost));
+
+            using var client        = new SMTPSubmissionClient(
+                                          DomainName.Parse("mail.hermod.test"),
+                                          IPPort.Parse(server.Port),
+                                          LocalDomain:        "client.example",
+                                          UseTLS:             TLSUsage.NoTLS,
+                                          ConnectionTimeout:  TimeSpan.FromSeconds(10),
+                                          CommandTimeout:     TimeSpan.FromSeconds(10),
+                                          DNSClient:          dns
+                                      );
+
+            var result = await client.SendWithResult(Message("hello"), NumberOfRetries: 0);
+
+            Assert.That(result.Status, Is.EqualTo(MailSentStatus.ok), $"{String.Join(", ", dns.Queries)}\n{server.Transcript}");
+
+        }
+
+        #endregion
+
+        [Test(Description = "RFC 4954 §14: \"if the certificate verification fails, the client MUST NOT attempt to authenticate using the SASL PLAIN mechanism\" - the submission client without a validator of its user's")]
+        public async Task The_submission_client_gives_no_password_to_a_server_nobody_vouches_for()
+        {
+
+            var script              = new SmtpServerScript { Certificate = TestCertificate.CreateServerCertificate("mail.hermod.test"), AuthMechanisms = [ "PLAIN" ] };
+            await using var server  = ScriptedSmtpServer.Start(script);
+            var dns                 = new StubDnsClient();
+            dns.Answer("mail.hermod.test", DNSResourceRecordTypes.A, new A(DomainName.Parse("mail.hermod.test"), DNSQueryClasses.IN, TimeSpan.FromHours(1), IPv4Address.Localhost));
+
+            using var client        = new SMTPSubmissionClient(
+                                          DomainName.Parse("mail.hermod.test"),
+                                          IPPort.Parse(server.Port),
+                                          Login:              "alice",
+                                          Password:           "correct horse battery staple",
+                                          LocalDomain:        "client.example",
+                                          UseTLS:             TLSUsage.STARTTLS,
+                                          ConnectionTimeout:  TimeSpan.FromSeconds(10),
+                                          CommandTimeout:     TimeSpan.FromSeconds(10),
+                                          DNSClient:          dns
+                                      );
+
+            var result = await client.SendWithResult(Message("hello"), NumberOfRetries: 0);
+
+            lock (script.Commands)
+                Assert.Multiple(() => {
+                    Assert.That(result.Status,                                                     Is.Not.EqualTo(MailSentStatus.ok));
+                    Assert.That(script.Commands.Where(command => command.Line.StartsWith("AUTH")), Is.Empty);
+                });
+
+        }
+
     }
 
 }

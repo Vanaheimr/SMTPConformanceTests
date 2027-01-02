@@ -597,6 +597,43 @@ recipients, and through commands in any order (RFC 5321 §3.3, §4.1.4, §4.2); 
 `6a22bd33`, under `libs/Hermod/Hermod/SMTP/`.
 The two hundred and eighteenth (no finding) has CPython read what Hermod writes, and Hermod what CPython writes,
 and looks at the server name in the TLS handshake (RFC 6066 §3).
+The two hundred and nineteenth (S-115) asks the tables of the stack for every code point: U-labels (RFC 5892),
+user names and passwords (RFC 4013), character sets, and reads dates, address lists and MIME trees made at
+random; its line numbers refer to `6a22bd33`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and twentieth (P-8) holds the addresses the relay does not connect to against the IANA
+registries (RFC 6890 §2.2); its line numbers refer to `6a22bd33`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and twenty-first (T-26) takes the DNS away at the moment a TLS report is due (RFC 8460 §3,
+§5.5); its line numbers refer to `6a22bd33`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and twenty-second (no finding) canonicalizes 60,000 header fields and bodies made at random (RFC
+6376 §3.4), and gives every parser long fields of little sense.
+The two hundred and twenty-third (no finding) sends with nullmailer, which shares its SMTP client with no other
+program tried so far.
+The two hundred and twenty-fourth (N-15) has the suite run with code coverage, reads what it never runs, and
+takes a smart host that is an alias in a signed zone for a host in one that is not (RFC 7672 §2.2.2); its line
+numbers refer to `6a22bd33`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and twenty-fifth (S-116) asks with SCRAM twice for a name that has no account (RFC 5802 §5); its
+line numbers refer to `6a22bd33`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and twenty-sixth (S-117) runs the suite where .NET has no ICU, and in a time zone of 45 minutes
+(RFC 4013 §2.2, RFC 5891 §5.4); its line numbers refer to `6a22bd33`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and twenty-seventh (L-6) has one host come back with the next address of its /64 (RFC 4291
+§2.5.1); its line numbers refer to `6a22bd33`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and twenty-eighth (O-66) has the smart host refuse the relay's own credentials (RFC 5321 §6.1,
+RFC 4954 §6); its line numbers refer to `6a22bd33`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and twenty-ninth (T-27) offers the submission port one cipher suite at a time (RFC 9325 §4.1,
+§4.2); its line numbers refer to `6a22bd33`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and thirtieth (no finding) compares every enhanced status code the stack sends with the registry
+(RFC 5248).
+The two hundred and thirty-first (no finding) submits with Perl's Net::SMTP, which git send-email uses.
+The two hundred and thirty-second (no finding) relays what twelve sessions send at once, to a next hop that
+refuses 30 percent of the recipients for now (RFC 5321 §6.1).
+The two hundred and thirty-third (no finding) sends commands in no order at all, and holds the replies against a
+model of the order (RFC 5321 §4.1.4, RFC 3030 §2).
+The two hundred and thirty-fourth (C-48) has the submission client meet a server of TLS 1.2 (RFC 9325 §3.1.1);
+its line numbers refer to `6a22bd33`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and thirty-fifth (C-49) has the submission client look for a server with an IPv6 address alone
+(RFC 6540 §2); its line numbers refer to `6a22bd33`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and thirty-sixth (no finding) puts somebody else in the place of the smart host, and of the
+submission server (RFC 4954 §14).
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -615,6 +652,11 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [E-96](#e-96) | medium | MIME | A boundary that looks like an encoded word is decoded, and the parts are not found | 2 |
 | [O-65](#o-65) | medium | queue | A look at the queue reads every message that is due into memory | 1 |
 | [C-47](#c-47) | medium | replies | A refusal of MAIL, DATA or the message is reported without its code | 4 |
+| [N-15](#n-15) | medium | DANE | A TLSA record at an alias in a signed zone is passed over when the host behind it is in no signed zone | 1 |
+| [L-6](#l-6) | medium | limits | The next address of an IPv6 host's own /64 escapes every limit per client | 4 |
+| [O-66](#o-66) | medium | outbound | A smart host that does not let the relay sign in has every message returned | 4 |
+| [T-27](#t-27) | medium | TLS | On Windows the submission port agrees to RSA key transport, and to CBC without encrypt-then-MAC | 1 |
+| [C-48](#c-48) | medium | client | The submission client cannot send to a server of TLS 1.2 | 1 |
 | [S-111](#s-111) | low | TLS | The server closes a TLS connection without close_notify | 3 |
 | [C-38](#c-38) | low | TLS | The submission client closes a TLS connection without close_notify | 1 |
 | [O-58](#o-58) | low | TLS | The relay closes a TLS connection without close_notify | 1 |
@@ -636,6 +678,12 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 | [O-64](#o-64) | low | AUTH | The relay sends the user name for the smart host as it is in the configuration | 2 |
 | [C-46](#c-46) | low | AUTH | A SCRAM extension that comes twice ends the sign-in with an exception | 2 |
 | [E-97](#e-97) | low | message format | The subject of a reply takes time with the square of the length | 2 |
+| [S-115](#s-115) | low | IDN | 59 code points no U-label may have are taken in a domain | 3 |
+| [P-8](#p-8) | low | outbound | Three IPv6 prefixes that are not global pass as public addresses | 3 |
+| [T-26](#t-26) | low | TLS-RPT | A lookup that fails when the report is due loses the report of the day | 2 |
+| [S-116](#s-116) | low | AUTH | SCRAM tells which names have an account: the salt of the others changes | 1 |
+| [S-117](#s-117) | low | SASL, IDN | Without ICU a password is not normalized, and the wrong domains are U-labels | 2 |
+| [C-49](#c-49) | low | client | A submission server with an IPv6 address alone is not found, unless the client is told of IPv6 | 1 |
 
 ### Closed
 
@@ -3361,6 +3409,34 @@ with the requirements for right-to-left characters specified in the Bidi documen
 characters in another order than the one they have. Test: `A_domain_that_is_no_U_label_is_refused`, four of its
 cases. Guard: `A_domain_in_U_labels_or_A_labels_is_taken`.
 
+### S-115
+**Open.** **`Idna.IsDisallowed` goes by the category of a character** (`Idna.cs:200`), and a combining mark
+passes. RFC 5892 §2.4: "Block(cp) is in {Combining Diacritical Marks for Symbols, Musical Symbols, Ancient Greek
+Musical Notation}", which §3 makes DISALLOWED: U+20D0 to U+20F0, and the marks among U+1D165 to U+1D1AD and
+U+1D242 to U+1D244. RFC 5891 §5.4 has labels with such characters "MUST be rejected". The mailbox is accepted,
+and its domain cannot exist. All other code points of Unicode are judged as by CPython's `idna` 3.10. Test:
+`A_domain_that_is_no_U_label_is_refused`, three of its cases. Guard:
+`A_domain_in_U_labels_or_A_labels_is_taken`.
+
+### S-116
+**Open.** **The salt for an unknown name is made anew at every attempt** (`ScramSha256AuthHandler.cs:188`). No
+requirement of an RFC; the server goes on with a salt of its own making so that nobody learns which accounts
+there are, and RFC 5802 §7 has an error "In order to prevent information disclosure". Two attempts tell: an
+account has the same salt both times. A salt made of the name and a secret of the server would not change. PLAIN
+and LOGIN compute PBKDF2 for an account alone (`FileUserStore.cs:181`), which the time may tell - read, not
+measured. Test: `A_name_without_an_account_gets_the_same_salt_each_time`. Guard:
+`An_account_has_the_same_salt_each_time_and_two_names_have_two`.
+
+### S-117
+**Open.** **`String.Normalize` and `IdnMapping` do less where .NET runs without ICU, and nobody is told**
+(`SaslPrep.cs:202`, `Idna.cs:179`): with `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`, which small container images
+set. RFC 4013 §2.2: "This profile specifies using Unicode normalization form KC"; there, what is not ASCII stays
+as it was typed, and a password set on one machine does not open the account on another. `Idna.IsULabel` takes
+fullwidth letters, a label that begins with a combining mark, a ZERO WIDTH JOINER outside its context and
+hyphens in the third and fourth place, and refuses Hebrew and Arabic labels that end in a digit. Tests:
+`SASLprep_is_the_same_without_ICU`, `What_is_a_U_label_is_the_same_without_ICU`, one case each; they run the
+tests of S-71, S-83, S-106 and S-114 in a second process. The other case of each is the guard.
+
 ---
 
 ## Submission client (`SMTPSubmissionClient`)
@@ -4051,6 +4127,24 @@ is full looks like an error of the program. The replies to RCPT are in the resul
 `Each_recipient_has_the_outcome_the_server_answered` and
 `Each_recipient_is_reported_or_waits_as_the_server_answered` for the relay,
 `Every_order_of_commands_is_answered_as_the_model_has_it` for the server.
+
+### C-48
+**Open.** **The client takes the default of every TLS client of Hermod, TLS 1.3 alone**
+(`../TLS/TLSDefaults.cs:61`; on macOS TLS 1.2 as well), and its constructor has no parameter for another
+(`SMTPSubmissionClient/SMTPSubmissionClient.cs:164`). RFC 9325 §3.1.1: "Implementations MUST support TLS 1.2";
+RFC 8314 would be content: "MUAs MUST implement TLS 1.2 [RFC5246] or later". The server and the relay speak
+both. The handshake fails, and the message is not sent. With TLS 1.2 comes what T-27 is about: tried with both
+versions on Windows, the client gives its password away over `TLS_RSA_WITH_AES_128_GCM_SHA256`. Test:
+`The_submission_client_signs_in_to_a_server_of_TLS_1_2`. Guard, for the fix:
+`No_password_in_a_session_with_RSA_key_transport`.
+
+### C-49
+**Open.** **`UseIPv6` is false when nobody says anything** (`SMTPSubmissionClient/SMTPSubmissionClient.cs:170`),
+and the AAAA record is not asked for. RFC 6540 §2: "New and updated IP networking implementations should support
+IPv4 and IPv6 coexistence (dual-stack), but must not require IPv4 for proper and complete function" - a best
+practice, in small letters. With `UseIPv6: true` the client can; the result says `NoIPAddressFound`, and not
+why. Test: `The_server_is_reached_at_the_addresses_it_has`, the case of the AAAA record alone; the others are
+the guards.
 
 ---
 
@@ -5058,6 +5152,14 @@ destination was away, and RFC 5321 §4.5.4.1 says of such mail that it "MUST be 
 by the sender" - a process that runs out of memory does not. Test:
 `A_look_at_the_queue_does_not_hold_every_message_in_memory`, the case of 150 messages.
 
+### O-66
+**Open.** **What is wrong with the credentials of the relay counts as a refusal of the message**
+(`SMTPOutboundClient.cs:1425`, `:1475`, `:1481`). RFC 5321 §6.1: a server that took a message "MUST NOT lose the
+message for frivolous reasons"; RFC 4954 §6, of 535: "In this case, the client SHOULD ask the user to supply new
+credentials" - that is the operator here. No RFC says what a relay does; this one returns all it has because a
+password was changed, where 454 makes it wait. Test: `The_credentials_of_the_relay_are_no_fault_of_the_message`,
+four of its cases; the one with 454 is a guard. Guard: `A_refusal_of_the_message_by_the_smart_host_is_one`.
+
 ---
 
 ## DSN reports
@@ -6020,6 +6122,18 @@ Tests: `DANE_TA_takes_the_trust_anchor_from_the_record`,
 
 Fixed: when no certificate of the handshake matches, the one in the record is the anchor; of an SPKI(1) Full(0)
 record its key is, for the topmost certificate the server sent.
+
+### N-15
+**Open.** **The address records decide, and the CNAME is not asked for** (`DaneResolver.cs:170`). RFC 7672
+§2.2.2, of an "Insecure CNAME": "If the initial CNAME response is also "insecure", DANE TLS does not apply.
+Otherwise, this case is treated just like the non-CNAME case above, where a search is performed for a TLSA
+record with the original input domain as the candidate TLSA base domain"; §2.1.3: "the SMTP client will need to
+perform an additional CNAME query in order to determine whether or not the DNS zone in which the alias is
+published is DNSSEC signed". The message goes to a server whose certificate is not the published one, in
+cleartext where it offers no TLS. The test has a smart host; an MX host in a "secure" MX RRset takes the same
+way (§2.2.1: "the SMTP client MUST treat each MX hostname as described in Section 2.2.2") - read, no test. Test:
+`A_TLSA_record_at_an_alias_of_an_unsigned_host_is_not_passed_over`. Guard:
+`An_alias_of_an_unsigned_host_is_delivered_to`.
 
 ---
 
@@ -8344,6 +8458,27 @@ under fa-IR. The names of stored messages (`MailStorage/FileMailStorage.cs:79`) 
 (`FileMailQueue.cs:620`) are made the same way - read, no test. Test:
 `The_dates_of_a_report_are_read_under_every_culture`, three of its five cases.
 
+### T-26
+**Open.** **A lookup that failed counts as a domain without TLSRPT** (`Reporting/TlsRptResolver.cs:86`), for an
+hour (`:59`), and the counts were taken out of the aggregator before (`Reporting/TlsRptReportService.cs:90`).
+RFC 8460 §3: "If the number of resulting records is not one, senders MUST assume the recipient domain does not
+implement TLSRPT" - a lookup that failed has no number of records. §5.5: "a sender SHOULD attempt redelivery for
+up to 24 hours after the initial attempt" is said of a report that could not be delivered, and "it is not
+required": no MUST is broken. RFC 9990 §4 leaves the same to the sender of a DMARC report. Test:
+`A_record_that_could_not_be_looked_up_loses_no_report`, its two cases. Guard:
+`What_was_reported_is_not_reported_again`.
+
+### T-27
+**Open, on Windows.** **The server names the versions of TLS and leaves the cipher suites to the platform**
+(`SMTPSession.cs:783`), and SChannel has what OpenSSL on Debian leaves out. RFC 9325 §4.1: "Implementations
+SHOULD NOT negotiate cipher suites based on RSA key transport"; §4.2, of CBC: "SHOULD NOT be used unless the
+encrypt_then_mac extension [RFC7366] is also successfully negotiated". Who gets the key of the certificate one
+day reads the passwords of every session recorded before. Both are a SHOULD NOT, and it takes a client that
+offers nothing better. .NET has no `CipherSuitesPolicy` on Windows; the suite agreed on can be read after the
+handshake. Test: `No_session_with_RSA_key_transport_or_MAC_then_encrypt` - on Linux it passes and is a guard, so
+that the gate has one test more there. Guards: `No_session_with`, `A_session_with`,
+`The_recommended_cipher_suite_comes_before_the_weaker_ones`.
+
 ## Priorities and limits
 
 RFC 6710 MT-PRIORITY on the server (`PriorityTests`), and the connection and recipient
@@ -8539,6 +8674,15 @@ are in no list.
 
 Fixed: the addresses of both lists are compared as addresses, whatever form they are written in.
 
+### L-6
+**Open.** **`ConnectionTracker` counts by the text of the one address** (`ConnectionTracker.cs:71`, and so for
+connections per minute, failed AUTH commands and messages). RFC 4291 §2.5.1: "For all unicast addresses, except
+those that start with the binary value 000, Interface IDs are required to be 64 bits long" - a host has 2^64
+addresses, and RFC 9099 §2.1.8 speaks of "using a /64 per host". Passwords are guessed without an end, one
+address for each few. No RFC asks for limits per client; they are what `RateLimitConfig` promises. Test:
+`The_next_address_of_a_slash_64_is_the_same_client`, four cases. Guard:
+`The_limits_of_one_client_are_not_those_of_another`.
+
 ## Outbound security
 
 `SMTPOutboundClient` with `PublicAddressesOnly`, smart host credentials, and DKIM
@@ -8681,6 +8825,14 @@ with 1A, 1B, 1A and two empty lines, simple/simple with 1A; guard:
 last line of 1A, relaxed/simple with 1A at the end of a line of other text.
 
 Fixed with V-43: the signer hashes the body as it is.
+
+### P-8
+**Open.** **`PublicAddresses.IsPublic` knows one documentation prefix of two** (`../IP/PublicAddresses.cs:84`).
+RFC 9637 §4, of 3fff::/20: "they MUST NOT be used for actual traffic". Of 2001:2::/48 (benchmarking, RFC 5180)
+and 5f00::/16 (the segment identifiers of SRv6, RFC 9602 §6) the registry says that they are not globally
+reachable either. No RFC tells a relay which addresses to keep away from: it is what `PublicAddressesOnly`
+promises. The relay tries to connect, and the message waits in the queue instead of coming back. Test:
+`An_MX_host_without_a_public_address_is_not_connected_to`, three of its cases; the others are the guards.
 
 ## MIME and the message format
 

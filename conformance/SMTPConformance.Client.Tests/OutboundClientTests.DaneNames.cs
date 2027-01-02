@@ -69,6 +69,21 @@ namespace SMTPConformance.Client.Tests
             }
 
             /// <summary>
+            /// An alias of the zone for a host outside of it, in a zone that is not signed: an
+            /// "insecure CNAME" (RFC 7672 §2.2.2), whose initial CNAME is "secure" - or, for an alias
+            /// outside of the zone, is not.
+            /// </summary>
+            public void AliasOfUnsigned(String Alias, String Target)
+            {
+                var record  = new CNAME(DomainName.Parse(Alias), DNSQueryClasses.IN, TimeSpan.FromHours(1), DomainName.Parse(Target));
+                var cname   = Alias.EndsWith(".localhost") ? Signed(record) : [ record ];
+                var address = Address(Target);
+                Dns.Answer(Alias,  DNSResourceRecordTypes.A,     [ .. cname, address ]);
+                Dns.Answer(Alias,  DNSResourceRecordTypes.CNAME, cname);
+                Dns.Answer(Target, DNSResourceRecordTypes.A,     address);
+            }
+
+            /// <summary>
             /// A signed TLSA record for the host at the port: usage, SubjectPublicKeyInfo, SHA-256.
             /// </summary>
             public void Tlsa(String Host, Int32 Port, TLSA_CertificateUsage Usage, X509Certificate2 Certificate)
@@ -151,6 +166,55 @@ namespace SMTPConformance.Client.Tests
 
         private const String Alias    = "relay.localhost";
         private const String Expanded = "smtp.localhost";
+
+        #endregion
+
+
+        #region N-15: an alias in a signed zone for a host in one that is not (§2.2.2)
+
+        [Test(Description = "RFC 7672 §2.2.2: \"Insecure CNAME: The input domain is a CNAME alias, but the ultimate network address RRset is \"insecure\" ... If the initial CNAME response is also \"insecure\", DANE TLS does not apply. Otherwise, this case is treated just like the non-CNAME case above, where a search is performed for a TLSA record with the original input domain as the candidate TLSA base domain\" - the TLSA record there is of another certificate, and the message is not handed over")]
+        [Category(TestCategories.KnownIssue)]
+        [Property("Finding", "N-15")]
+        public async Task A_TLSA_record_at_an_alias_of_an_unsigned_host_is_not_passed_over()
+        {
+
+            var script = new SmtpServerScript { Certificate = TestCertificate.CreateServerCertificate("smtp.provider.test") };
+            await using var server = ScriptedSmtpServer.Start(script);
+            using var zone = new DaneZone();
+            zone.AliasOfUnsigned(Alias, "smtp.provider.test");
+            zone.Tlsa(Alias, server.Port, TLSA_CertificateUsage.DANE_EE, TestCertificate.CreateServerCertificate("another.test"));
+
+            var result = await SendWith(zone.SmartHostClient(Alias, server), Envelope([ "you@outbound.test" ]), server);
+
+            Assert.Multiple(() => {
+                Assert.That(result.Status,       Is.EqualTo(SendStatus.TempFail), "the certificate matches no TLSA record of the TLSA base domain" + Explain(server, script, zone));
+                Assert.That(script.Transactions, Is.Empty,                        "nothing is handed over" + Explain(server, script, zone));
+            });
+
+        }
+
+
+        [TestCase(Alias,                 TestName = "A guard: an alias in a signed zone, whose TLSA record is the host's - delivered over TLS")]
+        [TestCase("relay.provider.test", TestName = "A guard: an alias in no signed zone - DANE does not apply, delivered")]
+        [Description("RFC 7672 §2.2.2, as above: with the host's own certificate in the TLSA record the message goes, and \"If the initial CNAME response is also \"insecure\", DANE TLS does not apply\"")]
+        [Property("Finding", "N-15")]
+        public async Task An_alias_of_an_unsigned_host_is_delivered_to(String SmartHost)
+        {
+
+            var script = new SmtpServerScript { Certificate = TestCertificate.CreateServerCertificate("smtp.provider.test") };
+            await using var server = ScriptedSmtpServer.Start(script);
+            using var zone = new DaneZone();
+            zone.AliasOfUnsigned(SmartHost, "smtp.provider.test");
+            zone.Tlsa(SmartHost, server.Port, TLSA_CertificateUsage.DANE_EE, SmartHost == Alias ? script.Certificate! : TestCertificate.CreateServerCertificate("another.test"));
+
+            var result = await SendWith(zone.SmartHostClient(SmartHost, server), Envelope([ "you@outbound.test" ]), server);
+
+            Assert.Multiple(() => {
+                Assert.That(result.Status,                          Is.EqualTo(SendStatus.Success), Explain(server, script, zone));
+                Assert.That(script.Transactions.Select(t => t.Tls), Is.EqualTo(new[] { true }),     Explain(server, script, zone));
+            });
+
+        }
 
         #endregion
 

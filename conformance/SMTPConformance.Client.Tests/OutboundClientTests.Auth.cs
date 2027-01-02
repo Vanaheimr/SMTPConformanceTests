@@ -2,6 +2,8 @@ using System.Text;
 
 using NUnit.Framework;
 
+using org.GraphDefined.Vanaheimr.Hermod;
+using org.GraphDefined.Vanaheimr.Hermod.DNS;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 
 using SMTPConformance.Core;
@@ -191,6 +193,146 @@ namespace SMTPConformance.Client.Tests
                             Is.EqualTo(PlainIsRefused ? new[] { "PLAIN", "LOGIN" } : [ "PLAIN" ]), Explain(nextHop));
                 Assert.That(result.Status, Is.EqualTo(SendStatus.Success), $"{result.ResponseCode} {result.ResponseText}{Explain(nextHop)}");
             });
+
+        }
+
+        #endregion
+
+        #region O-66: a smart host that does not take the credentials
+
+        public static IEnumerable<TestCaseData> SmartHostsThatTakeNoCredentials()
+        {
+
+            static TestCaseData Case(String Name, SmtpServerScript Script)
+                => new TestCaseData(Script).SetName($"The message waits when the smart host {Name}").
+                                            SetProperty("Finding", "O-66").
+                                            SetCategory(TestCategories.KnownIssue);
+
+            yield return Case("refuses the credentials with 535",             new SmtpServerScript { AuthMechanisms = [ "PLAIN" ],    AuthBeforeTls = true, AuthReply = "535 5.7.8 Authentication credentials invalid" });
+            yield return Case("finds the mechanism too weak, 534",            new SmtpServerScript { AuthMechanisms = [ "PLAIN" ],    AuthBeforeTls = true, AuthReply = "534 5.7.9 Authentication mechanism is too weak" });
+            yield return Case("offers no AUTH",                               new SmtpServerScript());
+            yield return Case("offers no mechanism the relay can use",        new SmtpServerScript { AuthMechanisms = [ "GSSAPI" ],   AuthBeforeTls = true });
+
+            // The guard: for now is for now, as ever.
+            yield return new TestCaseData(new SmtpServerScript { AuthMechanisms = [ "PLAIN" ], AuthBeforeTls = true, AuthReply = "454 4.7.0 Temporary authentication failure" }).
+                             SetName("The message waits when the smart host cannot check the credentials now, 454 (a guard)").
+                             SetProperty("Finding", "O-66");
+
+        }
+
+        [TestCaseSource(nameof(SmartHostsThatTakeNoCredentials))]
+        [Description("RFC 5321 §6.1: a server that took a message \"MUST NOT lose the message for frivolous reasons\", and RFC 4954 §6: 535 \"indicates that the authentication failed due to invalid or insufficient authentication credentials. In this case, the client SHOULD ask the user to supply new credentials\" - those of this relay, and neither the message nor its recipient has to do with them. No RFC says what a relay does then; one that gives up returns every message it has to its sender because of a password that was changed")]
+        public async Task The_credentials_of_the_relay_are_no_fault_of_the_message(SmtpServerScript Script)
+        {
+
+            await using var nextHop = ScriptedSmtpServer.Start(Script);
+
+            var result = await SendWith(SignedInClientFor(nextHop), Envelope([ "you@outbound.test" ]), nextHop);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result.Status,       Is.EqualTo(SendStatus.TempFail),  result.ResponseText + Explain(nextHop));
+                Assert.That(Script.Transactions, Is.Empty);
+            }
+
+        }
+
+        [Test(Description = "A guard for O-66: what the smart host answers to the message is about the message, RFC 5321 §4.2.1: \"The command was not accepted and the requested action did not occur\"")]
+        [Property("Finding", "O-66")]
+        public async Task A_refusal_of_the_message_by_the_smart_host_is_one()
+        {
+
+            var script = new SmtpServerScript { AuthMechanisms = [ "PLAIN" ], AuthBeforeTls = true, MailReply = "550 5.7.1 not you" };
+            await using var nextHop = ScriptedSmtpServer.Start(script);
+
+            var result = await SendWith(SignedInClientFor(nextHop), Envelope([ "you@outbound.test" ]), nextHop);
+
+            Assert.That(result.Status, Is.EqualTo(SendStatus.PermFail), result.ResponseText + Explain(nextHop));
+
+        }
+
+        #endregion
+
+        #region The password for the smart host, and who gets it
+
+        private const String RFC4954_14 = "RFC 4954 §14: \"If the server has not provided any certificate, or if the certificate verification fails, the client MUST NOT attempt to authenticate using the SASL PLAIN mechanism\"; \"the client MUST check its understanding of the server hostname against the server's identity as presented in the server Certificate message, in order to prevent man-in-the-middle attacks. If the match fails, the client MUST NOT attempt to authenticate using the SASL PLAIN mechanism\"";
+
+        /// <summary>
+        /// Send a message through the smart host smtp.provider.test, which has STARTTLS and a
+        /// certificate nobody vouches for.
+        /// </summary>
+        private static async Task<(SendResult Result, String Explanation, Int32 Auths, Int32 Messages)> ThroughSmartHostWith(
+            String  CertificateName,
+            String  Mechanism   = "PLAIN",
+            String? Username    = "relay-user",
+            Func<String, System.Security.Cryptography.X509Certificates.X509Certificate2?, System.Security.Cryptography.X509Certificates.X509Chain?, System.Net.Security.SslPolicyErrors, Boolean>? Validator = null)
+        {
+
+            var script = new SmtpServerScript { Certificate = TestCertificate.CreateServerCertificate(CertificateName), AuthMechanisms = [ Mechanism ] };
+            await using var nextHop = ScriptedSmtpServer.Start(script);
+
+            var dns    = new StubDnsClient();
+            dns.Answer("smtp.provider.test", DNSResourceRecordTypes.A, new A(DomainName.Parse("smtp.provider.test"), DNSQueryClasses.IN, TimeSpan.FromHours(1), IPv4Address.Localhost));
+
+            var log    = new CapturingLogger();
+            var client = new SMTPOutboundClient(ConfigFor(nextHop) with {
+                                                    SmartHost                   = "smtp.provider.test",
+                                                    SmartHostUsername           = Username,
+                                                    SmartHostPassword           = Username is null ? null : "relay-secret",
+                                                    RemoteCertificateValidator  = Validator
+                                                },
+                                                null, dns, log);
+
+            var result = await SendWith(client, Envelope([ "you@outbound.test" ]), nextHop);
+
+            lock (script.Transactions)
+                return (result, $"{result.ResponseCode} {result.ResponseText}{Explain(nextHop)}\n{log}", AuthCommands(script).Count(), script.Transactions.Count);
+
+        }
+
+        [TestCase("smtp.provider.test",  "PLAIN",  TestName = "No password for a smart host with a certificate of no known authority (PLAIN)")]
+        [TestCase("smtp.provider.test",  "LOGIN",  TestName = "No password for a smart host with a certificate of no known authority (LOGIN)")]
+        [TestCase("mallory.test",        "PLAIN",  TestName = "No password for a smart host with the certificate of another name (PLAIN)")]
+        [Description(RFC4954_14 + " - with the configuration as it is when nobody says anything of certificates. TLS is opportunistic then (RFC 7435): right for a message, not for a password. LOGIN, which has no RFC, sends the same password")]
+        public async Task The_password_goes_to_the_smart_host_alone(String CertificateName, String Mechanism)
+        {
+
+            var (result, explanation, auths, messages) = await ThroughSmartHostWith(CertificateName, Mechanism);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(auths,          Is.Zero,                          explanation);
+                Assert.That(messages,       Is.Zero,                          explanation);
+                Assert.That(result.Status,  Is.EqualTo(SendStatus.TempFail),  explanation);
+            }
+
+        }
+
+        [Test(Description = "An operator who vouches for the certificate - a private CA, a pinned one - has the relay sign in")]
+        public async Task The_password_goes_to_a_smart_host_the_operator_vouches_for()
+        {
+
+            var (result, explanation, auths, _) = await ThroughSmartHostWith("smtp.provider.test", Validator: (_, _, _, _) => true);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(auths,          Is.EqualTo(1),                   explanation);
+                Assert.That(result.Status,  Is.EqualTo(SendStatus.Success),  explanation);
+            }
+
+        }
+
+        [Test(Description = "RFC 7435 §4: without a password to lose, a certificate nobody vouches for is better than no TLS, and the message goes")]
+        public async Task A_message_without_a_password_goes_by_opportunistic_TLS()
+        {
+
+            var (result, explanation, auths, _) = await ThroughSmartHostWith("smtp.provider.test", Username: null);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(auths,          Is.Zero,                         explanation);
+                Assert.That(result.Status,  Is.EqualTo(SendStatus.Success),  explanation);
+            }
 
         }
 

@@ -7,6 +7,7 @@ using org.GraphDefined.Vanaheimr.Hermod.DNS;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP;
 using org.GraphDefined.Vanaheimr.Hermod.SMTP.Server;
 
+using SMTPConformance.Core;
 using SMTPConformance.Core.Fixtures;
 using SMTPConformance.Core.Scripted;
 
@@ -79,6 +80,15 @@ namespace SMTPConformance.Client.Tests
             yield return Case("2002:7f00:1::25",    "the loopback behind the 6to4 prefix (RFC 3056 §2)");
             yield return Case("::ffff:127.0.0.1",   "the loopback as an IPv4-mapped address");
             yield return Case("64:ff9b::7f00:1",    "the loopback behind the NAT64 prefix (RFC 6052 §3.1)");
+
+            // Not "Global" in the IANA IPv6 Special-Purpose Address Registry either. Nothing listens
+            // there, and the test does not wait for it: a client that tries has no connection after three seconds.
+            TestCaseData Open(String Address, String What)
+                => Finding(Address, What, "P-8").SetCategory(TestCategories.KnownIssue);
+
+            yield return Open("3fff::25",           "IPv6 documentation (RFC 9637)");
+            yield return Open("2001:2::25",         "IPv6 benchmarking (RFC 5180)");
+            yield return Open("5f00::25",           "segment identifiers of SRv6 (RFC 9602)");
 
         }
 

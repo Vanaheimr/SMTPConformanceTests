@@ -120,6 +120,50 @@ namespace SMTPConformance.Client.Tests
 
         }
 
+
+        [TestCase(false, TestName = "The DNS server fails when the report is due: it is sent later")]
+        [TestCase(true,  TestName = "The DNS does not answer when the report is due: it is sent later")]
+        [Description("RFC 8460 §3: \"If the number of resulting records is not one, senders MUST assume the recipient domain does not implement TLSRPT\" - of a lookup that failed there is no number of records. §5.5, of a report that could not be delivered: \"a sender SHOULD attempt redelivery for up to 24 hours after the initial attempt\" (a SHOULD, and \"it is not required\"). What a day's sessions came to is not thrown away because the DNS was away for a moment")]
+        [Category(TestCategories.KnownIssue)]
+        [Property("Finding", "T-26")]
+        public async Task A_record_that_could_not_be_looked_up_loses_no_report(Boolean Timeout)
+        {
+
+            using var reporter = new Reporter().Publish("policy.test", "v=TLSRPTv1; rua=mailto:tlsrpt@policy.test");
+
+            const String name = "_smtp._tls.policy.test";
+
+            if (Timeout)
+                reporter.Dns.Throw(name, DNSResourceRecordTypes.TXT);
+            else
+                reporter.Dns.Fail (name, DNSResourceRecordTypes.TXT);
+
+            Assert.That(await reporter.Report(), Is.Empty, "nowhere to send it yet");
+
+            reporter.Dns.Recover(name, DNSResourceRecordTypes.TXT);
+            await reporter.Service.GenerateAndSendAsync(CancellationToken.None);
+
+            Assert.That(reporter.Queue.Queued,                            Has.Count.EqualTo(1),  "the report, once the record can be read");
+            Assert.That(reporter.Queue.Queued.Single().EnvelopeTo,        Is.EqualTo(new[] { "tlsrpt@policy.test" }));
+
+        }
+
+
+        [Test(Description = "A guard to T-26: sessions that were reported are not reported again")]
+        [Property("Finding", "T-26")]
+        public async Task What_was_reported_is_not_reported_again()
+        {
+
+            using var reporter = new Reporter().Publish("policy.test", "v=TLSRPTv1; rua=mailto:tlsrpt@policy.test");
+
+            Assert.That(await reporter.Report(), Has.Count.EqualTo(1));
+
+            await reporter.Service.GenerateAndSendAsync(CancellationToken.None);
+
+            Assert.That(reporter.Queue.Queued, Has.Count.EqualTo(1));
+
+        }
+
         #endregion
 
         #region The report mail (§5.3)

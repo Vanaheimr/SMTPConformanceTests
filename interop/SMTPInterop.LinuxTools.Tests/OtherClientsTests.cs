@@ -6,8 +6,8 @@ namespace SMTPInterop.LinuxTools.Tests
 {
 
     /// <summary>
-    /// Four programs that submit mail with an SMTP client of their own, and share no code with
-    /// one another: curl, msmtp (GnuTLS and GNU SASL), s-nail (OpenSSL) and NeoMutt.
+    /// Five programs that submit mail with an SMTP client of their own, and share no code with
+    /// one another: curl, msmtp (GnuTLS and GNU SASL), s-nail (OpenSSL), NeoMutt and Perl's Net::SMTP.
     /// </summary>
     [TestFixture]
     [Category(TestCategories.Wsl)]
@@ -144,6 +144,49 @@ namespace SMTPInterop.LinuxTools.Tests
 
             }
             finally { File.Delete(trusted); }
+
+        }
+
+        #endregion
+
+        #region Perl's Net::SMTP
+
+        /// <summary>
+        /// A program for Net::SMTP: STARTTLS, AUTH, an envelope with BODY=8BITMIME and the parameters
+        /// of DSN, and the message by DATA. Its BDAT is for a server with BINARYMIME alone.
+        /// </summary>
+        private const String PerlProgram = """
+            use strict; use warnings; use Net::SMTP;
+            my ($host, $port, $password, $marker) = @ARGV;
+            my $smtp = Net::SMTP->new($host, Port => $port, Hello => 'client.example', Timeout => 20, Debug => 1) or die "no connection: $@";
+            $smtp->starttls(SSL_verify_mode => 0)                                            or die 'STARTTLS: ' . $smtp->message;
+            $smtp->auth('alice', $password)                                                  or die 'AUTH: '     . $smtp->message;
+            $smtp->mail('alice@hermod.test', Bits => 8, Return => 'HDRS', Envelope => "env-$marker") or die 'MAIL: '     . $smtp->message;
+            $smtp->to('alice@hermod.test', { Notify => ['FAILURE', 'DELAY'], ORcpt => 'rfc822;alice@hermod.test' }) or die 'RCPT: ' . $smtp->message;
+            my $mail = join "\r\n", 'From: alice@hermod.test', 'To: alice@hermod.test', "Subject: $marker", '', 'hello', '.leading period', '..two', '.', '';
+            $smtp->data($mail)                                                               or die 'DATA: '     . $smtp->message;
+            $smtp->quit                                                                      or die 'QUIT: '     . $smtp->message;
+            """;
+
+        [Test(Description = "RFC 5321, RFC 6152, RFC 3461 §4: the client of Perl's core, which git send-email uses, submits with the parameters of 8BITMIME and DSN")]
+        public async Task Perl_Net_SMTP_submits()
+        {
+
+            Require("perl");
+
+            var marker  = Marker();
+            var program = Path.Combine(Path.GetTempPath(), $"smtp-interop-{Guid.NewGuid():N}.pl");
+            File.WriteAllText(program, PerlProgram.ReplaceLineEndings("\n"));
+
+            try
+            {
+                await Arrived(marker, Wsl.Run($"perl '{Wsl.ToWslPath(program)}' {LinuxSideHost} {Server.SubmissionPort} '{Password}' '{marker}' 2>&1",
+                                              TimeSpan.FromSeconds(45)));
+            }
+            finally
+            {
+                File.Delete(program);
+            }
 
         }
 

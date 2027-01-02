@@ -14,7 +14,50 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2027-01-02, Hermod `6a22bd33`):** 3348 tests, 3289 pass, 59 fail. A two hundred and eighteenth round had CPython's `email` package read 1500 messages of each of Hermod's two
+**State (2027-01-02, Hermod `6a22bd33`):** 3403 tests, 3321 pass, 82 fail. A two hundred and thirty-sixth round put somebody else in the place of the smart host and of the submission
+server, with a certificate nobody vouches for - 6 tests, no finding: neither client gives its password away.
+The two hundred and thirty-fifth round had the submission client look for a server with an IPv6 address alone - 3
+tests, 1 finding: it asks for the A record and gives up ([C-49](FINDINGS.md#c-49)).
+The two hundred and thirty-fourth round had the submission client meet a server of TLS 1.2 - 2 tests, 1 finding:
+it speaks TLS 1.3 alone, and cannot be told otherwise ([C-48](FINDINGS.md#c-48)).
+The two hundred and thirty-third round sent 7200 commands in no order at all, one by one and at once, and held
+every reply against a model of the order of commands - 2 tests, no finding.
+The two hundred and thirty-second round relayed 120 messages of 12 sessions at once, also to a next hop that
+refuses 30 percent of the recipients for now - 2 tests, no finding: each arrived once, and whole.
+The two hundred and thirty-first round submitted with Perl's `Net::SMTP`, which `git send-email` uses - 1 test, no
+finding.
+The two hundred and thirtieth round compared every enhanced status code the stack sends with the IANA registry,
+and read how the names in a certificate are matched - no test, no finding.
+The two hundred and twenty-ninth round offered the submission port with implicit TLS one cipher suite of TLS 1.2
+at a time - 7 tests, 1 finding, on Windows alone: RSA key transport, and CBC without encrypt-then-MAC
+([T-27](FINDINGS.md#t-27)).
+The two hundred and twenty-eighth round had the smart host refuse the credentials of the relay - 6 tests, 1
+finding: every message in the queue goes back to its sender ([O-66](FINDINGS.md#o-66)).
+The two hundred and twenty-seventh round had one host come back with the next address of its /64 - 8 tests, 1
+finding: every limit per client counts from zero ([L-6](FINDINGS.md#l-6)).
+The two hundred and twenty-sixth round ran the whole suite on Debian without ICU, as .NET runs in small container
+images, and in the time zone of the Chatham Islands - 4 tests, 1 finding: without ICU nothing normalizes a
+password, and other domains are taken for U-labels ([S-117](FINDINGS.md#s-117)).
+The two hundred and twenty-fifth round asked with SCRAM twice for a name that has no account - 2 tests, 1 finding:
+the salt is another one each time, and an account's is not ([S-116](FINDINGS.md#s-116)).
+The two hundred and twenty-fourth round measured which lines of the stack the suite runs - 86.5 percent, without
+the interop tests - and read the others - 3 tests, 1 finding: a TLSA record at an alias in a signed zone is
+passed over when the host it leads to is in no signed zone ([N-15](FINDINGS.md#n-15)).
+The two hundred and twenty-third round sent with nullmailer, over STARTTLS with the mechanism it chooses and with
+LOGIN, over implicit TLS, and with a wrong password - no test, no finding.
+The two hundred and twenty-second round canonicalized 60,000 header fields and bodies made at random, read 13,000
+MIME trees with the older `EMail` class, and gave 27 parsers 238,000 long fields of little sense, to see whether
+one takes more than its share of time - no test, no finding.
+The two hundred and twenty-first round took the DNS away at the moment a TLS report is due - 3 tests, 1 finding:
+the report is never sent, and what was counted is gone ([T-26](FINDINGS.md#t-26)).
+The two hundred and twentieth round held the addresses the relay does not connect to against the IANA registries
+of special-purpose addresses - 3 tests, 1 finding: three IPv6 prefixes that are not global are missing
+([P-8](FINDINGS.md#p-8)).
+The two hundred and nineteenth round compared the stack's tables with CPython's, code point by code point: what a
+U-label may hold, what SASLprep makes of a name, which character sets it knows; and read 20,000 dates, 20,000
+address lists and 20,000 MIME trees made at random - 3 tests, 1 finding: 59 combining marks of musical notation
+and for symbols pass as part of a domain ([S-115](FINDINGS.md#s-115)).
+The two hundred and eighteenth round had CPython's `email` package read 1500 messages of each of Hermod's two
 builders, made at random, and Hermod 5000 of CPython's, in 14 character sets and in UTF-7, which it does not
 decode, and looked at the name the submission client puts into the TLS handshake - 6 tests, no finding. 400 of the messages are a test now.
 The two hundred and seventeenth round went through every combination of replies to a message for three recipients,
@@ -1404,7 +1447,25 @@ vectors, and the four Linux tools.
 | The memory a look at a queue with 150 messages of 1 MB takes (no requirement of an RFC; RFC 5321 §4.5.4.1 has the queue); guard - 5 messages | 2 | 1 | [O-65](FINDINGS.md#o-65) |
 | RFC 5321 §3.3, §4.2, §4.2.1 each combination of 250, 4yz and 5yz to MAIL, three RCPT, DATA and the message, by the submission client, the relay and its queue, with and without PIPELINING and CHUNKING; §4.1.4 sessions of 60 commands in any order against a model of the server | 11 | 4 | [C-47](FINDINGS.md#c-47) |
 | RFC 2047 §5, RFC 2231, RFC 2045 §6.7 messages made at random, read by CPython's `email`; RFC 6066 §3 the server name the submission client sends - a name with a dot at its end, in capitals, in A-labels, an address | 6 | 0 | - |
-| **Total** | **3348** | **59** | |
+| RFC 5892 §2.4, §3 the blocks whose code points no U-label has | 3 | 3 | [S-115](FINDINGS.md#s-115) |
+| RFC 6890 §2.2.3, RFC 9637 §4, RFC 9602 §6 an MX host at an IPv6 address that is not global | 3 | 3 | [P-8](FINDINGS.md#p-8) |
+| RFC 8460 §3, §5.5 a TLSRPT record that cannot be looked up when the report is due; a guard - what was reported is not reported again | 3 | 2 | [T-26](FINDINGS.md#t-26) |
+| RFC 6376 §3.4 60,000 header fields and bodies in both canonicalizations, compared with a second implementation; the time 27 parsers take for 32 and 128 KB of the same few characters | 0 | 0 | - |
+| interop with nullmailer 2.2, by hand: STARTTLS, implicit TLS, AUTH, a wrong password, a body with leading dots | 0 | 0 | - |
+| RFC 7672 §2.2.2 an "insecure CNAME": an alias in a signed zone for a host in one that is not; guards - a record that matches, an alias in no signed zone | 3 | 1 | [N-15](FINDINGS.md#n-15) |
+| RFC 5802 §5 the salt for a name without an account; guards - the salt of an account, and of two names | 2 | 1 | [S-116](FINDINGS.md#s-116) |
+| RFC 4013 §2.2, RFC 5891 §5.4 the normalization of a password and what a U-label is, where .NET has no ICU; guards - the same with ICU, in a process of its own | 4 | 2 | [S-117](FINDINGS.md#s-117) |
+| RFC 4291 §2.5.1, RFC 9099 §2.1.8 the limits per client and the next address of the same /64; guards - another /64, IPv4 | 8 | 4 | [L-6](FINDINGS.md#l-6) |
+| RFC 5321 §6.1, RFC 4954 §6 a smart host that refuses the relay's credentials - 535, 534 -, or offers no AUTH or no mechanism the relay has; guards - 454, a refusal of the message itself | 6 | 4 | [O-66](FINDINGS.md#o-66) |
+| RFC 9325 §4.1, §4.2 the cipher suites of TLS 1.2 on the submission port with implicit TLS; guards - none with NULL, 3DES or DHE, the recommended ones, and those first | 7 | 1 | [T-27](FINDINGS.md#t-27) |
+| RFC 5248 the enhanced status codes in the code, compared with the IANA registry; RFC 9525 the names of a certificate, read | 0 | 0 | - |
+| interop with Perl's Net::SMTP: STARTTLS, AUTH PLAIN, 8BITMIME and the parameters of DSN | 1 | 0 | - |
+| RFC 5321 §6.1 120 messages of 12 sessions at once, through the file queue, to a next hop that takes all, or refuses 30 percent of the recipients for now | 2 | 0 | - |
+| RFC 5321 §4.1.4, RFC 3030 §2, RFC 2920 §3.2 60 sessions of 60 commands in no order, one by one and pipelined, compared with a model | 2 | 0 | - |
+| RFC 9325 §3.1.1 a submission server of TLS 1.2; a guard - no password over RSA key transport | 2 | 1 | [C-48](FINDINGS.md#c-48) |
+| RFC 6540 §2 a submission server with an AAAA record alone; guards - an A record alone, and both | 3 | 1 | [C-49](FINDINGS.md#c-49) |
+| RFC 4954 §14 no password for a server whose certificate is of no known authority or of another name, by the relay and the submission client; guards - one the operator vouches for, a message without a password | 6 | 0 | - |
+| **Total** | **3403** | **82** | |
 
 ## External test partners
 
