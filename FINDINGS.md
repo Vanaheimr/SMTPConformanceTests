@@ -634,6 +634,88 @@ The two hundred and thirty-fifth (C-49) has the submission client look for a ser
 (RFC 6540 §2); its line numbers refer to `6a22bd33`, under `libs/Hermod/Hermod/SMTP/`.
 The two hundred and thirty-sixth (no finding) puts somebody else in the place of the smart host, and of the
 submission server (RFC 4954 §14).
+The two hundred and thirty-seventh (S-118) has the application fail where the server asks it (RFC 5321 §4.2);
+its line numbers refer to `eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and thirty-eighth (S-119) has a client read no reply; its line numbers refer to `eec82aa9`,
+under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and thirty-ninth (S-120) closes a listening socket the server was handed; its line numbers refer
+to `eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and fortieth (S-121) submits with REQUIRETLS to an application (RFC 8689 §4.1); its line numbers
+refer to `eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and forty-first (L-7) looks at who may read the files of the server; its line numbers refer to
+`eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and forty-second (P-9) gives the smart host TLSA records that cannot be used (RFC 7672 §2.2);
+its line numbers refer to `eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and forty-third (M-14) does the same under an enforced MTA-STS policy (RFC 8461 §5); its line
+numbers refer to `eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and forty-fourth (O-67) lets 50 messages wait for a destination that is away (RFC 5321
+§4.5.4.1); its line numbers refer to `eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and forty-fifth (D-30) asks who hears of the delay then (RFC 3461 §5.2.5); its line numbers
+refer to `eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and forty-sixth (D-31) asks for a report on a message with REQUIRETLS that is stored here (RFC
+8689 §5); its line numbers refer to `eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and forty-seventh (O-68) counts what the statistics of the queue count; its line numbers refer
+to `eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and forty-eighth (C-50) sends a message twice through the mailer that only keeps it; its line
+numbers refer to `eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and forty-ninth (C-51) turns on the trace of the submission client; its line numbers refer to
+`eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and fiftieth (C-52) greets the submission client with a refusal (RFC 5321 §3.1); its line
+numbers refer to `eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and fifty-first (C-53) has a message wait for the one before it; its line numbers refer to
+`eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and fifty-second (O-69) gives a domain 60 MX hosts (RFC 5321 §5.1); its line numbers refer to
+`eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and fifty-third (P-10) gives the smart host RSA key transport alone (RFC 9325 §4.1); its line
+numbers refer to `eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and fifty-fourth (S-122) asks again which accounts there are (RFC 5802 §7); its line numbers
+refer to `eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and fifty-fifth (R-37) lets the DNS and the queue fail when a DMARC report is due (RFC 9990
+§3.5, §4); its line numbers refer to `eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and fifty-sixth (T-28) lists many addresses for TLS reports (RFC 8460 §3); its line numbers
+refer to `eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and fifty-seventh (T-29) lets the queue fail when a TLS report is due (RFC 8460 §5.5); its line
+numbers refer to `eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and fifty-eighth (L-8) sends mail to 1,000 names below one domain with MTA-STS (RFC 8461 §3.3);
+its line numbers refer to `eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and fifty-ninth (K-27) asks for a receipt for a message with REQUIRETLS (RFC 8689 §6); its line
+numbers refer to `eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and sixtieth (E-98) gives header fields names that are none (RFC 5322 §2.2); its line numbers
+refer to `eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and sixty-first (E-99) gives messages a Message-ID that is none (RFC 5322 §3.6.4); its line
+numbers refer to `eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and sixty-second (L-9) puts messages into messages (RFC 2046 §5.2.1); its line numbers refer to
+`eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and sixty-third (I-14) sends a gzipped TLS report in binary (RFC 2045 §6.2); its line numbers
+refer to `eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and sixty-fourth (O-70) opens a queue of 150 large messages, and fills one; its line numbers
+refer to `eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and sixty-fifth (O-71) names the relay by another name in the MX records (RFC 5321 §5.1); its
+line numbers refer to `eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and sixty-sixth (E-100) puts emojis where they have to be encoded (RFC 2047 §2, RFC 2231 §7);
+its line numbers refer to `eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and sixty-seventh (S-123) writes into the log of the server from outside; its line numbers refer
+to `eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and sixty-eighth (S-124) looks for credentials in the same log (RFC 5802 §9); its line numbers
+refer to `eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and sixty-ninth (O-72) does so from the other side, in the log of the relay (RFC 5321 §4.2); its
+line numbers refer to `eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and seventieth (O-73) counts what a look at the queue reads; its line numbers refer to
+`eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and seventy-first (no finding) measures how long 21 kinds of costly messages take.
+The two hundred and seventy-second (S-125) starts a server again that was stopped (RFC 5321 §4.3.1); its line
+numbers refer to `eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and seventy-third (O-74) opens a second queue on the same directory (RFC 5321 §6.1); its line
+numbers refer to `eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and seventy-fourth (O-70 as well) fills a queue instead of opening it.
+The two hundred and seventy-fifth (L-10) sends a message of 700,000 header fields; its line numbers refer to
+`eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and seventy-sixth (L-11) gives up a large chunk of BDAT (RFC 3030 §2); its line numbers refer to
+`eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and seventy-seventh (C-54) counts the octets a message takes on the wire; its line numbers refer
+to `eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
+The two hundred and seventy-eighth (C-55) looks for the text of a message in the trace of the client; its line
+numbers refer to `eec82aa9`, under `libs/Hermod/Hermod/SMTP/`.
 
 ```powershell
 dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
@@ -641,7 +723,48 @@ dotnet test SMTPConformanceTests.slnx --filter "TestCategory=KnownIssue"
 
 ### Open
 
-None. A new finding gets a test tagged `KnownIssue` and a row here.
+| ID | Severity | Area | Summary | Tests |
+|---|---|---|---|---|
+| [S-118](#s-118) | medium | session | An application callback that throws ends the session without a reply | 3 |
+| [S-119](#s-119) | medium | timeouts | A client that never reads its replies keeps its session for good, and the server from stopping | 2 |
+| [S-121](#s-121) | medium | REQUIRETLS | REQUIRETLS is taken for an application that does not hear of it | 1 |
+| [L-7](#l-7) | medium | files | Mail and password hashes are readable for every user of the machine | 3 |
+| [P-9](#p-9) | medium | smart host | TLSA records that cannot be used have the password go to any certificate | 1 |
+| [M-14](#m-14) | medium | MTA-STS | TLSA records that cannot be used set an enforced policy aside | 1 |
+| [O-67](#o-67) | medium | queue | A backlog for a destination that is away keeps the others from their retries | 1 |
+| [C-51](#c-51) | medium | log | The password of AUTH PLAIN and LOGIN is in the trace log of the client | 2 |
+| [O-69](#o-69) | medium | MX | The number of hosts tried for one message has no limit | 1 |
+| [L-8](#l-8) | medium | memory | The MTA-STS policies of one domain fill the memory | 1 |
+| [E-98](#e-98) | medium | message format | The name of a header field is not checked | 6 |
+| [O-70](#o-70) | medium | queue | Every message that is due or new is held in memory | 2 |
+| [O-71](#o-71) | medium | MX | The relay finds itself among the MX hosts by name only | 1 |
+| [S-123](#s-123) | medium | log | A client without an account writes lines of its own into the log | 4 |
+| [O-73](#o-73) | medium | queue | A look at the queue reads every octet of every message in it | 1 |
+| [O-74](#o-74) | medium | queue | A second queue on the same directory delivers a message again | 1 |
+| [L-10](#l-10) | medium | memory | A message of very many header fields takes fifty times its size in memory | 1 |
+| [S-120](#s-120) | low | listener | A socket that accepts nothing any more keeps a processor and the log busy | 1 |
+| [D-30](#d-30) | low | DSN | The sender of a message that is held back does not hear of the delay | 1 |
+| [D-31](#d-31) | low | REQUIRETLS | The report on a local delivery goes without the REQUIRETLS of its message | 1 |
+| [O-68](#o-68) | low | queue | The statistics of the queue count messages twice or not at all | 1 |
+| [C-50](#c-50) | low | null mailer | A message that is sent twice is an exception | 1 |
+| [C-52](#c-52) | low | replies | A server that greets with a refusal is reported as a wrong login | 2 |
+| [C-53](#c-53) | low | timeouts | A message that waited for another one too long has failed, and not timed out | 1 |
+| [P-10](#p-10) | low | smart host | The relay signs in over RSA key transport | 1 |
+| [S-122](#s-122) | low | AUTH | An unknown account is told from a known one by the iteration count and by the time | 2 |
+| [R-37](#r-37) | low | DMARC reports | A report of a day is lost over an error of a second | 3 |
+| [T-28](#t-28) | low | TLS-RPT | A record with many addresses gets as many reports | 1 |
+| [T-29](#t-29) | low | TLS-RPT | A TLS report the queue could not take is lost | 1 |
+| [K-27](#k-27) | low | REQUIRETLS | The receipt the server writes goes without the REQUIRETLS of its message | 1 |
+| [E-99](#e-99) | low | message format | A Message-ID of the application need not be one | 3 |
+| [L-9](#l-9) | low | memory | A message in a message is copied at every level | 1 |
+| [I-14](#i-14) | low | TLS-RPT | A gzipped report in binary is not read | 1 |
+| [E-100](#e-100) | low | MIME | An emoji that is not encoded becomes two replacement characters | 3 |
+| [S-124](#s-124) | low | log | The exchange of SCRAM is in the log | 1 |
+| [O-72](#o-72) | low | log | A next hop writes control characters into the log of the relay | 2 |
+| [S-125](#s-125) | low | listener | A server that is started again binds its ports and serves nobody | 1 |
+| [L-11](#l-11) | low | memory | Chunks that were given up stay in the memory of the session | 1 |
+| [C-54](#c-54) | low | DATA | Each line of a message is written, encrypted and sent by itself | 1 |
+| [C-55](#c-55) | low | log | Each line of a message is in the trace log of the client | 1 |
 
 ### Closed
 
@@ -3461,6 +3584,75 @@ tests of S-71, S-83, S-106 and S-114 in a second process. The other case of each
 Fixed: normalization, Punycode and the rules for U-labels come from tables of Unicode 15.1 in the assembly
 (`Unicode/UnicodeTables.txt`), the same on every machine. Letters that Unicode got later are in no U-label.
 
+### S-118
+**Open.** **What the application is asked and cannot say ends the session** (`SMTPSession.cs:965`, `:1119`,
+`:1727`): an exception of `IMailSubmission.CheckSenderAsync`, `LocalDomainCheck` or `RejectOnDmarcPolicy` leaves
+the session, and the connection is closed without a word. RFC 5321 §4.2: "Every command MUST generate exactly
+one reply"; §4.2.2 has "451 Requested action aborted: local error in processing" for it, and §3.8: "An SMTP
+server MUST NOT intentionally close the connection under normal operational circumstances" but after QUIT, a
+timeout or a 421. Tests: `A_sender_check_that_fails_is_answered`, `A_domain_check_that_fails_is_answered`,
+`A_DMARC_decision_that_fails_is_answered`. Guards: `A_sender_check_that_works_lets_the_sender_pass` and the
+other case of each.
+
+### S-119
+**Open.** **A reply is written without a timeout and without the token of `Stop()`** (`SMTPSession.cs:2877`): a
+client that pipelines commands and reads nothing fills the window, and the session waits for as long as the
+client likes. It keeps its place in the limits per client, and `Stop()` waits for it as well. No RFC says
+anything about the writes of a server; RFC 5321 §4.5.3.2.7 has a timeout for what it reads. Tests:
+`A_client_that_never_reads_a_reply_does_not_keep_its_session`,
+`A_client_that_never_reads_a_reply_does_not_keep_the_server_from_stopping`. Guard:
+`A_client_that_reads_slowly_has_every_reply`.
+
+### S-120
+**Open.** **The accept loop goes round without a pause when every accept fails** (`SMTPServer.cs:354`): a socket
+handed over in `InheritedMtaSockets` that its owner closes, or a process out of file descriptors. 24,000 to
+33,000 lines a second were written to the log. No RFC. Test:
+`A_socket_that_accepts_nothing_any_more_does_not_keep_the_server_busy`. Guard:
+`The_other_ports_are_served_after_a_handed_over_socket_was_closed`.
+
+### S-121
+**Open.** **`IMailSubmission.SubmitAsync` gets the message, the user, the sender and the recipients**
+(`SMTPSession.cs:1901`) - not that the client asked for REQUIRETLS, and the server says 250. RFC 8689 §4.1:
+"Upon receipt of the REQUIRETLS option on a MAIL FROM command during the receipt of a message, an SMTP server
+MUST tag that message as needing REQUIRETLS handling". The application sends it on without TLS, if that is how
+it goes. Nor is it told of the DSN parameters, SMTPUTF8 and the priority: read, not tested. Test:
+`REQUIRETLS_is_not_taken_for_an_application_that_does_not_hear_of_it`; its other case, without the option, is
+the guard.
+
+### S-122
+**Open.** **Names without an account are answered in another way** (`ScramSha256AuthHandler.cs:196`,
+`FileUserStore.cs:178`): SCRAM says i=4096 for them, whatever the accounts have, and `ValidatePasswordAsync`,
+behind PLAIN and LOGIN, hashes nothing for them and answers at once. No requirement: RFC 5802 §7 lets a server
+hide the reason of a failure, and this one goes on with made-up keys so that nobody learns which accounts there
+are ([S-116](#s-116)). Tests: `SCRAM_says_the_same_iteration_count_for_a_name_without_an_account`,
+`A_wrong_password_takes_as_long_without_an_account`. Guards: a store whose accounts have 4096,
+`Only_the_password_of_the_account_is_right`.
+
+### S-123
+**Open.** **What a client sends goes into the log as it is**: the client-first-message of SCRAM
+(`ScramSha256AuthHandler.cs:93`), the authorization identity of PLAIN, before its password is looked at
+(`PlainAuthHandler.cs:88`), the subject of a certificate the client made itself (`SMTPSession.cs:825`, `:841`),
+and an ESC in a command (`:233`). With a line break in it, a client writes "Authenticated: admin" into the log;
+with an ESC it clears the terminal the log is read in. No RFC has a requirement about a log. Tests:
+`A_client_writes_no_line_of_its_own_into_the_log`, `The_names_of_PLAIN_write_no_line_into_the_log`,
+`The_name_in_a_certificate_writes_no_line_into_the_log`, `A_command_writes_no_control_sequence_into_the_log`;
+the other cases are the guards.
+
+### S-124
+**Open.** **All messages of SCRAM are logged at level Debug** (`ScramSha256AuthHandler.cs:93`, `:207`, `:225`,
+`:278`), where the lines they came in are left out as "(credentials)". RFC 5802 §9: whoever sees an exchange
+"can gain sufficient information to mount an offline dictionary or brute-force attack that can be used to
+recover the user's password"; it says so of an exchange without TLS. Test:
+`The_log_has_no_exchange_of_SCRAM_in_it`.
+
+### S-125
+**Open.** **`Start` after `Stop` uses the token `Stop` cancelled** (`SMTPServer.cs:84`, `:320`, `:577`): the
+ports are bound, the log says that the server waits for connections, and a client that connects hears nothing.
+RFC 5321 §4.3.1: "Normally, a receiver will send a 220 "Service ready" reply when the connection is completed".
+The test takes an exception of `Start` for an answer, too. Test:
+`A_server_that_is_started_again_greets_or_says_that_it_cannot`. Guard:
+`A_server_that_was_stopped_does_not_listen`.
+
 ---
 
 ## Submission client (`SMTPSubmissionClient`)
@@ -4209,6 +4401,42 @@ why. Test: `The_server_is_reached_at_the_addresses_it_has`, the case of the AAAA
 the guards.
 
 Fixed: `UseIPv6` is true unless the caller says otherwise.
+
+### C-50
+**Open.** **`NullMailer` keeps what was sent under its Message-ID, and adds it**
+(`SMTPSubmissionClient/NullMailer.cs:231`): the second time the result is `ExceptionOccurred`. The submission
+client it stands in for sends a message as often as it is told to. No requirement. Test:
+`A_message_may_be_sent_twice`. Guard: `What_was_sent_is_kept_until_it_is_cleared`.
+
+### C-51
+**Open.** **The command that carries the credentials is logged as it is sent** (`SMTPSubmissionClient.cs:366`),
+in base64. RFC 4616 §5 has PLAIN rely on "a lower-level security layer to protect the user's password", and says
+nothing of a log. The server writes "(credentials)" there. Test: `The_password_is_not_in_the_log`, two cases;
+SCRAM-SHA-256 is the guard.
+
+### C-52
+**Open.** **A greeting of 421 or 554 is `MailSentStatus.InvalidLogin`** (`SMTPSubmissionClient.cs:1874`), before
+the client has shown one. RFC 5321 §3.1 has the 554 in place of the 220, §4.2.3 "421 <domain> Service not
+available, closing transmission channel". A program that believes the result asks its user for another password.
+Test: `A_server_that_greets_with_a_refusal_says_nothing_of_the_login`. Guard:
+`A_login_the_server_refuses_is_an_invalid_login`.
+
+### C-53
+**Open.** **The time a message waits for the one before it ends in `failed`** (`SMTPSubmissionClient.cs:1194`),
+without a reason; RFC 5321 §4.5.3.2.6 gives the end of data ten minutes, so the one before may take that long.
+No requirement. Test: `A_message_that_waited_for_another_one_too_long_has_timed_out`; its other case is the
+guard.
+
+### C-54
+**Open.** **After DATA, each line is a command of its own** (`SMTPSubmissionClient.cs:644`): a write, a flush, a
+record of TLS. A text of 3,000 short lines was 2.2 times as long on the wire. No requirement; RFC 5321
+§4.5.3.2.5 speaks of a "TCP SEND call transmitting a chunk of data". As BDAT a message goes in blocks. Test:
+`A_message_goes_out_in_blocks`; the case with BDAT is the guard.
+
+### C-55
+**Open.** **The lines after DATA are logged as commands** (`SMTPSubmissionClient.cs:644`, `:366`): who turns the
+trace on to see why a mail is not sent has the text of every mail in the log. A message sent as BDAT is not in
+it. No requirement. Test: `The_text_of_a_message_is_not_in_the_log`; the case with BDAT is the guard.
 
 ---
 
@@ -5257,6 +5485,61 @@ Fixed: whatever keeps the relay from signing in is a `TempFail`, and an error in
 from a report of the delay, or when the message expires. Two cases of D-24 and D-25 took it for final, and wait for
 the report of the delay now.
 
+### O-67
+**Open.** **Messages that are held back count as tried** (`QueueProcessor.cs:268`, `:362`): a look at the queue
+takes 50, and when 50 wait for a destination that failed, no other is reached. RFC 5321 §4.5.4.1: "mail that
+cannot be transmitted immediately MUST be queued and periodically retried by the sender". [O-53](#o-53) is the
+same for the limits per domain. Test: `A_backlog_for_a_dead_destination_does_not_keep_another_from_its_retry`;
+its other case is the guard.
+
+### O-68
+**Open.** **`GetStatisticsAsync` works with what the queue lists as pending** (`QueueStatistics.cs:31`): of one
+waiting message, two being delivered and three deferred it says 6 pending, none of the others, none delivered,
+and a total of 10 for 15. No RFC. Test: `The_statistics_count_the_messages_by_their_state`. Guard:
+`An_empty_queue_has_nothing_to_count`.
+
+### O-69
+**Open.** **Every MX host of a domain is tried in one attempt** (`SMTPOutboundClient.cs:461`): 60 of 60. RFC
+5321 §5.1: "there MAY also be a configurable limit on the number of alternate addresses that can be tried. In
+any case, the SMTP client SHOULD try at least two addresses". Whoever owns a domain decides how many there are:
+a few messages for one with hundreds of hosts that do not answer keep all deliveries of the relay. Test:
+`The_hosts_tried_for_one_message_are_limited`; the case of a few hosts is the guard.
+
+### O-70
+**Open.** **The channel of new messages has whole messages in it, without a limit** (`FileMailQueue.cs:128`):
+`Recover()` reads all that are due into it when the queue is opened (`:168`), and `EnqueueAsync` leaves each
+there until somebody delivers it (`:247`). 150 messages of a megabyte were 306 and 298 MB; a queue larger than
+the memory keeps a server from starting. No RFC says how much memory a queue may take. [O-65](#o-65) was the
+same for the look at what is due. Tests: `A_queue_that_is_opened_does_not_hold_every_message_in_memory`,
+`Messages_that_are_queued_are_not_all_kept_in_memory`; the cases of five messages are the guards.
+
+### O-71
+**Open.** **`IsOwnName` compares names** (`SMTPOutboundClient.cs:332`, `:1755`). RFC 5321 §5.1: "The relay host
+MUST then inspect the list for any of the names or addresses by which it might be known in mail transactions. If
+a matching record is found, all records at that preference level and higher-numbered ones MUST be discarded from
+consideration". A domain that names the relay by another name has it deliver to itself, until a server counts
+the hops. Test: `A_host_with_the_address_of_the_relay_is_the_relay`; the other two cases are the guards.
+
+### O-72
+**Open.** **The text of a reply is logged as it came** (`SMTPOutboundClient.cs:514`, `:788`, `:801`, `:1312`).
+RFC 5321 §4.2 has textstring = 1*(%d09 / %d32-126), so a reply has no control character but HT; what a log makes
+of one that has, no RFC says. An ESC clears the terminal, a bare CR writes over the line before. Test:
+`A_next_hop_writes_no_control_sequence_into_the_log`, two cases; the third is the guard.
+
+### O-73
+**Open.** **`GetDueAsync` reads each file to its end to see whether it is due** (`FileMailQueue.cs:308`), once a
+minute: 50 waiting messages of a megabyte, none due and none changed, were 51.6 MB read. Ten thousand of them
+would be ten gigabytes a minute. No RFC. Test: `A_look_at_the_queue_does_not_read_every_message`; the case of
+two messages is the guard.
+
+### O-74
+**Open.** **Nothing says that a directory has its queue already** (`FileMailQueue.cs:168`): a second one, in a
+process that takes over the sockets of the first, takes a message that is being delivered for one a crash had
+left, and delivers it as well. RFC 5321 §6.1: the receiver "is accepting responsibility for delivering or
+relaying the message". The test takes an IOException at the opening for an answer, too. Test:
+`A_message_that_is_being_delivered_is_not_taken_by_a_second_queue`. Guard:
+`A_message_that_was_being_delivered_when_the_queue_was_closed_is_tried_again`.
+
 ---
 
 ## DSN reports
@@ -5728,6 +6011,19 @@ three of its five cases.
 Fixed: in a message/global-delivery-status the address is in UTF-8. In a message/delivery-status it stays in its
 7-bit form.
 
+### D-30
+**Open.** **Only the message that tries the destination has a delay notice** (`QueueProcessor.cs:979`): the
+others that wait for the same destination are put off without one. RFC 3461 §5.2.5: the MTA "MAY issue a
+"delayed" DSN" - no requirement, but the relay that is set to do so does it for one sender of many. Test:
+`The_sender_of_every_message_that_waits_hears_of_the_delay`; its other case is the guard.
+
+### D-31
+**Open.** **`SendLocalDeliveryNotificationAsync` is not told of it** (`BounceHandler.cs:180`, called at
+`SMTPSession.cs:2147`). RFC 8689 §5 has non-delivery messages "be protected in the same manner as the original
+message", since they have its header in them; of the report on a delivery it does not speak, and that has the
+same header. Test: `The_report_on_a_local_delivery_is_protected_as_the_message_was`; its other case is the
+guard.
+
 ---
 
 ## MTA-STS
@@ -5902,6 +6198,13 @@ example of §8.2 is an alias to the "_mta-sts" of a provider. The policy is "non
 answers. Test: `A_delegated_policy_is_followed`, two of its four cases.
 
 Fixed with [V-61](#v-61).
+
+### M-14
+**Open.** **With a secure TLSA record set of no usable record, the certificate is not looked at**
+(`SMTPOutboundClient.cs:999`), whatever MTA-STS asks for. RFC 7672 §2.2: "authentication is not required" - by
+DANE. RFC 8461 §5: "Sending MTAs MUST NOT deliver the message to hosts that fail MX matching or certificate
+validation or that do not support STARTTLS". §2 has MTA-STS not override a DANE validation that failed, and here
+none has. Test: `An_enforced_policy_holds_beside_unusable_TLSA_records`; the other three cases are the guards.
 
 ---
 
@@ -8193,6 +8496,15 @@ address literal, too (RFC 5321 §4.1.3) - seen by hand, no test. Test:
 
 Fixed: the address is written without its zone, and so is the address literal of the Received field.
 
+### R-37
+**Open.** **A consent that could not be looked up is none** (`DNSVerifications/DNSVerifier.cs:2052`), and a
+report the queue cannot take is not kept (`Reporting/DmarcReportService.cs:139`). RFC 9990 §4, step 5, of a
+temporary DNS error: "the Mail Receiver MAY elect to temporarily fail the delivery so the verification test can
+be repeated later" - a MAY; §3.5: "An attempt MUST be made to deliver an aggregate report to every remaining
+URI". Tests: `A_consent_that_could_not_be_looked_up_is_asked_for_again`, two cases,
+`A_report_the_queue_could_not_take_is_sent_with_the_next_ones`. Guards: a consent that is refused,
+`A_report_that_was_sent_is_not_sent_again`.
+
 ## TLS reporting
 
 RFC 8460 as `TlsRptReportService` reports (`TlsRptTests`, through the service directly;
@@ -8608,6 +8920,19 @@ Fixed: the suite is looked at after the handshake, and the session ends before a
 port with TLS. The submission client does the same ([C-48](#c-48)). The relay does not: the next hop would get the
 message in cleartext.
 
+### T-28
+**Open.** **Every address of `rua` has a mail of its own, without a limit**
+(`Reporting/TlsRptReportService.cs:156`). RFC 8460 §3 lets a domain name several, and asks nobody whether they
+want it. Whoever owns a domain has this server send mail to each address he lists. No requirement. Test:
+`A_record_with_many_addresses_gets_a_limited_number_of_reports`, which wants no more than 20; the case of a few
+is the guard.
+
+### T-29
+**Open.** **An exception of `EnqueueAsync` ends the report, and its counts are gone**
+(`Reporting/TlsRptReportService.cs:165`), where one whose record could not be looked up is put back (`:139`,
+[T-26](#t-26)). RFC 8460 §5.5: "a sender SHOULD attempt redelivery for up to 24 hours after the initial
+attempt". Test: `A_report_the_queue_could_not_take_is_sent_with_the_next_ones`.
+
 ## Priorities and limits
 
 RFC 6710 MT-PRIORITY on the server (`PriorityTests`), and the connection and recipient
@@ -8816,6 +9141,40 @@ address for each few. No RFC asks for limits per client; they are what `RateLimi
 Fixed: an IPv6 address counts as its /64. A link-local address and one of Teredo share those 64 bits with other
 hosts, and count each for itself.
 
+### L-7
+**Open.** **Files are created with the rights the umask leaves** (`MailStorage/FileMailStorage.cs:192`,
+`FileMailQueue.cs:723`, `:769`, `FileUserStore.cs:89`), 0644 as a rule: the messages in the store and in the
+queue, and the file of the accounts. On Linux and macOS; on Windows the files have the rights of their
+directory, and the tests pass. No RFC says who may read the files of a mail server. Tests:
+`A_message_in_the_store_is_not_for_everybody_to_read`, `A_message_in_the_queue_is_not_for_everybody_to_read`,
+`The_file_of_the_accounts_is_not_for_everybody_to_read`.
+
+### L-8
+**Open.** **The cache of policies has no limit, and forgets nothing** (`MtaStsResolver.cs:58`, `:59`), nor does
+that of the TLS-RPT records (`Reporting/TlsRptResolver.cs:41`; read, not tested). RFC 8461 §3.2 lets a policy
+apply for a year, §3.3 lets it have 64 kilobytes: 1,000 mails to 1,000 names below one domain took 145 MB. No
+RFC says how many a sender keeps. Test: `The_policies_of_one_domain_do_not_fill_the_memory`. Guard:
+`The_policy_of_a_domain_is_kept_beside_many_others`.
+
+### L-9
+**Open.** **The reader takes the content of a message/rfc822 part as a new array**
+(`EMail/Mime/MimeMessage.cs:716`), at every level: 30 of them round 8 MB took 240 MB. No requirement; the octets
+are the same seen from each (RFC 2046 §5.2.1). Test: `A_message_in_a_message_is_not_copied`; the case of two
+levels is the guard.
+
+### L-10
+**Open.** **The header is read into objects, whatever the number of its fields**: 700,000 fields of six octets,
+4 MB, were 221 MB in memory, and a message of the 25 MB the server takes by default would be more than a
+gigabyte. The client needs no account. No RFC has a limit on the number of fields, and none asks for one. Test:
+`A_message_of_very_many_header_fields_does_not_take_the_memory_of_the_server`, which takes a refusal for an
+answer, too. Guard: `A_message_of_many_header_fields_is_taken`.
+
+### L-11
+**Open.** **The buffer of BDAT is set to length 0, and keeps its memory** (`SMTPSession.cs:90`, `:1028`,
+`:2839`): 32 MB for a chunk of 20 MB, in each connection, for as long as the client says NOOP. RFC 3030 §2: RSET
+"clears all segments sent during that transaction"; of memory it does not speak. Test:
+`A_chunk_that_was_given_up_does_not_stay_in_memory`; a chunk that was refused is the guard.
+
 ## Outbound security
 
 `SMTPOutboundClient` with `PublicAddressesOnly`, smart host credentials, and DKIM
@@ -8969,6 +9328,19 @@ promises. The relay tries to connect, and the message waits in the queue instead
 `An_MX_host_without_a_public_address_is_not_connected_to`, three of its cases; the others are the guards.
 
 Fixed: the three prefixes are not public.
+
+### P-9
+**Open.** **As in [M-14](#m-14), the certificate is not looked at** (`SMTPOutboundClient.cs:999`) - and the
+relay signs in to its smart host all the same. RFC 7672 §2.2 does without authentication by DANE there; RFC 4616
+§5: PLAIN "should not be used without adequate external data security protection". Test:
+`Credentials_go_to_a_smart_host_with_a_valid_certificate_only`; the other three cases are the guards.
+
+### P-10
+**Open.** **Where a smart host has TLS 1.2 and RSA key transport alone, the relay sends its password**
+(`SMTPOutboundClient.cs:1196`); the submission client does not. RFC 9325 §4.1: "Implementations SHOULD NOT
+negotiate cipher suites based on RSA key transport, a.k.a. "static RSA"". On Windows; the OpenSSL of Debian, as
+.NET uses it, does not offer one, and the test passes there. Test:
+`The_password_goes_to_a_smart_host_in_a_session_with_forward_secrecy_only`; its other case is the guard.
 
 ## MIME and the message format
 
@@ -10374,6 +10746,27 @@ field. Test: `The_subject_of_a_reply_to_many_Re_is_made_in_time`, two of its fou
 
 Fixed: each is taken off where the last one ended, without a copy of the rest.
 
+### E-98
+**Open.** **`SetEMailHeader` takes any name** (`EMail/Builder.cs:369`): with a line break, a colon, a space or a
+letter beside US-ASCII in it. RFC 5322 §2.2: "A field name MUST be composed of printable US-ASCII characters
+(i.e., characters that have values between 33 and 126, inclusive), except colon". With a line break, whoever
+makes the name makes a field of their own. `MimeMessageBuilder` refuses such a name. Test:
+`The_name_of_a_field_is_a_field_name`, six cases. Guard: `A_field_name_is_written_as_it_is`.
+
+### E-99
+**Open.** **The id an application gives its message is written as it is** (`EMail/Builder.cs:441`), with a space
+or a "<" in it, or in UTF-8. RFC 5322 §3.6.4: msg-id = [CFWS] "<" id-left "@" id-right ">" [CFWS]. An answer
+cannot name such a message: its In-Reply-To leaves the id out ([E-68](#e-68)). Test:
+`The_Message_ID_of_a_message_is_a_msg_id`, three cases. Guard: `A_msg_id_is_written_as_it_is`.
+
+### E-100
+**Open.** **Encoded words and percent-encoded file names are read one `Char` at a time**
+(`EMail/Mime/EncodedWords.cs:163`, `EMail/Mime/MimeContentType.cs:235`), and an emoji is two. Neither may have
+it in it as it is - RFC 2047 §2 has "Any printable ASCII character other than "?" or SPACE" -, and no RFC says
+what a reader makes of it; an accented letter is taken. Tests:
+`A_character_in_an_encoded_word_is_taken_as_it_is`,
+`A_character_in_a_percent_encoded_file_name_is_taken_as_it_is`; the other four cases are the guards.
+
 ## Reports that arrive
 
 The reading side of the reports: what Hermod does with the reports other systems send it.
@@ -10603,6 +10996,12 @@ nothing but this report is lost. Tests: `Huge_counts_of_a_TLS_report_have_a_tota
 `Huge_counts_of_a_DMARC_report_have_a_total`. Guard: `Counts_are_added`.
 
 Fixed: the total is counted in 128 bits, and ends at the largest Int64 (`Reporting/ReportedCounts.cs`).
+
+### I-14
+**Open.** **The part is read as UTF-8 text and turned back into octets** (`Reporting/TlsRptIngestor.cs:297`),
+which leaves no gzip. RFC 2045 §6.2 has binary data go as Content-Transfer-Encoding: binary where the transport
+takes it, and the server offers BINARYMIME. Test: `A_gzipped_report_in_binary_is_read`. Guard:
+`A_report_in_8bit_is_read`.
 
 ## Message disposition notifications
 
@@ -11050,6 +11449,12 @@ for it: "utf-8-addr-xtext MUST be used instead". Other servers write the field i
 with K-25 fixed. Test: `A_confirmed_receipt_returns_the_Original_Recipient_in_7_bit`, two of its four cases.
 
 Fixed: an address of the type utf-8 is written with the escapes of RFC 6533, whichever form the field has.
+
+### K-27
+**Open.** **The automatic MDN is queued without the option** (`MailStorage/MdnGeneratingMailStorage.cs`), with
+the header of the message in it. RFC 8689 §6: "Mediators that reoriginate messages should apply REQUIRETLS
+requirements in incoming messages [...] to the reoriginated messages to the extent feasible" - a should. Test:
+`The_receipt_for_a_message_is_protected_as_the_message_was`; its other case is the guard.
 
 ## PGP/MIME and the Public Suffix List
 

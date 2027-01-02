@@ -216,6 +216,112 @@ namespace SMTPConformance.Client.Tests
 
         #endregion
 
+        #region O-70: a queue that is opened, and what it holds in memory
+
+        [TestCase(150, Category = TestCategories.KnownIssue)]
+        [TestCase(5)]
+        [NonParallelizable]
+        [Property("Finding", "O-70")]
+        [Description("RFC 5321 §4.5.4.1: \"mail that cannot be transmitted immediately MUST be queued and periodically retried by the sender\" - no RFC says how much memory that may take. But a server that was down for a day has a queue that is due as a whole when it is started again: 150 messages of a megabyte are not all read into memory to deliver them one after the other - with a queue larger than the memory the server would not start at all")]
+        public async Task A_queue_that_is_opened_does_not_hold_every_message_in_memory(Int32 Backlog)
+        {
+
+            const Int64 Megabyte  = 1024 * 1024;
+            const Int64 MostHeld  = 100  * Megabyte;
+
+            var directory = Directory.CreateTempSubdirectory("smtp-conformance-memory-").FullName;
+
+            try
+            {
+
+                var logger   = new CapturingLogger();
+                var message  = "From: app@client.example\r\nSubject: large\r\n\r\n" + String.Concat(Enumerable.Repeat(new String('x', 62) + "\r\n", (Int32) (Megabyte / 64)));
+
+                using (var before = new FileMailQueue(directory, logger))
+                {
+                    for (var i = 0; i < Backlog; i++)
+                    {
+                        await new MailSender(before, logger).SendAsync("app@client.example", [ $"user{i}@busy.test" ], message);
+                        // Nobody delivers here: what was queued is taken out of the memory again.
+                        before.NewMailReader.TryRead(out _);
+                    }
+                }
+
+                var atRest       = GC.GetTotalMemory(forceFullCollection: true);
+                using var queue  = new FileMailQueue(directory, logger);
+                var held         = GC.GetTotalMemory(forceFullCollection: true) - atRest;
+                var found        = new HashSet<String>();
+
+                // And none of them is forgotten for it: whoever delivers is told of each, or to look
+                // at what is due.
+                while (queue.NewMailReader.TryRead(out var mail))
+                    found.Add(mail.Id);
+
+                if (queue.RetryCheckReader.TryRead(out _))
+                    found.UnionWith((await queue.GetDueAsync()).Select(due => due.Id));
+
+                Assert.Multiple(() => {
+                    Assert.That(found,             Has.Count.EqualTo(Backlog));
+                    Assert.That(held / Megabyte,   Is.LessThan(MostHeld / Megabyte), $"megabytes held of a queue of {Backlog}");
+                });
+
+            }
+            finally
+            {
+                Directory.Delete(directory, recursive: true);
+            }
+
+        }
+
+        [TestCase(150, Category = TestCategories.KnownIssue)]
+        [TestCase(5)]
+        [NonParallelizable]
+        [Property("Finding", "O-70")]
+        [Description("No RFC says how much memory a queue may take. Each message that is queued is kept in memory besides, until somebody takes it to deliver it: 150 messages of a megabyte, sent at once and slowly delivered, are on the disk, and all of them in memory as well")]
+        public async Task Messages_that_are_queued_are_not_all_kept_in_memory(Int32 Messages)
+        {
+
+            const Int64 Megabyte  = 1024 * 1024;
+            const Int64 MostHeld  = 100  * Megabyte;
+
+            var directory = Directory.CreateTempSubdirectory("smtp-conformance-memory-").FullName;
+
+            try
+            {
+
+                var logger       = new CapturingLogger();
+                var message      = "From: app@client.example\r\nSubject: large\r\n\r\n" + String.Concat(Enumerable.Repeat(new String('x', 62) + "\r\n", (Int32) (Megabyte / 64)));
+                using var queue  = new FileMailQueue(directory, logger);
+                var atRest       = GC.GetTotalMemory(forceFullCollection: true);
+
+                // Each a message of its own, as from so many clients.
+                for (var i = 0; i < Messages; i++)
+                    await new MailSender(queue, logger).SendAsync("app@client.example", [ $"user{i}@busy.test" ], message + $"{i}\r\n");
+
+                var held         = GC.GetTotalMemory(forceFullCollection: true) - atRest;
+                var found        = new HashSet<String>();
+
+                while (queue.NewMailReader.TryRead(out var mail))
+                    found.Add(mail.Id);
+
+                if (queue.RetryCheckReader.TryRead(out _))
+                    found.UnionWith((await queue.GetDueAsync()).Select(due => due.Id));
+
+                Assert.Multiple(() => {
+                    Assert.That(found,             Has.Count.EqualTo(Messages), "whoever delivers is told of each, or to look at what is due");
+                    Assert.That(held / Megabyte,   Is.LessThan(MostHeld / Megabyte), $"megabytes held of {Messages} queued messages");
+                });
+
+            }
+            finally
+            {
+                Directory.Delete(directory, recursive: true);
+            }
+
+        }
+
+        #endregion
+
     }
 
 }

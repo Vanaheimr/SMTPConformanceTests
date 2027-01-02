@@ -662,6 +662,58 @@ namespace SMTPConformance.Server.Tests
 
         #endregion
 
+        #region I-14: a report in binary
+
+        private static TlsRptReceivedReport? IngestedFrom(String ReportPart, Byte[] Content)
+        {
+
+            var text       = Mail(ReportPart + "\r\n\r\n@@");
+            var at         = text.IndexOf("@@", StringComparison.Ordinal);
+            var directory  = Path.Combine(Path.GetTempPath(), "tlsrpt-" + Guid.NewGuid().ToString("N"));
+
+            try
+            {
+                return new TlsRptIngestor(directory, new CapturingLogger()).
+                           Ingest(EMailMessage.Parse([ .. Encoding.ASCII.GetBytes(text[..at]), .. Content, .. Encoding.ASCII.GetBytes(text[(at + 2)..]) ]));
+            }
+            finally
+            {
+                if (Directory.Exists(directory))
+                    Directory.Delete(directory, true);
+            }
+
+        }
+
+
+        [Test(Description = "RFC 8460 §6.3: \"gzip is a binary encoding\", and RFC 2045 §6.2: binary data goes as Content-Transfer-Encoding: binary where the transport takes it - Hermod's server offers BINARYMIME (RFC 3030). The report part was read as UTF-8 text and back, which leaves no gzip")]
+        [Category(Core.TestCategories.KnownIssue)]
+        [Property("Finding", "I-14")]
+        public void A_gzipped_report_in_binary_is_read()
+        {
+
+            var report = IngestedFrom("Content-Type: application/tlsrpt+gzip\r\nContent-Transfer-Encoding: binary", Gzip(Json("Company-X")));
+
+            Assert.That(report?.TotalSuccess, Is.EqualTo(5326));
+
+        }
+
+
+        [Test(Description = "RFC 8460 §5.3, a guard for I-14: an uncompressed report in 8bit, with a name that is not US-ASCII")]
+        [Property("Finding", "I-14")]
+        public void A_report_in_8bit_is_read()
+        {
+
+            var report = IngestedFrom("Content-Type: application/tlsrpt+json\r\nContent-Transfer-Encoding: 8bit", Encoding.UTF8.GetBytes(Json("B\u00FCro")));
+
+            Assert.Multiple(() => {
+                Assert.That(report?.TotalSuccess,      Is.EqualTo(5326));
+                Assert.That(report?.OrganizationName,  Is.EqualTo("B\u00FCro"));
+            });
+
+        }
+
+        #endregion
+
     }
 
 }

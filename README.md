@@ -14,7 +14,93 @@ are git submodules under `libs/`, the tests build against exactly the pinned
 revisions, and every check is either an RFC requirement with its section in the
 test description, or an interop result against an independent implementation.
 
-**State (2027-01-02, Hermod `eec82aa9`):** 3403 tests, **all pass**. What the hundred and ninety-fifth to the two hundred
+**State (2027-01-02, Hermod `eec82aa9`):** 3523 tests, 3460 pass, 63 fail - on Linux; [L-7](FINDINGS.md#l-7)
+passes on Windows, and [P-10](FINDINGS.md#p-10) on Linux.
+The two hundred and seventy-eighth round looked for the text of a message in the trace of the client - 2 tests,
+1 finding: each line is in it ([C-55](FINDINGS.md#c-55)).
+The two hundred and seventy-seventh round counted the octets a message takes on the wire - 2 tests, 1 finding:
+each line is a record of TLS ([C-54](FINDINGS.md#c-54)).
+The two hundred and seventy-sixth round gave up a large chunk of BDAT - 2 tests, 1 finding: the session keeps
+its 32 MB ([L-11](FINDINGS.md#l-11)).
+The two hundred and seventy-fifth round sent a message of 700,000 header fields - 2 tests, 1 finding: 4 MB of
+them are 221 in memory ([L-10](FINDINGS.md#l-10)).
+The two hundred and seventy-fourth round went on with the two hundred and sixty-fourth, and is counted there.
+The two hundred and seventy-third round opened a second queue on the same directory - 2 tests, 1 finding: it
+delivers what the first is delivering ([O-74](FINDINGS.md#o-74)).
+The two hundred and seventy-second round started a server again that was stopped - 2 tests, 1 finding: it
+listens, and says nothing ([S-125](FINDINGS.md#s-125)).
+The two hundred and seventy-first round sent 21 kinds of messages that are made to take time - thousands of
+fields, of folded lines, of names in a DKIM signature, of comments, 50 ARC sets - of 512 KB and 2 MB: the time
+grows with the length, 1.8 seconds at most. No test, no finding.
+The two hundred and seventieth round counted what a look at the queue reads - 2 tests, 1 finding: every octet of
+every message, once a minute ([O-73](FINDINGS.md#o-73)).
+The two hundred and sixty-ninth round did so from the other side, in the log of the relay - 3 tests, 1 finding:
+a next hop clears the screen ([O-72](FINDINGS.md#o-72)).
+The two hundred and sixty-eighth round looked for credentials in the same log - 1 test, 1 finding: the exchange
+of SCRAM is in it ([S-124](FINDINGS.md#s-124)).
+The two hundred and sixty-seventh round wrote into the log of the server from outside - 9 tests, 1 finding: a
+client without an account makes lines of its own ([S-123](FINDINGS.md#s-123)).
+The two hundred and sixty-sixth round put emojis where they have to be encoded - 7 tests, 1 finding: they become
+two replacement characters ([E-100](FINDINGS.md#e-100)).
+The two hundred and sixty-fifth round named the relay by another name in the MX records - 3 tests, 1 finding: it
+delivers to itself ([O-71](FINDINGS.md#o-71)).
+The two hundred and sixty-fourth round opened a queue of 150 large messages, and filled one - 4 tests, 1
+finding, the same both times: all of them are in memory ([O-70](FINDINGS.md#o-70)).
+The two hundred and sixty-third round sent a gzipped TLS report in binary - 2 tests, 1 finding: it is not read
+([I-14](FINDINGS.md#i-14)).
+The two hundred and sixty-second round put messages into messages - 2 tests, 1 finding: each level is a copy
+([L-9](FINDINGS.md#l-9)).
+The two hundred and sixty-first round gave messages a Message-ID that is none - 4 tests, 1 finding: it is
+written ([E-99](FINDINGS.md#e-99)).
+The two hundred and sixtieth round gave header fields names that are none - 8 tests, 1 finding: they are
+written, a line break and all ([E-98](FINDINGS.md#e-98)).
+The two hundred and fifty-ninth round asked for a receipt for a message with REQUIRETLS - 2 tests, 1 finding: it
+goes without the option ([K-27](FINDINGS.md#k-27)).
+The two hundred and fifty-eighth round sent mail to 1,000 names below one domain with MTA-STS - 2 tests, 1
+finding: the policies take 145 MB, for a year ([L-8](FINDINGS.md#l-8)).
+The two hundred and fifty-seventh round let the queue fail when a TLS report is due - 1 test, 1 finding: it is
+lost ([T-29](FINDINGS.md#t-29)).
+The two hundred and fifty-sixth round listed 500 addresses for TLS reports - 2 tests, 1 finding: each gets a
+mail ([T-28](FINDINGS.md#t-28)).
+The two hundred and fifty-fifth round let the DNS and the queue fail when a DMARC report is due - 5 tests, 1
+finding: it is lost ([R-37](FINDINGS.md#r-37)).
+The two hundred and fifty-fourth round asked again which accounts there are - 4 tests, 1 finding: the iteration
+count and the time tell ([S-122](FINDINGS.md#s-122)).
+The two hundred and fifty-third round gave the smart host RSA key transport alone - 2 tests, 1 finding, on
+Windows alone: the relay signs in ([P-10](FINDINGS.md#p-10)).
+The two hundred and fifty-second round gave a domain 60 MX hosts - 2 tests, 1 finding: all are tried, one after
+the other ([O-69](FINDINGS.md#o-69)).
+The two hundred and fifty-first round had a message wait for the one before it - 2 tests, 1 finding: when its
+time is over, it failed for no reason ([C-53](FINDINGS.md#c-53)).
+The two hundred and fiftieth round greeted the submission client with a refusal - 3 tests, 1 finding: it reports
+a wrong login ([C-52](FINDINGS.md#c-52)).
+The two hundred and forty-ninth round turned on the trace of the submission client - 3 tests, 1 finding: the
+password is in it ([C-51](FINDINGS.md#c-51)).
+The two hundred and forty-eighth round sent a message twice through the mailer that only keeps it - 2 tests, 1
+finding: the second is an exception ([C-50](FINDINGS.md#c-50)).
+The two hundred and forty-seventh round counted what the statistics of the queue count - 2 tests, 1 finding, and
+came to other numbers ([O-68](FINDINGS.md#o-68)).
+The two hundred and forty-sixth round asked for a report on a message with REQUIRETLS that is stored here - 2
+tests, 1 finding: it goes without the option ([D-31](FINDINGS.md#d-31)).
+The two hundred and forty-fifth round asked who hears of the delay then - 2 tests, 1 finding: one sender of them
+all ([D-30](FINDINGS.md#d-30)).
+The two hundred and forty-fourth round let 50 messages wait for a destination that is away - 2 tests, 1 finding:
+no other is tried again ([O-67](FINDINGS.md#o-67)).
+The two hundred and forty-third round did the same under an enforced MTA-STS policy - 4 tests, 1 finding: the
+policy is set aside ([M-14](FINDINGS.md#m-14)).
+The two hundred and forty-second round gave the smart host TLSA records that cannot be used - 4 tests, 1
+finding: the password goes to any certificate ([P-9](FINDINGS.md#p-9)).
+The two hundred and forty-first round looked at who may read the files of the server - 3 tests, 1 finding, on
+Linux alone: everybody ([L-7](FINDINGS.md#l-7)).
+The two hundred and fortieth round submitted with REQUIRETLS to an application - 2 tests, 1 finding: it is not
+told of it ([S-121](FINDINGS.md#s-121)).
+The two hundred and thirty-ninth round closed a listening socket the server was handed - 2 tests, 1 finding: the
+server goes round in a circle, 24,000 lines of log a second ([S-120](FINDINGS.md#s-120)).
+The two hundred and thirty-eighth round had a client send commands and read no reply - 3 tests, 1 finding: it is
+waited for without end ([S-119](FINDINGS.md#s-119)).
+The two hundred and thirty-seventh round had the application fail where the server asks it - 6 tests, 1 finding:
+the session ends without a reply ([S-118](FINDINGS.md#s-118)).
+What the hundred and ninety-fifth to the two hundred
 and thirty-sixth round found is fixed in [#600](https://github.com/Vanaheimr/Hermod/pull/600).
 The two hundred and thirty-sixth round put somebody else in the place of the smart host and of the submission
 server, with a certificate nobody vouches for - 6 tests, no finding: neither client gives its password away.
@@ -1467,7 +1553,49 @@ vectors, and the four Linux tools.
 | RFC 9325 §3.1.1 a submission server of TLS 1.2; a guard - no password over RSA key transport | 2 | 0 | ~~[C-48](FINDINGS.md#c-48)~~ fixed |
 | RFC 6540 §2 a submission server with an AAAA record alone; guards - an A record alone, and both | 3 | 0 | ~~[C-49](FINDINGS.md#c-49)~~ fixed |
 | RFC 4954 §14 no password for a server whose certificate is of no known authority or of another name, by the relay and the submission client; guards - one the operator vouches for, a message without a password | 6 | 0 | - |
-| **Total** | **3403** | **0** | |
+| RFC 5321 §4.2, §3.8 a callback of the application that throws: the sender, the domain, the DMARC decision; guards - each of them working | 6 | 3 | [S-118](FINDINGS.md#s-118) |
+| a client that never reads its replies, and its session and `Stop()`; a guard - one that reads slowly | 3 | 2 | [S-119](FINDINGS.md#s-119) |
+| a handed-over socket that was closed; a guard - the other ports | 2 | 1 | [S-120](FINDINGS.md#s-120) |
+| RFC 8689 §4.1 REQUIRETLS and submission to the application; a guard - without the option | 2 | 1 | [S-121](FINDINGS.md#s-121) |
+| who may read the store, the queue and the file of the accounts, on Linux | 3 | 3 | [L-7](FINDINGS.md#l-7) |
+| RFC 7672 §2.2, RFC 4616 §5 a password and TLSA records of no use; guards - a valid certificate, no record | 4 | 1 | [P-9](FINDINGS.md#p-9) |
+| RFC 8461 §5, RFC 7672 §2.2 an enforced policy and TLSA records of no use; guards - a valid certificate, no record | 4 | 1 | [M-14](FINDINGS.md#m-14) |
+| RFC 5321 §4.5.4.1 a backlog for a dead destination, and the retries of others; a guard - a short one | 2 | 1 | [O-67](FINDINGS.md#o-67) |
+| RFC 3461 §5.2.5 the delay notice of messages that are held back; a guard - the one that is tried | 2 | 1 | [D-30](FINDINGS.md#d-30) |
+| RFC 8689 §5 the report on a local delivery and REQUIRETLS; a guard - without the option | 2 | 1 | [D-31](FINDINGS.md#d-31) |
+| the statistics of the queue; a guard - an empty one | 2 | 1 | [O-68](FINDINGS.md#o-68) |
+| a message sent twice through `NullMailer`; a guard - what it keeps | 2 | 1 | [C-50](FINDINGS.md#c-50) |
+| the password and the trace log of the submission client; a guard - SCRAM | 3 | 2 | [C-51](FINDINGS.md#c-51) |
+| RFC 5321 §3.1, §4.2.3 a greeting of 421 or 554, as the client reports it; a guard - a login that is refused | 3 | 2 | [C-52](FINDINGS.md#c-52) |
+| a message that waits for another beyond its own timeout; a guard - one that gets its turn | 2 | 1 | [C-53](FINDINGS.md#c-53) |
+| RFC 5321 §5.1 how many hosts are tried for one message; a guard - a few are all tried | 2 | 1 | [O-69](FINDINGS.md#o-69) |
+| RFC 9325 §4.1 a password over RSA key transport, on Windows; a guard - with forward secrecy | 2 | 1 | [P-10](FINDINGS.md#p-10) |
+| RFC 5802 §7, RFC 7677 §4 what tells an account from none: the iteration count, and the time of PLAIN; guards - 4096 iterations, the right password | 4 | 2 | [S-122](FINDINGS.md#s-122) |
+| RFC 9990 §3.5, §4 a DMARC report when the DNS or the queue fails for a moment; guards - a consent refused, a report sent once | 5 | 3 | [R-37](FINDINGS.md#r-37) |
+| RFC 8460 §3 how many addresses get a TLS report; a guard - a few all do | 2 | 1 | [T-28](FINDINGS.md#t-28) |
+| RFC 8460 §5.5 a TLS report the queue could not take | 1 | 1 | [T-29](FINDINGS.md#t-29) |
+| RFC 8461 §3.2, §3.3 the memory of cached policies; a guard - one that is used is kept | 2 | 1 | [L-8](FINDINGS.md#l-8) |
+| RFC 8689 §6 the automatic receipt and REQUIRETLS; a guard - without the option | 2 | 1 | [K-27](FINDINGS.md#k-27) |
+| RFC 5322 §2.2 the name of a header field an application adds; guards - names that are right | 8 | 6 | [E-98](FINDINGS.md#e-98) |
+| RFC 5322 §3.6.4 the Message-ID an application gives; a guard - one that is right | 4 | 3 | [E-99](FINDINGS.md#e-99) |
+| RFC 2046 §5.2.1 the memory for a message in a message in a message; a guard - two levels | 2 | 1 | [L-9](FINDINGS.md#l-9) |
+| RFC 2045 §6.2, RFC 8460 §6.3 a gzipped report in binary; a guard - one in 8bit | 2 | 1 | [I-14](FINDINGS.md#i-14) |
+| the memory of a queue that is opened, and of one that is filled; guards - five messages | 4 | 2 | [O-70](FINDINGS.md#o-70) |
+| RFC 5321 §5.1 the relay among the MX hosts, by its address; guards - by its name, another host | 3 | 1 | [O-71](FINDINGS.md#o-71) |
+| RFC 2047 §2, RFC 2231 §7 characters beside US-ASCII in encoded words and file names; guards - letters, encoded ones | 7 | 3 | [E-100](FINDINGS.md#e-100) |
+| control characters of a client in the log: SCRAM, PLAIN, certificates, commands; guards - what is logged without them | 9 | 4 | [S-123](FINDINGS.md#s-123) |
+| RFC 5802 §9 the exchange of SCRAM in the log | 1 | 1 | [S-124](FINDINGS.md#s-124) |
+| RFC 5321 §4.2 control characters of a reply in the log of the relay; a guard - a reply without | 3 | 2 | [O-72](FINDINGS.md#o-72) |
+| what is read for a look at a queue in which nothing is due; a guard - two small messages | 2 | 1 | [O-73](FINDINGS.md#o-73) |
+| 21 kinds of messages that take time to read, of 512 KB and 2 MB, through the server | 0 | 0 | - |
+| RFC 5321 §4.3.1 a server started again; a guard - one that was stopped | 2 | 1 | [S-125](FINDINGS.md#s-125) |
+| RFC 5321 §6.1 two queues on one directory; a guard - one after the other | 2 | 1 | [O-74](FINDINGS.md#o-74) |
+| the memory for very many header fields; a guard - 2,000, and a large body | 2 | 1 | [L-10](FINDINGS.md#l-10) |
+| RFC 3030 §2 the memory of a chunk after RSET; a guard - a chunk that was refused | 2 | 1 | [L-11](FINDINGS.md#l-11) |
+| how the lines of a message are sent after DATA; a guard - BDAT | 2 | 1 | [C-54](FINDINGS.md#c-54) |
+| the text of a message in the trace log of the client; a guard - BDAT | 2 | 1 | [C-55](FINDINGS.md#c-55) |
+| a test of the first rounds that is in none of the rows above: the runs have always had one more than they add up to | 1 | 0 | — |
+| **Total** | **3523** | **64** | |
 
 ## External test partners
 

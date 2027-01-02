@@ -103,6 +103,22 @@ namespace SMTPConformance.Core.Fixtures
         public Boolean                                    RejectOnDmarcPolicy      { get; init; } = false;
 
         /// <summary>
+        /// The operator's own decision about a message that fails DMARC under p=reject, instead of
+        /// <see cref="RejectOnDmarcPolicy"/> - one that fails, say.
+        /// </summary>
+        public Func<DnsVerificationResult, System.Net.IPAddress, Boolean>?  DmarcDecision  { get; init; }
+
+        /// <summary>
+        /// Asked whether a domain is local, instead of <see cref="LocalDomains"/>.
+        /// </summary>
+        public Func<String, Boolean>?                     LocalDomainCheck         { get; init; }
+
+        /// <summary>
+        /// Listening sockets handed over for the MTA port, as systemd's socket activation does.
+        /// </summary>
+        public IReadOnlyList<System.Net.Sockets.Socket>   InheritedMtaSockets      { get; init; } = [];
+
+        /// <summary>
         /// The SASL mechanisms offered and taken; null for the server's own choice.
         /// </summary>
         public IReadOnlyList<String>?                     AuthMechanisms           { get; init; }
@@ -275,7 +291,9 @@ namespace SMTPConformance.Core.Fixtures
                               LocalDomains             = [.. Options.LocalDomains],
                               RequireAuthForRelay      = Options.RequireAuthForRelay,
                               RequireAuthOnSubmission  = Options.RequireAuthOnSubmission,
-                              RejectOnDmarcPolicy      = Options.RejectOnDmarcPolicy ? (_, _) => true : null,
+                              RejectOnDmarcPolicy      = Options.DmarcDecision ?? (Options.RejectOnDmarcPolicy ? (_, _) => true : null),
+                              LocalDomainCheck         = Options.LocalDomainCheck,
+                              InheritedMtaSockets      = Options.InheritedMtaSockets,
                               DnsBlocklists            = Options.DnsBlocklists,
                               AuthMechanisms           = Options.AuthMechanisms,
                               AuthOnMtaPort            = Options.AuthOnMtaPort,
